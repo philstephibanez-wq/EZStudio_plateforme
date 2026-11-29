@@ -91,18 +91,7 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
 @media(max-width:1050px){:root{--ezs-perf-width:280px}}
 </style>
 <link rel="stylesheet" href="/css/ezstudio-dark.css?v=1">
-<style id="ezs-queue-confirm-css">
-.ezs-confirm-dialog{max-width:min(92vw,470px);width:470px;padding:0;border:1px solid #536478;border-radius:12px;background:#1a232f;color:#eff5fc;box-shadow:0 16px 60px #000b;font:inherit}
-.ezs-confirm-dialog::backdrop{background:#020710b8;backdrop-filter:blur(2px)}
-.ezs-confirm-header{padding:17px 20px;border-bottom:1px solid #425063;display:flex;align-items:center;justify-content:space-between}
-.ezs-confirm-close{border:0;background:transparent;color:#cbd5e1;font-size:22px;padding:0 4px}
-.ezs-confirm-body{padding:22px 20px;line-height:1.5}
-.ezs-confirm-actions{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px 18px}
-.ezs-confirm-actions button{border-radius:7px;padding:9px 16px}
-.ezs-confirm-keep{background:#354253;border-color:#57667c;color:#fff}
-.ezs-confirm-accept{background:#b72c3b;border-color:#e14d60;color:#fff;font-weight:600}
-.ezs-confirm-dialog button:focus-visible{outline:3px solid #75c2ff;outline-offset:2px}
-</style>
+
 <link rel="stylesheet" href="/shared/css/ezs-dialog.css?v=1">
 </head>
 <body>
@@ -144,10 +133,10 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
 
   <script src="/vendor/jquery/jquery-4.0.0.min.js"></script>
   <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-  <script src="/shared/js/ezs-dialog.js?v=1"></script>
+  <script src="/shared/js/ezs-dialog.js?v=3"></script>
   <script src="/vendor/jquery-ui/jquery-ui-1.14.2.min.js"></script>
   <script src="/assets/ezs-gpu-monitor.js?v=gpu6"></script>
-  <script src="/js/ezstudio-lab.js?v={{ lab_version|url_encode }}"></script>
+  <script src="/js/ezstudio-lab.js?v={{ lab_version|url_encode }}-dialog-r3"></script>
 {% if app.environment == 'dev' %}
 <footer class="wrap" style="padding-top:8px;padding-bottom:16px;text-align:right;font-size:12px"><a href="/_profiler" target="_blank" rel="noopener noreferrer" style="color:#8b949e;text-decoration:none">Symfony Profiler</a> <a href="/_profiler-export" style="margin-left:10px;color:#c9d1d9;text-decoration:none;border:1px solid #464c54;padding:2px 8px;border-radius:4px">Export Profiler</a></footer>
 {% endif %}

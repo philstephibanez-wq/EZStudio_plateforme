@@ -101,7 +101,7 @@
                                 </td>
                                 <td>{{ job.attempts }}</td>
                                 {% if has_any_error %}<td class="small">{% if job.error_message %}<span class="text-danger">{{ job.error_message }}</span>{% else %}<span class="text-body-secondary">—</span>{% endif %}</td>{% endif %}
-                                <td>{% if job.updated_at is not empty %}{{ job.updated_at|date('d/m/Y H:i:s', 'Europe/Paris') }}{% else %}—{% endif %}</td><td class="text-end text-nowrap">{% if job.state == 'ended' and job.has_error and job.id == queue_blocked_job_id|default(0) %}<form method="post" action="/jobs/{{ job.id }}/retry" class="d-inline me-1"><input type="hidden" name="_token" value="{{ retry_tokens[job.id]|default('') }}"><button type="submit" class="btn btn-outline-warning btn-sm py-0 px-2">Relancer</button></form>{% endif %}{% if job.state == 'waiting' %}<button type="button" class="btn btn-link text-secondary link-light p-0 ms-1 align-middle" data-bs-toggle="modal" data-bs-target="#deleteJobModal" title="Supprimer ce job" aria-label="Supprimer" data-job-id="{{ job.id }}" data-csrf-token="{{ delete_tokens[job.id]|default('') }}"><svg xmlns="http://w3.org" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0"/></svg></button>{% else %}—{% endif %}</td>
+                                <td>{% if job.updated_at is not empty %}{{ job.updated_at|date('d/m/Y H:i:s', 'Europe/Paris') }}{% else %}—{% endif %}</td><td class="text-end text-nowrap">{% if job.state == 'ended' and job.has_error and job.id == queue_blocked_job_id|default(0) %}<form method="post" action="/jobs/{{ job.id }}/retry" class="d-inline me-1"><input type="hidden" name="_token" value="{{ retry_tokens[job.id]|default('') }}"><button type="submit" class="btn btn-outline-warning btn-sm py-0 px-2">Relancer</button></form>{% endif %}{% if job.state == 'waiting' %}<form method="post" action="/jobs/{{ job.id }}/delete" class="d-inline" data-ezs-confirm="Supprimer définitivement le job #{{ job.id }} de la file ?" data-ezs-destructive="true"><input type="hidden" name="_token" value="{{ delete_tokens[job.id]|default('') }}"><button type="submit" class="btn btn-link text-secondary link-light p-0 ms-1 align-middle" title="Supprimer ce job" aria-label="Supprimer"><svg xmlns="http://w3.org" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0"/></svg></button></form>{% else %}—{% endif %}</td>
                             </tr>
                         {% else %}
                             <tr><td colspan="{{ has_any_error ? 10 : 9 }}">Aucun job correspondant aux filtres.</td></tr>
@@ -116,29 +116,6 @@
             <p class="text-body-secondary mt-2 mb-0">Lecture seule : seul l’Ordonnanceur et les acteurs via REST modifient les états.</p>
         </div>
     </section>
-<div class="modal fade" id="deleteJobModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-sm">
-    <div class="modal-content bg-dark text-light border-secondary">
-      <div class="modal-header border-secondary py-2">
-        <h6 class="modal-title">Supprimer l'entrée</h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
-      </div>
-      <div class="modal-body py-3">Supprimer définitivement le job <strong id="deleteJobLabel">#</strong> de la file ?</div>
-      <div class="modal-footer border-secondary py-2">
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
-        <form method="post" id="deleteJobForm" action=""><input type="hidden" name="_token" id="deleteJobToken" value=""><button type="submit" class="btn btn-danger btn-sm">Supprimer</button></form>
-      </div>
-    </div>
-  </div>
-</div>
-<script>
-document.getElementById('deleteJobModal')?.addEventListener('show.bs.modal', function (e) {
-  const id = e.relatedTarget?.getAttribute('data-job-id') || '';
-  document.getElementById('deleteJobLabel').textContent = '#' + id;
-  document.getElementById('deleteJobForm').action = '/jobs/' + id + '/delete';
-  document.getElementById('deleteJobToken').value = e.relatedTarget?.getAttribute('data-csrf-token') || '';
-});
-</script>
 </main>
 <script>
 // EZS_JOBS_FILTERS_PERSIST_R1: URL explicit filters take precedence; last
@@ -194,7 +171,7 @@ document.getElementById('deleteJobModal')?.addEventListener('show.bs.modal', fun
             const documentCopy = new DOMParser().parseFromString(await response.text(), 'text/html');
             const currentRegion = document.getElementById('queue-live-region');
             const nextRegion = documentCopy.getElementById('queue-live-region');
-            if (currentRegion && nextRegion) currentRegion.replaceWith(document.importNode(nextRegion, true));
+            if (currentRegion && nextRegion && !(currentRegion.contains(document.activeElement) && document.activeElement.matches('input,select,textarea,[contenteditable=true]')) && !document.querySelector('.modal.show, dialog[open]')) currentRegion.replaceWith(document.importNode(nextRegion, true));
             const currentBadge = document.getElementById('queue-availability-badge');
             const nextBadge = documentCopy.getElementById('queue-availability-badge');
             if (currentBadge && nextBadge) currentBadge.replaceWith(document.importNode(nextBadge, true));

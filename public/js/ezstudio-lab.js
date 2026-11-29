@@ -3,31 +3,11 @@
 const KEY='ezstudio.performanceHistory.v3', MAX=60, WINDOW=120000;
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 const fmt=(v,d=0)=>Number.isFinite(Number(v))?Number(v).toFixed(d):'—';
-function confirmUi(msg){
- const d=$.Deferred();
- if(!window.HTMLDialogElement){catalogQueueError('Confirmation HTML indisponible ; action abandonnée.');d.resolve(false);return d.promise();}
- const dialog=document.createElement('dialog');
- dialog.className='ezs-confirm-dialog';
- dialog.setAttribute('aria-labelledby','ezs-confirm-title');
- dialog.innerHTML='<div class="ezs-confirm-header"><strong id="ezs-confirm-title">Confirmation</strong><button type="button" class="ezs-confirm-close" aria-label="Fermer">×</button></div><div class="ezs-confirm-body"></div><div class="ezs-confirm-actions"><button type="button" class="ezs-confirm-keep">Conserver</button><button type="button" class="ezs-confirm-accept">Confirmer</button></div>';
- dialog.querySelector('.ezs-confirm-body').textContent=msg;
- document.body.appendChild(dialog);
- let decided=false;
- const active=document.activeElement;
- function settle(ok){if(decided)return;decided=true;d.resolve(ok);dialog.close();}
- $(dialog).on('click','.ezs-confirm-keep, .ezs-confirm-close',()=>settle(false));
- $(dialog).on('click','.ezs-confirm-accept',()=>settle(true));
- $(dialog).on('cancel',e=>{e.preventDefault();settle(false);});
- $(dialog).on('close',()=>{if(!decided){decided=true;d.resolve(false);}dialog.remove();if(active&&active.focus)active.focus();});
- try{dialog.showModal();dialog.querySelector('.ezs-confirm-keep').focus();}
- catch(_){dialog.remove();catalogQueueError('Confirmation indisponible.');d.resolve(false);}
- return d.promise();
-}
 function catalogQueueError(message){
  const root=document.getElementById('catalog-live-phase')||document.body;
  let notice=document.getElementById('ezstudio-catalog-queue-error');
- if(!notice){notice=document.createElement('div');notice.id='ezstudio-catalog-queue-error';notice.setAttribute('role','alert');notice.setAttribute('aria-live','assertive');notice.className='card';root.insertBefore(notice,root.firstChild);}
- notice.textContent=String(message||'Opération impossible');
+ if(!notice){notice=document.createElement('div');notice.id='ezstudio-catalog-queue-error';notice.className='card';root.insertBefore(notice,root.firstChild);}
+ window.EZS.ui.status.set(notice,'error',String(message||'Opération impossible'));
 }
 function loadHistory(){try{const now=Date.now(),a=JSON.parse(localStorage.getItem(KEY)||'[]');return $.grep(Array.isArray(a)?a:[],r=>r&&now-num(r.t)<=WINDOW).slice(-MAX);}catch(e){console.error('EZStudio monitor history load failed',e);return[];}}
 function saveHistory(a){try{const now=Date.now();localStorage.setItem(KEY,JSON.stringify($.grep(a,r=>r&&now-num(r.t)<=WINDOW).slice(-MAX)));}catch(_){}}
@@ -92,7 +72,7 @@ function initPerformance(){
  $(document).off('visibilitychange.ezs').on('visibilitychange.ezs',()=>{if(!document.hidden&&!stopped)tick();});$(window).off('pagehide.ezs').on('pagehide.ezs',()=>{stopped=true;clearTimeout(timer);});rehydrate();if(!samples.length)$r.find('[data-perf-status]').text('Connexion télémétrie…');tick();
 }
 function catalogRegion(){return $('#catalog-live-phase').first();}
-function applyCatalogHtml(html){const $r=catalogRegion();if(!$r.length)return false;const nodes=$.parseHTML(String(html||''),document,true)||[],$wrap=$('<div>').append(nodes),$next=$wrap.find('#catalog-live-phase').first();if(!$next.length)return false;$r.html($next.html());return true;}
+function applyCatalogHtml(html){const $r=catalogRegion();if(!$r.length)return false;const nodes=$.parseHTML(String(html||''),document,true)||[],$wrap=$('<div>').append(nodes),$next=$wrap.find('#catalog-live-phase').first();if(!$next.length)return false;if(($r[0].contains(document.activeElement)&&document.activeElement.matches('input,select,textarea,[contenteditable=true]'))||document.querySelector('.modal.show, dialog[open]'))return true;$r.html($next.html());return true;}
 function refreshCatalog(){
  const $r=catalogRegion();
  if(!$r.length)return;
@@ -121,7 +101,7 @@ function initCatalog(){
   const $button=$form.find('.catalog-delete-button');
   const message=$form.data('confirm')||'Confirmer la suppression ?';
 
-  $.when(confirmUi(message)).done(function(ok){
+  $.when(window.EZS.ui.dialog.confirm('Confirmation', message, {origin:'user', destructive:true, cancelLabel:'Conserver'})).done(function(ok){
    if(!ok)return;
    $button.prop('disabled',true).text('…').attr('title','Suppression en cours');
    form.submit();
@@ -139,7 +119,7 @@ function initCatalog(){
    return;
   }
 
-  $.when(confirmUi('Annuler le job #'+jobId+' ?')).done(function(ok){
+  $.when(window.EZS.ui.dialog.confirm('Confirmation', 'Annuler le job #'+jobId+' ?', {origin:'user', destructive:true, cancelLabel:'Conserver'})).done(function(ok){
    if(!ok)return;
 
    const text=$button.text();

@@ -19,7 +19,7 @@
         $('<p id="ezs-dialog-message"></p>').text(String(message)).appendTo($content);
         const $actions = $('<div class="ezs-dialog-actions"></div>').appendTo($content);
         const confirmation = level === 'confirm';
-        const $cancel = confirmation ? $('<button type="button" class="secondary">Annuler</button>').appendTo($actions) : null;
+        const $cancel = confirmation ? $('<button type="button" class="secondary"></button>').text(String(options.cancelLabel || 'Annuler')).appendTo($actions) : null;
         const $ok = $('<button type="button"></button>').text(confirmation ? 'Confirmer' : 'OK').appendTo($actions);
         if (confirmation && options.destructive) $ok.addClass('ezs-dialog-destructive');
         $modal.appendTo(document.body);
@@ -39,6 +39,24 @@
         });
     }
     ui.dialog = Object.freeze(Object.fromEntries(Object.keys(levels).map(level => [level,(title,message,options) => open(level,title,message,options)])));
+    // Declarative confirmation for existing Symfony/Twig forms. Preserve validation and submitter.
+    const confirmed = new WeakSet(), pending = new WeakSet();
+    document.addEventListener('submit', async event => {
+        const form = event.target;
+        if (!form.matches?.('form[data-ezs-confirm]')) return;
+        if (confirmed.has(form)) { confirmed.delete(form); return; }
+        event.preventDefault();
+        if (pending.has(form)) return;
+        pending.add(form);
+        const submitter = event.submitter;
+        try {
+            if (!await ui.dialog.confirm('Confirmation', form.dataset.ezsConfirm, {origin:'user', destructive:form.dataset.ezsDestructive === 'true'})) return;
+            if (!form.isConnected || (submitter && (!submitter.isConnected || submitter.disabled))) return;
+            confirmed.add(form);
+            try { form.requestSubmit(submitter || undefined); } finally { confirmed.delete(form); }
+        } catch (error) { console.error('EZS confirmation indisponible', error); }
+        finally { pending.delete(form); }
+    });
     ui.status = Object.freeze({
         set(target,level,message) {
             if (!Object.hasOwn(levels,level) || level === 'confirm') throw new TypeError('Niveau inconnu');

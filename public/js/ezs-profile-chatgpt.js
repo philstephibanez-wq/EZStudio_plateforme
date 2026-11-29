@@ -170,23 +170,42 @@
             li.append(a); list.append(li);
         }
     }
+    function resetVerdicts() {
+        for (const cell of canonical?.querySelectorAll('[data-lab-verdict]') ?? []) {
+            cell.textContent = '—';
+        }
+    }
     function renderReconciliation(data) {
         const report = data.reconciliation;
         if (!report || report.schema !== 'ezstudio.profile.reconciliation.v2' ||
             String(report.run_id) !== button.dataset.run || String(report.expertise_song_id) !== button.dataset.song ||
             report.prompt_revision_id !== data.prompt_revision || !Array.isArray(report.rows)) return;
-        const rows = new Map(report.rows.map(item => [item.item_id,item]));
+        const rows = new Map(), duplicates = new Set();
+        for (const item of report.rows) {
+            if (!item || typeof item.item_id !== 'string') continue;
+            if (rows.has(item.item_id)) duplicates.add(item.item_id);
+            rows.set(item.item_id,item);
+        }
+        const documentary = new Set(['1a','1b','1c','6']);
+        const labels = new Map([['BON',['VRAI','ok']],['VRAI',['VRAI','ok']],['FAUX',['FAUX','ko']],['NON DOCUMENTÉ',['NON DOCUMENTÉ','waiting']]]);
+        for (const cell of canonical?.querySelectorAll('[data-lab-verdict]') ?? []) {
+            const id = cell.dataset.labVerdict, item = rows.get(id);
+            if (!item || duplicates.has(id) || documentary.has(id) || ['invalid','missing','documentary','lab_unknown','pending','not_comparable'].includes(item.state)) continue;
+            const label = labels.get(item.verdict);
+            if (!label || (item.verdict === 'NON DOCUMENTÉ' && item.state !== 'undocumented')) continue;
+            const badge = document.createElement('span');
+            badge.className = 'ezs-badge ezs-badge--state-' + label[1];
+            badge.textContent = label[0];
+            cell.replaceChildren(badge);
+        }
         for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
-            const item = rows.get(row.dataset.expertiseItem);
-            if (!item) continue;
+            const id = row.dataset.expertiseItem, item = rows.get(id);
+            if (!item || duplicates.has(id)) continue;
             const cell = row.querySelector('[data-verdict]');
             const detail = document.createElement('div');
             detail.className = 'meta';
-            detail.style.marginTop = '4px';
-            const label = document.createElement('strong');
-            label.textContent = item.verdict === 'NON DOCUMENTÉ' ? item.verdict : '—';
-            detail.append(label, document.createTextNode(' · ' + item.detail));
-            if (item.delta !== null) {
+            detail.textContent = typeof item.detail === 'string' ? item.detail : '';
+            if (item.delta !== null && item.delta !== undefined) {
                 const delta = document.createElement('div');
                 delta.textContent = 'Écart : ' + item.delta;
                 detail.append(delta);
@@ -196,6 +215,7 @@
         result.querySelector('[data-report-label]').textContent += ' · Rapprochement enregistré';
     }
     function renderReport(data) {
+        resetVerdicts();
 
         result.querySelector('[data-report-label]').textContent =
             'Analyse #' + data.run + ' · Prompt #' + data.prompt_revision;

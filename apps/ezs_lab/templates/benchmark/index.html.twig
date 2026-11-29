@@ -43,7 +43,7 @@
 <td>{{ r.reviewed_at ? 'oui' : 'non' }}</td>
 <td style="width:1%;white-space:nowrap">
 <form action="{{ path('bench_delete',{id:r.id}) }}" method="post"
-      onsubmit="return confirm('Supprimer complètement cette chanson, son audio et toutes ses données de benchmark ?');">
+      data-ezs-confirm="Supprimer complètement cette chanson, son audio et toutes ses données de benchmark ?" data-ezs-destructive="true">
 <button type="submit" class="trash-button" title="Supprimer complètement" aria-label="Supprimer complètement">🗑️</button>
 </form>
 </td>
