@@ -69,7 +69,16 @@ final class ProfileExpertiseJob extends Command
         );
         $stmt->execute([$song, $run, $revision]);
         $jsonl = $stmt->fetchColumn();
-        return $jsonl === false ? null : ['run' => $run, 'prompt_revision' => $revision, 'jsonl' => $jsonl];
+        if ($jsonl === false) return null;
+        $data = ['run' => $run, 'prompt_revision' => $revision, 'jsonl' => $jsonl];
+        $exists = $this->db->pdo()->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='profile_reconciliations_v2'")->fetchColumn();
+        if ($exists) {
+            $report = $this->db->pdo()->prepare('SELECT report_json FROM profile_reconciliations_v2 WHERE song_id=? AND source_run_id=? AND prompt_revision_id=? AND reference_sha256=? ORDER BY created_at DESC, rowid DESC LIMIT 1');
+            $report->execute([$song, $run, $revision, hash('sha256', $jsonl)]);
+            $stored = $report->fetchColumn();
+            if ($stored !== false) $data['reconciliation'] = json_decode($stored, true, 512, JSON_THROW_ON_ERROR);
+        }
+        return $data;
     }
 
     protected function configure(): void

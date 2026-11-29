@@ -38,7 +38,7 @@ final class ProfileChatGptController
             $rows = $jobs->candidates($all ? null : $song, $all ? null : $run);
             if (!$all) {
                 if (!$rows) {
-                    return $this->reply(['error' => 'Analyse PROFILE indisponible pour l’expertise.'], 422);
+                    return $this->reply(['error' => 'Expertise indisponible : vérifiez le titre, l’interprète et l’analyse PROFILE terminée.'], 422);
                 }
                 $revision = (int) $rows[0]['revision'];
                 if ($result = $jobs->result($song, $run, $revision)) {

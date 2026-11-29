@@ -103,6 +103,7 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
 .ezs-confirm-accept{background:#b72c3b;border-color:#e14d60;color:#fff;font-weight:600}
 .ezs-confirm-dialog button:focus-visible{outline:3px solid #75c2ff;outline-offset:2px}
 </style>
+<link rel="stylesheet" href="/shared/css/ezs-dialog.css?v=1">
 </head>
 <body>
 {# EZSTUDIO_HEADERS_R1 #}
@@ -142,6 +143,8 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
 <div class="wrap">{% block body %}{% endblock %}</div>
 
   <script src="/vendor/jquery/jquery-4.0.0.min.js"></script>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/shared/js/ezs-dialog.js?v=1"></script>
   <script src="/vendor/jquery-ui/jquery-ui-1.14.2.min.js"></script>
   <script src="/assets/ezs-gpu-monitor.js?v=gpu6"></script>
   <script src="/js/ezstudio-lab.js?v={{ lab_version|url_encode }}"></script>

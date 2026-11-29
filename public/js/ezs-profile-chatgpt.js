@@ -78,7 +78,8 @@
         return data;
     }
     let reports = [];
-    try { reports = readReports(); } catch {}
+    // R2: do not treat browser cache as canonical history.
+    reports = [];
     function showReferences(data) {
         if (String(data.run) !== button.dataset.run || !Array.isArray(data.references)) return;
         const items = new Map(data.references.map(item => [item.item_id, item]));
@@ -169,6 +170,31 @@
             li.append(a); list.append(li);
         }
     }
+    function renderReconciliation(data) {
+        const report = data.reconciliation;
+        if (!report || report.schema !== 'ezstudio.profile.reconciliation.v2' ||
+            String(report.run_id) !== button.dataset.run || String(report.expertise_song_id) !== button.dataset.song ||
+            report.prompt_revision_id !== data.prompt_revision || !Array.isArray(report.rows)) return;
+        const rows = new Map(report.rows.map(item => [item.item_id,item]));
+        for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
+            const item = rows.get(row.dataset.expertiseItem);
+            if (!item) continue;
+            const cell = row.querySelector('[data-verdict]');
+            const detail = document.createElement('div');
+            detail.className = 'meta';
+            detail.style.marginTop = '4px';
+            const label = document.createElement('strong');
+            label.textContent = item.verdict === 'NON DOCUMENTÉ' ? item.verdict : '—';
+            detail.append(label, document.createTextNode(' · ' + item.detail));
+            if (item.delta !== null) {
+                const delta = document.createElement('div');
+                delta.textContent = 'Écart : ' + item.delta;
+                detail.append(delta);
+            }
+            cell.append(detail);
+        }
+        result.querySelector('[data-report-label]').textContent += ' · Rapprochement enregistré';
+    }
     function renderReport(data) {
 
         result.querySelector('[data-report-label]').textContent =
@@ -179,6 +205,7 @@
             copyStatus.textContent = '';
             result.querySelector('[data-report-sources]').replaceChildren();
             renderDocumentaryJsonl(data.jsonl);
+            renderReconciliation(data);
             alignTables();
             draw(order.length);
             return;
@@ -248,6 +275,18 @@
     };
     button.addEventListener('click', async () => {
         if (button.disabled) return;
+        // R2B: metadata guard before disabling controls or dispatching a job.
+        const titleField = document.getElementById('inplace-title');
+        const artistField = document.getElementById('inplace-artist');
+        const value = field => String(window.jQuery ? window.jQuery(field).val() ?? '' : field?.value ?? '').trim();
+        const missing = [];
+        if (!value(titleField)) missing.push('le titre');
+        if (!value(artistField)) missing.push('l’interprète');
+        if (missing.length || !titleField?.readOnly || !artistField?.readOnly) {
+            const message = missing.length ? 'Veuillez renseigner ' + missing.join(' et ') + ' avant de lancer l’expertise.' : 'Veuillez valider les modifications du titre et de l’interprète avant de lancer l’expertise.';
+            await window.EZS.ui.dialog.warning('Expertise impossible', message, {origin:'user'});
+            return;
+        }
         button.disabled = true;
         revision.disabled = true;
         panel.hidden = false;
@@ -281,8 +320,7 @@
             if (!valid(data)) throw new Error('Rapport invalide.');
             renderReport(data);
             try {
-                const saved = readReports();
-                if (saved.length >= reports.length) reports = saved;
+                // R2: no browser-cache merge.
             } catch {}
             reports.push(data);
             choices();
@@ -310,8 +348,10 @@
         reading = true;
         try {
             const data = await queueRequest({read:'1'});
-            if (valid(data) && !reports.some(r => r.jsonl === data.jsonl)) {
-                reports.push(data); renderReport(data); choices();
+            if (valid(data)) {
+                const i = reports.findIndex(r => r.jsonl === data.jsonl && r.prompt_revision === data.prompt_revision);
+                if (i < 0) reports.push(data); else if (JSON.stringify(reports[i]) === JSON.stringify(data)) return; else reports[i] = data;
+                renderReport(data); choices();
                 status.textContent = 'Réponse disponible dans Fiche JSONL';
             }
         } catch (_) {} finally { reading = false; }
@@ -332,8 +372,9 @@
     });
     setInterval(() => { if (!document.hidden && !monitored) readPersisted(); }, 5000);
     queueRequest({read: '1'}).then(data => {
-        if (valid(data) && !button.disabled && !reports.some(report => report.jsonl === data.jsonl)) {
-            reports.push(data);
+        if (valid(data) && !button.disabled) {
+            const i = reports.findIndex(r => r.jsonl === data.jsonl && r.prompt_revision === data.prompt_revision);
+            if (i < 0) reports.push(data); else reports[i] = data;
             renderReport(data);
             choices();
         }

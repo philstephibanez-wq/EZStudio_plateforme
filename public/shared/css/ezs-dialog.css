@@ -1,0 +1,19 @@
+/* Scoped Bootstrap modal styles: no global Bootstrap reset in legacy LAB. */
+.ezs-dialog.modal { position:fixed; inset:0; z-index:1055; display:none; overflow:auto; outline:0; }
+.ezs-dialog .modal-dialog { position:relative; width:auto; max-width:min(440px,90vw); margin:1.75rem auto; pointer-events:none; }
+.ezs-dialog .modal-dialog-centered { display:flex; align-items:center; min-height:calc(100% - 3.5rem); }
+.ezs-dialog .modal-content { pointer-events:auto; position:relative; width:100%; background:var(--panel,#161c23); color:var(--ink,#e8eaed); border:1px solid var(--line,#384452); border-radius:8px; padding:20px; box-shadow:0 12px 40px #0008; }
+.ezs-dialog .ezs-dialog-heading { display:flex; align-items:center; gap:9px; }
+.ezs-dialog .ezs-dialog-icon { font-size:1.3em; line-height:1; font-weight:700; }
+.ezs-dialog #ezs-dialog-message { margin:12px 0 16px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.ezs-dialog .ezs-dialog-actions { display:flex; gap:8px; justify-content:flex-start; }
+.ezs-dialog .ezs-dialog-destructive { background:var(--ezs-state-ko); color:white; }
+.ezs-dialog button:focus-visible { outline:2px solid var(--ezs-state-progressing); outline-offset:2px; }
+.ezs-dialog-icon[data-level="info"], [data-ezs-ui-level="info"] { color:var(--ezs-state-progressing); }
+.ezs-dialog-icon[data-level="success"], [data-ezs-ui-level="success"] { color:var(--ezs-state-ok); }
+.ezs-dialog-icon[data-level="warning"], [data-ezs-ui-level="warning"] { color:var(--ezs-state-cancelling); }
+.ezs-dialog-icon[data-level="error"], [data-ezs-ui-level="error"] { color:var(--ezs-state-ko); }
+.ezs-dialog-icon[data-level="confirm"] { color:var(--ezs-state-waiting); }
+/* Bootstrap's backdrop is a sibling, not a descendant. */
+.modal-backdrop { position:fixed; inset:0; z-index:1050; background:#000; }
+.modal-backdrop.show { opacity:.5; }
