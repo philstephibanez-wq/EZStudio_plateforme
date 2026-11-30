@@ -72,3 +72,8 @@ progress[data-ezs-job-state] { accent-color: var(--ezs-job-color, currentColor);
 progress[data-ezs-job-state]::-webkit-progress-value { background-color: var(--ezs-job-color, currentColor); }
 progress[data-ezs-job-state]::-moz-progress-bar { background-color: var(--ezs-job-color, currentColor); }
 .ezs-badge--state-neutral { background: transparent; color: inherit; border-color: currentColor; }
+
+/* Provenance documentaire : valeur, distincte du verdict. */
+.ezs-value--documentary { color: #2563eb; }
+/* Le LAB applique color-scheme: dark sur body. Reuse du bleu clair SHARED. */
+.ezs-value--documentary { color: light-dark(#2563eb, var(--ezs-item-profile-fg)); }

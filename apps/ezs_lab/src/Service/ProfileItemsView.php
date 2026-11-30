@@ -36,20 +36,21 @@ final class ProfileItemsView
         $rows=[];
         foreach (['1','1a','1b','1c','2','3','4','5','6','7','8','9'] as $id) {
             $item=$result['items'][$id]; $v=$item['value']; $parts=[]; $lines=[];
-            $literal=static fn($x)=>['text'=>(string)$x,'translate'=>false];
+            $documentary = $item['state'] === 'known' && count(array_filter($item['provenance'], static fn($p) => ($p['kind'] ?? null) === 'documentary')) > 0;
+            $literal=static fn($x, bool $doc=false)=>['text'=>(string)$x,'translate'=>false,'documentary'=>$doc];
             $key=static fn($x)=>['text'=>$x,'translate'=>true];
             if ($item['state'] !== 'known') $parts[]=$key('state_'.$item['state']);
             else switch ($id) {
                 case '1':
                     $parts[]=$literal($v['title']);
                     foreach ($v['artists'] as $artist) $parts[]=$literal($artist);
-                    $parts[]=$v['recording_version']===null?$key('version_unknown'):$literal($v['recording_version']); break;
-                case '1a': case '1b': case '1c': foreach($v as $name) $parts[]=$literal($name); break;
+                    $parts[]=$v['recording_version']===null?$key('version_unknown'):$literal($v['recording_version'], $documentary); break;
+                case '1a': case '1b': case '1c': foreach($v as $name) $parts[]=$literal($name, $documentary); break;
                 case '2': $parts[]=$literal(sprintf('%d:%02d (%.3f s)',floor($v/60),floor(fmod($v,60)),$v)); break;
                 case '3': $parts[]=$literal($v['numerator'].'/'.$v['denominator']); break;
                 case '4':
-                    if($v['primary_bpm']!==null){$parts[]=$literal($v['primary_bpm'].' BPM');$parts[]=$key('unit_'.$v['beat_unit']);} else $parts[]=$key('primary_unknown');
-                    if($v['tracker_bpm']!==null){$parts[]=$key('tracker');$parts[]=$literal($v['tracker_bpm'].' BPM');} break;
+                    if($v['primary_bpm']!==null){$parts[]=$literal(round($v['primary_bpm']).' BPM');$parts[]=$key('unit_'.$v['beat_unit']);} else $parts[]=$key('primary_unknown');
+                    if($v['tracker_bpm']!==null){$parts[]=$key('tracker');$parts[]=$literal(round($v['tracker_bpm']).' BPM');} break;
                 case '5': $parts[]=$literal($v['tonic'].' '.$v['mode']); $lines[]=[['text'=>$v['tonic'],'translate'=>false,'taxonomy'=>true],['text'=>$v['mode'],'translate'=>false,'taxonomy'=>true]]; break;
                 case '6': foreach($v as $genre) {
                     $labels=array_values(array_unique(array_filter([$genre['family'],$genre['genre'],$genre['subgenre']],static fn($x)=>$x!==null)));

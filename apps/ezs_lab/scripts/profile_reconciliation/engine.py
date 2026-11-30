@@ -2,6 +2,7 @@
 import json, math, hashlib, re
 from urllib.parse import urlsplit
 from decimal import Decimal
+from qualification import qualify
 IDS=('1a','1b','1c','2','3','4','5','6','7','8','9')
 DOC={'1','1a','1b','1c','6'}
 UNITS={'quarter':1,'noire':1,'eighth':.5,'croche':.5,'dotted_quarter':1.5,'noire pointée':1.5,'half':2,'blanche':2}
@@ -73,4 +74,4 @@ def reconcile(result,raw):
                 state='not_comparable'
                 if i in {'2','3','4','5'} and delta is not None: detail='Écart calculé ; règle et version à qualifier'
         rows.append(dict(item_id=i,state=state,verdict=verdict,detail=detail,delta=delta,reference=ref))
-    return {'schema':'ezstudio.profile.reconciliation.v2','run_id':result['run_id'],'song_id':result['song_id'],'audio_sha256':result['audio_sha256'],'reference_sha256':hashlib.sha256(raw.encode()).hexdigest(),'errors':errors,'rows':rows}
+    return qualify(result, {'schema':'ezstudio.profile.reconciliation.v2','run_id':result['run_id'],'song_id':result['song_id'],'audio_sha256':result['audio_sha256'],'reference_sha256':hashlib.sha256(raw.encode()).hexdigest(),'errors':errors,'rows':rows}, refs)

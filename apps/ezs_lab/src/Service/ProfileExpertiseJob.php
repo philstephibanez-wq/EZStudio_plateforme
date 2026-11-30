@@ -71,14 +71,27 @@ final class ProfileExpertiseJob extends Command
         $jsonl = $stmt->fetchColumn();
         if ($jsonl === false) return null;
         $data = ['run' => $run, 'prompt_revision' => $revision, 'jsonl' => $jsonl];
-        $exists = $this->db->pdo()->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='profile_reconciliations_v2'")->fetchColumn();
+        $exists = $this->db->pdo()->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='profile_reconciliations_v4'")->fetchColumn();
         if ($exists) {
-            $report = $this->db->pdo()->prepare('SELECT report_json FROM profile_reconciliations_v2 WHERE song_id=? AND source_run_id=? AND prompt_revision_id=? AND reference_sha256=? ORDER BY created_at DESC, rowid DESC LIMIT 1');
+            $report = $this->db->pdo()->prepare('SELECT report_json FROM profile_reconciliations_v4 WHERE song_id=? AND source_run_id=? AND prompt_revision_id=? AND reference_sha256=? AND qualification_revision=\'profile-qualification.r4.4\' ORDER BY created_at DESC, rowid DESC LIMIT 1');
             $report->execute([$song, $run, $revision, hash('sha256', $jsonl)]);
             $stored = $report->fetchColumn();
             if ($stored !== false) $data['reconciliation'] = json_decode($stored, true, 512, JSON_THROW_ON_ERROR);
         }
         return $data;
+    }
+
+    private function reconcileLocal(int $song, int $run, int $revision, OutputInterface $output): int
+    {
+        $python = getenv('EZS_CHATGPT_PYTHON') ?: ($_SERVER['EZS_CHATGPT_PYTHON'] ?? $_ENV['EZS_CHATGPT_PYTHON'] ?? '');
+        if (!$python || !is_file($python)) return Command::FAILURE;
+        $root = dirname(__DIR__, 4);
+        $process = new Process([$python, '-X', 'utf8', '-B', $root.'/apps/ezs_lab/scripts/profile_reconciliation/reconcile_profile.py', '--root', $root, '--apply', '--only', (string) $song, (string) $run, (string) $revision], $root);
+        $process->setTimeout(120);
+        try { $process->run(); } catch (\Throwable $error) { $output->writeln('EZS_LOCAL_RECONCILIATION_FAILED'); return Command::FAILURE; }
+        if (!$process->isSuccessful()) { $output->writeln('EZS_LOCAL_RECONCILIATION_FAILED'); return Command::FAILURE; }
+        $output->writeln('EZS_LOCAL_RECONCILIATION_OK');
+        return Command::SUCCESS;
     }
 
     protected function configure(): void
@@ -99,7 +112,7 @@ final class ProfileExpertiseJob extends Command
             return Command::FAILURE;
         }
         if ($this->result($song, $run, $revision) !== null) {
-            return Command::SUCCESS;
+            return $this->reconcileLocal($song, $run, $revision, $output);
         }
 
         $platform = dirname(__DIR__, 4);
@@ -177,7 +190,7 @@ final class ProfileExpertiseJob extends Command
         $reason = 'persistence_failed';
         $stmt->execute([$song, $run, $revision, $data['jsonl']]);
         $outcome = 'success'; $reason = null;
-        return Command::SUCCESS;
+        return $this->reconcileLocal($song, $run, $revision, $output);
         } finally {
             \Shared\Quota\AttemptLedger::finish($ctx, $outcome, $reason, $stderr);
         }

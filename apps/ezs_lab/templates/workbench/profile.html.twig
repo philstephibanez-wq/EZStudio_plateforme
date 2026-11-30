@@ -133,7 +133,7 @@
           <thead><tr><th>Dimension</th><th>Résultat LAB</th><th>Verdict</th></tr></thead>
           <tbody>
           {% for row in profile_items_view.rows %}
-            <tr><td><strong>{{ row.label|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>{% for line in row.lines %}<div>{% for part in line %}{% if part.translate %}{{ part.text|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}{% elseif part.taxonomy|default(false) and ezs_pipeline_locale|slice(0,2) == 'fr' %}{% set term = 'taxonomy_' ~ part.text %}{% set translated = term|trans({}, 'ezs_profile_items', ezs_pipeline_locale) %}{{ translated == term ? part.text : translated }}{% else %}{{ part.text }}{% endif %}{% if not loop.last %}{{ row.label == 'item_5' ? ' ' : (row.label == 'item_6' ? ' / ' : ' · ') }}{% endif %}{% endfor %}</div>{% endfor %}</td><td class="meta" data-lab-verdict="{{ row.label|slice(5) }}" title="{{ row.detail|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">—</td></tr>
+            <tr><td><strong>{{ row.label|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>{% for line in row.lines %}<div>{% for part in line %}{% if part.documentary|default(false) %}<span class="ezs-value--documentary" title="Provenance documentaire">{% endif %}{% if part.translate %}{{ part.text|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}{% elseif part.taxonomy|default(false) and ezs_pipeline_locale|slice(0,2) == 'fr' %}{% set term = 'taxonomy_' ~ part.text %}{% set translated = term|trans({}, 'ezs_profile_items', ezs_pipeline_locale) %}{{ translated == term ? part.text : translated }}{% else %}{{ part.text }}{% endif %}{% if part.documentary|default(false) %}</span>{% endif %}{% if not loop.last %}{{ row.label == 'item_5' ? ' ' : (row.label == 'item_6' ? ' / ' : ' · ') }}{% endif %}{% endfor %}</div>{% endfor %}</td><td class="meta" data-lab-verdict="{{ row.label|slice(5) }}" title="{{ row.detail|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">—</td></tr>
           {% else %}
             {% for item_id in ['1','1a','1b','1c','2','3','4','5','6','7','8','9'] %}
               <tr><td><strong>{{ ('item_' ~ item_id)|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>—</td><td class="meta" data-lab-verdict="{{ item_id }}">—</td></tr>
@@ -221,7 +221,7 @@
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <button type="button" data-profile-chatgpt="{{ path('profile_expertise_chatgpt') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Expertiser</button>
 
-        <script src="/js/ezs-profile-chatgpt.js?v=verdict-r1" defer></script>
+        <script src="/js/ezs-profile-chatgpt.js?v=verdict-r4d" defer></script>
       {% endif %}
       {% if selected_song %}{% include 'workbench/_expertise_action.html.twig' with {expertise_export_url: path('profile_expertise_export', {song: selected_song.id, run: selected_profile_run.id ?? null}|filter(v => v is not null)), expertise_label: 'Bridge Brave', expertise_mode: 'individual'} only %}{% endif %}
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}

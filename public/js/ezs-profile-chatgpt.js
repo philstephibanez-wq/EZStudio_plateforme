@@ -130,9 +130,10 @@
         if (id === '2' && typeof value === 'number' && Number.isFinite(value)) return String(value) + ' s';
         if (id === '4' && value && !Array.isArray(value) && typeof value === 'object'
             && typeof value.bpm === 'number' && typeof value.unite === 'string') {
-            return String(value.bpm) + ' BPM · ' + value.unite;
+            return String(Math.round(value.bpm)) + ' BPM · ' + value.unite;
         }
-        if (Array.isArray(value)) return value.length ? value.map(v => referenceValue('',v)).join(' ; ') : 'Liste vide (référence)';
+        if (id === '6' && value && !Array.isArray(value) && typeof value === 'object') return Object.entries(value).map(([k,v]) => k + ' : ' + referenceValue('6',v)).join(' · ');
+        if (Array.isArray(value)) return value.length ? value.map(v => referenceValue(id,v)).join(' ; ') : 'Liste vide (référence)';
         return JSON.stringify(value);
     }
     function renderDocumentaryJsonl(raw) {
@@ -186,7 +187,7 @@
             if (rows.has(item.item_id)) duplicates.add(item.item_id);
             rows.set(item.item_id,item);
         }
-        const documentary = new Set(['1a','1b','1c','6']);
+        const documentary = new Set(['1','1a','1b','1c','6']);
         const labels = new Map([['BON',['VRAI','ok']],['VRAI',['VRAI','ok']],['FAUX',['FAUX','ko']],['NON DOCUMENTÉ',['NON DOCUMENTÉ','waiting']]]);
         for (const cell of canonical?.querySelectorAll('[data-lab-verdict]') ?? []) {
             const id = cell.dataset.labVerdict, item = rows.get(id);
@@ -195,7 +196,11 @@
             if (!label || (item.verdict === 'NON DOCUMENTÉ' && item.state !== 'undocumented')) continue;
             const badge = document.createElement('span');
             badge.className = 'ezs-badge ezs-badge--state-' + label[1];
+            const documentaryOnly = item.scope === 'documentary_only' && ['BON','FAUX'].includes(item.verdict);
             badge.textContent = label[0];
+            if (documentaryOnly) {
+                badge.title = 'Comparaison à la référence documentaire ; version exacte non établie.';
+            }
             cell.replaceChildren(badge);
         }
         for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
