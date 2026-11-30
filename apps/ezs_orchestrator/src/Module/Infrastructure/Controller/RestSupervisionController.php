@@ -78,7 +78,7 @@ final class RestSupervisionController
                     return new JsonResponse($prior,202,$headers);
                 if (($prior['state']??'') === 'RUNNING')
                     return new JsonResponse(['state'=>'FAILED','error'=>'previous_operation_stale_manual_review_required'],409,$headers);
-                $php = 'H:/PHP/php-8.5-x64/php.exe';
+                $php = \Shared\Runtime\PhpCli::resolve();
                 $worker = self::root().'/scripts/rest_supervision_worker.php';
                 if (!is_file($php) || !is_file($worker)) throw new \RuntimeException('EZS_REST_DEPENDENCY_MISSING');
                 if (!class_exists('COM')) throw new \RuntimeException('EZS_REST_WINDOWS_COM_UNAVAILABLE');

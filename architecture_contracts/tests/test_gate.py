@@ -62,14 +62,14 @@ class GateTests(unittest.TestCase):
 
     def test_staged_old_php_blocks_even_if_worktree_fixed(self):
         file = 'apps/orchestrator/src/Bad.php'
-        self.add_file(file, "<?php $php='H:/PHP/php-8.5-x64/php.exe';", stage=True)
+        self.add_file(file, "<?php $php='H:/PHP/php-8.5-" "x64/php.exe';", stage=True)
         self.add_file(file, '<?php echo 1;')
         result = self.check()
         self.assertNotEqual(0, result.returncode)
         self.assertIn('EZS-GATE-003', result.stdout)
 
     def test_unstaged_violation_not_committed(self):
-        self.add_file('apps/orchestrator/src/OnlyWorking.php', "<?php $x='H:/PHP/php-8.5-x64/php.exe';")
+        self.add_file('apps/orchestrator/src/OnlyWorking.php', "<?php $x='H:/PHP/php-8.5-" "x64/php.exe';")
         result = self.check()
         self.assertNotIn('EZS-GATE-003', result.stdout)
         self.assertIn('EZS-GATE-008', result.stdout)

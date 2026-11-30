@@ -96,25 +96,93 @@ class Violation(Exception):
         super().__init__(f"{rule} {path}: {message}")
 
 
-def blob(root: Path, sha: str, path: str) -> bytes:
-    size = int(git(root, "cat-file", "-s", sha).strip())
-    if size > MAX_SOURCE_BYTES:
-        raise Violation("EZS-GATE-008", path, f"source size exceeds {MAX_SOURCE_BYTES} bytes; cannot inspect")
-    return git(root, "cat-file", "blob", sha)
+class GitBlobReader:
+    """Two bounded, persistent Git readers; never read the working tree."""
 
+    def __init__(self, root: Path):
+        self.root = root
+        self.processes = {}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        failed = False
+        for process in self.processes.values():
+            try:
+                if process.stdin and not process.stdin.closed:
+                    process.stdin.close()
+                if exc_type is not None and process.poll() is None:
+                    process.kill()
+                try:
+                    status = process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                    failed = True
+                else:
+                    failed |= status != 0
+            finally:
+                if process.stdout:
+                    process.stdout.close()
+        if failed and exc_type is None:
+            raise RuntimeError("git batch reader failed at shutdown")
+
+    def _header(self, mode: str, sha: str):
+        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha):
+            raise RuntimeError("invalid Git object identity")
+        process = self.processes.get(mode)
+        if process is None:
+            process = subprocess.Popen(
+                ["git", "-C", str(self.root), "cat-file", mode],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            )
+            self.processes[mode] = process
+        process.stdin.write(sha.encode("ascii") + b"\n")
+        process.stdin.flush()
+        line = process.stdout.readline(256)
+        fields = line.rstrip(b"\n").split(b" ")
+        if (not line.endswith(b"\n") or len(fields) != 3
+                or fields[0] != sha.encode("ascii") or fields[1] != b"blob"
+                or not fields[2].isdigit()):
+            raise RuntimeError(f"git batch invalid or missing blob: {sha}")
+        return process, int(fields[2])
+
+    def read(self, sha: str, path: str) -> bytes:
+        _, size = self._header("--batch-check", sha)
+        if size > MAX_SOURCE_BYTES:
+            raise Violation("EZS-GATE-008", path, f"source size exceeds {MAX_SOURCE_BYTES} bytes; cannot inspect")
+        process, actual = self._header("--batch", sha)
+        if actual != size:
+            raise RuntimeError("git batch inconsistent object size")
+        data = process.stdout.read(size)
+        if len(data) != size or process.stdout.read(1) != b"\n":
+            raise RuntimeError("git batch truncated object")
+        return data
+
+
+def blob(root: Path, sha: str, path: str) -> bytes:
+    with GitBlobReader(root) as reader:
+        return reader.read(sha, path)
 
 def source_file(path: str) -> bool:
     return PurePosixPath(path).suffix.lower() in CODE_SUFFIXES
 
 
 def scan(root: Path, entries: dict[str, tuple[str, str]], strict_coverage: bool) -> list[Violation]:
+    with GitBlobReader(root) as reader:
+        return scan_with_reader(root, entries, strict_coverage, reader)
+
+
+def scan_with_reader(root: Path, entries: dict[str, tuple[str, str]], strict_coverage: bool, reader: GitBlobReader) -> list[Violation]:
     violations = []
     for required in (POLICY, VALIDATOR, *HOOKS, ".github/workflows/architecture-contracts.yml"):
         if required not in entries:
             violations.append(Violation("EZS-GATE-006", required, "mandatory gate artifact absent from snapshot"))
     if POLICY in entries:
         try:
-            cfg = json.loads(blob(root, entries[POLICY][1], POLICY).decode("utf-8-sig"))
+            cfg = json.loads(reader.read(entries[POLICY][1], POLICY).decode("utf-8-sig"))
             if cfg.get("policy") != "fail-closed":
                 raise ValueError("fail-closed policy missing")
             if strict_coverage:
@@ -146,7 +214,7 @@ def scan(root: Path, entries: dict[str, tuple[str, str]], strict_coverage: bool)
         if not source_file(path):
             continue
         try:
-            content = blob(root, sha, path).decode("utf-8-sig")
+            content = reader.read(sha, path).decode("utf-8-sig")
         except UnicodeError:
             violations.append(Violation("EZS-GATE-008", path, "source is not UTF-8"))
             continue

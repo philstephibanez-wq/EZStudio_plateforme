@@ -39,9 +39,9 @@ final class SymfonyDevCachePreparation
             ], true)) throw new \RuntimeException('EZS_CACHE_ROOT_NOT_ALLOWED');
             if ($runner !== null) { $runner($root); continue; }
             if (!is_file($root.'/bin/console')) throw new \RuntimeException('EZS_CACHE_CONSOLE_MISSING_'.$root);
-            if (!is_file('H:/PHP/php-8.5-x64/php.exe')) throw new \RuntimeException('EZS_CACHE_PHP_MISSING');
+            $php = \Shared\Runtime\PhpCli::resolve();
             $process = new Process([
-                'H:/PHP/php-8.5-x64/php.exe', 'bin/console', 'cache:clear', '--env=dev', '--no-debug', '--no-interaction'
+                $php, 'bin/console', 'cache:clear', '--env=dev', '--no-debug', '--no-interaction'
             ], $root, ['APP_ENV' => 'dev', 'APP_DEBUG' => '0']);
             $process->setTimeout(120);
             $process->run();
