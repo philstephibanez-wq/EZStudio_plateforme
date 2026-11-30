@@ -1,3 +1,8 @@
+{"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 42, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 42, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 43, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 43, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 45, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 45, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 46, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 682, "path": "apps/ezs_lab/python/engine.py", "line": 46, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
@@ -3098,8 +3103,3 @@
 {"symbol_id": 721, "path": "tools/ezs_xref/xref.py", "line": 352, "method": "lexical_candidate", "ambiguity": 62, "scope": "tooling"}
 {"symbol_id": 721, "path": "tools/ezs_xref/xref.py", "line": 352, "method": "python_ast_candidate", "ambiguity": 62, "scope": "tooling"}
 {"symbol_id": 721, "path": "tools/ezs_xref/xref.py", "line": 379, "method": "lexical_candidate", "ambiguity": 62, "scope": "tooling"}
-{"symbol_id": 721, "path": "tools/ezs_xref/xref.py", "line": 379, "method": "python_ast_candidate", "ambiguity": 62, "scope": "tooling"}
-{"symbol_id": 721, "path": "tools/ezs_xref/xref.py", "line": 380, "method": "lexical_candidate", "ambiguity": 62, "scope": "tooling"}
-{"symbol_id": 721, "path": "tools/ezs_xref/xref.py", "line": 380, "method": "python_ast_candidate", "ambiguity": 62, "scope": "tooling"}
-{"symbol_id": 722, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/perf_probe.py", "line": 44, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 722, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/perf_probe.py", "line": 44, "method": "python_ast_candidate", "ambiguity": 2, "scope": "production"}

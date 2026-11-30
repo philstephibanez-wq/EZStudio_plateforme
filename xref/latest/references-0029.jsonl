@@ -1,3 +1,7 @@
+{"symbol_id": 649, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/modules/tonal_madmom_key.py", "line": 31, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 649, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/modules/tonal_madmom_key.py", "line": 64, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 649, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/modules/tonal_madmom_key.py", "line": 64, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 649, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/modules/tonal_madmom_key.py", "line": 100, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 649, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/modules/tonal_madmom_key.py", "line": 100, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 649, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/passt_worker.py", "line": 16, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 649, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/passt_worker.py", "line": 16, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
@@ -2183,11 +2187,11 @@
 {"symbol_id": 657, "path": "src/Service/QueueWaitingCancellation.php", "line": 30, "method": "lexical_candidate", "ambiguity": 63, "scope": "production"}
 {"symbol_id": 657, "path": "src/Service/SharedGpuTelemetryService.php", "line": 11, "method": "lexical_candidate", "ambiguity": 63, "scope": "production"}
 {"symbol_id": 657, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 68, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
-{"symbol_id": 657, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 127, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
+{"symbol_id": 657, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 129, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
 {"symbol_id": 657, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 16, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
 {"symbol_id": 657, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 38, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
 {"symbol_id": 657, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 41, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
-{"symbol_id": 657, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 164, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
+{"symbol_id": 657, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 182, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
 {"symbol_id": 657, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 17, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
 {"symbol_id": 657, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 18, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
 {"symbol_id": 657, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 20, "method": "lexical_candidate", "ambiguity": 63, "scope": "test"}
@@ -3147,7 +3151,3 @@
 {"symbol_id": 666, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/canonical_profile.py", "line": 200, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 666, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/canonical_profile.py", "line": 200, "method": "python_ast_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 666, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/canonical_profile.py", "line": 203, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 666, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/canonical_profile.py", "line": 203, "method": "python_ast_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 666, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/canonical_profile.py", "line": 205, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 666, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/canonical_profile.py", "line": 205, "method": "python_ast_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 666, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/canonical_profile.py", "line": 206, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
