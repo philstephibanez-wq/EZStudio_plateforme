@@ -229,7 +229,7 @@
 {"id": 162, "path": "apps/ezs_lab/python/engine.py", "line": 14, "name": "librosa", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 103, "production_incoming": 103}
 {"id": 734, "path": "apps/ezs_lab/python/ezstudio/pipeline/stems/diagnostics.py", "line": 4, "name": "librosa", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 103, "production_incoming": 103}
 {"id": 942, "path": "apps/ezs_lab/python/observability.py", "line": 16, "name": "librosa", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 103, "production_incoming": 103}
-{"id": 1785, "path": "apps/ezs_lab/src/Service/LocalProfileQueue.php", "line": 186, "name": "lifecycleSubject", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
+{"id": 1785, "path": "apps/ezs_lab/src/Service/LocalProfileQueue.php", "line": 190, "name": "lifecycleSubject", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 141, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "line": 47, "name": "line", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 191, "production_incoming": 170}
 {"id": 3464, "path": "public/js/ezs-profile-chatgpt.js", "line": 115, "name": "line", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 191, "production_incoming": 170}
 {"id": 3615, "path": "public/js/ezstudio-lab.js", "line": 15, "name": "line", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 191, "production_incoming": 170}
@@ -671,8 +671,8 @@
 {"id": 1559, "path": "apps/ezs_lab/src/Controller/ServiceStatusController.php", "line": 22, "name": "payload", "kind": "function", "method": "php_token", "scope": "production", "incoming": 299, "production_incoming": 277}
 {"id": 3807, "path": "public/shared/js/ezs-quota.js", "line": 1, "name": "pct", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 3940, "path": "shared/assets/js/ezs-quota.js", "line": 1, "name": "pct", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
-{"id": 1650, "path": "apps/ezs_lab/src/Service/Database.php", "line": 12, "name": "pdo", "kind": "function", "method": "php_token", "scope": "production", "incoming": 429, "production_incoming": 411}
-{"id": 4126, "path": "src/Service/QueueDatabase.php", "line": 15, "name": "pdo", "kind": "function", "method": "php_token", "scope": "production", "incoming": 429, "production_incoming": 411}
+{"id": 1650, "path": "apps/ezs_lab/src/Service/Database.php", "line": 12, "name": "pdo", "kind": "function", "method": "php_token", "scope": "production", "incoming": 428, "production_incoming": 410}
+{"id": 4126, "path": "src/Service/QueueDatabase.php", "line": 15, "name": "pdo", "kind": "function", "method": "php_token", "scope": "production", "incoming": 428, "production_incoming": 410}
 {"id": 3435, "path": "public/js/ezs-profile-chatgpt.js", "line": 39, "name": "peer", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 14, "production_incoming": 14}
 {"id": 3432, "path": "public/js/ezs-profile-chatgpt.js", "line": 30, "name": "peers", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 2671, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/NativeWindowsLifecycle.php", "line": 104, "name": "pending", "kind": "function", "method": "php_token", "scope": "production", "incoming": 72, "production_incoming": 70}

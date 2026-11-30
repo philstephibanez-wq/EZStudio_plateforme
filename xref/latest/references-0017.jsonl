@@ -1,11 +1,3 @@
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 50, "method": "lexical_candidate", "ambiguity": 37, "scope": "production"}
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 50, "method": "python_ast_candidate", "ambiguity": 37, "scope": "production"}
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 133, "method": "lexical_candidate", "ambiguity": 37, "scope": "production"}
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 133, "method": "python_ast_candidate", "ambiguity": 37, "scope": "production"}
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 186, "method": "lexical_candidate", "ambiguity": 37, "scope": "production"}
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 186, "method": "python_ast_candidate", "ambiguity": 37, "scope": "production"}
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 193, "method": "lexical_candidate", "ambiguity": 37, "scope": "production"}
-{"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 193, "method": "python_ast_candidate", "ambiguity": 37, "scope": "production"}
 {"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 255, "method": "lexical_candidate", "ambiguity": 37, "scope": "production"}
 {"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 255, "method": "python_ast_candidate", "ambiguity": 37, "scope": "production"}
 {"symbol_id": 396, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 260, "method": "lexical_candidate", "ambiguity": 37, "scope": "production"}
@@ -3092,3 +3084,11 @@
 {"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 922, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 922, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 923, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 923, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 924, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 924, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 925, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 925, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 926, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/engine.py", "line": 926, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 415, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/hpss_median_optin.py", "line": 11, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}

@@ -135,7 +135,7 @@
 {"id": 4088, "path": "src/Service/OrchestratorQueueClient.php", "line": 132, "name": "attachPid", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 0}
 {"id": 1810, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 14, "name": "beginOneShot", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2585, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/EcosystemLifecycleGuard.php", "line": 19, "name": "canClean", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 1786, "path": "apps/ezs_lab/src/Service/LocalProfileQueue.php", "line": 199, "name": "canTransition", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
+{"id": 1786, "path": "apps/ezs_lab/src/Service/LocalProfileQueue.php", "line": 203, "name": "canTransition", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1577, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 148, "name": "cancelAnalysisJob", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1538, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 276, "name": "cancelOneShot", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 4092, "path": "src/Service/OrchestratorQueueClient.php", "line": 177, "name": "cancelVerified", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
@@ -227,7 +227,7 @@
 {"id": 3144, "path": "public/assets/ezs-infrastructure.js", "line": 94, "name": "groupRequestStart", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 3149, "path": "public/assets/ezs-infrastructure.js", "line": 112, "name": "groupsEpoch", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 3148, "path": "public/assets/ezs-infrastructure.js", "line": 111, "name": "groupsPending", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 1790, "path": "apps/ezs_lab/src/Service/LocalProfileQueue.php", "line": 226, "name": "hasActive", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
+{"id": 1790, "path": "apps/ezs_lab/src/Service/LocalProfileQueue.php", "line": 230, "name": "hasActive", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 3581, "path": "public/js/ezs-profile-expertise.js", "line": 24, "name": "hdr", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2769, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 17, "name": "http-dev", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2796, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 33, "name": "http-lab", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}

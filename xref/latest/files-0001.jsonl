@@ -221,7 +221,6 @@
 {"path": "apps/ezs_lab/scripts/verify_profile_forensic.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/HardwareInventoryCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/LabGlobalQueueWorkerCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/src/Command/LocalProfileDrainCommand.php", "language": ".php", "status": "missing", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/ProfileExpertisePromptInitCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/ProfileOnceCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/QueueSongLabelsCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
