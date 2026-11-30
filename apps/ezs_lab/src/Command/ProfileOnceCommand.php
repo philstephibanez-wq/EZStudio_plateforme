@@ -146,16 +146,10 @@ final class ProfileOnceCommand extends Command
             // Atomic local state transition only: no local FIFO/priority decision.
             // Keep the execution lock above to prevent parallel PROFILE on this host.
             $pdo = $this->database->pdo();
-            $pdo->exec('BEGIN IMMEDIATE');
-            try {
-                $stmt = $pdo->prepare("UPDATE analysis_jobs SET status='running',progress=1,updated_at=? WHERE id=? AND status='queued' AND kind='profile' AND dispatch_owner='lab'");
-                $stmt->execute([gmdate('c'),(int)$queuedJob['id']]);
-                if ($stmt->rowCount() !== 1) throw new \RuntimeException('profile_execution_record_claim_conflict');
-                $pdo->commit();
-            } catch (\Throwable $e) {
-                if ($pdo->inTransaction()) $pdo->rollBack();
-                throw $e;
-            }
+            if ($pdo->inTransaction()) throw new \LogicException('profile_execution_transaction_active');
+            $stmt = $pdo->prepare("UPDATE analysis_jobs SET status='running',progress=1,updated_at=? WHERE id=? AND status='queued' AND kind='profile' AND dispatch_owner='lab'");
+            $stmt->execute([gmdate('c'),(int)$queuedJob['id']]);
+            if ($stmt->rowCount() !== 1) throw new \RuntimeException('profile_execution_record_claim_conflict');
             $jobId = (int)$queuedJob['id'];
             $run = $this->runs->run((int)$queuedJob['scientific_run_id']);
             if (!$run || (string)$run['item'] !== 'profile') throw new \RuntimeException('profile_queue_run_invalid');

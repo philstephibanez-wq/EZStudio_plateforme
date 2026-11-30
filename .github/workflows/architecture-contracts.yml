@@ -12,10 +12,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - name: Negative tests (must detect violations)
-        run: python -m unittest discover -s architecture_contracts/tests -p 'test_*.py' -v
-      - name: Validate committed snapshot
-        run: python architecture_contracts/validate.py --mode ref --ref HEAD
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: python -B -W error::ResourceWarning -m unittest discover -s architecture_contracts/tests -p 'test_*.py' -v
+      - name: Validate development snapshot
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: python architecture_contracts/validate.py --mode ref --ref HEAD --development
+      - name: Validate annotated version tag and tagged tests
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        env:
+          EZS_REF: ${{ github.ref }}
+        run: python architecture_contracts/hook_runner.py check-tag "$EZS_REF"

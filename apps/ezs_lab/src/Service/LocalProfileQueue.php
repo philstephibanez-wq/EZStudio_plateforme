@@ -33,7 +33,9 @@ final class LocalProfileQueue
             throw new \DomainException('profile_source_missing');
         }
         $pdo = $this->db->pdo();
+        if ($pdo->inTransaction()) throw new \LogicException('profile_admission_transaction_active');
         $pdo->exec('BEGIN IMMEDIATE');
+        $transactionOpen = true;
         try {
             $songIds = array_map('intval', $song['song_ids'] ?? [(int)$song['id']]);
             $marks = implode(',', array_fill(0, count($songIds), '?'));
@@ -46,7 +48,8 @@ final class LocalProfileQueue
             if ($existing) {
                 // The LAB row is a technical work record, NOT the authoritative FIFO.
                 // A queued record without an Orchestrator ID must be admitted globally.
-                $pdo->commit();
+                $pdo->exec('COMMIT');
+                $transactionOpen = false;
                 $jobId = (int)$existing['id'];
                 $runId = (int)$existing['scientific_run_id'];
                 $job = $this->db->analysisJob($jobId);
@@ -121,7 +124,8 @@ final class LocalProfileQueue
             $this->runs->setLabel($runId, 'automatic_next_stage', 'false');
             $this->runs->setLabel($runId, 'progress', '0');
             $this->runs->setState($runId, 'queued');
-            $pdo->commit();
+            $pdo->exec('COMMIT');
+            $transactionOpen = false;
 
             // Dispatch REST vers la file centralisée d'orchestrator
             $dispatched = $this->orchestratorQueue->dispatch('lab', [
@@ -161,7 +165,7 @@ final class LocalProfileQueue
                 'created' => true,
             ];
         } catch (\Throwable $error) {
-            if ($pdo->inTransaction()) $pdo->rollBack();
+            if ($transactionOpen) $pdo->exec('ROLLBACK');
             throw $error;
         }
     }

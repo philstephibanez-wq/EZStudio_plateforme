@@ -70,5 +70,10 @@
     "EZS-ARCH-008": "partial-sensitive-files",
     "EZS-ARCH-009": "not-implemented",
     "EZS-ARCH-010": "foundation"
+  },
+  "validation_profiles": {
+    "development": "all-executable-controls; no qualification claim",
+    "qualification": "all-executable-controls and complete executable coverage",
+    "tags": "annotated; VERSION match; architecture tests; stable requires qualification"
   }
 }

@@ -65,3 +65,5 @@ Types autorisés : feat, fix, refactor, docs, test, ci, chore.
   - Modifications : Fusion de la branche de test et nettoyage des logs de débogage.
   - Validation / Prochaine étape : Passage au jalon de la version mineure suivante."
 ================================================================================
+
+R5 — Qualification par tags : voir docs/ARCHITECTURE_RELEASE_GATES.md.

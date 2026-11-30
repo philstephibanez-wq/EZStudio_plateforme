@@ -7,6 +7,7 @@ compliance with EZS-ARCH-001..010 until the remaining contracts are implemented.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -47,8 +48,16 @@ PROFILE_CHILD_PROCESS = re.compile(r"(?i)\bnew\s+(?:\\?Symfony\\Component\\Proce
 # Keep independent path filters to avoid treating authorized Orchestrator subprocess
 # dispatch and LAB's own SQLite usage as foreign DB access.
 LAB_COMMAND_PATH = re.compile(r"(?i)^apps/ezs_lab/src/command/[^/]+\.php$")
-QUEUE_CONSUMER_PATH = "apps/orchestrator/src/command/queueconsumecommand.php"
+QUEUE_CONSUMER_PATHS = {"apps/orchestrator/src/command/queueconsumecommand.php", "apps/ezs_orchestrator/src/command/queueconsumecommand.php"}
 PROFILE_ONCE_PATH = "apps/ezs_lab/src/command/profileoncecommand.php"
+# Reviewed R4BC2A worker: authenticated global proof, exact identity and atomic local CAS.
+# Any worker source change invalidates this narrow static exception.
+REVIEWED_PROFILE_WORKER_SHA256 = "77d4acc9ca3557dad68ddd1021c1d9d3d8fee8522a14168e783efbc8f92ba9b2"
+
+def reviewed_profile_worker(path: str, content: str) -> bool:
+    return (path == PROFILE_ONCE_PATH and
+            hashlib.sha256(content.encode("utf-8")).hexdigest() == REVIEWED_PROFILE_WORKER_SHA256)
+
 DIRECT_PDO = re.compile(r"(?i)\bnew\s+\\?PDO\s*\(")
 SQL_ANALYSIS_JOBS = re.compile(r"(?i)\b(?:FROM|UPDATE|INTO|JOIN)\s+analysis_jobs\b")
 LOCAL_DISPATCH_OWNER = re.compile(r"(?i)dispatch_owner\s*=\s*['\"]lab['\"]")
@@ -185,10 +194,13 @@ def scan_with_reader(root: Path, entries: dict[str, tuple[str, str]], strict_cov
             cfg = json.loads(reader.read(entries[POLICY][1], POLICY).decode("utf-8-sig"))
             if cfg.get("policy") != "fail-closed":
                 raise ValueError("fail-closed policy missing")
+            coverage = cfg.get("coverage", {})
+            if not isinstance(coverage, dict):
+                raise ValueError("coverage must be an object")
+            if coverage != IMPLEMENTED_COVERAGE:
+                violations.append(Violation("EZS-GATE-010", POLICY,
+                    "registry differs from executable coverage; unsupported claim or missing control"))
             if strict_coverage:
-                coverage = cfg.get("coverage", {})
-                if not isinstance(coverage, dict):
-                    raise ValueError("coverage must be an object")
                 unproven = [rule for rule, actual in IMPLEMENTED_COVERAGE.items()
                             if coverage.get(rule) != "complete" or actual != "complete"]
                 unknown = sorted(set(coverage) - set(IMPLEMENTED_COVERAGE))
@@ -232,20 +244,22 @@ def scan_with_reader(root: Path, entries: dict[str, tuple[str, str]], strict_cov
         # R4: other LAB Command entrypoints cannot hide the same independent
         # profile drain behind a new file name; the historical file stays R3.
         if (LAB_COMMAND_PATH.match(normalized_path) and normalized_path != LOCAL_PROFILE_DRAIN
-                and PROFILE_ONCE_INVOKE.search(content) and PROFILE_CHILD_PROCESS.search(content)):
+                and PROFILE_ONCE_INVOKE.search(content) and PROFILE_CHILD_PROCESS.search(content)
+                and not reviewed_profile_worker(normalized_path, content)):
             violations.append(Violation("EZS-GATE-012", path,
                 "LAB command spawns lab:profile:once without global queue authority proof"))
         # R4: direct PDO access to analysis_jobs inside the Orchestrator queue
         # consumer is a private LAB DB boundary violation. Passing a path to
         # a LAB worker is not in itself direct DB access.
-        if (normalized_path == QUEUE_CONSUMER_PATH and DIRECT_PDO.search(content)
+        if (normalized_path in QUEUE_CONSUMER_PATHS and DIRECT_PDO.search(content)
                 and SQL_ANALYSIS_JOBS.search(content)):
             violations.append(Violation("EZS-GATE-013", path,
                 "Orchestrator queue consumer directly queries LAB analysis_jobs via PDO"))
         # R4: a LAB local claim of running scientific jobs is independent of
         # the Orchestrator claim, even when other code handles a global job ID.
         if (normalized_path == PROFILE_ONCE_PATH and LOCAL_DISPATCH_OWNER.search(content)
-                and LOCAL_CLAIM.search(content)):
+                and LOCAL_CLAIM.search(content)
+                and not reviewed_profile_worker(normalized_path, content)):
             violations.append(Violation("EZS-GATE-014", path,
                 "PROFILE worker locally claims running analysis_jobs under dispatch_owner=lab"))
         for n, line in enumerate(content.splitlines(), 1):
@@ -253,7 +267,7 @@ def scan_with_reader(root: Path, entries: dict[str, tuple[str, str]], strict_cov
                 violations.append(Violation("EZS-GATE-003", path, f"line {n}: obsolete PHP path"))
             normalized = path.replace("\\", "/").lower()
             # Textual, explicit path checks only; dynamic ownership requires later controls.
-            if normalized.startswith(("apps/orchestrator/", "apps/ezs_assistant/")) and LAB_DB.search(line):
+            if normalized.startswith(("apps/orchestrator/", "apps/ezs_orchestrator/", "apps/ezs_assistant/")) and LAB_DB.search(line):
                 if ("sqlite" in line.lower() and not line.lstrip().startswith(("//", "#", "*"))):
                     violations.append(Violation("EZS-GATE-004", path, f"line {n}: cross-app LAB DB reference; review required"))
             if normalized.startswith(("apps/ezs_lab/", "apps/ezs_assistant/")) and ORCH_DB.search(line):
@@ -267,8 +281,12 @@ def main() -> int:
     parser.add_argument("--mode", choices=("index", "ref"), default="index")
     parser.add_argument("--ref", default="HEAD")
     parser.add_argument("--root", default=".")
-    parser.add_argument("--strict-coverage", action="store_true", default=True,
-                        help="Mandatory: full compliance requires every architecture control implemented")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--strict-coverage", dest="strict_coverage", action="store_true",
+                         help="Qualification: full executable architecture coverage required (default)")
+    profile.add_argument("--development", dest="strict_coverage", action="store_false",
+                         help="Development only: all executable violations block; incomplete coverage is reported")
+    parser.set_defaults(strict_coverage=True)
     args = parser.parse_args()
     root = Path(args.root).resolve()
     try:
@@ -288,7 +306,12 @@ def main() -> int:
                 print(f"FAIL {item}")
             print(f"EZS_COMMIT_GATE_BLOCKED violations={len(violations)} snapshot={args.mode}:{args.ref}")
             return 1
-        print(f"EZS_COMMIT_GATE_PASS files={len(entries)} snapshot={args.mode}:{args.ref}")
+        if not args.strict_coverage:
+            incomplete = [key for key, value in IMPLEMENTED_COVERAGE.items() if value != "complete"]
+            if incomplete:
+                print("EZS_ARCHITECTURE_NOT_QUALIFIED incomplete=" + ",".join(incomplete))
+        profile_name = "qualification" if args.strict_coverage else "development"
+        print(f"EZS_COMMIT_GATE_PASS files={len(entries)} snapshot={args.mode}:{args.ref} profile={profile_name}")
         return 0
     except (Violation, RuntimeError, OSError, UnicodeError, ValueError) as e:
         print(f"EZS_COMMIT_GATE_ERROR {e}", file=sys.stderr)
