@@ -257,7 +257,7 @@
       64
     ]
   },
-  "revision": "profile-qualification.r4.6",
+  "revision": "profile-qualification.r4.7",
   "schema": "ezstudio.profile.qualification.v1",
   "tempo": {
     "source": "https://mir-eval.readthedocs.io/stable/api/tempo.html",

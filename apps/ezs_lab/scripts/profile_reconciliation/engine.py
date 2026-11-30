@@ -3,6 +3,7 @@ import json, math, hashlib, re
 from urllib.parse import urlsplit
 from decimal import Decimal
 from qualification import qualify, unit
+from normalizer import normalize
 IDS=('1a','1b','1c','2','3','4','5','6','7','8','9')
 DOC={'1','1a','1b','1c','6'}
 def unique(pairs):
@@ -53,11 +54,12 @@ def parse(raw):
     items,errors,_,_=parse_detailed(raw); return items,errors
 
 def reconcile(result,raw):
-    refs,errors,invalid,global_error=parse_detailed(raw); rows=[]
+    normalized, repairs = normalize(raw)
+    refs,errors,invalid,global_error=parse_detailed(normalized); rows=[]
     for i in ('1',*IDS):
         ref=refs.get(i); lab=result['items'][i]; v=lab['value']; r=ref['valeur'] if ref else None
         state='documentary' if i in DOC else 'pending'; verdict=None; detail='Sans verdict scientifique' if i in DOC else 'Règle scientifique non activée'; delta=None
-        if global_error or i in invalid: state='invalid'; detail='Référence invalide : aucun verdict'
+        if global_error or i in invalid: state='invalid'; detail='Référence invalide : aucun verdict' + (' ; '+ ' | '.join(errors)[:1000] if errors else '')
         elif i not in DOC:
             if ref is None: state='missing'; detail='ITEM absent de l’expertise'
             elif r is None: state='undocumented'; verdict='NON DOCUMENTÉ'; detail='Référence non documentée'
@@ -73,4 +75,4 @@ def reconcile(result,raw):
                 state='not_comparable'
                 if i in {'2','3','4','5'} and delta is not None: detail='Écart calculé ; règle et version à qualifier'
         rows.append(dict(item_id=i,state=state,verdict=verdict,detail=detail,delta=delta,reference=ref))
-    return qualify(result, {'schema':'ezstudio.profile.reconciliation.v2','run_id':result['run_id'],'song_id':result['song_id'],'audio_sha256':result['audio_sha256'],'reference_sha256':hashlib.sha256(raw.encode()).hexdigest(),'errors':errors,'rows':rows}, refs)
+    return qualify(result, {'schema':'ezstudio.profile.reconciliation.v2','run_id':result['run_id'],'song_id':result['song_id'],'audio_sha256':result['audio_sha256'],'reference_sha256':hashlib.sha256(raw.encode()).hexdigest(),'errors':errors,'normalization':repairs,'rows':rows}, refs)

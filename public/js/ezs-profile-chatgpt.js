@@ -136,8 +136,34 @@
         if (Array.isArray(value)) return value.length ? value.map(v => referenceValue(id,v)).join(' ; ') : 'Liste vide (référence)';
         return JSON.stringify(value);
     }
-    function renderDocumentaryJsonl(raw) {
-        const decoded = decodeDocumentaryJsonl(raw);
+    function matchingReport(data) {
+        const report = data.reconciliation;
+        if (!report || report.schema !== 'ezstudio.profile.reconciliation.v2' ||
+            String(report.run_id) !== button.dataset.run || String(report.expertise_song_id) !== button.dataset.song ||
+            report.prompt_revision_id !== data.prompt_revision || !Array.isArray(report.rows)) return null;
+        return report;
+    }
+    function projectDocumentaryReport(report) {
+        const allowed = new Set(['1','1a','1b','1c','2','3','4','5','6','7','8','9']);
+        const items = new Map(), duplicates = new Set(), invalid = new Set(), seen = new Set();
+        let errors = 0;
+        for (const row of report.rows) {
+            if (!row || !allowed.has(row.item_id)) { errors++; continue; }
+            const id = row.item_id;
+            if (seen.has(id)) { duplicates.add(id); items.delete(id); errors++; continue; }
+            seen.add(id);
+            if (row.state === 'invalid') { invalid.add(id); continue; }
+            const ref = row.reference;
+            if (ref == null) continue;
+            if (ref.item_id !== id || !Object.hasOwn(ref,'valeur') || !Array.isArray(ref.sources)) {
+                invalid.add(id); errors++; continue;
+            }
+            items.set(id,ref);
+        }
+        return {items,duplicates,invalid,errors};
+    }
+    function renderDocumentaryJsonl(raw, report) {
+        const decoded = report ? projectDocumentaryReport(report) : decodeDocumentaryJsonl(raw);
         const allSources = new Set();
         for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
             const id = row.dataset.expertiseItem;
@@ -146,7 +172,7 @@
             const sources = row.querySelector('[data-sources]');
             cell.style.whiteSpace = 'normal'; cell.style.overflowWrap = 'anywhere';
             sources.style.whiteSpace = 'normal'; sources.style.overflowWrap = 'anywhere';
-            cell.textContent = decoded.duplicates.has(id) ? 'Références multiples : conflit' : item ? referenceValue(id,item.valeur) : 'Non fourni dans la fiche';
+            cell.textContent = decoded.duplicates.has(id) ? 'Références multiples : conflit' : decoded.invalid?.has(id) ? 'Référence invalide' : item ? referenceValue(id,item.valeur) : 'Non fourni dans la fiche';
             if (item && typeof item.commentaire === 'string' && item.commentaire.trim()) {
                 const comment = document.createElement('span');
                 comment.textContent = item.commentaire;
@@ -163,6 +189,10 @@
             if (!sources.childNodes.length) sources.textContent = '—';
         }
         if (decoded.errors) result.querySelector('[data-report-label]').textContent += ' · ' + decoded.errors + ' ligne(s) invalide(s) ou en conflit';
+        if (report && Array.isArray(report.errors) && report.errors.length) {
+            const label = result.querySelector('[data-report-label]');
+            label.textContent += ' · ' + report.errors.filter(e => typeof e === 'string').join(' | ');
+        }
         const list = result.querySelector('[data-report-sources]');
         list.replaceChildren();
         for (const url of allSources) {
@@ -177,10 +207,8 @@
         }
     }
     function renderReconciliation(data) {
-        const report = data.reconciliation;
-        if (!report || report.schema !== 'ezstudio.profile.reconciliation.v2' ||
-            String(report.run_id) !== button.dataset.run || String(report.expertise_song_id) !== button.dataset.song ||
-            report.prompt_revision_id !== data.prompt_revision || !Array.isArray(report.rows)) return;
+        const report = matchingReport(data);
+        if (!report) return;
         const rows = new Map(), duplicates = new Set();
         for (const item of report.rows) {
             if (!item || typeof item.item_id !== 'string') continue;
@@ -229,7 +257,7 @@
             copyJsonl.disabled = false;
             copyStatus.textContent = '';
             result.querySelector('[data-report-sources]').replaceChildren();
-            renderDocumentaryJsonl(data.jsonl);
+            renderDocumentaryJsonl(data.jsonl, matchingReport(data));
             renderReconciliation(data);
             alignTables();
             draw(order.length);
