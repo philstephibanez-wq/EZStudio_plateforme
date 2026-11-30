@@ -16,7 +16,7 @@
   {% for revision in expertise_prompt_history|filter(r => not r.archived_at) %}
     <div style="display:flex;align-items:flex-start;gap:8px;margin-top:8px">
     <details style="flex:1;min-width:0">
-      <summary>#{{ revision.id }} · {{ revision.created_at }}{% if expertise_prompt_active and revision.id == expertise_prompt_active.id %} · Active{% endif %}</summary>
+      <summary>#{{ revision.id }} · {{ revision.created_at|date('d/m/Y H:i', 'Europe/Paris') }}{% if expertise_prompt_active and revision.id == expertise_prompt_active.id %} · Active{% endif %}</summary>
       <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ revision.content }}</pre>
       <small style="overflow-wrap:anywhere">SHA-256 : {{ revision.sha256 }}</small>
       {% if not expertise_prompt_active or revision.id != expertise_prompt_active.id %}
@@ -41,7 +41,7 @@
     {% for revision in expertise_prompt_history|filter(r => r.archived_at) %}
       <form data-prompt-action="restore" method="post" action="{{ path('profile_expertise_prompt_save') }}">
         <input type="hidden" name="revision" value="{{ revision.id }}">
-        <span>#{{ revision.id }} · archivée le {{ revision.archived_at }}</span>
+        <span>#{{ revision.id }} · archivée le {{ revision.archived_at|date('d/m/Y H:i', 'Europe/Paris') }}</span>
         <button type="submit" class="secondary">Restaurer</button>
       </form>
     {% else %}<p>Corbeille vide.</p>{% endfor %}
