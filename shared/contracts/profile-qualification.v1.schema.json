@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema",
+    "revision",
+    "tempo",
+    "tonality",
+    "meter",
+    "vocals",
+    "instruments",
+    "documentary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ezstudio.profile.qualification.v1"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^profile-qualification\\.r4\\.[0-9]+$"
+    },
+    "tempo": {
+      "type": "object",
+      "required": [
+        "source",
+        "tolerance_relative",
+        "units"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "tolerance_relative": {
+          "type": "string",
+          "minLength": 1
+        },
+        "units": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tonality": {
+      "type": "object",
+      "required": [
+        "notes",
+        "modes"
+      ],
+      "properties": {
+        "notes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11
+          }
+        },
+        "modes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "meter": {
+      "type": "object",
+      "required": [
+        "denominators",
+        "aliases"
+      ],
+      "properties": {
+        "denominators": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "vocals": {
+      "type": "object",
+      "required": [
+        "roles",
+        "lead_roles",
+        "aliases",
+        "extended_aliases"
+      ],
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "lead_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "extended_aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "instruments": {
+      "type": "object",
+      "required": [
+        "source",
+        "aliases",
+        "extended_aliases",
+        "families",
+        "family_aliases"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "extended_aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "families": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "family_aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "documentary": {
+      "type": "object",
+      "required": [
+        "duration_integer_display_agreement",
+        "credit_separator",
+        "role_patterns",
+        "role_aliases",
+        "instrument_patterns",
+        "person_credit_pattern"
+      ],
+      "properties": {
+        "duration_integer_display_agreement": {
+          "type": "boolean"
+        },
+        "credit_separator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role_patterns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "role_aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "instrument_patterns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "person_credit_pattern": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

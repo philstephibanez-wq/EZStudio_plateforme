@@ -73,8 +73,12 @@ final class ProfileExpertiseJob extends Command
         $data = ['run' => $run, 'prompt_revision' => $revision, 'jsonl' => $jsonl];
         $exists = $this->db->pdo()->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='profile_reconciliations_v4'")->fetchColumn();
         if ($exists) {
-            $report = $this->db->pdo()->prepare('SELECT report_json FROM profile_reconciliations_v4 WHERE song_id=? AND source_run_id=? AND prompt_revision_id=? AND reference_sha256=? AND qualification_revision=\'profile-qualification.r4.4\' ORDER BY created_at DESC, rowid DESC LIMIT 1');
-            $report->execute([$song, $run, $revision, hash('sha256', $jsonl)]);
+            $rawConfig = file_get_contents(dirname(__DIR__, 4).'/shared/config/profile/qualification.json');
+            if ($rawConfig === false) throw new \RuntimeException('PROFILE configuration missing');
+            $profileConfig = json_decode($rawConfig, true, 512, JSON_THROW_ON_ERROR);
+            $qualificationRevision = $profileConfig['revision'].'+'.hash('sha256', str_replace("\r\n", "\n", $rawConfig));
+            $report = $this->db->pdo()->prepare('SELECT report_json FROM profile_reconciliations_v4 WHERE song_id=? AND source_run_id=? AND prompt_revision_id=? AND reference_sha256=? AND qualification_revision=? ORDER BY created_at DESC, rowid DESC LIMIT 1');
+            $report->execute([$song, $run, $revision, hash('sha256', $jsonl), $qualificationRevision]);
             $stored = $report->fetchColumn();
             if ($stored !== false) $data['reconciliation'] = json_decode($stored, true, 512, JSON_THROW_ON_ERROR);
         }

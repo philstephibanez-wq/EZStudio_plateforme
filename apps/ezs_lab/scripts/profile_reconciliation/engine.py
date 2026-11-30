@@ -2,10 +2,9 @@
 import json, math, hashlib, re
 from urllib.parse import urlsplit
 from decimal import Decimal
-from qualification import qualify
+from qualification import qualify, unit
 IDS=('1a','1b','1c','2','3','4','5','6','7','8','9')
 DOC={'1','1a','1b','1c','6'}
-UNITS={'quarter':1,'noire':1,'eighth':.5,'croche':.5,'dotted_quarter':1.5,'noire pointée':1.5,'half':2,'blanche':2}
 def unique(pairs):
     out={}
     for k,v in pairs:
@@ -67,8 +66,8 @@ def reconcile(result,raw):
                 if i=='2' and number(v): delta=str(Decimal(str(v))-Decimal(str(r)))+' s'
                 elif i=='3' and isinstance(v,dict) and re.fullmatch(r'[1-9]\d*/[1-9]\d*',r): delta=f"{v.get('numerator')}/{v.get('denominator')} ↔ {r}"
                 elif i=='4' and isinstance(v,dict):
-                    a=UNITS.get(v.get('beat_unit')); b=UNITS.get(r['unite'].casefold().strip())
-                    if a and b and number(v.get('primary_bpm')): delta=str(Decimal(str(v['primary_bpm']))*Decimal(str(a))/Decimal(str(b))-Decimal(str(r['bpm'])))+' BPM (unité référence)'
+                    a=unit(v.get('beat_unit')); b=unit(r['unite'])
+                    if a and b and number(v.get('primary_bpm')): delta=str(Decimal(str(v['primary_bpm']))*(Decimal(a.numerator)/Decimal(a.denominator))/(Decimal(b.numerator)/Decimal(b.denominator))-Decimal(str(r['bpm'])))+' BPM (unité référence)'
                     else: detail='Unité métrique non comparable'
                 elif i in {'7','8','9'}: detail='Taxonomie, couverture et cardinalité à qualifier'
                 state='not_comparable'
