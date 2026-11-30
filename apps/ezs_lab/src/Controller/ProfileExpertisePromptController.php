@@ -24,15 +24,18 @@ final class ProfileExpertisePromptController extends AbstractController
             $action = $request->request->getString('action');
             if ($action === 'create') {
                 $id = $prompt->create($request->request->getString('content'));
-            } elseif ($action === 'activate') {
+            } elseif (in_array($action, ['activate', 'archive', 'restore'], true)) {
                 $id = filter_var($request->request->getString('revision'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
                 if ($id === false) throw new \InvalidArgumentException();
-                $prompt->activate($id);
+                if ($action === 'archive' || $action === 'restore') {
+                    if ($request->headers->get('Origin') !== $request->getSchemeAndHttpHost()) return new JsonResponse(['error'=>'Requête non autorisée.'], 403);
+                    if ($action === 'archive') $prompt->archive($id); else $prompt->restore($id);
+                } else $prompt->activate($id);
             } else {
                 throw new \InvalidArgumentException();
             }
         } catch (\InvalidArgumentException $e) {
-            return new JsonResponse(['error' => 'Texte ou révision invalide. Le prompt doit contenir de 1 à 65 536 octets UTF-8.'], 422);
+            return new JsonResponse(['error' => 'Texte ou révision invalide, active ou archivée. Le prompt doit contenir de 1 à 65 536 octets UTF-8.'], 422);
         }
         return new JsonResponse(['id' => $id], 200, ['Cache-Control' => 'no-store']);
     }

@@ -251,7 +251,7 @@
         resetVerdicts();
 
         result.querySelector('[data-report-label]').textContent =
-            'Analyse #' + data.run + ' · Prompt #' + data.prompt_revision;
+            'Analyse #' + data.run + ' · Prompt #' + data.prompt_revision + (data.fallback ? ' · Dernière expertise valide (prompt actif #' + data.active_prompt_revision + ')' : '');
         if (typeof data.jsonl === 'string') {
             jsonl.value = data.jsonl;
             copyJsonl.disabled = false;
@@ -365,7 +365,8 @@
                         break;
                     }
                     if (!['waiting', 'progressing', 'cancelling'].includes(state.status)) {
-                        throw new Error('Expertise interrompue. Vérifie le job dans l’Orchestrator.');
+                        const details = Array.isArray(state.error_details) ? state.error_details.filter(x => typeof x === 'string') : [];
+                        throw new Error(details.length ? 'Expertise refusée : ' + details.join(' | ') : 'Expertise interrompue. Vérifie le job dans l’Orchestrator.');
                     }
                     stage = state.status === 'progressing' ? 'Expertise ChatGPT' : 'En attente dans la FIFO';
                 }

@@ -33,7 +33,7 @@ final class ProfileChatGptController
             if ($queue > 0) {
                 $proof = $jobs->status($queue, $song, $run, $revision);
                 return $this->reply(['status' => $proof['status'],
-                    'result' => $jobs->result($song, $run, $revision)]);
+                    'result' => $jobs->result($song, $run, $revision), 'error_details' => $jobs->rejectionDetails($queue, $song, $run, $revision)]);
             }
             $rows = $jobs->candidates($all ? null : $song, $all ? null : $run);
             if (!$all) {
@@ -41,11 +41,9 @@ final class ProfileChatGptController
                     return $this->reply(['error' => 'Expertise indisponible : vérifiez le titre, l’interprète et l’analyse PROFILE terminée.'], 422);
                 }
                 $revision = (int) $rows[0]['revision'];
+                if ($read) return $this->reply($jobs->latestValidResult($song, $run, $revision) ?? []);
                 if ($result = $jobs->result($song, $run, $revision)) {
                     return $this->reply($result);
-                }
-                if ($read) {
-                    return $this->reply([]);
                 }
                 return $this->reply($jobs->enqueue($song, $run, $revision) + ['revision' => $revision]);
             }

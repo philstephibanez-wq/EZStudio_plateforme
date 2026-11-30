@@ -12,7 +12,22 @@ final class ProfileExpertisePrompt
         $row = $this->connection->fetchAssociative('SELECT r.* FROM profile_expertise_prompt_revision r JOIN profile_expertise_prompt_active a ON a.revision_id=r.id WHERE a.id=1');
         return $row === false ? null : $row;
     }
-    public function history(): array { return $this->connection->fetchAllAssociative('SELECT * FROM profile_expertise_prompt_revision ORDER BY id DESC'); }
+    public function history(): array {
+        return $this->connection->fetchAllAssociative('SELECT r.*, a.archived_at FROM profile_expertise_prompt_revision r LEFT JOIN profile_expertise_prompt_archive a ON a.revision_id=r.id ORDER BY r.id DESC');
+    }
+    public function archive(int $id): void
+    {
+        $this->connection->transactional(function() use ($id): void {
+            $this->connection->executeStatement('UPDATE profile_expertise_prompt_active SET revision_id=revision_id WHERE id=1');
+            if ((int)($this->active()['id'] ?? 0)===$id) throw new \InvalidArgumentException('Active revision');
+            if (!$this->connection->fetchOne('SELECT 1 FROM profile_expertise_prompt_revision WHERE id=?',[$id])) throw new \InvalidArgumentException('Unknown revision');
+            $this->connection->executeStatement('INSERT OR IGNORE INTO profile_expertise_prompt_archive(revision_id,archived_at) VALUES (?,?)',[$id,gmdate('c')]);
+        });
+    }
+    public function restore(int $id): void
+    {
+        if (!$this->connection->executeStatement('DELETE FROM profile_expertise_prompt_archive WHERE revision_id=?',[$id])) throw new \InvalidArgumentException('Unknown archived revision');
+    }
     public function create(string $content): int
     {
         if (trim($content)==='' || strlen($content)>65536 || !preg_match('//u',$content)) throw new \InvalidArgumentException('Invalid prompt content');
@@ -21,7 +36,10 @@ final class ProfileExpertisePrompt
     }
     public function activate(int $id): void
     {
-        $this->connection->executeStatement('INSERT INTO profile_expertise_prompt_active(id,revision_id) SELECT 1,id FROM profile_expertise_prompt_revision WHERE id=? ON CONFLICT(id) DO UPDATE SET revision_id=excluded.revision_id',[$id]) ?: throw new \InvalidArgumentException('Unknown revision');
+        $this->connection->transactional(function() use ($id): void {
+            $this->connection->executeStatement('UPDATE profile_expertise_prompt_active SET revision_id=revision_id WHERE id=1');
+            $this->connection->executeStatement('INSERT INTO profile_expertise_prompt_active(id,revision_id) SELECT 1,id FROM profile_expertise_prompt_revision WHERE id=? AND id NOT IN (SELECT revision_id FROM profile_expertise_prompt_archive) ON CONFLICT(id) DO UPDATE SET revision_id=excluded.revision_id',[$id]) ?: throw new \InvalidArgumentException('Unknown or archived revision');
+        });
     }
     public function initialize(): int
     {

@@ -85,6 +85,95 @@ final class ProfileExpertiseJob extends Command
         return $data;
     }
 
+    private function validateExpertise(string $python, string $root, string $raw): array
+    {
+        try {
+            $validation = new Process([$python, '-X', 'utf8', '-B', $root.'/scripts/profile_reconciliation/validate_expertise.py'], $root, ['PYTHONIOENCODING'=>'utf-8']);
+            $validation->setInput($raw);
+            $validation->setTimeout(30);
+            $validation->run();
+            $data = json_decode($validation->getOutput(), true);
+            if ($validation->isSuccessful() && ($data['ok'] ?? false) === true) return ['ok'=>true, 'errors'=>[]];
+            if ($validation->getExitCode() === 2 && ($data['ok'] ?? null) === false && is_array($data['errors'] ?? null)) return ['ok'=>false, 'errors'=>$data['errors']];
+        } catch (\Throwable) {
+            // Fail closed; raw response is saved in the local rejection journal.
+        }
+        return ['ok'=>false, 'errors'=>['Validateur JSONL indisponible.']];
+    }
+
+    private function persistExpertise(int $song, int $run, int $revision, string $raw): void
+    {
+        $stmt = $this->db->pdo()->prepare(
+            'INSERT INTO profile_chatgpt_results (song_id, source_run_id, prompt_revision_id, jsonl) VALUES (?, ?, ?, ?)
+             ON CONFLICT(song_id, source_run_id, prompt_revision_id) DO NOTHING'
+        );
+        $stmt->execute([$song, $run, $revision, $raw]);
+    }
+
+    private function rejectExpertise(int $job, int $song, int $run, int $revision, string $raw, array $errors): void
+    {
+        $stmt = $this->db->pdo()->prepare(
+            'INSERT INTO profile_expertise_rejections(job_id,song_id,source_run_id,prompt_revision_id,raw_response,errors_json,created_at)
+             VALUES(?,?,?,?,?,?,?) ON CONFLICT(job_id) DO NOTHING'
+        );
+        $stmt->execute([$job, $song, $run, $revision, $raw, json_encode($errors, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), gmdate('c')]);
+    }
+
+    private function readRejection(int $job, int $song, int $run, int $revision): ?string
+    {
+        $stmt = $this->db->pdo()->prepare('SELECT raw_response FROM profile_expertise_rejections WHERE job_id=? AND song_id=? AND source_run_id=? AND prompt_revision_id=?');
+        $stmt->execute([$job, $song, $run, $revision]);
+        $raw = $stmt->fetchColumn();
+        return is_string($raw) ? $raw : null;
+    }
+
+    public function rejectionDetails(int $job, int $song, int $run, int $revision): array
+    {
+        $stmt = $this->db->pdo()->prepare('SELECT errors_json FROM profile_expertise_rejections WHERE job_id=? AND song_id=? AND source_run_id=? AND prompt_revision_id=?');
+        $stmt->execute([$job, $song, $run, $revision]);
+        $raw = $stmt->fetchColumn();
+        if (!is_string($raw)) return [];
+        $data = json_decode($raw, true);
+        return is_array($data) ? array_values(array_filter($data, 'is_string')) : [];
+    }
+
+    private static function acceptedReport(?array $data): bool
+    {
+        $report = $data['reconciliation'] ?? null;
+        if (!is_array($report) || ($report['schema'] ?? null) !== 'ezstudio.profile.reconciliation.v2' || ($report['errors'] ?? null) !== [] || !is_array($report['rows'] ?? null)) return false;
+        $required = array_fill_keys(['1a','1b','1c','2','3','4','5','6','7','8','9'], true);
+        $seen = [];
+        foreach ($report['rows'] as $row) {
+            $item = $row['item_id'] ?? null;
+            if (!is_string($item) || isset($seen[$item])) return false;
+            $seen[$item] = true;
+            if ($item === '1') {
+                if (($row['state'] ?? null) === 'invalid') return false;
+                continue;
+            }
+            if (!isset($required[$item]) || in_array($row['state'] ?? 'invalid', ['invalid','missing'], true) || !is_array($row['reference'] ?? null) || ($row['reference']['item_id'] ?? null) !== $item) return false;
+            unset($required[$item]);
+        }
+        return $required === [];
+    }
+
+    public function latestValidResult(int $song, int $run, int $activeRevision): ?array
+    {
+        $active = $this->result($song, $run, $activeRevision);
+        if (self::acceptedReport($active)) return $active;
+        $stmt = $this->db->pdo()->prepare('SELECT prompt_revision_id FROM profile_chatgpt_results WHERE song_id=? AND source_run_id=? AND prompt_revision_id<>? ORDER BY prompt_revision_id DESC');
+        $stmt->execute([$song, $run, $activeRevision]);
+        foreach ($stmt->fetchAll(\PDO::FETCH_COLUMN) as $revision) {
+            $data = $this->result($song, $run, (int) $revision);
+            if (self::acceptedReport($data)) {
+                $data['active_prompt_revision'] = $activeRevision;
+                $data['fallback'] = true;
+                return $data;
+            }
+        }
+        return $active; // no accepted history: keep the original diagnostics visible
+    }
+
     private function reconcileLocal(int $song, int $run, int $revision, OutputInterface $output): int
     {
         $python = getenv('EZS_CHATGPT_PYTHON') ?: ($_SERVER['EZS_CHATGPT_PYTHON'] ?? $_ENV['EZS_CHATGPT_PYTHON'] ?? '');
@@ -116,6 +205,20 @@ final class ProfileExpertiseJob extends Command
             return Command::FAILURE;
         }
         if ($this->result($song, $run, $revision) !== null) {
+            return $this->reconcileLocal($song, $run, $revision, $output);
+        }
+
+        // An automatic retry of this job must reuse its rejected raw response.
+        $rejected = $this->readRejection($id, $song, $run, $revision);
+        if ($rejected !== null) {
+            $python = getenv('EZS_CHATGPT_PYTHON') ?: ($_SERVER['EZS_CHATGPT_PYTHON'] ?? $_ENV['EZS_CHATGPT_PYTHON'] ?? '');
+            $root = dirname(__DIR__, 2);
+            $validation = $python && is_file($python) ? $this->validateExpertise($python, $root, $rejected) : ['ok'=>false];
+            if (!$validation['ok']) {
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
+                return Command::FAILURE;
+            }
+            $this->persistExpertise($song, $run, $revision, $rejected);
             return $this->reconcileLocal($song, $run, $revision, $output);
         }
 
@@ -187,12 +290,15 @@ final class ProfileExpertiseJob extends Command
             $output->writeln('EZS_CHATGPT_EXPERTISE_FAILED');
             return Command::FAILURE;
         }
-        $stmt = $this->db->pdo()->prepare(
-            'INSERT INTO profile_chatgpt_results (song_id, source_run_id, prompt_revision_id, jsonl) VALUES (?, ?, ?, ?)
-             ON CONFLICT(song_id, source_run_id, prompt_revision_id) DO NOTHING'
-        );
+        $validation = $this->validateExpertise($python, $root, $data['jsonl']);
+        if (!$validation['ok']) {
+            $reason = 'invalid_jsonl';
+            $this->rejectExpertise($id, $song, $run, $revision, $data['jsonl'], $validation['errors']);
+            $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
+            return Command::FAILURE;
+        }
         $reason = 'persistence_failed';
-        $stmt->execute([$song, $run, $revision, $data['jsonl']]);
+        $this->persistExpertise($song, $run, $revision, $data['jsonl']);
         $outcome = 'success'; $reason = null;
         return $this->reconcileLocal($song, $run, $revision, $output);
         } finally {
