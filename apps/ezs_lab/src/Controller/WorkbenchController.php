@@ -43,12 +43,22 @@ final class WorkbenchController extends AbstractController
     public function home(
         CatalogService $catalog,
         \EZSLab\Service\LocalQueueVisibility $visibility,
+        \EZSLab\Service\ProfileExpertiseJob $expertise,
     ): Response {
         $songs = $catalog->songs();
         $queue = $visibility->snapshot($songs);
+        $expertiseAvailable = true;
+        try {
+            $expertiseStates = $expertise->catalogueQueueStates();
+        } catch (\Throwable) {
+            $expertiseAvailable = false;
+            $expertiseStates = [];
+        }
         return $this->render('workbench/home.html.twig', [
             'songs' => $songs,
             'queue_active' => $queue['active'],
+            'expertise_available' => $expertiseAvailable,
+            'expertise_states' => $expertiseStates,
         ]);
     }
 

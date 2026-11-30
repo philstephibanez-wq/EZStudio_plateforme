@@ -98,7 +98,7 @@ class QueueManager
             $activeCount = (int) $conn->fetchOne("SELECT COUNT(*) FROM job_queue WHERE status IN ('progressing', 'cancelling')");
             if ($activeCount > 0 || $this->pendingWaitingCancellations() !== []) { $conn->commit(); return null; }
             $id = $blockedId !== null
-                ? $conn->fetchOne("SELECT id FROM job_queue WHERE id = :id AND status = 'waiting' AND error_message = 'manual_retry_authorized_v1' LIMIT 1", ['id' => $blockedId])
+                ? $conn->fetchOne("SELECT id FROM job_queue WHERE id = :id AND status = 'waiting' AND error_message IN ('manual_retry_authorized_v1', 'auto_profile_retry_authorized_v1') LIMIT 1", ['id' => $blockedId])
                 : $conn->fetchOne("SELECT id FROM job_queue WHERE status = 'waiting' AND attempts = 0 ORDER BY created_at ASC, id ASC LIMIT 1");
             if ($id === false || $id === null) { $conn->commit(); return null; }
             $this->entityManager->clear();
@@ -189,16 +189,28 @@ class QueueManager
     public function markCompletedIfActive(int $id): ?JobQueue { $this->entityManager->clear(); $job = $this->entityManager->find(JobQueue::class, $id); if (!$job instanceof JobQueue) { return null; } return $job->isTerminal() ? $job : $this->markEnded($id, false, null); }
     public function markCompleted(int $id): ?JobQueue { return $this->markEnded($id, false, null); }
     public function markFailed(int $id, ?string $errorMessage = null): ?JobQueue { return $this->markEnded($id, true, $errorMessage); }
-    public function retry(int $id, bool $manual = false): ?JobQueue
+    public function retry(int $id, bool $manual = false, ?int $automaticAttempt = null): ?JobQueue
     {
-        if (!$manual) return null;
+        if (!$manual && $automaticAttempt === null) return null;
+        if ($manual && $automaticAttempt !== null) return null;
         $pause = json_decode((string) @file_get_contents(QueueBarrierPaths::pause(dirname(__DIR__, 2))), true);
         if (!is_array($pause) || ($pause['schema'] ?? null) !== 'ezs.queue.pause_on_ko.v1' || ($pause['global_job_id'] ?? null) !== $id) return null;
+        $marker = 'manual_retry_authorized_v1';
+        $fence = '';
+        $parameters = ['id'=>$id];
+        if (!$manual) {
+            $job = $this->findForStoppedCancellation($id);
+            if (!$job instanceof JobQueue || $job->getAttempts() !== $automaticAttempt
+                || !ProfileRetryPolicy::eligible($job, $pause, time())) return null;
+            $marker = 'auto_profile_retry_authorized_v1';
+            $fence = ' AND attempts = :attempt AND error_message = :expected_error AND worker_pid IS NULL';
+            $parameters += ['attempt'=>$automaticAttempt, 'expected_error'=>$job->getErrorMessage()];
+        }
         $conn = $this->entityManager->getConnection();
         $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
         $updated = $conn->executeStatement(
-            "UPDATE job_queue SET status = 'waiting', progress = 0, has_error = 0, error_message = 'manual_retry_authorized_v1', worker_pid = NULL, updated_at = :now WHERE id = :id AND status = 'ended' AND has_error = 1",
-            ['now' => $now, 'id' => $id]
+            "UPDATE job_queue SET status = 'waiting', progress = 0, has_error = 0, error_message = :marker, worker_pid = NULL, updated_at = :now WHERE id = :id AND status = 'ended' AND has_error = 1" . $fence,
+            $parameters + ['now'=>$now, 'marker'=>$marker]
         );
         $this->entityManager->clear();
         return $updated === 1 ? $this->entityManager->find(JobQueue::class, $id) : null;

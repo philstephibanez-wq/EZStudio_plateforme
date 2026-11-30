@@ -24,6 +24,7 @@ final class QueueConsumeCommand extends Command
         private readonly QueueManager $queueManager,
         private readonly \App\Service\QueueCancellationRecovery $cancellationRecovery,
         private readonly \App\Service\QueueWaitingCancellation $waitingCancellation,
+        private readonly \App\Service\ProfileRetryRecovery $profileRetryRecovery,
     ) {
         parent::__construct();
     }
@@ -63,7 +64,7 @@ comment>Consumer already running.
 
         try {
             // Explicitly stopped cancellations are reconciled under the unique consumer lock.
-            // No interrupted job is automatically retried.
+            // Unclassified interrupted jobs remain KO; only explicit transient PROFILE faults are eligible.
             $this->queueManager->recoverInterruptedJobs();
             if ($input->getOption('seal-interrupted')) return Command::SUCCESS;
             do {
@@ -77,12 +78,14 @@ comment>Consumer already running.
                     usleep(2_000_000);
                     continue;
                 }
+                $autoWaiting = $this->profileRetryRecovery->tick($platformRoot);
                 $job = $this->queueManager->claimNextWaiting();
                 if ($job === null) {
-                    if ($loop) {
-                        usleep(500_000);
+                    if ($loop || ($drain && $autoWaiting)) {
+                        usleep($autoWaiting ? 2_000_000 : 500_000);
                         continue;
                     }
+                    if ($drain && is_file(\App\Service\QueueBarrierPaths::pause($platformRoot))) return Command::FAILURE;
                     break;
                 }
 
@@ -166,10 +169,9 @@ error>[Job #%d] ended (KO): %s
 <
 /error>', $id, $e->getMessage()));
                     // EZS_QUEUE_CONSUMER_STAY_ALIVE_ON_KO_R1C: the persistent
-                    // --loop consumer must remain alive while the queue is paused.
-                    // QueueManager denies all claims except an explicitly retried
-                    // blocked job. A one-shot --drain exits on KO as before.
-                    if (!$loop) { return Command::FAILURE; }
+                    // --loop stays alive; --drain waits only for bounded eligible PROFILE recovery.
+                    // The existing barrier remains authoritative for every claim.
+                    if (!$loop && !$drain) { return Command::FAILURE; }
                 }
             } while ($loop || $drain);
         } finally {

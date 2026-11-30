@@ -51,6 +51,26 @@ final class ProfileExpertiseJob extends Command
         return $stmt->fetchAll();
     }
 
+    /** Only current catalogue candidates; job state and documentary availability remain separate. */
+    public function catalogueQueueStates(): array
+    {
+        $identities = [];
+        foreach ($this->candidates() as $row) {
+            $identities[] = ['song'=>(int)$row['song'], 'run'=>(int)$row['run'], 'revision'=>(int)$row['revision']];
+        }
+        $states = $this->queue->profileExpertiseStates($identities);
+        $out = [];
+        foreach ($identities as $index => $identity) {
+            $out[$identity['song']] = ['identity'=>$identity, 'state'=>$states[$index]];
+        }
+        return $out;
+    }
+
+    public function currentQueueState(int $song, int $run, int $revision): ?array
+    {
+        return $this->queue->profileExpertiseState($song, $run, $revision);
+    }
+
     public function status(int $id, int $song, int $run, int $revision): array
     {
         $proof = $this->queue->executionProof($id);

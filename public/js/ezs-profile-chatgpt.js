@@ -70,6 +70,7 @@
     async function queueRequest(fields) {
         const response = await fetch(button.dataset.profileChatgpt, {
             method: 'POST',
+            signal: AbortSignal.timeout(fields.monitor ? 12000 : 25000),
             headers: {'X-EZS-Expertise': 'chatgpt'},
             body: new URLSearchParams({song: button.dataset.song, run: button.dataset.run, ...fields}),
         });
@@ -313,7 +314,7 @@
         const data = reports[Number(revision.value)];
         if (!data) return;
         renderReport(data);
-        status.textContent = revision.selectedOptions[0].textContent + ' terminée';
+        drawQueueProgress(currentState);
     });
     choices();
     if (reports.length) {
@@ -340,97 +341,111 @@
             await window.EZS.ui.dialog.warning('Expertise impossible', message, {origin:'user'});
             return;
         }
-        button.disabled = true;
-        revision.disabled = true;
-        panel.hidden = false;
-        alignTables();
-        let active = 0;
-        draw(active);
-        let stage = 'Démarrage';
-        const started = Date.now();
-        const showStage = () => {
-            status.textContent = stage + ' · ' + Math.floor((Date.now() - started) / 1000) + ' s';
-        };
-        showStage();
-        const timer = setInterval(showStage, 1000);
-        try {
-            let data = await queueRequest({});
-            if (data.queue_id) {
-                stage = 'En attente dans la FIFO';
-                while (true) {
-                    await new Promise(resolve => setTimeout(resolve, 2000));
-                    const state = await queueRequest({queue: data.queue_id, revision: data.revision});
-                    if (state.result) {
-                        data = state.result;
-                        break;
-                    }
-                    if (!['waiting', 'progressing', 'cancelling'].includes(state.status)) {
-                        const details = Array.isArray(state.error_details) ? state.error_details.filter(x => typeof x === 'string') : [];
-                        throw new Error(details.length ? 'Expertise refusée : ' + details.join(' | ') : 'Expertise interrompue. Vérifie le job dans l’Orchestrator.');
-                    }
-                    stage = state.status === 'progressing' ? 'Expertise ChatGPT' : 'En attente dans la FIFO';
-                }
-            }
-            if (!valid(data)) throw new Error('Rapport invalide.');
-            renderReport(data);
-            try {
-                // R2: no browser-cache merge.
-            } catch {}
-            reports.push(data);
-            choices();
-            try {
-                localStorage.setItem(key, JSON.stringify(reports));
-                status.textContent = 'Réponse disponible dans Fiche JSONL';
-            } catch {
-                status.textContent = 'Expertise terminée (historique dans cet onglet uniquement)';
-            }
-        } catch (error) {
-            draw(active, true);
-            status.textContent = 'Arrêt · ' + stage + ' · ' + (error.message || 'Expertise interrompue.');
-        } finally {
-            clearInterval(timer);
-            button.disabled = false;
-            revision.disabled = !reports.length;
-        }
+        await submitExpertise();
     });
 
-    // Observe global FIFO attempts without submitting any new job.
-    let monitored = false;
-    let reading = false;
+    // BEGIN EZS_FIFO_STATE_R1 (covered by tests/contracts/fifo_profile_state.test.cjs)
+    let reading = false, submitting = false, pendingRefresh = false;
+    let generation = 0, knownReport = null, currentState = null, admissionError = '';
+    function queueView(state, available) {
+        if (!available) return {blocked:true, label:'État FIFO indisponible', active:false};
+        if (state === null) return {blocked:false, label:'Prêt', active:false};
+        switch (state?.status) {
+            case 'waiting': return {blocked:true, label:'En attente', active:true};
+            case 'progressing': return {blocked:true, label:'En cours', active:true};
+            case 'cancelling': return {blocked:true, label:'Annulation en cours', active:true};
+            case 'ended': return {blocked:state.has_error !== false, label:state.has_error === false ? 'Terminé' : 'Échec · Voir Orchestrator', active:false};
+            case 'cancelled': return {blocked:false, label:'Annulé', active:false};
+            default: return {blocked:true, label:'État FIFO indisponible', active:false};
+        }
+    }
+    function stateLabel(state, view) {
+        return view.label + (view.active ? ' · Job #' + state.queue_id + ' · Tentative ' + state.attempts + ' · Prompt #' + state.prompt_revision_id : '');
+    }
+    function drawQueueProgress(state) {
+        if (state) draw(state.status === 'waiting' ? 0 : Math.min(order.length - 1, Math.floor(state.progress * order.length / 100)));
+    }
+    function keepReport(report) {
+        if (!valid(report) || JSON.stringify(report) === knownReport) return;
+        const i = reports.findIndex(r => r.prompt_revision === report.prompt_revision && r.jsonl === report.jsonl);
+        if (i < 0) reports.push(report); else reports[i] = report;
+        renderReport(report); choices();
+        knownReport = JSON.stringify(report);
+    }
     async function readPersisted() {
-        if (reading || button.disabled) return;
+        if (submitting) return;
+        if (reading) { pendingRefresh = true; return; }
         reading = true;
+        const epoch = generation;
         try {
-            const data = await queueRequest({read:'1'});
-            if (valid(data)) {
-                const i = reports.findIndex(r => r.jsonl === data.jsonl && r.prompt_revision === data.prompt_revision);
-                if (i < 0) reports.push(data); else if (JSON.stringify(reports[i]) === JSON.stringify(data)) return; else reports[i] = data;
-                renderReport(data); choices();
-                status.textContent = 'Réponse disponible dans Fiche JSONL';
+            const data = await queueRequest({monitor:'1'});
+            if (epoch !== generation || submitting) return;
+            if (typeof data.queue_available !== 'boolean' || !Object.hasOwn(data, 'queue_state')) throw new Error('État FIFO absent');
+            keepReport(data.report);
+            const state = data.queue_available ? data.queue_state : null;
+            const view = queueView(state, data.queue_available);
+            currentState = view.active ? state : null;
+            button.disabled = view.blocked;
+            revision.disabled = !reports.length;
+            panel.hidden = !view.active;
+            if (view.active) {
+                drawQueueProgress(state);
+                admissionError = '';
             }
-        } catch (_) {} finally { reading = false; }
+            const details = Array.isArray(data.error_details) ? data.error_details.filter(x => typeof x === 'string') : [];
+            status.textContent = stateLabel(state, view) + (details.length ? ' · ' + details.join(' | ') : '')
+                + (admissionError && !view.active && data.queue_available ? ' · ' + admissionError : '');
+            if (state?.status === 'ended' && state.has_error === false && (!valid(data.report) || String(data.report.prompt_revision) !== String(state.prompt_revision_id))) status.textContent += ' · Rapport indisponible';
+        } catch (_) {
+            if (epoch === generation && !submitting) {
+                currentState = null;
+                button.disabled = true;
+                status.textContent = queueView(null, false).label;
+                panel.hidden = true;
+            }
+        } finally {
+            reading = false;
+            if (pendingRefresh && !submitting) { pendingRefresh = false; void readPersisted(); }
+        }
+    }
+    async function submitExpertise() {
+        if (submitting || button.disabled) return;
+        submitting = true;
+        generation++;
+        currentState = null;
+        admissionError = '';
+        button.disabled = true;
+        panel.hidden = false;
+        draw(0);
+        status.textContent = 'Admission dans la FIFO';
+        try {
+            await queueRequest({});
+        } catch (error) {
+            admissionError = error.message || 'Admission non confirmée';
+            status.textContent = admissionError;
+        } finally {
+            submitting = false;
+            // No redispatch on a lost response: read the canonical queue first.
+            await readPersisted();
+        }
     }
     window.addEventListener('ezs-expertise-monitor', event => {
-        if (button.disabled) return;
-        const a = event.detail.find(x => String(x.song) === button.dataset.song && String(x.run) === button.dataset.run);
-        if (a) {
-            monitored = true; panel.hidden = false;
-            const phase = a.stage === 'result' ? 2 : ['search'].includes(a.stage) ? 2 : ['oauth','registration','models','model_select','session_lock'].includes(a.stage) ? 1 : 0;
-            draw(phase);
-            status.textContent = (a.stage === 'result' ? 'Enregistrement' : labels[order[phase]]) + ' · ' + Math.max(0,Math.floor(Date.now()/1000-a.started_at)) + ' s';
-        } else if (monitored) {
-            monitored = false;
-            status.textContent = 'Exécution terminée ou interrompue · Vérification du rapport';
-            readPersisted();
-        }
+        // AttemptLedger is telemetry only. It never sets admission or terminal state.
+        const state = currentState;
+        if (submitting || state?.status !== 'progressing' || !Array.isArray(event.detail)) return;
+        const matching = event.detail.filter(x => String(x.job) === String(state.queue_id)
+            && String(x.song) === button.dataset.song && String(x.run) === button.dataset.run
+            && String(x.revision) === String(state.prompt_revision_id));
+        if (matching.length !== 1) return;
+        const a = matching[0];
+        const phase = a.stage === 'result' || a.stage === 'search' ? 2 :
+            ['oauth','registration','models','model_select','session_lock'].includes(a.stage) ? 1 : 0;
+        draw(phase);
+        status.textContent = stateLabel(state, queueView(state,true)) + ' · ' + (a.stage === 'result' ? 'Enregistrement' : labels[order[phase]]);
     });
-    setInterval(() => { if (!document.hidden && !monitored) readPersisted(); }, 5000);
-    queueRequest({read: '1'}).then(data => {
-        if (valid(data) && !button.disabled) {
-            const i = reports.findIndex(r => r.jsonl === data.jsonl && r.prompt_revision === data.prompt_revision);
-            if (i < 0) reports.push(data); else reports[i] = data;
-            renderReport(data);
-            choices();
-        }
-    }).catch(() => {});
+    button.disabled = true;
+    setInterval(() => { if (!document.hidden) void readPersisted(); }, 5000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void readPersisted(); });
+    void readPersisted();
+    // END EZS_FIFO_STATE_R1
 })();

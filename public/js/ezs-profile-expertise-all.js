@@ -3,6 +3,8 @@
     if (!button) return;
     const status = document.getElementById('profile-expertise-all-status');
     button.addEventListener('click', async () => {
+        if (button.disabled || document.getElementById('catalog-live-phase')?.dataset.expertiseAvailable !== '1') return;
+        button.dataset.submitting = '1';
         button.disabled = true;
         status.textContent = 'Admission dans la FIFO…';
         try {
@@ -17,7 +19,8 @@
         } catch {
             status.textContent = 'Admission interrompue. Relance pour reprendre.';
         } finally {
-            button.disabled = false;
+            delete button.dataset.submitting;
+            button.disabled = document.getElementById('catalog-live-phase')?.dataset.expertiseAvailable !== '1';
         }
     });
 })();

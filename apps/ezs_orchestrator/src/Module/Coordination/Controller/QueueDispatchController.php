@@ -68,6 +68,73 @@ final class QueueDispatchController extends AbstractController
         ], $duplicate !== null ? 200 : 201);
     }
 
+    // EZS_FIFO_STATE_R1: read the actual Orchestrator register; never admit a job here.
+    #[Route('/api/queue/profile-expertise-state', name: 'orchestrator_profile_expertise_state', methods: ['GET'])]
+    public function profileExpertiseState(Request $request, \Doctrine\ORM\EntityManagerInterface $entityManager): JsonResponse
+    {
+        $expected = trim((string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: ''));
+        if ($expected === '') return $this->json(['ok'=>false,'error'=>'queue_auth_not_configured'], 503);
+        if ($denied = $this->denyIfUnauthorized($request)) { return $denied; }
+        $song = $request->query->getInt('song');
+        $run = $request->query->getInt('run');
+        $revision = $request->query->getInt('revision');
+        if (min($song, $run, $revision) < 1) return $this->json(['ok'=>false,'error'=>'invalid_identity'], 422);
+        $state = $this->readProfileExpertiseState($entityManager, $song, $run, $revision);
+        return $this->json(['ok'=>true,'state'=>$state], 200, ['Cache-Control'=>'private, no-store']);
+    }
+
+    #[Route('/api/queue/profile-expertise-states', name: 'orchestrator_profile_expertise_states', methods: ['POST'])]
+    public function profileExpertiseStates(Request $request, \Doctrine\ORM\EntityManagerInterface $entityManager): JsonResponse
+    {
+        $expected = trim((string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: ''));
+        if ($expected === '') return $this->json(['ok'=>false,'error'=>'queue_auth_not_configured'], 503);
+        if ($denied = $this->denyIfUnauthorized($request)) { return $denied; }
+        if (strlen($request->getContent()) > 65536) return $this->json(['ok'=>false,'error'=>'invalid_identities'], 422);
+        $body = json_decode($request->getContent(), true);
+        $identities = $body['identities'] ?? null;
+        if (!is_array($identities) || !array_is_list($identities) || count($identities) > 200) {
+            return $this->json(['ok'=>false,'error'=>'invalid_identities'], 422);
+        }
+        foreach ($identities as $identity) {
+            if (!is_array($identity) || !is_int($identity['song'] ?? null) || !is_int($identity['run'] ?? null)
+                || !is_int($identity['revision'] ?? null) || min($identity['song'], $identity['run'], $identity['revision']) < 1) {
+                return $this->json(['ok'=>false,'error'=>'invalid_identity'], 422);
+            }
+        }
+        $conn = $entityManager->getConnection();
+        $states = $conn->transactional(function () use ($entityManager, $identities): array {
+            $out = [];
+            foreach ($identities as $identity) {
+                $out[] = $this->readProfileExpertiseState($entityManager, $identity['song'], $identity['run'], $identity['revision']);
+            }
+            return $out;
+        });
+        return $this->json(['ok'=>true,'states'=>$states], 200, ['Cache-Control'=>'private, no-store']);
+    }
+
+    private function readProfileExpertiseState(\Doctrine\ORM\EntityManagerInterface $entityManager, int $song, int $run, int $revision): ?array
+    {
+        $row = $entityManager->getConnection()->fetchAssociative(<<<'SQL'
+SELECT id, status, progress, has_error, attempts,
+       CAST(json_extract(payload, '$.prompt_revision_id') AS INTEGER) AS prompt_revision_id
+FROM job_queue
+WHERE source = 'lab' AND json_extract(payload, '$.job') = 'profile_chatgpt'
+AND CAST(json_extract(payload, '$.song_id') AS INTEGER) = :song
+AND CAST(json_extract(payload, '$.run_id') AS INTEGER) = :run
+AND status IN ('waiting','progressing','cancelling','ended','cancelled')
+AND (status IN ('waiting','progressing','cancelling') OR CAST(json_extract(payload, '$.prompt_revision_id') AS INTEGER) = :revision)
+ORDER BY CASE WHEN status IN ('progressing','cancelling') THEN 0 WHEN status = 'waiting' THEN 1 ELSE 2 END,
+         CASE WHEN status IN ('waiting','progressing','cancelling') THEN id END ASC,
+         id DESC LIMIT 1
+SQL, ['song'=>$song,'run'=>$run,'revision'=>$revision]);
+        $state = $row === false ? null : [
+            'queue_id'=>(int)$row['id'], 'status'=>$row['status'],
+            'progress'=>(int)$row['progress'], 'has_error'=>(bool)$row['has_error'],
+            'attempts'=>(int)$row['attempts'], 'prompt_revision_id'=>(int)$row['prompt_revision_id'],
+        ];
+        return $state;
+    }
+
     // Only the owning application may assert that a global job may run.
     #[Route('/api/queue/{id}/execution-proof', name: 'orchestrator_queue_execution_proof', methods: ['GET'], requirements: ['id' => '\\d+'])]
     public function executionProof(int $id, Request $request, \Doctrine\ORM\EntityManagerInterface $entityManager): JsonResponse
@@ -175,7 +242,7 @@ final class QueueDispatchController extends AbstractController
     private function wakeConsumer(): void
     {
         if ($this->getParameter('kernel.environment') === 'test' || ($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? '') === 'test') { return; }
-        $platformRoot = str_replace('/', '\\', dirname(__DIR__, 5));
+        $platformRoot = str_replace('/', '\\', dirname(__DIR__, 6));
         $php = is_file('H:\\PHP\\php-8.5-x64\\php.exe') ? 'H:\\PHP\\php-8.5-x64\\php.exe' : 'php';
         $cmd = sprintf('cmd /c "cd /d %s && set APP_ID=orchestrator && start "" /B "%s" bin\\console orchestrator:queue:consume --drain"', $platformRoot, $php);
         $handle = @popen($cmd, 'r');

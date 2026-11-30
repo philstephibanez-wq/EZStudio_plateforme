@@ -41,6 +41,18 @@ final class ProfileChatGptController
                     return $this->reply(['error' => 'Expertise indisponible : vérifiez le titre, l’interprète et l’analyse PROFILE terminée.'], 422);
                 }
                 $revision = (int) $rows[0]['revision'];
+                if ($request->request->get('monitor') === '1') {
+                    // The documentary report remains readable even when Orchestrator is unavailable.
+                    $report = $jobs->latestValidResult($song, $run, $revision);
+                    try {
+                        $state = $jobs->currentQueueState($song, $run, $revision);
+                    } catch (\Throwable) {
+                        return $this->reply(['queue_available'=>false,'queue_state'=>null,'report'=>$report]);
+                    }
+                    $details = $state !== null && $state['status'] === 'ended' && $state['has_error']
+                        ? $jobs->rejectionDetails($state['queue_id'], $song, $run, $state['prompt_revision_id']) : [];
+                    return $this->reply(['queue_available'=>true,'queue_state'=>$state,'report'=>$report,'error_details'=>$details]);
+                }
                 if ($read) return $this->reply($jobs->latestValidResult($song, $run, $revision) ?? []);
                 if ($result = $jobs->result($song, $run, $revision)) {
                     return $this->reply($result);

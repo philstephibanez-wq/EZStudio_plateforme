@@ -82,6 +82,53 @@ final class OrchestratorQueueClient
         return $data['proof'];
     }
 
+    /** Authenticated, read-only projection of the effective FIFO. Null means no matching job. */
+    public function profileExpertiseState(int $song, int $run, int $revision): ?array
+    {
+        $url = rtrim($this->orchestratorBaseUrl, '/') . '/api/queue/profile-expertise-state';
+        $response = $this->httpClient->request('GET', $url, [
+            'headers'=>$this->defaultHeaders(false), 'query'=>['song'=>$song,'run'=>$run,'revision'=>$revision],
+            'timeout'=>5.0, 'max_duration'=>8.0,
+        ]);
+        $data = $response->toArray(false);
+        if ($response->getStatusCode() !== 200 || ($data['ok'] ?? false) !== true || !array_key_exists('state', $data)) {
+            throw new \RuntimeException('orchestrator_profile_state_unavailable');
+        }
+        return $this->validateProfileExpertiseState($data['state']);
+    }
+
+    /** Same R1 projection, batched to avoid one HTTP request per catalogue row. */
+    public function profileExpertiseStates(array $identities): array
+    {
+        $out = [];
+        foreach (array_chunk($identities, 200) as $chunk) {
+            $response = $this->httpClient->request('POST', rtrim($this->orchestratorBaseUrl, '/') . '/api/queue/profile-expertise-states', [
+                'headers'=>$this->defaultHeaders(true), 'json'=>['identities'=>$chunk],
+                'timeout'=>5.0, 'max_duration'=>8.0,
+            ]);
+            $data = $response->toArray(false);
+            if ($response->getStatusCode() !== 200 || ($data['ok'] ?? false) !== true || !is_array($data['states'] ?? null)
+                || !array_is_list($data['states']) || count($data['states']) !== count($chunk)) {
+                throw new \RuntimeException('orchestrator_profile_states_unavailable');
+            }
+            foreach ($data['states'] as $state) $out[] = $this->validateProfileExpertiseState($state);
+        }
+        return $out;
+    }
+
+    private function validateProfileExpertiseState(mixed $state): ?array
+    {
+        if ($state !== null && (!is_array($state) || !in_array($state['status'] ?? null, ['waiting','progressing','cancelling','ended','cancelled'], true)
+            || !is_bool($state['has_error'] ?? null)
+            || !is_int($state['queue_id'] ?? null) || $state['queue_id'] < 1
+            || !is_int($state['prompt_revision_id'] ?? null) || $state['prompt_revision_id'] < 1
+            || !is_int($state['attempts'] ?? null) || $state['attempts'] < 0
+            || !is_int($state['progress'] ?? null) || $state['progress'] < 0 || $state['progress'] > 100)) {
+            throw new \RuntimeException('orchestrator_profile_state_invalid');
+        }
+        return $state;
+    }
+
     public function attachPid(int $jobId, int $pid): void
     {
         $url = rtrim($this->orchestratorBaseUrl, '/') . '/api/queue/' . $jobId . '/attach-pid';

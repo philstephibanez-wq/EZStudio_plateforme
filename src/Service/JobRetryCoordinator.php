@@ -20,7 +20,7 @@ final class JobRetryCoordinator
         private readonly LabRetryClient $lab,
     ) {}
 
-    public function retry(int $queueJobId): array
+    public function retry(int $queueJobId, ?int $automaticAttempt = null): array
     {
         EzsFifoTrace::log('RETRY_REQUEST',['global_job_id'=>$queueJobId]);
         $lock=$this->lockFactory->createLock('job_retry_'.$queueJobId,30.0);
@@ -37,6 +37,10 @@ final class JobRetryCoordinator
             if (!is_array($pause) || ($pause['schema'] ?? null) !== 'ezs.queue.pause_on_ko.v1'
                 || ($pause['global_job_id'] ?? null) !== $queueJobId) {
                 return ['ok'=>false,'reason'=>'job_non_bloquant_de_la_fifo','job'=>$job];
+            }
+            if ($automaticAttempt !== null && ($job->getAttempts() !== $automaticAttempt
+                || !ProfileRetryPolicy::eligible($job, $pause, time()))) {
+                return ['ok'=>false,'reason'=>'automatic_retry_not_eligible','job'=>$job];
             }
             if ($job->getStatus()!==JobQueue::STATUS_ENDED || !$job->hasError()) return ['ok'=>false,'reason'=>'tache_non_en_erreur','job'=>$job];
             if ($job->getWorkerPid()!==null && $this->queueManager->isProcessAlive($job->getWorkerPid())) return ['ok'=>false,'reason'=>'processus_encore_actif','job'=>$job];
@@ -60,7 +64,7 @@ final class JobRetryCoordinator
                     return ['ok'=>false,'reason'=>'expertise_retry_contract_invalid','job'=>$job];
                 }
                 try {
-                    $retried=$this->queueManager->retry($queueJobId, true);
+                    $retried=$this->queueManager->retry($queueJobId, $automaticAttempt === null, $automaticAttempt);
                     if (!$retried instanceof JobQueue) throw new \RuntimeException('global_queue_retry_rejected');
                     EzsFifoTrace::log('RETRY_QUEUE_COMMIT_OK',['global_job_id'=>$queueJobId,'attempt'=>$attempt]);
                     return ['ok'=>true,'reason'=>'relance_acceptee','job'=>$retried];

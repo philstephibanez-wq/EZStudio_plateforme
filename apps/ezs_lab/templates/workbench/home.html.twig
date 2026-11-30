@@ -27,9 +27,9 @@
 </style>
 
 <div class="catalog-batch-toolbar">
-  <button type="button" class="secondary" data-profile-expertise-all="{{ path('profile_expertise_chatgpt') }}">Expertiser TOUT PROFILE</button>
+  <button type="button" class="secondary" data-profile-expertise-all="{{ path('profile_expertise_chatgpt') }}"{% if not expertise_available %} disabled{% endif %}>Expertiser TOUT PROFILE</button>
   <span id="profile-expertise-all-status" class="meta" role="status"></span>
-  <script src="/js/ezs-profile-expertise-all.js?v=1" defer></script>
+  <script src="/js/ezs-profile-expertise-all.js?v=2" defer></script>
   <form method="post"
         action="{{ path('profile_analyze_all') }}"
         class="catalog-profile-all-form"
@@ -39,7 +39,7 @@
   </form>
 </div>
 
-<div class="card" id="catalog-live-phase">
+<div class="card" id="catalog-live-phase" data-expertise-available="{{ expertise_available ? '1' : '0' }}">
 <table>
 <thead>
 <tr>
@@ -88,6 +88,26 @@
         <span class="badge">—</span>
       {% endif %}
       {% if key == 'profile' and available.state == 'done' and s.run_id != available.run_id %}<div class="meta">Analyse précédente prête{% if available.version %} · {{ available.version|replace({'PROFILE.':''}) }}{% endif %}</div>{% endif %}
+      {% if key == 'profile' %}
+        <div class="meta" data-catalog-expertise-state>
+          {% if not expertise_available %}Expertise : état FIFO indisponible
+          {% elseif expertise_states[song.id] is defined %}
+            {% set e = expertise_states[song.id].state %}
+            {% if e is null %}Expertise : aucun job pour la sélection
+            {% else %}
+              {% if e.status == 'waiting' %}<span class="ezs-badge ezs-badge--state-waiting">Expertise : en attente</span>
+              {% elseif e.status == 'progressing' %}<span class="ezs-badge ezs-badge--state-progressing">Expertise : en cours</span>
+              {% elseif e.status == 'cancelling' %}<span class="ezs-badge ezs-badge--state-cancelling">Expertise : annulation en cours</span>
+              {% elseif e.status == 'cancelled' %}<span class="ezs-badge ezs-badge--state-cancelled">Expertise : annulée</span>
+              {% elseif e.status == 'ended' and e.has_error %}<span class="ezs-badge ezs-badge--state-ko">Expertise : échec</span>
+              {% elseif e.status == 'ended' %}<span class="ezs-badge ezs-badge--state-ok">Expertise : job terminé</span>
+              {% endif %}
+              <span> · #{{ e.queue_id }} · {{ e.progress }} % · tentative {{ e.attempts }} · prompt #{{ e.prompt_revision_id }}</span>
+            {% endif %}
+          {% else %}Expertise : non admissible
+          {% endif %}
+        </div>
+      {% endif %}
     </td>
   {% endfor %}
 
@@ -162,17 +182,26 @@
 /* EZS_R1H_CATALOGUE_LIVE — read-only refresh, no server-side job mutations. */
 (function () {
   let pending = false;
+  function updateExpertiseAvailability(available) {
+    const card = document.getElementById('catalog-live-phase');
+    if (card) card.dataset.expertiseAvailable = available ? '1' : '0';
+    const button = document.querySelector('[data-profile-expertise-all]');
+    if (button) button.disabled = !available || button.dataset.submitting === '1';
+    if (!available) document.querySelectorAll('[data-catalog-expertise-state]').forEach(el => {el.textContent = 'Expertise : état FIFO indisponible';});
+  }
   window.setInterval(async function () {
     if (pending || document.visibilityState !== 'visible') return;
     pending = true;
     try {
-      const response = await fetch(window.location.href, {cache:'no-store', credentials:'same-origin'});
-      if (!response.ok) return;
+      const response = await fetch(window.location.href, {cache:'no-store', credentials:'same-origin', signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw new Error('Catalogue indisponible');
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
       const old = document.getElementById('catalog-live-phase');
       const next = page.getElementById('catalog-live-phase');
-      if (old && next) old.replaceWith(document.importNode(next, true));
-    } catch (_) { /* Keep last known state; never invent job progress. */ }
+      if (!old || !next) throw new Error('Projection catalogue absente');
+      old.replaceWith(document.importNode(next, true));
+      updateExpertiseAvailability(next.dataset.expertiseAvailable === '1');
+    } catch (_) { updateExpertiseAvailability(false); }
     finally { pending = false; }
   }, 4000);
 }());
