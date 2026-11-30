@@ -128,7 +128,7 @@
 {"id": 2811, "path": "data/schemas/EZS_Lab.sql", "line": 80, "name": "assistant_preset_revision_engines", "kind": "sql", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2812, "path": "data/schemas/EZS_Lab.sql", "line": 82, "name": "assistant_preset_revisions", "kind": "sql", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2813, "path": "data/schemas/EZS_Lab.sql", "line": 84, "name": "assistant_run_preset", "kind": "sql", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 2168, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 190, "name": "attachPid", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 0}
+{"id": 2168, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 185, "name": "attachPid", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 0}
 {"id": 3933, "path": "src/Service/OrchestratorQueueClient.php", "line": 132, "name": "attachPid", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 0}
 {"id": 1663, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 14, "name": "beginOneShot", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2437, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/EcosystemLifecycleGuard.php", "line": 19, "name": "canClean", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
@@ -139,12 +139,12 @@
 {"id": 920, "path": "apps/ezs_lab/scripts/ezs_chatgpt_oauth.py", "line": 91, "name": "check_result", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1798, "path": "apps/ezs_lab/templates/lab/chords_experiment.html.twig", "line": 31, "name": "chords-form", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1587, "path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 149, "name": "chordsComparison", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 3981, "path": "src/Service/QueueManager.php", "line": 120, "name": "claimNextPending", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
+{"id": 3983, "path": "src/Service/QueueManager.php", "line": 171, "name": "claimNextPending", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2543, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/NativeWindowsLifecycle.php", "line": 624, "name": "cleanupRootResidual", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 574, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/optimization_guard.py", "line": 25, "name": "compare_scientific", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 3913, "path": "src/Kernel.php", "line": 59, "name": "configureContainer", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 3914, "path": "src/Kernel.php", "line": 77, "name": "configureRoutes", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 3984, "path": "src/Service/QueueManager.php", "line": 153, "name": "confirmCancel", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
+{"id": 3986, "path": "src/Service/QueueManager.php", "line": 204, "name": "confirmCancel", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1571, "path": "apps/ezs_lab/src/Service/ExplicitMigrationSchemaProvider.php", "line": 15, "name": "createFromSchema", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1593, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 51, "name": "createStemsJob", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1572, "path": "apps/ezs_lab/src/Service/ExplicitMigrationSchemaProvider.php", "line": 20, "name": "createToSchema", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
@@ -242,8 +242,8 @@
 {"id": 1557, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 167, "name": "jobsSnapshot", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1456, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 268, "name": "latestForSongItem", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 914, "path": "apps/ezs_lab/scripts/ezs_chatgpt_oauth.py", "line": 36, "name": "log_message", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 3987, "path": "src/Service/QueueManager.php", "line": 190, "name": "markCompleted", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 3988, "path": "src/Service/QueueManager.php", "line": 191, "name": "markFailed", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 0}
+{"id": 3989, "path": "src/Service/QueueManager.php", "line": 241, "name": "markCompleted", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
+{"id": 3990, "path": "src/Service/QueueManager.php", "line": 242, "name": "markFailed", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 0}
 {"id": 243, "path": "apps/ezs_lab/python/ezstudio/core/contracts.py", "line": 45, "name": "mark_done", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 244, "path": "apps/ezs_lab/python/ezstudio/core/contracts.py", "line": 46, "name": "mark_error", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 242, "path": "apps/ezs_lab/python/ezstudio/core/contracts.py", "line": 44, "name": "mark_running", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
