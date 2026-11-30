@@ -1,0 +1,26 @@
+{
+  "schema": "ezs.xref.r1",
+  "version": "1.0.0-R1",
+  "head": "8c0d0cf84f4c33f7c0c208184382db948ac9568f",
+  "source_fingerprint": "25b1870b77c58ddefa6313f57b754abeb31e781ad1918481f2f5fb5b24912048",
+  "at_utc": "2026-11-30T15:22:03.212096+00:00",
+  "files": 776,
+  "indexed": 657,
+  "inventory_status": {
+    "unsupported_inventory_only": 25,
+    "sensitive_excluded": 3,
+    "indexed": 657,
+    "third_party_or_runtime_excluded": 91
+  },
+  "symbols": 4312,
+  "candidate_refs": 505458,
+  "zero_reference_candidates": 309,
+  "duplicate_candidates": 243,
+  "analysis_errors": [],
+  "test": null,
+  "test_results": {},
+  "javascript_ast_files": 28,
+  "javascript_warning": null,
+  "dynamic_bindings": 175,
+  "resolution": "candidate_only; zero does not establish dead code"
+}
