@@ -26,34 +26,85 @@ class QueueManager
 
     public function dispatch(string $source, array $payload): JobQueue
     {
-        if ($source === 'assistant') { throw new \DomainException('actor_removed'); }
+        return $this->dispatchWithReceipt($source, $payload)['job'];
+    }
 
+    /** @return array{job:JobQueue,deduplicated:bool} */
+    public function dispatchWithReceipt(string $source, array $payload): array
+    {
+        if ($source === 'assistant') { throw new \DomainException('actor_removed'); }
         if (ProfileExpertiseAdmission::blocksKind($payload['job'] ?? $payload['type'] ?? $payload['phase'] ?? null)) {
             ProfileExpertiseAdmission::assertOpen();
         }
-        $existing = $this->findActiveDuplicate($source, $payload);
-        if ($existing instanceof JobQueue) { return $existing; }
-        $job = new JobQueue($source, $payload);
-        $this->entityManager->persist($job);
-        $this->entityManager->flush();
-        return $job;
+        $identity = $this->admissionIdentity($source, $payload);
+        $conn = $this->entityManager->getConnection();
+        // A caller-owned read transaction could prevent the SQLite write lock
+        // from being acquired safely. Admission owns its transaction boundary.
+        if ($conn->isTransactionActive()) {
+            throw new \LogicException('queue_admission_requires_own_transaction');
+        }
+        $conn->beginTransaction();
+        try {
+            $params = [
+                'insert_source' => $source,
+                'insert_payload' => json_encode($payload, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION),
+                'insert_created' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
+            ];
+            $sql = "INSERT INTO job_queue (source,status,payload,created_at,progress,has_error,attempts)\n"
+                . "SELECT :insert_source,'waiting',:insert_payload,:insert_created,0,0,0";
+            if ($identity !== null) {
+                [$predicate, $identityParams] = $identity;
+                $sql .= " WHERE NOT EXISTS (SELECT 1 FROM job_queue WHERE " . $predicate . ")";
+                $params += $identityParams;
+            }
+            // First DB operation inside the transaction is a write statement.
+            // SQLite serializes writers before evaluating NOT EXISTS. No
+            // pre-admission SELECT, filesystem mutex or second queue is used.
+            $affected = $conn->executeStatement($sql, $params);
+            if ($affected === 1) {
+                $id = (int) $conn->lastInsertId();
+                $deduplicated = false;
+            } elseif ($affected === 0 && $identity !== null) {
+                $id = (int) $conn->fetchOne("SELECT id FROM job_queue WHERE " . $predicate . " ORDER BY id ASC LIMIT 1", $identityParams);
+                $deduplicated = true;
+            } else {
+                throw new \RuntimeException('queue_admission_unexpected_rowcount');
+            }
+            if ($id < 1) { throw new \RuntimeException('queue_admission_receipt_missing'); }
+            $this->entityManager->clear();
+            $job = $this->entityManager->find(JobQueue::class, $id);
+            if (!$job instanceof JobQueue) { throw new \RuntimeException('queue_admission_entity_missing'); }
+            $conn->commit();
+            return ['job' => $job, 'deduplicated' => $deduplicated];
+        } catch (\Throwable $error) {
+            if ($conn->isTransactionActive()) { $conn->rollBack(); }
+            $this->entityManager->clear();
+            throw $error;
+        }
     }
 
-    public function findActiveDuplicate(string $source, array $payload): ?JobQueue
+    /** Preserve the established active-job identity and alias precedence. */
+    private function admissionIdentity(string $source, array $payload): ?array
     {
         $jobType = trim((string) ($payload['job'] ?? $payload['phase'] ?? $payload['type'] ?? ''));
         $songId = $payload['song_id'] ?? null;
         if ($jobType === '' || $songId === null || $songId === '' || !is_scalar($songId)) { return null; }
-        $conn = $this->entityManager->getConnection();
-        $expertise = $jobType === 'profile_chatgpt';
-        $identity = $expertise ? " AND CAST(json_extract(payload, '$.run_id') AS INTEGER) = :run AND CAST(json_extract(payload, '$.prompt_revision_id') AS INTEGER) = :revision" : '';
+        $predicate = "source = :source AND status IN ('waiting', 'progressing', 'cancelling') AND COALESCE(json_extract(payload, '$.job'), json_extract(payload, '$.phase'), json_extract(payload, '$.type')) = :job_type AND CAST(json_extract(payload, '$.song_id') AS TEXT) = :song_id";
         $parameters = ['source' => $source, 'job_type' => $jobType, 'song_id' => (string) $songId];
-        if ($expertise) {
+        if ($jobType === 'profile_chatgpt') {
+            $predicate .= " AND CAST(json_extract(payload, '$.run_id') AS INTEGER) = :run AND CAST(json_extract(payload, '$.prompt_revision_id') AS INTEGER) = :revision";
             $parameters += ['run' => (int) ($payload['run_id'] ?? 0), 'revision' => (int) ($payload['prompt_revision_id'] ?? 0)];
         }
-        $id = $conn->fetchOne(
-            "SELECT id FROM job_queue WHERE source = :source AND status IN ('waiting', 'progressing', 'cancelling') AND COALESCE(json_extract(payload, '$.job'), json_extract(payload, '$.phase'), json_extract(payload, '$.type')) = :job_type AND CAST(json_extract(payload, '$.song_id') AS TEXT) = :song_id $identity ORDER BY id ASC LIMIT 1",
-            $parameters
+        return [$predicate, $parameters];
+    }
+
+    public function findActiveDuplicate(string $source, array $payload): ?JobQueue
+    {
+        $identity = $this->admissionIdentity($source, $payload);
+        if ($identity === null) { return null; }
+        [$predicate, $parameters] = $identity;
+        $id = $this->entityManager->getConnection()->fetchOne(
+            "SELECT id FROM job_queue WHERE " . $predicate . " ORDER BY id ASC LIMIT 1", $parameters
         );
         if ($id === false || $id === null) { return null; }
         $this->entityManager->clear();

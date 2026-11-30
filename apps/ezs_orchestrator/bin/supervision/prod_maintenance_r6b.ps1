@@ -8,7 +8,24 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $root=(Resolve-Path "$PSScriptRoot\..").Path
 $site='H:\EZS_maintenance'
-$php='H:\PHP\php-8.5-x64\php.exe'
+# Resolve with the shared CLI resolver; never use the web-server or CGI binary.
+# Status remains a read-only operation that does not require PHP.
+$php=$null
+function Resolve-EzsPhpCli {
+    $configured=[Environment]::GetEnvironmentVariable('EZS_PHP_CLI','Process')
+    if (![string]::IsNullOrWhiteSpace($configured)) {
+        $bootstrap=$configured
+    } else {
+        $bootstrap=(Get-Command php.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    }
+    if (![IO.Path]::IsPathRooted($bootstrap) -or [IO.Path]::GetFileName($bootstrap) -ine 'php.exe' -or !(Test-Path -LiteralPath $bootstrap -PathType Leaf)) {
+        throw 'EZS_PHP_CLI_INVALID'
+    }
+    $resolver=(Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\shared\src\Runtime\PhpCli.php') -ErrorAction Stop).Path
+    $result=& $bootstrap -r 'if (PHP_SAPI !== ''cli'') exit(2); require $argv[1]; echo \Shared\Runtime\PhpCli::resolve();' -- $resolver
+    if ($LASTEXITCODE -ne 0 -or @($result).Count -ne 1 -or [string]::IsNullOrWhiteSpace([string]$result)) { throw 'EZS_PHP_CLI_RESOLUTION_FAILED' }
+    return [string]$result
+}
 $franken='H:\FRANKENPHP\bin\frankenphp.exe'
 $config=Join-Path $root 'config\frankenphp\Caddyfile.prod.native'
 $runtime=Join-Path $root 'runtime\supervision'
@@ -162,6 +179,7 @@ try {
         Write-Host "EZS_R6B_MODE=$mode"
         exit 0
     }
+    $php=Resolve-EzsPhpCli
     Assert-Binaries
     if($Action -eq 'Preflight') {
         Assert-ProdDesired

@@ -6,7 +6,7 @@ namespace Ezs\Web\Module\Infrastructure;
 final class NativeWindowsLifecycle
 {
     private static function root(): string { return dirname(__DIR__, 4) . '/apps/orchestrator'; }
-    private static function php_cgi(): string { return 'H:/PHP/php-8.5-x64/php-cgi.exe'; }
+    private static function php_cgi(): string { return \Shared\Runtime\PhpCgi::resolve(); }
     private static function caddy(): string { return 'H:/Caddy/caddy.exe'; }
     private static function dev(): array { return [
         'root_php' => ['port'=>8791,'exe'=>self::php_cgi(),'cwd'=>self::root(),'args'=>'-b 127.0.0.1:8791'],

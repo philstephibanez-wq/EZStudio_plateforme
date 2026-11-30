@@ -27,7 +27,7 @@ try {
         $log = $root.'/var/log/supervision/rest-'.$id.'-'.$group.'.log';
         $fd = fopen($log,'ab');
         if (!is_resource($fd)) { $errors[]=$group.':log_unavailable';continue; }
-        $cmd=['H:/PHP/php-8.5-x64/php.exe',$root.'/bin/console','ezs:services','start',$group,'--env=dev','--no-debug'];
+        $cmd=[\Shared\Runtime\PhpCli::resolve(),$root.'/bin/console','ezs:services','start',$group,'--env=dev','--no-debug'];
         $descriptors=[0=>['file','NUL','r'],1=>$fd,2=>$fd];
         $start=hrtime(true);
         try {

@@ -16,7 +16,7 @@ final class QueueDispatchController extends AbstractController
     private function denyIfUnauthorized(Request $request): ?JsonResponse
     {
         $expected = trim((string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: ''));
-        if ($expected === '') { return null; }
+        if ($expected === '') { return $this->json(['ok'=>false,'error'=>'queue_auth_not_configured'],503); }
         $provided = trim((string) $request->headers->get('X-EZS-Queue-Token', ''));
         if ($provided === '' || !hash_equals($expected, $provided)) {
             return $this->json(['ok' => false, 'error' => 'unauthorized'], 401);
@@ -39,14 +39,9 @@ final class QueueDispatchController extends AbstractController
         }
         \App\Service\EzsFifoTrace::log('E2E_DISPATCH_VALIDATED_R2',['source'=>$source,'local_job_id'=>(int)($payload['job_id']??$payload['analysis_job_id']??0),'run_id'=>(int)($payload['run_id']??0)]);
         try {
-            if (\App\Service\ProfileExpertiseAdmission::blocksKind($payload['job'] ?? $payload['type'] ?? $payload['phase'] ?? null)) {
-                // A successful suspended dispatch is necessarily an exact existing PROFILE receipt.
-                $job = $queueManager->dispatch($source, $payload);
-                $duplicate = $job;
-            } else {
-                $duplicate = $queueManager->findActiveDuplicate($source, $payload);
-                $job = $duplicate ?? $queueManager->dispatch($source, $payload);
-            }
+            $receipt = $queueManager->dispatchWithReceipt($source, $payload);
+            $job = $receipt['job'];
+            $duplicate = $receipt['deduplicated'] ? $job : null;
         } catch (\Throwable $e) {
             if ($e instanceof \DomainException && $e->getMessage() === \App\Service\ProfileExpertiseAdmission::ERROR) {
                 \App\Service\EzsFifoTrace::log('E2E_DISPATCH_REJECT_R2',['source'=>$source,'reason'=>$e->getMessage()]);
@@ -243,7 +238,7 @@ SQL, ['song'=>$song,'run'=>$run,'revision'=>$revision]);
     {
         if ($this->getParameter('kernel.environment') === 'test' || ($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? '') === 'test') { return; }
         $platformRoot = str_replace('/', '\\', dirname(__DIR__, 6));
-        $php = is_file('H:\\PHP\\php-8.5-x64\\php.exe') ? 'H:\\PHP\\php-8.5-x64\\php.exe' : 'php';
+        $php = \Shared\Runtime\PhpCli::resolve();
         $cmd = sprintf('cmd /c "cd /d %s && set APP_ID=orchestrator && start "" /B "%s" bin\\console orchestrator:queue:consume --drain"', $platformRoot, $php);
         $handle = @popen($cmd, 'r');
         if (is_resource($handle)) { @pclose($handle); }

@@ -106,6 +106,13 @@ class QueueManagerTest extends KernelTestCase
 
             $this->assertNull($queueManager->claimNextWaiting());
         } finally {
+            if (\App\Service\QueueBarrierPaths::isTest()) {
+                $testPause=\App\Service\QueueBarrierPaths::pause(dirname(__DIR__,2));
+                if (is_file($testPause)) {
+                    $receipt=json_decode((string)file_get_contents($testPause),true);
+                    if (isset($second) && ($receipt['schema']??null)==='ezs.queue.pause_on_ko.v1' && ($receipt['global_job_id']??null)===$second->getId()) unlink($testPause);
+                }
+            }
             $this->purgeTestRows($em);
             $conn->executeStatement("UPDATE job_queue SET status = REPLACE(status, '__test_parked_', '') WHERE status LIKE '__test_parked_%'");
         }

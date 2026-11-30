@@ -78,13 +78,11 @@ final class JobRetrySecurityTest extends WebTestCase
             $claimed=$qm->claimNextWaiting();
             $this->assertSame($job->getId(),$claimed?->getId());
             $qm->markFailed((int)$job->getId(),'failed');
-            $handle=fopen($pauseFile,'xb');
-            $this->assertIsResource($handle);
+            $record=(string)file_get_contents($pauseFile);
+            $receipt=json_decode($record,true,512,JSON_THROW_ON_ERROR);
+            $this->assertSame('ezs.queue.pause_on_ko.v1',$receipt['schema']??null);
+            $this->assertSame((int)$job->getId(),$receipt['global_job_id']??null);
             $ownsPause=true;
-            try {
-                $record=json_encode(['schema'=>'ezs.queue.pause_on_ko.v1','global_job_id'=>(int)$job->getId(),'reason'=>'test_failure','at_utc'=>gmdate('c')],JSON_THROW_ON_ERROR);
-                $this->assertSame(strlen($record),fwrite($handle,$record));
-            } finally { fclose($handle); }
             $http=new MockHttpClient(function(string $method,string $url,array $options)use(&$calls):MockResponse {
                 $action=basename($url);$calls[]=$action;
                 return new MockResponse('{"schema":"ezstudio.lab-job-retry.v1","ok":true,"reconciled":false}',['http_code'=>200]);
@@ -106,7 +104,11 @@ final class JobRetrySecurityTest extends WebTestCase
             $this->assertSame('echec_rearmement_central',$result['reason']);
             $this->assertSame(['prepare','abort'],$calls);
         } finally {
-            if ($ownsPause) unlink($pauseFile);
+            if (QueueBarrierPaths::isTest() && is_file($pauseFile)) {
+                $cleanup=json_decode((string)file_get_contents($pauseFile),true);
+                if ($ownsPause || ($job!==null && ($cleanup['schema']??null)==='ezs.queue.pause_on_ko.v1'
+                    && ($cleanup['global_job_id']??null)===$job->getId())) unlink($pauseFile);
+            }
             if ($job!==null) $conn->executeStatement('DELETE FROM job_queue WHERE id=?',[(int)$job->getId()]);
             $conn->executeStatement('UPDATE job_queue SET status=substr(status,?) WHERE substr(status,1,?)=?',[strlen($prefix)+1,strlen($prefix),$prefix]);
             unset($_ENV['EZSTUDIO_ANALYSIS_WORKER_TOKEN']);
@@ -137,13 +139,11 @@ final class JobRetrySecurityTest extends WebTestCase
             $claimed=$qm->claimNextWaiting();
             $this->assertSame($job->getId(),$claimed?->getId());
             $qm->markFailed((int)$job->getId(),'failed');
-            $handle=fopen($pauseFile,'xb');
-            $this->assertIsResource($handle);
+            $record=(string)file_get_contents($pauseFile);
+            $receipt=json_decode($record,true,512,JSON_THROW_ON_ERROR);
+            $this->assertSame('ezs.queue.pause_on_ko.v1',$receipt['schema']??null);
+            $this->assertSame((int)$job->getId(),$receipt['global_job_id']??null);
             $ownsPause=true;
-            try {
-                $record=json_encode(['schema'=>'ezs.queue.pause_on_ko.v1','global_job_id'=>(int)$job->getId(),'reason'=>'test_failure','at_utc'=>gmdate('c')],JSON_THROW_ON_ERROR);
-                $this->assertSame(strlen($record),fwrite($handle,$record));
-            } finally { fclose($handle); }
             $http=new MockHttpClient(function(string $method,string $url,array $options)use(&$calls):MockResponse {
                 $action=basename($url);$calls[]=$action;
                 $reconciled=$action==='prepare'?'true':'false';
@@ -156,7 +156,11 @@ final class JobRetrySecurityTest extends WebTestCase
             $this->assertSame(['prepare','commit'],$calls);
             $this->assertSame('waiting',$em->getConnection()->fetchOne('SELECT status FROM job_queue WHERE id=?',[(int)$job->getId()]));
         } finally {
-            if ($ownsPause) unlink($pauseFile);
+            if (QueueBarrierPaths::isTest() && is_file($pauseFile)) {
+                $cleanup=json_decode((string)file_get_contents($pauseFile),true);
+                if ($ownsPause || ($job!==null && ($cleanup['schema']??null)==='ezs.queue.pause_on_ko.v1'
+                    && ($cleanup['global_job_id']??null)===$job->getId())) unlink($pauseFile);
+            }
             if ($job!==null) $conn->executeStatement('DELETE FROM job_queue WHERE id=?',[(int)$job->getId()]);
             $conn->executeStatement('UPDATE job_queue SET status=substr(status,?) WHERE substr(status,1,?)=?',[strlen($prefix)+1,strlen($prefix),$prefix]);
             unset($_ENV['EZSTUDIO_ANALYSIS_WORKER_TOKEN']);

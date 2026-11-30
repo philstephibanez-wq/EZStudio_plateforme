@@ -1,4 +1,14 @@
 #!/usr/bin/env php
 <?php
-
-require dirname(__DIR__).'/vendor/phpunit/phpunit/phpunit';
+declare(strict_types=1);
+// EZS_XREF R1: one test run, followed by XREF refresh/publication.
+if (PHP_SAPI !== 'cli') { fwrite(STDERR, "XREF_PHP_CLI_REQUIRED\n"); exit(2); }
+$root = dirname(__DIR__);
+$python = getenv('EZS_XREF_PYTHON') ?: 'python';
+if (!getenv('EZS_PHP_CLI')) putenv('EZS_PHP_CLI='.PHP_BINARY);
+$cmd = [$python, '-X', 'utf8', '-B', $root.'/tools/ezs_xref/xref.py'];
+if (getenv('EZS_XREF_LOCAL_ONLY') === '1') $cmd[] = '--local-only';
+$cmd = array_merge($cmd, ['run', '--kind', 'php', '--', PHP_BINARY, $root.'/vendor/phpunit/phpunit/phpunit'], array_slice($argv,1));
+$process = proc_open($cmd, [0=>STDIN,1=>STDOUT,2=>STDERR], $pipes, $root, null, ['bypass_shell'=>true]);
+if (!is_resource($process)) { fwrite(STDERR, "XREF_TEST_RUNNER_UNAVAILABLE\n"); exit(2); }
+exit(proc_close($process));

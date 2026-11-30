@@ -92,15 +92,33 @@ class QueueDispatchControllerTest extends WebTestCase
             $this->assertSame(1, $qm->recoverInterruptedJobs());
 
             $client->request('POST', '/api/queue/claim', [], [], $headers);
+            $this->assertNull(json_decode((string)$client->getResponse()->getContent(),true)['job']);
+            $pauseFile=\App\Service\QueueBarrierPaths::pause(dirname(__DIR__,2));
+            $this->assertTrue(\App\Service\QueueBarrierPaths::isTest());
+            $receipt=json_decode((string)file_get_contents($pauseFile),true,512,JSON_THROW_ON_ERROR);
+            $this->assertSame($labQueueId,$receipt['global_job_id']??null);
+            $qm=static::getContainer()->get(QueueManager::class);
+            $this->assertNotNull($qm->retry($labQueueId,true));
+            $client->request('POST', '/api/queue/claim', [], [], $headers);
+            $this->assertSame($labQueueId,json_decode((string)$client->getResponse()->getContent(),true)['job']['id']??null);
             $client->request('POST', '/api/queue/' . $labQueueId . '/complete', [], [], $headers);
             $this->assertEquals('ended', json_decode((string) $client->getResponse()->getContent(), true)['status'] ?? null);
 
+            $this->assertTrue(unlink($pauseFile));
             $client->request('POST', '/api/queue/claim', [], [], $headers);
+            $this->assertSame($chordsQueueId,json_decode((string)$client->getResponse()->getContent(),true)['job']['id']??null);
             $client->request('POST', '/api/queue/' . $chordsQueueId . '/fail', [], [], $headers, json_encode(['error' => 'simulated_actor_error']));
             $failRes = json_decode((string) $client->getResponse()->getContent(), true);
             $this->assertEquals('ended', $failRes['status'] ?? null);
             $this->assertTrue($failRes['has_error'] ?? false);
         } finally {
+            if (\App\Service\QueueBarrierPaths::isTest()) {
+                $testPause=\App\Service\QueueBarrierPaths::pause(dirname(__DIR__,2));
+                if (is_file($testPause)) {
+                    $receipt=json_decode((string)file_get_contents($testPause),true);
+                    if (($receipt['schema']??null)==='ezs.queue.pause_on_ko.v1' && in_array($receipt['global_job_id']??null,[$labQueueId??-1,$chordsQueueId??-1],true)) unlink($testPause);
+                }
+            }
             $this->purgeTestRows();
             $this->restoreParkedRows($em);
         }
