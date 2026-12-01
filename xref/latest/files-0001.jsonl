@@ -634,6 +634,7 @@
 {"path": "docs/CONTRAT_METHODOLOGIE.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/Infographie du consensus musical par item.png", "language": ".png", "status": "unsupported_inventory_only", "scope": "documentation"}
 {"path": "docs/METHODE DE LIVRAISON.md", "language": ".md", "status": "indexed", "scope": "documentation"}
+{"path": "docs/QUALIFICATION_ISO_25010.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/RECETTE_ISSUE_1_DISPATCH.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/RECETTE_ISSUE_2_E2E.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/SECURITY_ORCHESTRATOR_ACCESS.md", "language": ".md", "status": "indexed", "scope": "documentation"}

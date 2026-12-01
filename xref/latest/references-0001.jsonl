@@ -890,6 +890,7 @@
 {"symbol_id": 3, "path": "config/packages/monolog.yaml", "line": 46, "method": "lexical_candidate", "ambiguity": 68, "scope": "production"}
 {"symbol_id": 3, "path": "config/packages/monolog.yaml", "line": 55, "method": "lexical_candidate", "ambiguity": 68, "scope": "production"}
 {"symbol_id": 3, "path": "config/routes.yaml", "line": 1, "method": "lexical_candidate", "ambiguity": 68, "scope": "production"}
+{"symbol_id": 3, "path": "docs/QUALIFICATION_ISO_25010.md", "line": 15, "method": "lexical_candidate", "ambiguity": 68, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/RECETTE_ISSUE_2_E2E.md", "line": 15, "method": "lexical_candidate", "ambiguity": 68, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/expertise.md", "line": 9, "method": "lexical_candidate", "ambiguity": 68, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/profile-data-model.md", "line": 6, "method": "lexical_candidate", "ambiguity": 68, "scope": "documentation"}
@@ -3160,4 +3161,3 @@
 {"symbol_id": 30, "path": "apps/ezs_lab/config/reference.php", "line": 1646, "method": "php_token_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 30, "path": "apps/ezs_lab/config/routes/framework.yaml", "line": 3, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 30, "path": "apps/ezs_lab/config/routes/web_profiler.yaml", "line": 3, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
-{"symbol_id": 30, "path": "apps/ezs_lab/config/routes/web_profiler.yaml", "line": 7, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}

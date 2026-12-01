@@ -8,7 +8,7 @@
 {"path": "apps/ezs_lab/tests/extensions/test_popup.cjs", "line": 3, "name": "append", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "06f2dd772163151ee9d16d836dbf4eaa30cb2ba0ae0e69e10ea21f557ebc85d0"}
 {"path": "public/js/benchmark-player.js", "line": 537, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "06f2dd772163151ee9d16d836dbf4eaa30cb2ba0ae0e69e10ea21f557ebc85d0"}
 {"path": "public/js/benchmark-player.js", "line": 609, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "06f2dd772163151ee9d16d836dbf4eaa30cb2ba0ae0e69e10ea21f557ebc85d0"}
-{"path": "tests/contracts/fifo_profile_state.test.cjs", "line": 23, "name": "draw", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "06f2dd772163151ee9d16d836dbf4eaa30cb2ba0ae0e69e10ea21f557ebc85d0"}
+{"path": "tests/contracts/fifo_profile_state.test.cjs", "line": 23, "name": "alignTables", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "06f2dd772163151ee9d16d836dbf4eaa30cb2ba0ae0e69e10ea21f557ebc85d0"}
 {"path": "tests/contracts/fifo_profile_state.test.cjs", "line": 23, "name": "choices", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "06f2dd772163151ee9d16d836dbf4eaa30cb2ba0ae0e69e10ea21f557ebc85d0"}
 {"path": "public/assets/ezs-dev-web-mode.js", "line": 51, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "09c937ec8e4a963b7f771a3674967e94a6784d6c58a65db163347f051d9b6390"}
 {"path": "public/assets/ezs-prod-control.js", "line": 107, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "09c937ec8e4a963b7f771a3674967e94a6784d6c58a65db163347f051d9b6390"}
@@ -104,8 +104,8 @@
 {"path": "apps/ezs_lab/src/Service/StemsScientificRunSync.php", "line": 182, "name": "readJson", "language": ".php", "method": "php_token_body_candidate", "digest": "6c5b91378ebef08eba5bda7667c1d19a67d58c5a9fc4602eef10cc08da642559"}
 {"path": "public/js/stems-mixer-r3b7.js", "line": 200, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "72818acab68582e2d41d6f171edcafaf19d56c7fc3df2a23fadd2bde90d08639"}
 {"path": "public/js/stems-mixer-r3b7.js", "line": 204, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "72818acab68582e2d41d6f171edcafaf19d56c7fc3df2a23fadd2bde90d08639"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 447, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "74ac33c0d7c8d0c7e3aa9b9682d72dd695be8edefdc447a4502124ddb7cbcb9f"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 448, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "74ac33c0d7c8d0c7e3aa9b9682d72dd695be8edefdc447a4502124ddb7cbcb9f"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 455, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "74ac33c0d7c8d0c7e3aa9b9682d72dd695be8edefdc447a4502124ddb7cbcb9f"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 456, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "74ac33c0d7c8d0c7e3aa9b9682d72dd695be8edefdc447a4502124ddb7cbcb9f"}
 {"path": "public/js/benchmark-player.js", "line": 440, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "7886405cc9ede2649d42e62630d8cb9e1df00f7125ed7ba998c2a3945002bf56"}
 {"path": "public/js/benchmark-player.js", "line": 470, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "7886405cc9ede2649d42e62630d8cb9e1df00f7125ed7ba998c2a3945002bf56"}
 {"path": "public/js/benchmark-player.js", "line": 487, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "7886405cc9ede2649d42e62630d8cb9e1df00f7125ed7ba998c2a3945002bf56"}
@@ -135,7 +135,7 @@
 {"path": "apps/ezs_orchestrator/src/Module/Gpu/Controller/GpuDashboardController.php", "line": 9, "name": "dashboard", "language": ".php", "method": "php_token_body_candidate", "digest": "9cd7fda145b4759d7ae2a7b71ae8c060e29eb186e35194f71133f2a762e7e91c"}
 {"path": "src/Controller/SharedGpuController.php", "line": 15, "name": "telemetry", "language": ".php", "method": "php_token_body_candidate", "digest": "9cd7fda145b4759d7ae2a7b71ae8c060e29eb186e35194f71133f2a762e7e91c"}
 {"path": "public/js/ezs-profile-chatgpt.js", "line": 195, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "9f732a1565f9596259220e26f7e036a8f531525ad39afe735b7ce21dd5931e55"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 395, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "9f732a1565f9596259220e26f7e036a8f531525ad39afe735b7ce21dd5931e55"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 398, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "9f732a1565f9596259220e26f7e036a8f531525ad39afe735b7ce21dd5931e55"}
 {"path": "apps/ezs_lab/python/ezstudio/core/contracts.py", "line": 21, "name": "to_dict", "language": ".py", "method": "python_ast_body_candidate", "digest": "9fd840704826400e44cb1e29f2415e7ab33a2b1776d60a8576d0d238fc6e6647"}
 {"path": "apps/ezs_lab/python/ezstudio/core/contracts.py", "line": 26, "name": "to_dict", "language": ".py", "method": "python_ast_body_candidate", "digest": "9fd840704826400e44cb1e29f2415e7ab33a2b1776d60a8576d0d238fc6e6647"}
 {"path": "apps/ezs_lab/python/ezstudio/core/contracts.py", "line": 31, "name": "to_dict", "language": ".py", "method": "python_ast_body_candidate", "digest": "9fd840704826400e44cb1e29f2415e7ab33a2b1776d60a8576d0d238fc6e6647"}
@@ -150,9 +150,11 @@
 {"path": "apps/ezs_lab/scripts/profile_forensic_archive.py", "line": 39, "name": "sha", "language": ".py", "method": "python_ast_body_candidate", "digest": "a459fd96b4ace9f2794c20cf1f4b05ce4ad5e4c6bdc4eefee50f049d601b3f69"}
 {"path": "apps/ezs_lab/scripts/runtime_report_transport_l1g.py", "line": 30, "name": "byte_hash", "language": ".py", "method": "python_ast_body_candidate", "digest": "a459fd96b4ace9f2794c20cf1f4b05ce4ad5e4c6bdc4eefee50f049d601b3f69"}
 {"path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "line": 2, "name": "$", "language": ".js", "method": "js_ast_body_candidate", "digest": "a462bc386a510be6c633cb977c635588c68e08768c5b1c48b65cc187ecabc408"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 268, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "a462bc386a510be6c633cb977c635588c68e08768c5b1c48b65cc187ecabc408"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 267, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "a462bc386a510be6c633cb977c635588c68e08768c5b1c48b65cc187ecabc408"}
 {"path": "public/js/ezs-profile-expertise.js", "line": 6, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "a462bc386a510be6c633cb977c635588c68e08768c5b1c48b65cc187ecabc408"}
 {"path": "public/js/ezs-profile-expertise.js", "line": 24, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "a462bc386a510be6c633cb977c635588c68e08768c5b1c48b65cc187ecabc408"}
+{"path": "tests/contracts/fifo_profile_state.test.cjs", "line": 23, "name": "draw", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "a462bc386a510be6c633cb977c635588c68e08768c5b1c48b65cc187ecabc408"}
+{"path": "tests/contracts/fifo_profile_state.test.cjs", "line": 23, "name": "renderReport", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "a462bc386a510be6c633cb977c635588c68e08768c5b1c48b65cc187ecabc408"}
 {"path": "apps/ezs_lab/tests/extensions/test_popup.cjs", "line": 7, "name": "set", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "a56f63ab70a17763e672d2133b121814be283db4b65a89a043d7dad98ed37295"}
 {"path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 16, "name": "replaceWith", "language": ".cjs", "method": "js_ast_body_candidate", "digest": "a56f63ab70a17763e672d2133b121814be283db4b65a89a043d7dad98ed37295"}
 {"path": "public/shared/js/ezs-dialog.js", "line": 63, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "ac43c515f0ff96f7d6eae343c9842b22587d1acd212aa71cc0a0f7049d03610b"}
@@ -174,7 +176,7 @@
 {"path": "apps/ezs_lab/extensions/ezs_bridge/bridge.js", "line": 55, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "bf6b2bdb84b93417a6c85a80d821dc497267d5944085e1a8c4c9f9823574950b"}
 {"path": "public/js/stems-mixer-r3b7.js", "line": 49, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "bf6b2bdb84b93417a6c85a80d821dc497267d5944085e1a8c4c9f9823574950b"}
 {"path": "public/js/ezs-profile-chatgpt.js", "line": 86, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "c314dd85548b28de6f545daf8aded32d1da9d77195d234a6664929cf3a041a73"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 269, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "c314dd85548b28de6f545daf8aded32d1da9d77195d234a6664929cf3a041a73"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 268, "name": "<callback>", "language": ".js", "method": "js_ast_body_candidate", "digest": "c314dd85548b28de6f545daf8aded32d1da9d77195d234a6664929cf3a041a73"}
 {"path": "apps/ezs_lab/python/engine.py", "line": 277, "name": "sha256_file", "language": ".py", "method": "python_ast_body_candidate", "digest": "c6645b31c5cb6e7d7f00d4a4129024fd7b2c7e7f095be4607473d793e9196f53"}
 {"path": "apps/ezs_lab/python/ezstudio/pipeline/profile/runner.py", "line": 84, "name": "sha256", "language": ".py", "method": "python_ast_body_candidate", "digest": "c6645b31c5cb6e7d7f00d4a4129024fd7b2c7e7f095be4607473d793e9196f53"}
 {"path": "shared/src/Quota/AttemptLedger.php", "line": 10, "name": "isTest", "language": ".php", "method": "php_token_body_candidate", "digest": "c7fa05f80c0178c6dd72b99831c494d29e01237ef03d60015bd96de77ce3d9da"}

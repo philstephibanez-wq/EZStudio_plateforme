@@ -110,10 +110,10 @@
 {"path": "public/js/ezs-profile-chatgpt.js", "line": 9, "kind": "event_candidate", "target": "click"}
 {"path": "public/js/ezs-profile-chatgpt.js", "line": 23, "kind": "selector_candidate", "target": "profile-expertise-table"}
 {"path": "public/js/ezs-profile-chatgpt.js", "line": 45, "kind": "event_candidate", "target": "resize"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 313, "kind": "event_candidate", "target": "change"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 330, "kind": "event_candidate", "target": "click"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 432, "kind": "event_candidate", "target": "ezs-expertise-monitor"}
-{"path": "public/js/ezs-profile-chatgpt.js", "line": 448, "kind": "event_candidate", "target": "visibilitychange"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 311, "kind": "event_candidate", "target": "change"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 327, "kind": "event_candidate", "target": "click"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 438, "kind": "event_candidate", "target": "ezs-expertise-monitor"}
+{"path": "public/js/ezs-profile-chatgpt.js", "line": 456, "kind": "event_candidate", "target": "visibilitychange"}
 {"path": "public/js/ezs-profile-expertise-all.js", "line": 5, "kind": "event_candidate", "target": "click"}
 {"path": "public/js/ezs-profile-expertise.js", "line": 32, "kind": "event_candidate", "target": "click"}
 {"path": "public/js/ezstudio-lab.js", "line": 17, "kind": "selector_candidate", "target": "ezs-performance-panel"}
