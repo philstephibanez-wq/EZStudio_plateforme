@@ -591,6 +591,7 @@
 {"path": "architecture_contracts/rules.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "architecture_contracts/tests/test_batch_reader.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "architecture_contracts/tests/test_gate.py", "language": ".py", "status": "indexed", "scope": "test"}
+{"path": "architecture_contracts/tests/test_release_tags.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "architecture_contracts/validate.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "bin/console", "language": "script", "status": "indexed", "scope": "production"}
 {"path": "bin/ezs.cmd", "language": ".cmd", "status": "indexed", "scope": "production"}
@@ -629,6 +630,7 @@
 {"path": "config/services.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "data/schemas/EZS_Lab.sql", "language": ".sql", "status": "indexed", "scope": "production"}
 {"path": "data/schemas/EZS_Orchestrator.sql", "language": ".sql", "status": "indexed", "scope": "production"}
+{"path": "docs/ARCHITECTURE_RELEASE_GATES.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/CONTRAT_METHODOLOGIE.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/Infographie du consensus musical par item.png", "language": ".png", "status": "unsupported_inventory_only", "scope": "documentation"}
 {"path": "docs/METHODE DE LIVRAISON.md", "language": ".md", "status": "indexed", "scope": "documentation"}
@@ -644,6 +646,7 @@
 {"path": "migrations/.gitignore", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "migrations/Version20261112234357.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "migrations/Version20261113004118.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "migrations/Version20261130170000.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "phpunit.dist.xml", "language": ".xml", "status": "indexed", "scope": "production"}
 {"path": "public/assets/ezs-dev-web-mode.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/assets/ezs-ezscore-cards.css", "language": ".css", "status": "indexed", "scope": "production"}
@@ -685,6 +688,10 @@
 {"path": "public/vendor/jquery-ui/jquery-ui-1.14.2.min.js", "language": ".js", "status": "third_party_or_runtime_excluded", "scope": "production"}
 {"path": "public/vendor/jquery-ui/jquery-ui.css", "language": ".css", "status": "third_party_or_runtime_excluded", "scope": "production"}
 {"path": "public/vendor/jquery/jquery-4.0.0.min.js", "language": ".js", "status": "third_party_or_runtime_excluded", "scope": "production"}
+{"path": "public/vendor/soundfont-player/LICENSE.soundfont-player.txt", "language": ".txt", "status": "third_party_or_runtime_excluded", "scope": "production"}
+{"path": "public/vendor/soundfont-player/NOTICE.md", "language": ".md", "status": "third_party_or_runtime_excluded", "scope": "documentation"}
+{"path": "public/vendor/soundfont-player/acoustic_grand_piano-mp3.js", "language": ".js", "status": "third_party_or_runtime_excluded", "scope": "production"}
+{"path": "public/vendor/soundfont-player/soundfont-player.min.js", "language": ".js", "status": "third_party_or_runtime_excluded", "scope": "production"}
 {"path": "scripts/audit_ui_dialogs.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "scripts/ezs_expertise_receipt_guard_r1i.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "shared/Kernel.php.example", "language": ".example", "status": "unsupported_inventory_only", "scope": "production"}
@@ -704,7 +711,9 @@
 {"path": "shared/config/services.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "shared/contracts/hardware-inventory.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "shared/contracts/profile-qualification.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "shared/python/sqlite_path_guard.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Controller/ProfilerExportController.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "shared/src/Database/SqlitePathGuard.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/EventSubscriber/ProfilerExportLinkSubscriber.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Hardware/AgentCredentials.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Hardware/Inventory.php", "language": ".php", "status": "indexed", "scope": "production"}
