@@ -1,7 +1,10 @@
 <?php
 declare(strict_types=1);
-namespace Ezs\Web\Module\Infrastructure;
+namespace Ezs\Web\Module\Infrastructure\Command;
 
+use Ezs\Web\Module\Infrastructure\RootDevRecoveryDecision;
+use Ezs\Web\Module\Infrastructure\WindowsPortOwnership;
+use Ezs\Web\Module\Infrastructure\WindowsProcessInventory;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -14,7 +17,7 @@ final class RootDevRecoveryDoctorCommand extends Command
     public function __construct(private readonly WindowsProcessInventory $inventory) { parent::__construct(); }
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $root=dirname(__DIR__,3);
+        $root=dirname(__DIR__,4);
         $file=$root.'/runtime/v2-dev/processes.json';
         try {
             if (is_link($file)) throw new \RuntimeException('STATE_SYMLINK');

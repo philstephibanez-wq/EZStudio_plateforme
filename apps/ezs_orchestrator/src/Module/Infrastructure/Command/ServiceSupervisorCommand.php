@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Infrastructure;
+namespace Ezs\Web\Module\Infrastructure\Command;
 
+use Ezs\Web\Module\Infrastructure\DesiredServiceState;
+use Ezs\Web\Module\Infrastructure\NativeSiteLifecycle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -13,7 +15,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name:'ezs:services',description:'État désiré et contrôle explicite des sites FrankenPHP')]
 final class ServiceSupervisorCommand extends Command
 {
-    private static function root(): string { return dirname(__DIR__, 4) . '/apps/orchestrator'; }
     private const GROUPS=['root','dev','lab','prod'];
 
     protected function configure(): void

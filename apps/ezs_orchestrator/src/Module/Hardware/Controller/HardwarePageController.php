@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Hardware;
+namespace Ezs\Web\Module\Hardware\Controller;
 
 use Shared\Hardware\Inventory;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,7 +19,7 @@ final class HardwarePageController
         if (!in_array($language, ['fr', 'en'], true)) {
             $language = 'fr';
         }
-        $versionFile = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'VERSION';
+        $versionFile = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'VERSION';
         $version = is_file($versionFile) ? trim((string) file_get_contents($versionFile)) : '—';
         $snapshot = null;
         $reason = 'not_collected';

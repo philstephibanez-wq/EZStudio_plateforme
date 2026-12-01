@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Ezs\Web\Module\Infrastructure;
 
+use Ezs\Web\Module\Infrastructure\Command\ServiceSupervisorCommand;
+
 /** Shared production tick policy; injected effects permit a boot test without touching Windows. */
 final class ServiceSupervisorCycle
 {

@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Infrastructure;
+namespace Ezs\Web\Module\Infrastructure\Command;
 
+use Ezs\Web\Module\Infrastructure\WindowsPortOwnership;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -27,7 +28,7 @@ final class GatewayMonitorCommand extends Command
             return Command::INVALID;
         }
         do {
-            $snapshot = self::snapshot(dirname(__DIR__, 3));
+            $snapshot = self::snapshot(dirname(__DIR__, 4));
             $output->writeln(json_encode($snapshot, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
             if ($action === 'once') {
                 return $snapshot['prod_gateway']['healthy'] ? Command::SUCCESS : Command::FAILURE;

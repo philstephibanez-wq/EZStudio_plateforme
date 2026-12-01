@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Infrastructure;
+namespace Ezs\Web\Module\Infrastructure\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -30,7 +30,7 @@ final class GatewayPreflightCommand extends Command
             $output->writeln('<error>EZS_GATEWAY_PREFLIGHT_INVALID_TARGET</error>');
             return Command::INVALID;
         }
-        $root = $this->projectDir !== '' ? $this->projectDir : dirname(__DIR__, 3);
+        $root = $this->projectDir !== '' ? $this->projectDir : dirname(__DIR__, 4);
         $result = $target === 'candidate' ? self::candidate($root) : self::cutover($root);
         $output->writeln(json_encode($result['data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         return $result['success'] ? Command::SUCCESS : Command::FAILURE;

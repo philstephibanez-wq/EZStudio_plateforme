@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Infrastructure;
+namespace Ezs\Web\Module\Infrastructure\Command;
 
+use Ezs\Web\Module\Infrastructure\ProdModeService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;

@@ -1,8 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Infrastructure;
+namespace Ezs\Web\Module\Infrastructure\Command;
 
+use Ezs\Web\Module\Infrastructure\FastcgiIncidentReport;
+use Ezs\Web\Module\Infrastructure\FastcgiTransitionJournal;
+use Ezs\Web\Module\Infrastructure\WindowsPortOwnership;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -25,7 +28,7 @@ final class InfrastructureCommand extends Command
             $output->writeln('EZS_PHP_UNKNOWN_ACTION');
             return Command::INVALID;
         }
-        $root = dirname(__DIR__, 3);
+        $root = dirname(__DIR__, 4);
         try {
             if ($action === 'preflight') {
                 $files = [

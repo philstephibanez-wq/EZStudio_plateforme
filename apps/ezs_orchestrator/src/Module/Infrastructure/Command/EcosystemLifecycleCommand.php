@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Infrastructure;
+namespace Ezs\Web\Module\Infrastructure\Command;
 
+use Ezs\Web\Module\Infrastructure\EcosystemLifecycleGuard;
+use Ezs\Web\Module\Infrastructure\WindowsProcessInventory;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -26,7 +28,7 @@ final class EcosystemLifecycleCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $root = dirname(__DIR__, 3);
+        $root = dirname(__DIR__, 4);
         try {
             if ($input->getOption('inspect-root')) {
                 $file = $root . '/runtime/v2-dev/processes.json';

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Ezs\Web\Module\Hardware;
+namespace Ezs\Web\Module\Hardware\Controller;
 
 use Shared\Hardware\Inventory;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
