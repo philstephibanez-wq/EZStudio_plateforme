@@ -1,10 +1,3 @@
-{"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/perf_probe.py", "line": 73, "method": "lexical_candidate", "ambiguity": 39, "scope": "production"}
-{"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/perf_probe.py", "line": 73, "method": "python_ast_candidate", "ambiguity": 39, "scope": "production"}
-{"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/perf_probe.py", "line": 125, "method": "lexical_candidate", "ambiguity": 39, "scope": "production"}
-{"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/perf_probe.py", "line": 125, "method": "python_ast_candidate", "ambiguity": 39, "scope": "production"}
-{"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/preset_registry_factory.py", "line": 27, "method": "lexical_candidate", "ambiguity": 39, "scope": "production"}
-{"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/preset_registry_factory.py", "line": 27, "method": "python_ast_candidate", "ambiguity": 39, "scope": "production"}
-{"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/preset_registry_factory.py", "line": 31, "method": "lexical_candidate", "ambiguity": 39, "scope": "production"}
 {"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/preset_registry_factory.py", "line": 31, "method": "python_ast_candidate", "ambiguity": 39, "scope": "production"}
 {"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/profile_forensic_probe.py", "line": 19, "method": "lexical_candidate", "ambiguity": 39, "scope": "production"}
 {"symbol_id": 477, "path": "apps/ezs_lab/python/ezstudio/pipeline/profile/profile_forensic_probe.py", "line": 19, "method": "python_ast_candidate", "ambiguity": 39, "scope": "production"}
@@ -3107,3 +3100,10 @@
 {"symbol_id": 484, "path": "apps/ezs_lab/templates/scientific_run/song.html.twig", "line": 20, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 484, "path": "apps/ezs_lab/templates/scientific_run/song.html.twig", "line": 21, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 484, "path": "apps/ezs_lab/templates/scientific_run/song.html.twig", "line": 22, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 484, "path": "apps/ezs_lab/templates/scientific_run/song.html.twig", "line": 23, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 484, "path": "apps/ezs_lab/templates/scientific_run/song.html.twig", "line": 26, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 484, "path": "apps/ezs_lab/templates/workbench/lyrics.html.twig", "line": 7, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 484, "path": "apps/ezs_lab/templates/workbench/no_chords.html.twig", "line": 4, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 484, "path": "apps/ezs_lab/templates/workbench/profile.html.twig", "line": 122, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 484, "path": "apps/ezs_lab/templates/workbench/profile.html.twig", "line": 176, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 484, "path": "apps/ezs_lab/templates/workbench/profile.html.twig", "line": 226, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}

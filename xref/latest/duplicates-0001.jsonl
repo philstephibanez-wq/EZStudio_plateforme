@@ -1,5 +1,3 @@
-{"path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 312, "name": "readJson", "language": ".php", "method": "php_token_body_candidate", "digest": "1b87a3fadb05deb178f2770867101e250a776655fddbec56352d4e80fd0a0d63"}
-{"path": "apps/ezs_lab/src/Service/StemsScientificRunSync.php", "line": 184, "name": "readJson", "language": ".php", "method": "php_token_body_candidate", "digest": "1b87a3fadb05deb178f2770867101e250a776655fddbec56352d4e80fd0a0d63"}
 {"path": "public/js/benchmark-player.js", "line": 110, "name": "stopClock", "language": ".js", "method": "js_ast_body_candidate", "digest": "1c488db1bb6d8d0b58f4baf496eb83019de8cf523743ec0db9f59a5e59d657e8"}
 {"path": "public/js/stems-mixer-r3b7.js", "line": 130, "name": "stop", "language": ".js", "method": "js_ast_body_candidate", "digest": "1c488db1bb6d8d0b58f4baf496eb83019de8cf523743ec0db9f59a5e59d657e8"}
 {"path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 128, "name": "sourcePath", "language": ".php", "method": "php_token_body_candidate", "digest": "28ef8cec5dc501611529875454246ed989b30535acd81f0ee8e6fea5c798e656"}
