@@ -107,7 +107,11 @@ def check_tag(ref, oid):
 
 def pre_push(updates):
     if not updates:
-        raise ValueError("missing ref update data")
+        # Git invokes this hook even when the push is already up to date,
+        # with an empty update list on stdin. No ref update means no pack is
+        # sent, so there is nothing to validate and nothing to refuse.
+        print('EZS_PREPUSH_PASS reason=up_to_date')
+        return 0
     for line in updates:
         cols = line.split()
         if len(cols) != 4:

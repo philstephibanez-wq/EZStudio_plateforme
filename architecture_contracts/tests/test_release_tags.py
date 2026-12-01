@@ -193,6 +193,14 @@ class ReleaseTests(unittest.TestCase):
             runner.pre_push([f'refs/heads/master {self.head} refs/heads/master {"0" * len(self.head)}'])
             val.assert_called_once_with(self.head)
 
+    def test_up_to_date_push_passes_without_update_data(self):
+        # Git feeds an empty update list when the push is already up to date;
+        # this must not be reported as a blocked push.
+        with patch('builtins.print') as out, patch.object(runner, 'validate') as val:
+            self.assertEqual(runner.pre_push([]), 0)
+            val.assert_not_called()
+            self.assertTrue(any('EZS_PREPUSH_PASS' in str(c) for c in out.call_args_list))
+
     def test_tag_tests_must_exist_in_commit(self):
         with self.assertRaisesRegex(ValueError, 'mandatory tagged test sources absent'):
             runner.snapshot_tests(self.head)
