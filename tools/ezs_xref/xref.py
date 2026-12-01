@@ -3,7 +3,7 @@
 import argparse, ast, collections, contextlib, datetime, hashlib, json, os, re, shutil, sqlite3, subprocess, sys, tempfile, time
 from pathlib import Path
 
-VERSION = '1.0.1-R1'
+VERSION = '1.0.2-R1'
 HOME = Path(__file__).resolve().parent
 ROOT = HOME.parent.parent
 REPORT_REMOTE = 'philstephibanez-wq/ezstudio_run_reports'
@@ -42,6 +42,13 @@ def files(root):
 def classification(path):
     p=Path(path); parts={x.lower() for x in p.parts}; n=p.name.lower()
     if n.startswith('.env') or 'secrets' in parts or n.endswith(('.pem','.key','.pfx','.p12')): return 'sensitive_excluded'
+    # Installed copies and generated stubs are not sources (XREF 1.0.2-R1):
+    # public/shared/ holds the deployed copies of shared/assets/ (byte-identical by
+    # install design), and config/reference.php is a Symfony-generated stub.
+    # public/assets/ is NOT excluded: those files have no other source in the repo.
+    posix=p.as_posix().lower()
+    if posix.startswith('public/shared/'): return 'installed_copy_excluded'
+    if n=='reference.php' and p.parent.name.lower()=='config': return 'generated_excluded'
     # Runtime namespaces under source roots are application code, not generated state.
     source_runtime = p.as_posix().lower().startswith(('shared/src/runtime/','apps/ezs_lab/python/ezstudio/runtime/'))
     runtime_excluded = 'runtime' in parts and not source_runtime
