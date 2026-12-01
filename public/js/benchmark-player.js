@@ -362,7 +362,7 @@
     if (instrument || instrumentPromise) return;
     instrumentPromise = new Promise(resolve => {
       const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js";
+      script.src = "/vendor/soundfont-player/soundfont-player.min.js";
       script.async = true;
 
       script.onload = () => {
