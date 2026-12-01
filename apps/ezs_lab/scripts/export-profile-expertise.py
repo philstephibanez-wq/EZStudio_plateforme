@@ -81,7 +81,7 @@ def records(db, song_id, assemble, root=ROOT, run_id=None, revision=None):
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument('--database',required=True,type=Path); parser.add_argument('--song',type=int); parser.add_argument('--run',type=int); parser.add_argument('--revision',type=int); a=parser.parse_args()
     if a.song is not None and a.song<1: parser.error('invalid song')
-    sys.path.insert(0,str(ROOT/'python/ezstudio/pipeline/profile'))
+    sys.path.insert(0,str(ROOT/'python/ezs_science/pipeline/profile'))
     from result_projection import assemble
     # Complete before sending output: no partial download on fatal errors.
     output='\n'.join(encode(r) for r in records(a.database,a.song,assemble,run_id=a.run,revision=a.revision))+'\n'

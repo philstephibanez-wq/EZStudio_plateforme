@@ -25,7 +25,7 @@ import numpy as np
 from module import ModuleContext, ModuleConfig
 from module_registry import ModuleRegistry
 from preset_registry_factory import build_registry_from_phase_preset
-from ezstudio.runtime.preset_loader import PresetLoader
+from ezs_science.runtime.preset_loader import PresetLoader
 
 R3B13_PROFILE_CONSOLIDATION = True
 R3B14_PROFILE_REPAIR = True

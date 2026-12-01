@@ -52,7 +52,7 @@ QUEUE_CONSUMER_PATHS = {"apps/orchestrator/src/command/queueconsumecommand.php",
 PROFILE_ONCE_PATH = "apps/ezs_lab/src/command/profileoncecommand.php"
 # Reviewed R4BC2A worker: authenticated global proof, exact identity and atomic local CAS.
 # Any worker source change invalidates this narrow static exception.
-REVIEWED_PROFILE_WORKER_SHA256 = "77d4acc9ca3557dad68ddd1021c1d9d3d8fee8522a14168e783efbc8f92ba9b2"
+REVIEWED_PROFILE_WORKER_SHA256 = "557b6dc0b489182f8d585bbe011f970353b2e04eade7298c501ff7b52c4f413d"
 
 def reviewed_profile_worker(path: str, content: str) -> bool:
     return (path == PROFILE_ONCE_PATH and

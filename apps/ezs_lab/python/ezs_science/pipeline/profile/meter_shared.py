@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from ezstudio.runtime.profile_phase_probe import mark as phase_mark
+from ezs_science.runtime.profile_phase_probe import mark as phase_mark
 
 
 
@@ -136,7 +136,7 @@ def estimate_meter_from_chords_engine(
     hop = 512
     phase_mark("meter", "hpss_start")
     if os.getenv("EZSTUDIO_PROFILE_HPSS_MEDIAN_BACKEND", "scipy") == "medfilt2d":
-        from ezstudio.pipeline.profile.hpss_median_optin import hpss_medfilt2d
+        from ezs_science.pipeline.profile.hpss_median_optin import hpss_medfilt2d
         harmonic, perc = hpss_medfilt2d(y)
     else:
         harmonic, perc = librosa.effects.hpss(y)

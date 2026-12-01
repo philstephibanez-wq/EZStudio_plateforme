@@ -14,11 +14,11 @@ HERE = Path(__file__).resolve()
 ROOT = next((p for p in HERE.parents if (p / 'apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2b.json').is_file()), None)
 if ROOT is None:
     raise RuntimeError('EZS_PROFILE_R3B_ROOT_NOT_FOUND')
-MODULE = ROOT / 'apps/ezs_lab/python/ezstudio/pipeline/profile/modules/meter_chords_shared.py'
+MODULE = ROOT / 'apps/ezs_lab/python/ezs_science/pipeline/profile/modules/meter_chords_shared.py'
 PRESET = ROOT / 'apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2b.json'
-MODULE_IMPL = ROOT / 'apps/ezs_lab/python/ezstudio/pipeline/profile/module.py'
-FACTORY = ROOT / 'apps/ezs_lab/python/ezstudio/pipeline/profile/preset_registry_factory.py'
-METER = ROOT / 'apps/ezs_lab/python/ezstudio/pipeline/profile/meter_shared.py'
+MODULE_IMPL = ROOT / 'apps/ezs_lab/python/ezs_science/pipeline/profile/module.py'
+FACTORY = ROOT / 'apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py'
+METER = ROOT / 'apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py'
 
 
 def load_with_stubs():

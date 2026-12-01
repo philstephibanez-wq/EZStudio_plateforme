@@ -294,7 +294,7 @@ def main() -> int:
         _log_event("profile_hpss_reuse=" + env["EZSTUDIO_PROFILE_HPSS_REUSE"])
         env.setdefault("EZSTUDIO_PROFILE_HPSS_MEDIAN_BACKEND", "medfilt2d")
         _log_event("profile_hpss_median_backend=" + env["EZSTUDIO_PROFILE_HPSS_MEDIAN_BACKEND"])
-        runner = project_root / "python" / "ezstudio" / "pipeline" / "profile" / "runner.py"
+        runner = project_root / "python" / "ezs_science" / "pipeline" / "profile" / "runner.py"
         if not runner.is_file():
             raise RuntimeError(f"profile_runner_missing:{runner}")
         audio_hash = _required_string(request, "audio_hash")
@@ -316,7 +316,7 @@ def main() -> int:
         )
 
     if kind == "stems":
-        runner = project_root / "python" / "ezstudio" / "pipeline" / "stems" / "runner.py"
+        runner = project_root / "python" / "ezs_science" / "pipeline" / "stems" / "runner.py"
         if not runner.is_file():
             raise RuntimeError(f"stems_runner_missing:{runner}")
 

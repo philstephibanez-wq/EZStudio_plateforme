@@ -7,9 +7,9 @@ from typing import Any
 
 import numpy as np
 
-from ezstudio.runtime.profile_phase_probe import mark as phase_mark
-from ezstudio.runtime.decision import apply_decision
-from ezstudio.runtime.module_config import ModuleConfigDocument
+from ezs_science.runtime.profile_phase_probe import mark as phase_mark
+from ezs_science.runtime.decision import apply_decision
+from ezs_science.runtime.module_config import ModuleConfigDocument
 
 
 def _dependency_root() -> Path:

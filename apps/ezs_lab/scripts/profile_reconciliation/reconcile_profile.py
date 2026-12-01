@@ -51,7 +51,7 @@ def main():
     p=argparse.ArgumentParser(); p.add_argument('--root',required=True,type=Path); p.add_argument('--apply',action='store_true'); p.add_argument('--backup',type=Path); p.add_argument('--only',nargs=3,type=int); a=p.parse_args()
     root=a.root.resolve(strict=True); db=(root/'data/databases/EZS_Lab.sqlite').resolve(strict=True)
     if sys.version_info[:2] not in ((3,13),(3,14)): raise SystemExit('Python 3.13 ou 3.14 requis')
-    lab=root/'apps/ezs_lab'; sys.path.insert(0,str(lab/'python/ezstudio/pipeline/profile')); from result_projection import read_result
+    lab=root/'apps/ezs_lab'; sys.path.insert(0,str(lab/'python/ezs_science/pipeline/profile')); from result_projection import read_result
     if a.apply and not a.only:
         if not a.backup and not a.only: raise SystemExit('--backup obligatoire')
         dest=a.backup.resolve()

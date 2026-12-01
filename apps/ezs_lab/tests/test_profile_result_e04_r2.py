@@ -1,6 +1,6 @@
 import copy, json, pathlib, sqlite3, sys, tempfile, unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'python/ezstudio/pipeline/profile'))
+sys.path.insert(0,str(ROOT/'python/ezs_science/pipeline/profile'))
 from items_projection import load_policy, project_scientific_items
 from result_projection import assemble, read_result, strict_json
 POLICY=load_policy(ROOT/'contracts')

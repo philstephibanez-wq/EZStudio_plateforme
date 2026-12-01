@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from module import ModuleContext, file_sha256
-from ezstudio.runtime.profile_phase_probe import mark as phase_mark
+from ezs_science.runtime.profile_phase_probe import mark as phase_mark
 from runtime_deps import prepare_profile_imports
 
 

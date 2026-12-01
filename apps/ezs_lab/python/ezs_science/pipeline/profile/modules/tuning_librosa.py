@@ -381,7 +381,7 @@ def run(
         _tuning_probe(name, now - stage_clock)
         # Observability only; preserved scientific computation and outputs.
         try:
-            from ezstudio.runtime.profile_phase_probe import mark as _phase_mark
+            from ezs_science.runtime.profile_phase_probe import mark as _phase_mark
             _phase_mark("tuning", name + "_done")
         except Exception:
             pass

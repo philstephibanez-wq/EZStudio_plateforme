@@ -16,9 +16,9 @@ from typing import Any
 from module import ModuleConfig
 from module_registry import ModuleRegistry
 from producer_policy import from_phase_preset
-from ezstudio.runtime.execution_plan import ExecutionPlanner
-from ezstudio.runtime.preset_loader import LoadedPreset, PhasePreset
-from ezstudio.runtime.module_config import load_module_config
+from ezs_science.runtime.execution_plan import ExecutionPlanner
+from ezs_science.runtime.preset_loader import LoadedPreset, PhasePreset
+from ezs_science.runtime.module_config import load_module_config
 
 def _resolve(v:Any, roots:dict[str,Path])->Any:
     if isinstance(v,list): return [_resolve(x,roots) for x in v]

@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = ROOT / 'python/ezstudio/pipeline/profile'
+PROFILE = ROOT / 'python/ezs_science/pipeline/profile'
 PRESET = ROOT / 'presets/profile'
 sys.path.insert(0, str(PROFILE))
 from producer_policy import from_phase_preset, policy_sha256, validate_policy

@@ -81,7 +81,7 @@ final class ProfileOnceCommand extends Command
         $python = realpath($python) ?: $python;
         if (!is_string($source) || !is_file($source) || !is_file($python)
             || !is_file($root.'/analysis/worker_entrypoint.py')
-            || !is_file($root.'/python/ezstudio/pipeline/profile/runner.py')) {
+            || !is_file($root.'/python/ezs_science/pipeline/profile/runner.py')) {
             EzsFifoTrace::log('E2E_PROFILE_PREFLIGHT_REJECT',['global_job_id'=>$traceGlobal,'local_job_id'=>$traceLocal,'reason'=>'PROFILE_ONCE_SOURCE_OR_ENGINE_MISSING']);
             $output->writeln('<error>PROFILE_ONCE_SOURCE_OR_ENGINE_MISSING</error>');
             return Command::FAILURE;

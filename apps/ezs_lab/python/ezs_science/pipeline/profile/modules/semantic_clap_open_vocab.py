@@ -10,7 +10,7 @@ if str(_PYTHON_ROOT) not in sys.path:
     sys.path.insert(0, str(_PYTHON_ROOT))
 
 from module import ModuleContext
-from ezstudio.runtime.adapters.clap_zero_shot import run_clap_zero_shot
+from ezs_science.runtime.adapters.clap_zero_shot import run_clap_zero_shot
 from module import ModuleConfig
 
 

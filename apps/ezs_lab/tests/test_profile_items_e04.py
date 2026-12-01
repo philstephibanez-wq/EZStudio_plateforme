@@ -2,7 +2,7 @@
 import copy, importlib.util, json, pathlib, sys, unittest
 from jsonschema import Draft202012Validator
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'python/ezstudio/pipeline/profile'))
+sys.path.insert(0,str(ROOT/'python/ezs_science/pipeline/profile'))
 from items_projection import load_policy, project_scientific_items
 POLICY=load_policy(ROOT/'contracts')
 SCHEMA=json.loads((ROOT/'schemas/profile-result.v1.schema.json').read_text(encoding='utf8'))
@@ -50,7 +50,7 @@ class ProjectionTests(unittest.TestCase):
     def test_empty_coverage(self): self.assertEqual(self.project(v={'instrumentation':{'candidates':[]}})['items']['9']['state'],'inconclusive')
     def test_runtime_hook_installed(self):
         # On MAIN, inspect the actual runner integration, not a separate demo.
-        runner=ROOT/'python/ezstudio/pipeline/profile/runner.py'
+        runner=ROOT/'python/ezs_science/pipeline/profile/runner.py'
         if runner.exists():
             text=runner.read_text(encoding='utf8'); self.assertEqual(text.count('profile_view["scientific_items"] = project_scientific_items('),1); compile(text,str(runner),'exec')
         else: self.skipTest('runner absent in isolated payload fixture')

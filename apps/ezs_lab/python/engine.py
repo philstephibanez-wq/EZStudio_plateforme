@@ -345,7 +345,7 @@ def ensure_ezstudio_stems(audio: Path, work: Path, log) -> dict:
 
     return {
         "available": True,
-        "source": "EZStudio_lab/python/ezstudio/pipeline/stems/runner.py",
+        "source": "EZStudio_lab/python/ezs_science/pipeline/stems/runner.py",
         "ezstudio_autonomous": True,
         "storage_root": str(storage_root),
         "run": run_name,
