@@ -15,7 +15,12 @@ final class PhpCli
             return self::validate(PHP_BINARY);
         }
         $name = PHP_OS_FAMILY === 'Windows' ? 'php.exe' : 'php';
-        foreach (explode(PATH_SEPARATOR, (string) getenv('PATH')) as $directory) {
+        // Fallback: the directory of the current binary (e.g. FrankenPHP ships a
+        // working php.exe next to the server binary); the basename check in
+        // valid() guarantees we never pick the web-server binary itself.
+        $candidates = explode(PATH_SEPARATOR, (string) getenv('PATH'));
+        $candidates[] = dirname(PHP_BINARY);
+        foreach ($candidates as $directory) {
             $directory = trim($directory, '"');
             if ($directory === '' || !self::absolute($directory)) continue;
             $candidate = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR . $name;
