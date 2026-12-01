@@ -362,7 +362,7 @@
     if (instrument || instrumentPromise) return;
     instrumentPromise = new Promise(resolve => {
       const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js";
+      script.src = "/vendor/soundfont-player/soundfont-player.min.js";
       script.async = true;
 
       script.onload = () => {
@@ -372,7 +372,7 @@
           return;
         }
 
-        window.Soundfont.instrument(audioContext, "acoustic_grand_piano", { soundfont: "MusyngKite" })
+        window.Soundfont.instrument(audioContext, "/vendor/soundfont-player/acoustic_grand_piano-mp3.js", { soundfont: "MusyngKite" })
           .then(inst => {
             instrument = inst;
             synthMode = "soundfont";
