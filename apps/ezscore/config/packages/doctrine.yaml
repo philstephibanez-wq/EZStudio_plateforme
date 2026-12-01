@@ -1,10 +1,7 @@
 doctrine:
     dbal:
-        url: '%env(resolve:DATABASE_URL)%'
-
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '16'
+        driver: pdo_sqlite
+        path: '%kernel.project_dir%/data/ezstudio.sqlite'
 
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
@@ -30,8 +27,7 @@ doctrine:
 when@test:
     doctrine:
         dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
-            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+            path: '%kernel.project_dir%/var/ezstudio_test.sqlite'
 
 when@prod:
     doctrine:
