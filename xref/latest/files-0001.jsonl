@@ -425,13 +425,12 @@
 {"path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Command/TestQueueCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JsonReply.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueAdmissionController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueCancellationController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDiagnosticController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueExecutorController.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueExecutorFinishController.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueExecutorOwnershipController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/ExclusiveLease.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/ExecutorOwnershipRegistry.php", "language": ".php", "status": "indexed", "scope": "production"}
