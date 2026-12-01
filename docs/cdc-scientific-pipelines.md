@@ -36,7 +36,7 @@ Il ne couvre pas :
 | `step10` | `profile` | Profile | **Caractérisation fondateur** de l'enregistrement : tonalité, tempo, métrique, instruments présents, structure, configuration acoustique, paroler/crié, compositeur… |
 | `step20` | `stems` | Stems | Découpage en pistes **guidé par les instruments identifiés par profile** |
 | `step30` | `chords` | Chords/N | Génération des accords et n-accords à partir de la tonalité/tempo/métrique de profile |
-| `step40` | `lyrics` | Lyrics | Paroles : analyse → recherche web → réconciliation |
+| `step40` | `lyrics` | Lyrics | Paroles : analyse → recherche web → rapprochement |
 
 Les rangs sont espacés de 10 pour permettre l'insertion d'un step futur sans
 renumérotation. Le slug machine est la clé stable utilisée partout (BDD,
@@ -69,16 +69,16 @@ PROFILE (fondation — collecte du maximum d'infos sur l'enregistrement)
   │  tonalité, tempo, time signature, instruments, structure,
   │  configuration acoustique, paroler/crié, compositeur…
   │
-  │   boucle : analyse → réconciliation → amélioration du preset
-  │            (itérée jusqu'à obtention de bons résultats)
+  │   boucle : analyse → expertise → rapprochement (bon / faux / non documenté)
+  │            → amélioration du preset (itérée jusqu'à bons résultats)
   │
   ├─→ STEMS     : découpage instrumenté selon ce que profile a identifié
   │              (les bons modèles de séparation selon ce qui joue)
   ├─→ CHORDS/N  : accords/n-accords calculés avec tonalité, tempo, métrique
   │              fournies par profile (jamais redétectées en parallèle)
-  └─→ LYRICS    : analyse → recherche web → réconciliation (le contexte
-                 titre/artiste/instrumentation de profile alimente la
-                 réconciliation)
+  └─→ LYRICS    : analyse → recherche web → rapprochement (le contexte
+                 titre/artiste/instrumentation de profile alimente le
+                 rapprochement)
 ```
 
 ### 4.1 PROFILE est la fondation
@@ -97,21 +97,28 @@ précéder `stems.analyse` et `chords.analyse`. Cette dépendance est exprimée 
 niveau de l'orchestrateur (acteur × type × step), pas codée en dur dans les
 workers.
 
-### 4.2 La boucle de convergence du preset (profile)
+### 4.2 La boucle de convergence (profile) : analyse → expertise → rapprochement
 
 ```text
-profile.analyse ──→ réconciliation ──→ verdict
-      ▲                                   │
-      │            preset ajusté          │
-      └──── amélioration du preset ←──────┘
-                (tant que les résultats ne sont pas satisfaisants)
+profile.analyse ──→ profile.expertise ──→ rapprochement ──→ verdict par item
+      ▲                                                          │
+      │                  preset ajusté                             │
+      └────────── amélioration du preset ←─────────────────────────┘
+              (tant que les résultats ne sont pas satisfaisants)
 ```
 
+- **Analyse** (`profile.analyse`) : produit les mesures brutes et **met à jour
+  les items documentaires** (ceux qui seront sourcés : crédits, durées,
+  tonalité…).
+- **Expertise** (`profile.expertise`, optionnelle) : vérifie chaque item contre
+  des sources documentaires web ; contrat de sortie :
+  `{item_id, valeur, sources[], commentaire}` — toute valeur citée est sourcée.
+- **Rapprochement** : compare analyse et expertise item par item, verdict à
+  trois états : **bon** / **faux** / **non documenté**. Les écarts alimentent
+  l'ajustement du preset.
 - Les presets sont versionnés (`apps/ezs_lab/presets/`, historique immuable
   avec empreintes) ; chaque analyse référence le preset exact qui l'a produite
   (`preset.loaded` : id, révision, sha256).
-- La réconciliation compare les résultats entre modules et aux attentes ; les
-  écarts alimentent l'ajustement du preset.
 - Le **journal forensic** (`profile-forensic.jsonl`, page
   `/workbench/profile/forensic-diagnostic`) trace chaque étape du moteur avec
   ses durées : c'est l'outil de debug pour améliorer presets et temps de
@@ -120,10 +127,23 @@ profile.analyse ──→ réconciliation ──→ verdict
 ### 4.3 L'expertise (type de job optionnel)
 
 L'expertise (`{step}.expertise`) est un job indépendant de l'analyse, piloté
-par la queue globale (ex. job #662 : prompt n°9, recherche documentaire Brave,
+par la queue globale (ex. job #668 : prompt n°9, recherche documentaire Brave,
 quotas ChatGPT suivis par le ledger `var/ezs_quota_attempts/`). Elle valide ou
 corrige le résultat d'analyse ; sa sortie est un artefact au même titre que
 celle de l'analyse.
+
+**Contrat de sortie de l'expertise** (figé d'après le run #668) :
+
+```json
+{"item_id": "1a", "valeur": "George Harrison",
+ "sources": ["https://…", "…"],
+ "commentaire": "Parolier crédité. …"}
+```
+
+Règle : **toute valeur citée doit être sourcée** (`sources[]` non vide) ;
+`item_id` suit la nomenclature des items du step (ex. `1`, `1a`, `1b`, `2`…).
+Le rapprochement (analyse vs expertise) attribue ensuite à chaque item un
+verdict **bon / faux / non documenté**.
 
 ## 5. Sources de vérité et artefacts
 
