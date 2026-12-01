@@ -118,12 +118,6 @@
 {"path": "apps/ezs_lab/presets/profile/semantic.clap-open-vocabulary.r3b35c.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/engine.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/core/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/core/contracts.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/core/hashing.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/core/paths.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/core/registry.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/core/storage.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/distributed/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/distributed/capabilities.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/distributed/model_resolver.py", "language": ".py", "status": "indexed", "scope": "production"}
@@ -173,12 +167,9 @@
 {"path": "apps/ezs_lab/python/ezstudio/runtime/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/adapters/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/adapters/clap_zero_shot.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/runtime/analysis_engine.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/contracts.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/decision.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/runtime/engine_registry.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/execution_plan.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezstudio/runtime/model_resolver.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/module_config.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/preset_loader.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezstudio/runtime/profile_phase_probe.py", "language": ".py", "status": "indexed", "scope": "production"}
