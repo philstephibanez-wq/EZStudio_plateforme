@@ -1,3 +1,6 @@
+> **ARCHIVE — instantané historique (Orchestrator v5.0a3). Ne pas prescrire.**
+> Le cycle de vie décrit ci-dessous (`pending`/`running`/`completed`/`failed`) est obsolète. La référence actuelle est [job_lifecycle.md](job_lifecycle.md), générée par `php bin/console workflow:dump job_lifecycle` : `waiting` → `progressing` → `ended`, plus `cancelling`/`cancelled`. L'arborescence citée (`apps/orchestrator`) est également périmée (voir issue #31).
+
 # CAHIER DES CHARGES — Module Queue Séquentielle (Orchestrator v5.0a3)
 
 ## 1. Objectif & Contexte

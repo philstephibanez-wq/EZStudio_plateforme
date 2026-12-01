@@ -1,3 +1,5 @@
+> **ARCHIVE — recette historique du 2026-11-15. Ne pas prescrire.** Instantané de validation de l'époque ; l'état courant fait foi dans les issues GitHub et ARCHITECTURE_RELEASE_GATES.md.
+
 # Recette Ciblee — Issue #1 (Suppression doublons queue_id & unicite du POST dispatch)
 
 - **Date :** 2026-11-15

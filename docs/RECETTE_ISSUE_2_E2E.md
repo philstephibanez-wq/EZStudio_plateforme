@@ -1,3 +1,5 @@
+> **ARCHIVE — recette historique du 2026-11-15. Ne pas prescrire.** Instantané de validation de l'époque ; l'état courant fait foi dans les issues GitHub et ARCHITECTURE_RELEASE_GATES.md.
+
 # Recette & Validation Technique — Issue #2 (v5.1.0.O0a5)
 
 - **Date :** 2026-11-15

@@ -9,6 +9,7 @@
 - **Audit GitHub transversal :** Consultation systématique des sources, des branches, de `AGENTS.md` et des contrats avant toute modification. Préservation absolue des modifications locales non synchronisées.
 - **Étude d'impacts préalable :** Analyse obligatoire avant tout code (technique, dépendances, ports, exploitation, ordre de boot, isolation DEV/PROD, consommation CPU/GPU et plan de restauration/retour arrière).
 - **Traçabilité documentaire :** Mise à jour systématique des issues, des handoffs et des contrats de développement. Aucune issue ne peut être close sans preuve de validation.
+- **Synchronisation GitHub par l'utilisateur :** aucun `git push` par l'agent, jamais, en ligne de commande ou via un connecteur. L'agent committe localement ; la synchronisation MAIN ↔ GitHub est effectuée par l'utilisateur.
 
 ## 3. Architecture, Sécurité & Hygiène du Code
 - **Isolation stricte des ressources :** 
