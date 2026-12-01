@@ -15,12 +15,12 @@ const oldReport = {run:355,prompt_revision:8,jsonl:'{"item_id":"2","valeur":280,
 const state = (status, opts={}) => ({queue_id:659,status,progress:0,has_error:false,attempts:1,prompt_revision_id:9,...opts});
 const response = (queue_state, report=null, extra={}) => ({queue_available:true,queue_state,report,...extra});
 function harness(initial) {
-    const queue=[initial], calls=[], rendered=[], listeners={}, timers=[];
+    const queue=[initial], calls=[], rendered=[], listeners={}, timers=[], phases=[];
     const context=vm.createContext({
         button:{disabled:false,dataset:{song:'21',run:'355'}},
-        revision:{disabled:false}, panel:{hidden:true},status:{textContent:''},
+        revision:{disabled:false}, panel:{hidden:false},status:{textContent:''},
         reports:[], order:['export','oauth','search'], labels:{export:'Préparation',oauth:'Connexion',search:'Recherche'},
-        draw:()=>{}, choices:()=>{}, renderReport:r=>rendered.push(r),
+        draw:p=>phases.push(p), alignTables:()=>{}, choices:()=>{}, renderReport:r=>rendered.push(r),
         valid:r=>!!r && r.run===355 && typeof r.jsonl==='string' && r.jsonl.length>0,
         queueRequest:async fields=>{
             calls.push({...fields});
@@ -34,7 +34,7 @@ function harness(initial) {
         setInterval:fn=>{timers.push(fn);return timers.length;}
     });
     vm.runInContext(code,context);
-    return {context,calls,rendered,listeners,timers,queue,
+    return {context,calls,rendered,listeners,timers,queue,phases,
         read:async value=>{queue.push(value);await vm.runInContext('readPersisted()',context);await settle();},
         submit:()=>vm.runInContext('submitExpertise()',context)};
 }
@@ -107,4 +107,24 @@ test('terminal OK with only a report from another revision is explicit',async()=
     const h=harness(response(state('ended',{progress:100}),oldReport));await settle();
     assert.match(h.context.status.textContent,/Terminé.*Rapport indisponible/);
     assert.equal(h.rendered.length,1);
+});
+
+test('FIFO polling preserves real search phase and elapsed label',async()=>{
+    const h=harness(response(state('progressing')));await settle();
+    h.listeners['ezs-expertise-monitor']({detail:[{job:659,song:21,run:355,revision:9,stage:'search',started_at:Math.floor(Date.now()/1000)-5}]});
+    assert.equal(h.phases.at(-1),2);assert.match(h.context.status.textContent,/Recherche.* s/);
+    await h.read(response(state('progressing'),oldReport));
+    assert.equal(h.phases.at(-1),2);assert.match(h.context.status.textContent,/Recherche/);
+    assert.equal(h.context.panel.hidden,false);
+    h.listeners['ezs-expertise-monitor']({detail:[]});
+    assert.equal(h.phases.at(-1),2);
+    h.listeners['ezs-expertise-monitor']({detail:[{job:999,song:21,run:355,revision:9,stage:'export'}]});
+    assert.equal(h.phases.at(-1),2);
+    h.listeners['ezs-expertise-monitor']({detail:[{job:659,song:21,run:355,revision:9,stage:'oauth'}]});
+    assert.equal(h.phases.at(-1),2);
+    await h.read(response(state('waiting',{attempts:2}),oldReport));assert.equal(h.phases.at(-1),0);
+    await h.read(response(state('progressing',{attempts:2}),oldReport));assert.equal(h.phases.at(-1),0);
+    await h.read(response(state('ended',{attempts:2}),{...oldReport,prompt_revision:9}));assert.equal(h.phases.at(-1),3);
+    h.listeners['ezs-expertise-monitor']({detail:[{job:659,song:21,run:355,revision:9,stage:'search'}]});
+    assert.equal(h.phases.at(-1),3);assert.equal(h.context.panel.hidden,false);assert.equal(h.timers.length,1);
 });

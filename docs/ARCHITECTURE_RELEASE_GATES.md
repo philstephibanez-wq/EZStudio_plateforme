@@ -22,7 +22,7 @@ Seuls L et O possèdent actuellement un fichier VERSION gouverné dans ce dépô
 
 ## Limites de qualification
 
-Alpha et RC sont des jalons de développement, non des certifications. Le gate R5 ne distingue pas encore leur recette fonctionnelle : le niveau RC requiert une recette d'exploitation externe à documenter, non vérifiée automatiquement par R5. Il n'atteste ni la conformité ISO/IEC 25010:2023, ni la recette musicale, ni une conformité de sécurité générale.
+Alpha et RC sont des jalons de développement, non des certifications. Le gate R5 ne distingue pas encore leur recette fonctionnelle : le niveau RC requiert une recette d'exploitation externe à documenter, non vérifiée automatiquement par R5. Il n'atteste ni la conformité ISO/IEC 25010:2023, ni la recette musicale, ni une conformité de sécurité générale. L'état détaillé par caractéristique 25010:2023 (preuves, niveaux atteints, écarts) est décrit dans [QUALIFICATION_ISO_25010.md](QUALIFICATION_ISO_25010.md).
 
 Les hooks Git locaux restent contournables. Le workflow GitHub vérifie les pushes et les tags après réception ; il n'interdit pas à lui seul la création d'une référence distante. La protection serveur (règles de branches, règles de tags stables, contrôle requis, interdiction de contournement) reste un chantier distinct. Ne publier aucun tag stable tant que cette gouvernance n'est pas effective. Les règles de tag doivent aussi empêcher une ancienne révision dépourvue de R5 de se déclarer stable.
 

@@ -261,7 +261,6 @@
             renderDocumentaryJsonl(data.jsonl, matchingReport(data));
             renderReconciliation(data);
             alignTables();
-            draw(order.length);
             return;
         }
         jsonl.value = data.kind === 'fiche_reference'
@@ -302,7 +301,6 @@
         }
         copyJsonl.disabled = !jsonl.value;
         copyStatus.textContent = '';
-        draw(order.length);
     }
     function choices() {
         if (!reports.length) return;
@@ -319,7 +317,6 @@
     choices();
     if (reports.length) {
         renderReport(reports.at(-1));
-        status.textContent = 'Réponse disponible dans Fiche JSONL';
     }
     const labels = {
         export: 'Préparation du run',
@@ -347,6 +344,8 @@
     // BEGIN EZS_FIFO_STATE_R1 (covered by tests/contracts/fifo_profile_state.test.cjs)
     let reading = false, submitting = false, pendingRefresh = false;
     let generation = 0, knownReport = null, currentState = null, admissionError = '';
+    let telemetry = null, currentLabel = 'Prêt';
+    const attemptKey = state => state ? [state.queue_id,state.attempts,state.prompt_revision_id].join(':') : '';
     function queueView(state, available) {
         if (!available) return {blocked:true, label:'État FIFO indisponible', active:false};
         if (state === null) return {blocked:false, label:'Prêt', active:false};
@@ -363,7 +362,14 @@
         return view.label + (view.active ? ' · Job #' + state.queue_id + ' · Tentative ' + state.attempts + ' · Prompt #' + state.prompt_revision_id : '');
     }
     function drawQueueProgress(state) {
-        if (state) draw(state.status === 'waiting' ? 0 : Math.min(order.length - 1, Math.floor(state.progress * order.length / 100)));
+        const active = state && queueView(state,true).active;
+        const a = state?.status === 'progressing' && telemetry?.key === attemptKey(state) ? telemetry : null;
+        const phase = a ? a.phase : 0;
+        draw(active ? phase : state?.status === 'ended' && state.has_error === false ? order.length : 0);
+        const height = panel.offsetHeight;
+        const label = currentLabel + (a ? ' · ' + a.label + (Number.isFinite(a.started) ? ' · ' + Math.max(0, Math.floor(Date.now()/1000-a.started)) + ' s' : '') : '');
+        if (status.textContent !== label) status.textContent = label;
+        if (panel.offsetHeight !== height) alignTables();
     }
     function keepReport(report) {
         if (!valid(report) || JSON.stringify(report) === knownReport) return;
@@ -384,24 +390,23 @@
             keepReport(data.report);
             const state = data.queue_available ? data.queue_state : null;
             const view = queueView(state, data.queue_available);
-            currentState = view.active ? state : null;
+            if (attemptKey(currentState) !== attemptKey(state) || state?.status !== 'progressing') telemetry = null;
+            currentState = state;
             button.disabled = view.blocked;
             revision.disabled = !reports.length;
-            panel.hidden = !view.active;
-            if (view.active) {
-                drawQueueProgress(state);
-                admissionError = '';
-            }
+            if (view.active) admissionError = '';
             const details = Array.isArray(data.error_details) ? data.error_details.filter(x => typeof x === 'string') : [];
-            status.textContent = stateLabel(state, view) + (details.length ? ' · ' + details.join(' | ') : '')
+            currentLabel = stateLabel(state, view) + (details.length ? ' · ' + details.join(' | ') : '')
                 + (admissionError && !view.active && data.queue_available ? ' · ' + admissionError : '');
-            if (state?.status === 'ended' && state.has_error === false && (!valid(data.report) || String(data.report.prompt_revision) !== String(state.prompt_revision_id))) status.textContent += ' · Rapport indisponible';
+            if (state?.status === 'ended' && state.has_error === false && (!valid(data.report) || String(data.report.prompt_revision) !== String(state.prompt_revision_id))) currentLabel += ' · Rapport indisponible';
+            drawQueueProgress(state);
         } catch (_) {
             if (epoch === generation && !submitting) {
                 currentState = null;
                 button.disabled = true;
-                status.textContent = queueView(null, false).label;
-                panel.hidden = true;
+                telemetry = null;
+                currentLabel = queueView(null, false).label;
+                drawQueueProgress(null);
             }
         } finally {
             reading = false;
@@ -415,14 +420,15 @@
         currentState = null;
         admissionError = '';
         button.disabled = true;
-        panel.hidden = false;
-        draw(0);
-        status.textContent = 'Admission dans la FIFO';
+        telemetry = null;
+        currentLabel = 'Admission dans la FIFO';
+        drawQueueProgress(null);
         try {
             await queueRequest({});
         } catch (error) {
             admissionError = error.message || 'Admission non confirmée';
-            status.textContent = admissionError;
+            currentLabel = admissionError;
+            drawQueueProgress(null);
         } finally {
             submitting = false;
             // No redispatch on a lost response: read the canonical queue first.
@@ -440,8 +446,10 @@
         const a = matching[0];
         const phase = a.stage === 'result' || a.stage === 'search' ? 2 :
             ['oauth','registration','models','model_select','session_lock'].includes(a.stage) ? 1 : 0;
-        draw(phase);
-        status.textContent = stateLabel(state, queueView(state,true)) + ' · ' + (a.stage === 'result' ? 'Enregistrement' : labels[order[phase]]);
+        const started = typeof a.started_at === 'number' ? a.started_at : NaN;
+        if (telemetry?.key === attemptKey(state) && phase < telemetry.phase) return;
+        telemetry = {key:attemptKey(state), phase, started, label:a.stage === 'result' ? 'Enregistrement' : labels[order[phase]]};
+        drawQueueProgress(state);
     });
     button.disabled = true;
     setInterval(() => { if (!document.hidden) void readPersisted(); }, 5000);
