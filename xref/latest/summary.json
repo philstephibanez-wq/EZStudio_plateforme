@@ -1,28 +1,30 @@
 {
   "schema": "ezs.xref.r1",
-  "version": "1.0.1-R1",
-  "head": "1e500f1df98a2b6c7d12d438380c48876d38f44f",
-  "source_fingerprint": "3e615ba79492dcb87a94516cb36ffef923578a64be22c369c0270fcd30c421a7",
-  "at_utc": "2026-12-01T06:42:38.573801+00:00",
-  "files": 786,
-  "indexed": 677,
+  "version": "1.0.3-R1",
+  "head": "65b4fb195c6bc5786bbaffa3c7ce43f8968093bd",
+  "source_fingerprint": "e026d9eb68390d2786f7c5c5ade2fdb43a8f0a9dd17077df2f3ea085ff2e6050",
+  "at_utc": "2026-12-01T08:21:38.822861+00:00",
+  "files": 789,
+  "indexed": 669,
   "inventory_status": {
-    "unsupported_inventory_only": 25,
+    "unsupported_inventory_only": 23,
     "sensitive_excluded": 3,
-    "indexed": 677,
-    "third_party_or_runtime_excluded": 81
+    "indexed": 669,
+    "generated_excluded": 4,
+    "third_party_or_runtime_excluded": 81,
+    "installed_copy_excluded": 9
   },
-  "symbols": 4546,
-  "candidate_refs": 550948,
-  "zero_reference_candidates": 316,
-  "duplicate_candidates": 244,
+  "symbols": 4434,
+  "candidate_refs": 534207,
+  "zero_reference_candidates": 296,
+  "duplicate_candidates": 126,
   "analysis_errors": [],
   "test": {
     "kind": "php",
     "exit_code": 0,
     "passed": true,
-    "before_fingerprint": "3e615ba79492dcb87a94516cb36ffef923578a64be22c369c0270fcd30c421a7",
-    "finished_at_utc": "2026-12-01T06:42:20.334630+00:00",
+    "before_fingerprint": "e026d9eb68390d2786f7c5c5ade2fdb43a8f0a9dd17077df2f3ea085ff2e6050",
+    "finished_at_utc": "2026-12-01T08:19:54.360019+00:00",
     "source_unchanged": true
   },
   "test_results": {
@@ -30,13 +32,13 @@
       "kind": "php",
       "exit_code": 0,
       "passed": true,
-      "before_fingerprint": "3e615ba79492dcb87a94516cb36ffef923578a64be22c369c0270fcd30c421a7",
-      "finished_at_utc": "2026-12-01T06:42:20.334630+00:00",
+      "before_fingerprint": "e026d9eb68390d2786f7c5c5ade2fdb43a8f0a9dd17077df2f3ea085ff2e6050",
+      "finished_at_utc": "2026-12-01T08:19:54.360019+00:00",
       "source_unchanged": true
     }
   },
-  "javascript_ast_files": 28,
+  "javascript_ast_files": 25,
   "javascript_warning": null,
-  "dynamic_bindings": 175,
+  "dynamic_bindings": 159,
   "resolution": "candidate_only; zero does not establish dead code"
 }

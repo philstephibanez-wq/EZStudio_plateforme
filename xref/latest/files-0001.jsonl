@@ -3,6 +3,7 @@
 {"path": ".gitignore", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "AGENTS.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "README.md", "language": ".md", "status": "indexed", "scope": "documentation"}
+{"path": "VERSION", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "apps/ezs_lab/VERSION", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "apps/ezs_lab/analysis/worker_entrypoint.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/config/bundles.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -25,7 +26,7 @@
 {"path": "apps/ezs_lab/config/packages/web_profiler.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/config/packages/workflow.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/config/preload.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/config/reference.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/config/reference.php", "language": ".php", "status": "generated_excluded", "scope": "production"}
 {"path": "apps/ezs_lab/config/routes.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/config/routes/ezs_quota.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/config/routes/framework.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
@@ -415,7 +416,7 @@
 {"path": "apps/ezs_orchestrator/config/packages/security.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/packages/twig.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/packages/workflow.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_orchestrator/config/reference.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_orchestrator/config/reference.php", "language": ".php", "status": "generated_excluded", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/routes.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/routes/dev/web_profiler.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/routes/ezs_quota.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
@@ -551,7 +552,7 @@
 {"path": "apps/ezscore/config/packages/validator.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore/config/packages/web_profiler.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore/config/preload.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezscore/config/reference.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezscore/config/reference.php", "language": ".php", "status": "generated_excluded", "scope": "production"}
 {"path": "apps/ezscore/config/routes.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore/config/routes/framework.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore/config/routes/security.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
@@ -577,7 +578,7 @@
 {"path": "apps/ezscore_dev/config/packages/validator.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore_dev/config/packages/web_profiler.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore_dev/config/preload.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezscore_dev/config/reference.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezscore_dev/config/reference.php", "language": ".php", "status": "generated_excluded", "scope": "production"}
 {"path": "apps/ezscore_dev/config/routes.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore_dev/config/routes/framework.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore_dev/config/routes/security.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
@@ -631,6 +632,7 @@
 {"path": "data/schemas/EZS_Lab.sql", "language": ".sql", "status": "indexed", "scope": "production"}
 {"path": "data/schemas/EZS_Orchestrator.sql", "language": ".sql", "status": "indexed", "scope": "production"}
 {"path": "docs/ARCHITECTURE_RELEASE_GATES.md", "language": ".md", "status": "indexed", "scope": "documentation"}
+{"path": "docs/CARTE_NOYAUX.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/CONTRAT_METHODOLOGIE.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/Infographie du consensus musical par item.png", "language": ".png", "status": "unsupported_inventory_only", "scope": "documentation"}
 {"path": "docs/METHODE DE LIVRAISON.md", "language": ".md", "status": "indexed", "scope": "documentation"}
@@ -669,15 +671,15 @@
 {"path": "public/js/ezstudio-lab.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/stems-mixer-r3b7.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/router.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "public/shared/css/ezs-dialog.css", "language": ".css", "status": "indexed", "scope": "production"}
-{"path": "public/shared/css/ezs-tokens.css", "language": ".css", "status": "indexed", "scope": "production"}
-{"path": "public/shared/css/ezstudio-shared.css", "language": ".css", "status": "indexed", "scope": "production"}
-{"path": "public/shared/favicon/favicon-ezscore.svg", "language": ".svg", "status": "unsupported_inventory_only", "scope": "production"}
-{"path": "public/shared/flags/fr.svg", "language": ".svg", "status": "unsupported_inventory_only", "scope": "production"}
-{"path": "public/shared/flags/gb.svg", "language": ".svg", "status": "unsupported_inventory_only", "scope": "production"}
-{"path": "public/shared/js/ezs-dialog.js", "language": ".js", "status": "indexed", "scope": "production"}
-{"path": "public/shared/js/ezs-quota.js", "language": ".js", "status": "indexed", "scope": "production"}
-{"path": "public/shared/js/ezstudio-shared.js", "language": ".js", "status": "indexed", "scope": "production"}
+{"path": "public/shared/css/ezs-dialog.css", "language": ".css", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/css/ezs-tokens.css", "language": ".css", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/css/ezstudio-shared.css", "language": ".css", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/favicon/favicon-ezscore.svg", "language": ".svg", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/flags/fr.svg", "language": ".svg", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/flags/gb.svg", "language": ".svg", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/js/ezs-dialog.js", "language": ".js", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/js/ezs-quota.js", "language": ".js", "status": "installed_copy_excluded", "scope": "production"}
+{"path": "public/shared/js/ezstudio-shared.js", "language": ".js", "status": "installed_copy_excluded", "scope": "production"}
 {"path": "public/vendor/bootstrap/bootstrap.bundle.min.js", "language": ".js", "status": "third_party_or_runtime_excluded", "scope": "production"}
 {"path": "public/vendor/bootstrap/bootstrap.min.css", "language": ".css", "status": "third_party_or_runtime_excluded", "scope": "production"}
 {"path": "public/vendor/jquery-ui/images/ui-icons_444444_256x240.png", "language": ".png", "status": "third_party_or_runtime_excluded", "scope": "production"}
@@ -768,6 +770,7 @@
 {"path": "tests/contracts/retry_lab_rest_contract.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/test_fifo_catalog_state.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/test_fifo_profile_state.py", "language": ".py", "status": "indexed", "scope": "test"}
+{"path": "tests/contracts/test_profile_consultation.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/test_profile_retry_policy.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/test_profile_retry_probe.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/test_profile_retry_sql.py", "language": ".py", "status": "indexed", "scope": "test"}
