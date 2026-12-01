@@ -9,12 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProdOperationsController
 {
-    private function allowed(Request $request): bool
-    {
-        return ($_SERVER['APP_ENV'] ?? getenv('APP_ENV') ?: '') === 'dev'
-            && in_array($request->getHost(), ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
-            && in_array($request->getClientIp(), ['127.0.0.1', '::1'], true);
-    }
+    use DevLocalAccess;
 
     private function sessionToken(): string
     {
@@ -43,7 +38,7 @@ final class ProdOperationsController
     #[Route('/api/v2/infrastructure/prod-control', name:'ezs_prod_control_read', methods:['GET'])]
     public function read(Request $request): JsonResponse
     {
-        if (!$this->allowed($request)) return new JsonResponse(['error'=>'forbidden'],403);
+        if (!$this->allowedRequest($request)) return new JsonResponse(['error'=>'forbidden'],403);
         $t0=hrtime(true);
         $token=$this->sessionToken();
         $t1=hrtime(true);
@@ -95,7 +90,7 @@ final class ProdOperationsController
     #[Route('/api/v2/infrastructure/prod-control/{action}', name:'ezs_prod_control_action', requirements:['action'=>'maintenance|normal'], methods:['POST'])]
     public function action(Request $request,string $action,ProdModeService $prodMode): JsonResponse
     {
-        if (!$this->allowed($request)) return new JsonResponse(['error'=>'forbidden'],403);
+        if (!$this->allowedRequest($request)) return new JsonResponse(['error'=>'forbidden'],403);
         $origin=$request->headers->get('Origin','');
         if (!in_array($origin,['http://127.0.0.1:8790','http://localhost:8790'],true)) return new JsonResponse(['error'=>'invalid_origin'],403);
         $token=$this->sessionToken();

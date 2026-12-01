@@ -12,15 +12,15 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Asynchronous application supervision: never performs a native inventory in HTTP. */
 final class RestSupervisionController
 {
+    use DevLocalAccess;
+
     private static function root(): string { return dirname(__DIR__, 5) . '/apps/orchestrator'; }
     private static function dir(): string { return self::root().'/runtime/supervision'; }
     private static function state(): string { return self::dir().'/rest-operation.json'; }
 
     public static function allowed(Request $request): bool
     {
-        return (($_SERVER['APP_ENV'] ?? getenv('APP_ENV') ?: '') === 'dev')
-            && in_array($request->getHost(), ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
-            && in_array($request->getClientIp(), ['127.0.0.1','::1'], true)
+        return self::allowedRequest($request)
             && in_array($request->getPort(), [8790, 8000], true);
     }
 

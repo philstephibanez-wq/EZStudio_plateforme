@@ -10,19 +10,14 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Observable web ports and local kernel availability on unified FrankenPHP port 8000. */
 final class WebHardPingController
 {
+    use DevLocalAccess;
+
     private const SITES = [
         'dev' => ['ports' => [8000], 'app' => 'ezstudio_dev', 'host' => 'dev.ezstudio.local', 'page' => 'http://127.0.0.1:8000/'],
         'lab' => ['ports' => [8000], 'app' => 'ezs_lab', 'host' => 'lab.ezstudio.local', 'page' => 'http://127.0.0.1:8000/'],
 
         'prod' => ['ports' => [8000], 'app' => 'ezstudio', 'host' => 'ezstudio.local', 'page' => 'http://127.0.0.1:8000/'],
     ];
-
-    public static function allowed(string $environment, string $host, string $ip): bool
-    {
-        return $environment === 'dev'
-            && in_array($host, ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
-            && in_array($ip, ['127.0.0.1', '::1'], true);
-    }
 
     public static function definitions(): array { return self::SITES; }
 
@@ -65,7 +60,7 @@ final class WebHardPingController
     #[Route('/api/v2/infrastructure/web-hard-ping', name: 'ezs_web_hard_ping', methods: ['GET'])]
     public function index(Request $request): JsonResponse
     {
-        if (!self::allowed((string)($_SERVER['APP_ENV'] ?? getenv('APP_ENV') ?: ''), $request->getHost(), (string)$request->getClientIp()))
+        if (!self::allowedRequest($request))
             return new JsonResponse(['error' => 'forbidden'], 403);
         $results = [];
         foreach (self::SITES as $site => $definition) {

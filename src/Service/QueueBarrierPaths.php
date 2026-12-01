@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use Shared\Runtime\Environment;
+
 /** Production paths remain stable for offline operator tooling. */
 final class QueueBarrierPaths
 {
     public static function isTest(): bool
     {
-        return ($_SERVER['APP_ENV'] ?? $_ENV['APP_ENV'] ?? getenv('APP_ENV')) === 'test';
+        return Environment::isTest();
     }
 
     public static function pause(string $root): string

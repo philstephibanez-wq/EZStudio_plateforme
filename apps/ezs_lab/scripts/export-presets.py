@@ -3,13 +3,10 @@ import argparse, json, sqlite3, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from _common import rows
+
 REGIONS = ("profile","stems","chords","lyrics")
 TEXT_SUFFIXES = {".json",".txt",".log",".csv",".tsv"}
-
-def rows(c, sql, params=()):
-    cur=c.execute(sql,params)
-    cols=[d[0] for d in cur.description]
-    return [dict(zip(cols,r)) for r in cur.fetchall()]
 
 def decode(r):
     o=dict(r)

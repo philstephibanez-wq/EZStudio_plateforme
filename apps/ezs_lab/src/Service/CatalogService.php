@@ -2,6 +2,7 @@
 
 namespace EZSLab\Service;
 
+use Shared\IO\RemoveTree;
 use PDO;
 
 final class CatalogService
@@ -572,7 +573,7 @@ final class CatalogService
 
             if ($hash !== '') {
                 foreach ($targets as $item) {
-                    $this->removeTree(
+                    RemoveTree::delete(
                         $storageRoot
                         .DIRECTORY_SEPARATOR.$item
                         .DIRECTORY_SEPARATOR.$hash
@@ -581,7 +582,7 @@ final class CatalogService
             }
 
             foreach ($jobIds as $jobId) {
-                $this->removeTree(
+                RemoveTree::delete(
                     $tmpRoot
                     .DIRECTORY_SEPARATOR.'jobs'
                     .DIRECTORY_SEPARATOR.(string)$jobId
@@ -597,7 +598,7 @@ final class CatalogService
                     ) ?: []
                     as $path
                 ) {
-                    $this->removeTree($path);
+                    RemoveTree::delete($path);
                 }
             }
 
@@ -827,10 +828,10 @@ final class CatalogService
         $storageRoot = rtrim((string)(getenv('EZSTUDIO_STORAGE_ROOT') ?: $projectRoot.DIRECTORY_SEPARATOR.'var'.DIRECTORY_SEPARATOR.'storage'), '\\/');
         $tmpRoot = rtrim((string)(getenv('EZSTUDIO_TMP_ROOT') ?: $projectRoot.DIRECTORY_SEPARATOR.'var'.DIRECTORY_SEPARATOR.'tmp'), '\\/');
         if ($hash !== '') {
-            $this->removeTree($storageRoot.DIRECTORY_SEPARATOR.'stems'.DIRECTORY_SEPARATOR.$hash);
-            $this->removeTree($storageRoot.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.$hash);
+            RemoveTree::delete($storageRoot.DIRECTORY_SEPARATOR.'stems'.DIRECTORY_SEPARATOR.$hash);
+            RemoveTree::delete($storageRoot.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.$hash);
         }
-        foreach ($jobIds as $jobId) $this->removeTree($tmpRoot.DIRECTORY_SEPARATOR.'jobs'.DIRECTORY_SEPARATOR.(string)$jobId);
+        foreach ($jobIds as $jobId) RemoveTree::delete($tmpRoot.DIRECTORY_SEPARATOR.'jobs'.DIRECTORY_SEPARATOR.(string)$jobId);
 
         foreach ($benchmarkRunIds as $runId) {
             foreach (
@@ -840,7 +841,7 @@ final class CatalogService
                 ) ?: []
                 as $path
             ) {
-                $this->removeTree($path);
+                RemoveTree::delete($path);
             }
         }
 
@@ -1014,28 +1015,4 @@ final class CatalogService
         }
     }
 
-    private function removeTree(string $path): void
-    {
-        if (!is_dir($path)) {
-            return;
-        }
-
-        $items = scandir($path);
-        if ($items === false) {
-            return;
-        }
-
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') {
-                continue;
-            }
-            $child = $path.DIRECTORY_SEPARATOR.$item;
-            if (is_dir($child)) {
-                $this->removeTree($child);
-            } else {
-                @unlink($child);
-            }
-        }
-        @rmdir($path);
-    }
 }

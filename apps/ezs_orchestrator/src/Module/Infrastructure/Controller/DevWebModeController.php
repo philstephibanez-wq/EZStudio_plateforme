@@ -11,6 +11,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /** DEV maintenance is a route-only switch, never a process lifecycle operation. */
 final class DevWebModeController
 {
+    use DevLocalAccess;
+
     // Répertoires propres au monorepo, hors Git et hors document root.
     private static function flagDir(): string
     {
@@ -25,13 +27,6 @@ final class DevWebModeController
     private static function flagPath(): string
     {
         return self::flagDir().'/dev.maintenance';
-    }
-
-    public static function allowed(string $environment, string $host, string $ip): bool
-    {
-        return $environment === 'dev'
-            && in_array($host, ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
-            && in_array($ip, ['127.0.0.1', '::1'], true);
     }
 
     /**
@@ -74,16 +69,10 @@ final class DevWebModeController
         }
     }
 
-    private static function permitted(Request $request): bool
-    {
-        return self::allowed((string) ($_SERVER['APP_ENV'] ?? getenv('APP_ENV') ?: ''),
-            $request->getHost(), (string) $request->getClientIp());
-    }
-
-    #[Route('/api/v2/infrastructure/dev-web-mode', name: 'ezs_dev_web_mode_read', methods: ['GET'])]
+        #[Route('/api/v2/infrastructure/dev-web-mode', name: 'ezs_dev_web_mode_read', methods: ['GET'])]
     public function read(Request $request): JsonResponse
     {
-        if (!self::permitted($request)) return new JsonResponse(['error'=>'forbidden'],403);
+        if (!self::allowedRequest($request)) return new JsonResponse(['error'=>'forbidden'],403);
         try { $csrf = self::token(); } catch (\RuntimeException $e) {
             return new JsonResponse(['error'=>'dev_csrf_unavailable'],503);
         }
@@ -97,7 +86,7 @@ final class DevWebModeController
     #[Route('/api/v2/infrastructure/dev-web-mode/{mode}', name: 'ezs_dev_web_mode_change', requirements: ['mode'=>'normal|maintenance'], methods: ['POST'])]
     public function change(Request $request, string $mode): JsonResponse
     {
-        if (!self::permitted($request)) return new JsonResponse(['error'=>'forbidden'],403);
+        if (!self::allowedRequest($request)) return new JsonResponse(['error'=>'forbidden'],403);
         if (!in_array($request->headers->get('Origin', ''),
             ['http://127.0.0.1:8790','http://localhost:8790'], true)) {
             return new JsonResponse(['error'=>'invalid_origin'],403);

@@ -9,28 +9,10 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from _common import rows, table_exists
+
 
 ACTIVE = {"queued", "running", "cancelling"}
-
-
-def rows(
-    conn: sqlite3.Connection,
-    sql: str,
-    params: tuple[Any, ...] = (),
-) -> list[dict[str, Any]]:
-    cur = conn.execute(sql, params)
-    cols = [d[0] for d in cur.description]
-    return [dict(zip(cols, row)) for row in cur.fetchall()]
-
-
-def table_exists(conn: sqlite3.Connection, name: str) -> bool:
-    return (
-        conn.execute(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?",
-            (name,),
-        ).fetchone()[0]
-        > 0
-    )
 
 
 def load_current_profile_preset(repo: Path) -> dict[str, Any]:

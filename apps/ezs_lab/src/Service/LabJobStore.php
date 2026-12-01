@@ -2,6 +2,8 @@
 
 namespace EZSLab\Service;
 
+use Shared\IO\RemoveTree;
+
 final class LabJobStore
 {
     private string $root;
@@ -305,7 +307,7 @@ final class LabJobStore
         $storageRoot = (string)(getenv('EZSTUDIO_STEMS_CACHE_ROOT') ?: dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'var'.DIRECTORY_SEPARATOR.'storage'.DIRECTORY_SEPARATOR.'stems')
             .DIRECTORY_SEPARATOR.$audioHash;
         if (is_dir($storageRoot)) {
-            $this->removeTree($storageRoot);
+            RemoveTree::delete($storageRoot);
         }
 
         return ['jobs' => $deleted];
@@ -409,32 +411,5 @@ final class LabJobStore
         $r = strtolower(rtrim(str_replace('/', '\\', $root), '\\')).'\\';
 
         return str_starts_with($p.'\\', $r);
-    }
-
-    private function removeTree(string $path): void
-    {
-        if (!is_dir($path)) {
-            return;
-        }
-
-        $items = scandir($path);
-        if ($items === false) {
-            return;
-        }
-
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') {
-                continue;
-            }
-
-            $child = $path.DIRECTORY_SEPARATOR.$item;
-            if (is_dir($child)) {
-                $this->removeTree($child);
-            } else {
-                @unlink($child);
-            }
-        }
-
-        @rmdir($path);
     }
 }

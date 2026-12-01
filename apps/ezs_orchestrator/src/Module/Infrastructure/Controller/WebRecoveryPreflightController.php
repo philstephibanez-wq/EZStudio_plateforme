@@ -10,17 +10,12 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Safe observability only: no child process, no Windows task and no process mutations. */
 final class WebRecoveryPreflightController
 {
-    public static function allowed(string $env, string $host, string $ip): bool
-    {
-        return $env === 'dev'
-            && in_array($host, ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
-            && in_array($ip, ['127.0.0.1', '::1'], true);
-    }
+    use DevLocalAccess;
 
     #[Route('/api/v2/infrastructure/recovery-preflight', name: 'ezs_recovery_preflight', methods: ['GET'])]
     public function status(Request $request): JsonResponse
     {
-        if (!self::allowed((string) ($_SERVER['APP_ENV'] ?? getenv('APP_ENV') ?: ''), $request->getHost(), (string) $request->getClientIp())) {
+        if (!self::allowedRequest($request)) {
             return new JsonResponse(['error' => 'forbidden'], 403, ['Cache-Control' => 'no-store']);
         }
         try {

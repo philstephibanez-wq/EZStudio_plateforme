@@ -10,10 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /** DEV-only native observation: no PID, commands, secrets or process mutation. */
 final class DevGroupDebugController
 {
-    public static function allowed(string $environment,string $host,string $ip):bool
-    {
-        return DevGroupOperationsController::allowed($environment,$host,$ip);
-    }
+    use DevLocalAccess;
 
     /** Historic presentation helper retained for consumers and tests. */
     public static function summary(array $states):array

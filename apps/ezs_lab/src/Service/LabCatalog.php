@@ -4,6 +4,8 @@ namespace EZSLab\Service;
 
 final class LabCatalog
 {
+    use SongLookup;
+
     public function __construct(
         private readonly Database $db,
         private readonly LabJobStore $jobs,
@@ -120,30 +122,12 @@ final class LabCatalog
 
     public function song(?int $songId): ?array
     {
-        $songs = $this->songs();
-        if ($songs === []) {
-            return null;
-        }
-
-        if ($songId !== null) {
-            foreach ($songs as $song) {
-                if (
-                    (int)$song['id'] === $songId
-                    || in_array($songId, $song['song_ids'], true)
-                ) {
-                    return $song;
-                }
-            }
-        }
-
-        return $songs[0];
+        return $this->selectSong($songId);
     }
 
     public function sourcePath(array $song): ?string
     {
-        // Resolve from immutable content identity: never trust old absolute DB paths.
-        $digest = (string) ($song['audio_sha256'] ?? '');
-        return $this->audioSources->findBySha256($digest);
+        return $this->resolveSourcePath($song);
     }
 
     public function chordsComparison(): array

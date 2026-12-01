@@ -3,6 +3,7 @@
 namespace EZSLab\Service;
 
 use App\Service\OrchestratorQueueClient;
+use Shared\IO\JsonFile;
 
 final class StemsExecutionService
 {
@@ -132,7 +133,7 @@ final class StemsExecutionService
         $request = $this->decodeRequest($job);
         $storageRoot = (new LabResourceResolver(new AudioSourceResolver()))->stemsStorage((string)$job['audio_sha256']);
 
-        $current = $this->readJson($storageRoot.DIRECTORY_SEPARATOR.'current.json');
+        $current = JsonFile::readArray($storageRoot.DIRECTORY_SEPARATOR.'current.json');
         $runName = trim((string)($current['run'] ?? ''));
         if ($runName === '') {
             throw new \RuntimeException('stems_current_pointer_missing');
@@ -145,8 +146,8 @@ final class StemsExecutionService
 
         $manifestPath = $runDir.DIRECTORY_SEPARATOR.'manifest.json';
         $diagnosticsPath = $runDir.DIRECTORY_SEPARATOR.'diagnostics.json';
-        $manifest = $this->readJson($manifestPath);
-        $diagnostics = $this->readJson($diagnosticsPath);
+        $manifest = JsonFile::readArray($manifestPath);
+        $diagnostics = JsonFile::readArray($diagnosticsPath);
 
         foreach (self::STEM_NAMES as $name) {
             $path = $runDir.DIRECTORY_SEPARATOR.$name.'.wav';
@@ -261,7 +262,7 @@ final class StemsExecutionService
 
         $result = null;
         if ($storageRoot !== '') {
-            $current = $this->readJson($storageRoot.DIRECTORY_SEPARATOR.'current.json');
+            $current = JsonFile::readArray($storageRoot.DIRECTORY_SEPARATOR.'current.json');
             $runName = trim((string)($current['run'] ?? ''));
             if ($runName !== '') {
                 $runDir = $storageRoot.DIRECTORY_SEPARATOR.'runs'.DIRECTORY_SEPARATOR.$runName;
@@ -306,18 +307,5 @@ final class StemsExecutionService
     {
         $request = json_decode((string)($job['request_json'] ?? ''), true);
         return is_array($request) ? $request : [];
-    }
-
-    private function readJson(string $path): array
-    {
-        if ($path === '' || !is_file($path)) {
-            return [];
-        }
-        $raw = file_get_contents($path);
-        if ($raw === false) {
-            return [];
-        }
-        $data = json_decode($raw, true);
-        return is_array($data) ? $data : [];
     }
 }

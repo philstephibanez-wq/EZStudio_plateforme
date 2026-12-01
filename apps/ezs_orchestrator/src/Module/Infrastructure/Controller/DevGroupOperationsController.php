@@ -14,12 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class DevGroupOperationsController
 {
-    public static function allowed(string $environment, string $host, string $ip): bool
-    {
-        return $environment === 'dev'
-            && in_array($host, ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
-            && in_array($ip, ['127.0.0.1', '::1'], true);
-    }
+    use DevLocalAccess;
 
     /** Existing pure group semantics retained for callers and historic tests.
      * This helper does not inspect or control any process.
@@ -39,12 +34,6 @@ final class DevGroupOperationsController
         $state = $up === count($values) ? 'RUNNING' : ($up === 0 ? 'STOPPED' : 'PARTIAL');
         return ['start'=>$state === 'STOPPED','restart'=>$state === 'RUNNING',
             'stop'=>$state === 'RUNNING' || $state === 'PARTIAL','state'=>$state];
-    }
-
-    private function allowedRequest(Request $request): bool
-    {
-        return self::allowed((string) ($_SERVER['APP_ENV'] ?? getenv('APP_ENV') ?: ''),
-            $request->getHost(), (string) $request->getClientIp());
     }
 
     private function token(): string

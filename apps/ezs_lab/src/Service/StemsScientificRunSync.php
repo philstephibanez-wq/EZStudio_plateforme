@@ -2,6 +2,8 @@
 
 namespace EZSLab\Service;
 
+use Shared\IO\JsonFile;
+
 final class StemsScientificRunSync
 {
     private const STEM_NAMES = [
@@ -100,10 +102,10 @@ final class StemsScientificRunSync
             return $this->runRegistry->run($runId);
         }
 
-        $manifest = $this->readJson(
+        $manifest = JsonFile::readArray(
             trim((string)($result['manifest'] ?? ''))
         );
-        $diagnostics = $this->readJson(
+        $diagnostics = JsonFile::readArray(
             trim((string)($result['diagnostics'] ?? ''))
         );
 
@@ -177,20 +179,5 @@ final class StemsScientificRunSync
             }
         }
         return $out;
-    }
-
-    private function readJson(string $path): array
-    {
-        if ($path === '' || !is_file($path)) {
-            return [];
-        }
-
-        $raw = file_get_contents($path);
-        if ($raw === false) {
-            return [];
-        }
-
-        $data = json_decode($raw, true);
-        return is_array($data) ? $data : [];
     }
 }

@@ -2,13 +2,15 @@
 declare(strict_types=1);
 namespace Shared\Quota;
 
+use Shared\Runtime\Environment;
+
 /** R2: one atomic receipt per execution, independent of scientific databases. */
 final class AttemptLedger {
     private static function dir(string $root, bool $test): string {
         return $root.'/var/ezs_quota_attempts'.($test?'_test':'');
     }
     public static function isTest(): bool {
-        return ($_SERVER['APP_ENV'] ?? $_ENV['APP_ENV'] ?? getenv('APP_ENV')) === 'test';
+        return Environment::isTest();
     }
     private static function snapshot(string $root,bool $test): array {
         try {

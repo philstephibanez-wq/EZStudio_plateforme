@@ -12,14 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Commandes locales de processus PROD ; aucune modification de mode maintenance. */
 final class ProdServiceLifecycleController
 {
-    private function allowed(Request $request):bool
-    {
-        return DevGroupOperationsController::allowed(
-            (string)($_SERVER['APP_ENV']??getenv('APP_ENV')?:''),
-            $request->getHost(),
-            (string)$request->getClientIp()
-        );
-    }
+    use DevLocalAccess;
 
     private function token():string
     {
@@ -52,7 +45,7 @@ final class ProdServiceLifecycleController
     #[Route('/api/v2/infrastructure/prod-services',name:'ezs_prod_services_read',methods:['GET'])]
     public function read(Request $request):JsonResponse
     {
-        if(!$this->allowed($request))return new JsonResponse(['error'=>'forbidden'],403);
+        if(!$this->allowedRequest($request))return new JsonResponse(['error'=>'forbidden'],403);
         try{
             $svc=new NativeWindowsLifecycle(profile:'prod');
             return new JsonResponse([
@@ -69,7 +62,7 @@ final class ProdServiceLifecycleController
     #[Route('/api/v2/infrastructure/prod-services/{action}',name:'ezs_prod_services_action',requirements:['action'=>'start|stop|restart'],methods:['POST'])]
     public function action(Request $request,string $action):JsonResponse
     {
-        if(!$this->allowed($request))return new JsonResponse(['error'=>'forbidden'],403);
+        if(!$this->allowedRequest($request))return new JsonResponse(['error'=>'forbidden'],403);
         if(!in_array($request->headers->get('Origin',''),['http://127.0.0.1:8790','http://localhost:8790'],true))
             return new JsonResponse(['error'=>'invalid_origin'],403);
         if(!hash_equals($this->token(),(string)$request->headers->get('X-EZS-CSRF','')))

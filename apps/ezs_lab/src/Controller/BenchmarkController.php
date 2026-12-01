@@ -5,6 +5,7 @@ use EZSLab\Service\BenchmarkLauncher;
 use EZSLab\Service\Database;
 use EZSLab\Service\AudioSourceResolver;
 use EZSLab\Service\LabResourceResolver;
+use Shared\IO\RemoveTree;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -257,24 +258,10 @@ final class BenchmarkController extends AbstractController
         $resultsDir = $projectDir.DIRECTORY_SEPARATOR.'results';
         foreach ($deleted['run_ids'] as $runId) {
             foreach (glob($resultsDir.DIRECTORY_SEPARATOR.sprintf('run-%06d-*', $runId)) ?: [] as $dir) {
-                $this->removeTree($dir);
+                RemoveTree::delete($dir);
             }
         }
 
         return new RedirectResponse($this->generateUrl('bench_index'));
-    }
-
-    private function removeTree(string $path): void
-    {
-        if (!is_dir($path)) return;
-        $items = scandir($path);
-        if ($items === false) return;
-
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') continue;
-            $child = $path.DIRECTORY_SEPARATOR.$item;
-            if (is_dir($child)) $this->removeTree($child); else @unlink($child);
-        }
-        @rmdir($path);
     }
 }
