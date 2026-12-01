@@ -17,6 +17,7 @@ final class QueueDatabase
         if ($this->pdo instanceof PDO) {
             return $this->pdo;
         }
+        \Shared\Database\SqlitePathGuard::assertRole($this->databasePath, 'orchestrator', dirname(__DIR__, 2));
         $dir = dirname($this->databasePath);
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);

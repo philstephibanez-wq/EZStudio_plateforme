@@ -184,6 +184,9 @@ def _profile_job(db, run_id: int):
 def archive_lab(run_id: int, db_path):
     import publish_profile_oneshot as oneshot
     if not oneshot.enabled(): return []
+    import runpy
+    _ezs_root = Path(__file__).resolve().parents[3]
+    runpy.run_path(str(_ezs_root / "shared/python/sqlite_path_guard.py"))["assert_lab_path"](db_path, _ezs_root)
     with closing(sqlite3.connect('file:'+Path(db_path).resolve().as_posix()+'?mode=ro',uri=True)) as db:
         job_id, output_path = _profile_job(db, run_id)
     omissions=[]
@@ -264,6 +267,9 @@ def publish_assistant_trace(trace, outcome):
         _safe_write(git_transport.REPO/mpath,_json_bytes(manifest))
         paths.append(mpath)
         if revision is not None:
+            import runpy
+            _ezs_root = Path(__file__).resolve().parents[3]
+            runpy.run_path(str(_ezs_root / "shared/python/sqlite_path_guard.py"))["assert_lab_path"](oneshot.DB, _ezs_root)
             with closing(sqlite3.connect('file:'+oneshot.DB.resolve().as_posix()+'?mode=ro',uri=True)) as db:
                 matches=[(path,report) for path,report in summary.collect(db)
                          if report.get('producer')=='assistant' and report.get('phase')=='profile'

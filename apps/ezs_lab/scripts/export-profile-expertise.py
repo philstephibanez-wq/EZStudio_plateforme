@@ -27,6 +27,9 @@ def encode(x):
     return json.dumps(x, ensure_ascii=False, allow_nan=False, separators=(',',':'))
 
 def records(db, song_id, assemble, root=ROOT, run_id=None, revision=None):
+    import runpy
+    _ezs_root = Path(__file__).resolve().parents[3]
+    runpy.run_path(str(_ezs_root / "shared/python/sqlite_path_guard.py"))["assert_lab_path"](db, _ezs_root)
     db = Path(db).resolve(strict=True)
     with closing(sqlite3.connect(db.as_uri()+'?mode=ro', uri=True)) as c:
         c.row_factory = sqlite3.Row

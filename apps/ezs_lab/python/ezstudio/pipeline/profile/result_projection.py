@@ -97,6 +97,9 @@ def assemble(row, schema_dir):
 def read_result(database, run_id, schema_dir):
     if type(run_id) is not int or run_id < 1:
         raise ValueError("invalid_run_id")
+    import runpy
+    _ezs_root = Path(__file__).resolve().parents[6]
+    runpy.run_path(str(_ezs_root / "shared/python/sqlite_path_guard.py"))["assert_lab_path"](database, _ezs_root)
     database = Path(database).resolve(strict=True)
     if not database.is_file():
         raise ValueError("database_not_file")

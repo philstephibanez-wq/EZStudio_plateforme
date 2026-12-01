@@ -15,6 +15,7 @@ final class Database
             return $this->pdo;
         }
 
+        \Shared\Database\SqlitePathGuard::assertRole($this->databasePath, 'lab', dirname(__DIR__, 4));
         $dir = dirname($this->databasePath);
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);

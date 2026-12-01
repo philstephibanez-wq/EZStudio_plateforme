@@ -53,6 +53,9 @@ def main():
         tmp.write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
         os.replace(tmp, progress_file)
 
+    import runpy
+    _ezs_root = Path(__file__).resolve().parents[3]
+    runpy.run_path(str(_ezs_root / "shared/python/sqlite_path_guard.py"))["assert_lab_path"](a.db, _ezs_root)
     db = sqlite3.connect(a.db, timeout=60)
     db.execute("PRAGMA journal_mode=WAL")
     db.execute("PRAGMA foreign_keys=ON")
