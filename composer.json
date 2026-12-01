@@ -58,8 +58,9 @@
             "App\\": "src/",
             "Shared\\": "shared/src/",
             "Ezs\\Web\\": "apps/ezs_orchestrator/src/",
-            "EZStudioDev\\": "apps/ezstudio_dev/src/",
-            "EZSLab\\": "apps/ezs_lab/src/"
+            "EZStudioDev\\": "apps/ezscore_dev/src/",
+            "EZSLab\\": "apps/ezs_lab/src/",
+            "EZStudio\\": "apps/ezscore/src/"
         }
     },
     "autoload-dev": {
