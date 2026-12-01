@@ -637,6 +637,7 @@
 {"path": "docs/SECURITY_ORCHESTRATOR_ACCESS.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/VERSIONING.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/cdc-queue-orchestrator.md", "language": ".md", "status": "indexed", "scope": "documentation"}
+{"path": "docs/cdc-scientific-pipelines.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/expertise.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/job_lifecycle.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/profile-data-model.md", "language": ".md", "status": "indexed", "scope": "documentation"}
