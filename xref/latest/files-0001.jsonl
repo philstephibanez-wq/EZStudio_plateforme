@@ -485,6 +485,7 @@
 {"path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevGroupDebugController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevGroupOperationsController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevHealthController.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevLocalAccess.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevWebModeController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/EnvironmentController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/HomeController.php", "language": ".php", "status": "indexed", "scope": "production"}
