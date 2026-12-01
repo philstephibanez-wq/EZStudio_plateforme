@@ -2,7 +2,7 @@
 {"path": "apps/ezs_lab/src/Service/WorkbenchCatalog.php", "line": 108, "name": "selectedSong", "language": ".php", "method": "php_token_body_candidate", "digest": "00ecf1f7d02429d8c8977145535bbf739390508041276fd484a6ec5d2e79bd2a"}
 {"path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 142, "name": "sourcePath", "language": ".php", "method": "php_token_body_candidate", "digest": "0df6cc50ee4d90dcdc11f1f6bc599b4ae0ec610b2a0d2a6ffa72b56ef859c1a5"}
 {"path": "apps/ezs_lab/src/Service/WorkbenchCatalog.php", "line": 128, "name": "sourcePath", "language": ".php", "method": "php_token_body_candidate", "digest": "0df6cc50ee4d90dcdc11f1f6bc599b4ae0ec610b2a0d2a6ffa72b56ef859c1a5"}
-{"path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 1015, "name": "removeTree", "language": ".php", "method": "php_token_body_candidate", "digest": "15f7c5fa53e0179550cc37d6c04a7123950332764272dec8c3470263cfb0db83"}
+{"path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 1017, "name": "removeTree", "language": ".php", "method": "php_token_body_candidate", "digest": "15f7c5fa53e0179550cc37d6c04a7123950332764272dec8c3470263cfb0db83"}
 {"path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 414, "name": "removeTree", "language": ".php", "method": "php_token_body_candidate", "digest": "15f7c5fa53e0179550cc37d6c04a7123950332764272dec8c3470263cfb0db83"}
 {"path": "public/js/benchmark-player.js", "line": 110, "name": "stopClock", "language": ".js", "method": "js_ast_body_candidate", "digest": "1c488db1bb6d8d0b58f4baf496eb83019de8cf523743ec0db9f59a5e59d657e8"}
 {"path": "public/js/stems-mixer-r3b7.js", "line": 130, "name": "stop", "language": ".js", "method": "js_ast_body_candidate", "digest": "1c488db1bb6d8d0b58f4baf496eb83019de8cf523743ec0db9f59a5e59d657e8"}
