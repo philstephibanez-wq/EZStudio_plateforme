@@ -56,6 +56,13 @@ CREATE TABLE IF NOT EXISTS scientific_artifacts (
 CREATE INDEX IF NOT EXISTS idx_scientific_artifacts_run
     ON scientific_artifacts(run_id,role);
 
+CREATE TABLE IF NOT EXISTS scientific_artifact_payloads (
+    artifact_id VARCHAR(120) PRIMARY KEY NOT NULL REFERENCES scientific_artifacts(artifact_id) ON DELETE CASCADE,
+    payload BLOB NOT NULL,
+    sha256 VARCHAR(64) NOT NULL,
+    created_at VARCHAR(40) NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS scientific_run_inputs (
     run_id INTEGER NOT NULL,
     artifact_id TEXT NOT NULL,
@@ -182,6 +189,52 @@ SQL;
         ]);
 
         return $artifactId;
+    }
+
+    /** Store the authoritative artifact content in the database. SHA-256 is verified. */
+    public function storePayload(string $artifactId, string $payload, string $sha256): void
+    {
+        $this->ensureSchema();
+        if (hash('sha256', $payload) !== strtolower($sha256)) {
+            throw new \RuntimeException('artifact_payload_sha_mismatch');
+        }
+        $stmt = $this->db->pdo()->prepare(
+            'INSERT INTO scientific_artifact_payloads(artifact_id,payload,sha256,created_at)
+             VALUES(?,?,?,?)
+             ON CONFLICT(artifact_id) DO UPDATE SET
+                payload=excluded.payload,
+                sha256=excluded.sha256'
+        );
+        $stmt->execute([$artifactId, $payload, strtolower($sha256), gmdate('c')]);
+    }
+
+    /** Authoritative artifact content, or null. A stored payload never leaves without sha verification. */
+    public function payloadOf(string $artifactId): ?string
+    {
+        $this->ensureSchema();
+        $stmt = $this->db->pdo()->prepare(
+            'SELECT p.payload,p.sha256 FROM scientific_artifact_payloads p
+             WHERE p.artifact_id=?'
+        );
+        $stmt->execute([$artifactId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row) return null;
+        $payload = $row['payload'];
+        if (is_resource($payload)) $payload = stream_get_contents($payload);
+        if (!is_string($payload) || hash('sha256', $payload) !== (string) $row['sha256']) {
+            return null;
+        }
+        return $payload;
+    }
+
+    public function hasPayload(string $artifactId): bool
+    {
+        $this->ensureSchema();
+        $stmt = $this->db->pdo()->prepare(
+            'SELECT 1 FROM scientific_artifact_payloads WHERE artifact_id=?'
+        );
+        $stmt->execute([$artifactId]);
+        return (bool) $stmt->fetchColumn();
     }
 
     public function selectInput(int $runId, string $artifactId, string $inputRole): void
