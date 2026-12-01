@@ -54,6 +54,7 @@
 {"path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/migrations/Version20261126170000.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/migrations/Version20261130110000.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/migrations/Version20261201090000.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/chain/ezstudio-lab-compat.v2a.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/history/baselines.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/history/manifest.json", "language": ".json", "status": "indexed", "scope": "production"}
