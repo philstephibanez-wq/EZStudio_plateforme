@@ -4,6 +4,24 @@ This is a Symfony project. Check `composer.json` for the exact Symfony/PHP versi
 in use, and read `symfony.lock` to see which recipes ran. Don't assume Doctrine,
 Twig, API Platform, Messenger, or Lock are installed unless one of those says so.
 
+## Monorepo multi-noyaux (important)
+
+This is **not** a single-kernel Symfony app. Source of truth: `docs/CARTE_NOYAUX.md`.
+Four kernels live under `apps/` (`ezs_orchestrator`, `ezs_lab`, `ezscore_dev`, `ezscore`);
+`src/Kernel.php` resolves `APP_ID` (default `orchestrator`, an alias of `ezs_orchestrator`)
+and legacy aliases `ezstudio`/`ezstudio_dev` map to `ezscore`/`ezscore_dev`.
+
+- `apps/ezscore/` is the **frozen PROD kernel** (`.prod-frozen`): never edit it; changes
+  go through `apps/ezscore_dev/` and a validated deployment.
+- Config is layered: `shared/config/` (shared) then `apps/<dir>/config/` (kernel).
+- Caches/logs are per kernel (`var/cache/<app_id>/`, `var/log/<app_id>/`); databases are
+  per kernel under `data/databases/`.
+- HTTP routing is by host (`public/index.php`): `lab.ezstudio.local`,
+  `orchestrator.ezstudio.local`, `dev.ezstudio.local`, `ezstudio.local` (PROD).
+- Target one kernel in CLI: `$env:APP_ID="<app_id>"; php bin/console ...` (PowerShell).
+- The platform runs through FrankenPHP via `bin/ezs.ps1` (`start`/`stop`/`restart`/`status`),
+  not `symfony serve`.
+
 ## Ask before generating
 
 If the task doesn't specify, ask rather than guess:
@@ -61,7 +79,8 @@ Three specifics worth spelling out, because they are easy to get wrong:
 
 ## Everyday workflow
 
-- Run the app with `symfony serve -d`, and commands with `symfony console ...`
+- Run the app with `bin/ezs.ps1 start` (FrankenPHP, see "Monorepo multi-noyaux" above), and
+  commands with `symfony console ...` or `bin/console` targeted by `APP_ID`
   (or `bin/console` when the Symfony CLI isn't available).
 - When something fails, read `var/log/dev.log` and the web profiler
   (`/_profiler`) before changing code.
