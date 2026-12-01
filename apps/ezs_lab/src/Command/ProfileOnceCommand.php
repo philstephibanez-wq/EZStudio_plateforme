@@ -19,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
 /** Canonical scientific execution; only the local dispatcher may claim queued jobs. */
-#[AsCommand(name: 'lab:profile:once', description: 'ExÃ©cuter un job PROFILE dÃ©jÃ  admis dans la queue locale')]
+#[AsCommand(name: 'lab:profile:once', description: 'Exécuter un job PROFILE déjà admis dans la queue locale')]
 final class ProfileOnceCommand extends Command
 {
     public function __construct(
@@ -35,10 +35,10 @@ final class ProfileOnceCommand extends Command
     protected function configure(): void
     {
         $this->addOption('song-id', null, InputOption::VALUE_REQUIRED, 'ID de chanson LAB existante');
-        $this->addOption('job-id', null, InputOption::VALUE_REQUIRED, 'Job PROFILE local prÃ©alablement admis');
+        $this->addOption('job-id', null, InputOption::VALUE_REQUIRED, 'Job PROFILE local préalablement admis');
         $this->addOption('python', null, InputOption::VALUE_REQUIRED, 'Python PROFILE (chemin absolu)');
         $this->addOption('orchestrator-job-id', null, InputOption::VALUE_REQUIRED, 'ID job Orchestrator');
-        $this->addOption('apply', null, InputOption::VALUE_NONE, 'ExÃ©cuter le job en queue aprÃ¨s claim atomique');
+        $this->addOption('apply', null, InputOption::VALUE_NONE, 'Exécuter le job en queue après claim atomique');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

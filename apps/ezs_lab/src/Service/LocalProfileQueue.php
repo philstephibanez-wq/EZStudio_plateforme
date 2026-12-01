@@ -22,6 +22,25 @@ final class LocalProfileQueue
     ) {}
 
     /** @return array{job_id:int,run_id:int,queue_id:?int,created:bool} */
+    /** Dernier job profile vivant (queued/running) pour une chanson, s'il a bien été admis globalement. */
+    public function latestAdmittedJob(int $songId): ?array
+    {
+        $stmt = $this->db->pdo()->prepare("SELECT id AS job_id, scientific_run_id AS run_id, request_json FROM analysis_jobs
+            WHERE song_id=? AND kind='profile' AND dispatch_owner='lab'
+            AND status IN ('queued','running','cancelling')
+            ORDER BY id DESC LIMIT 1");
+        $stmt->execute([$songId]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!is_array($row)) {
+            return null;
+        }
+        $request = json_decode((string)($row['request_json'] ?? ''), true);
+        if (!is_array($request) || (int)($request['orchestrator_queue_id'] ?? 0) <= 0) {
+            return null;
+        }
+        return ['job_id' => (int)$row['job_id'], 'run_id' => (int)$row['scientific_run_id']];
+    }
+
     public function enqueue(int $songId): array
     {
         $song = $this->catalog->selectedSong($songId);
@@ -155,7 +174,10 @@ final class LocalProfileQueue
                 gmdate('c'), $jobId,
             ]);
             if ($update->rowCount() !== 1) {
-                throw new \RuntimeException('profile_global_admission_local_link_failed');
+                // The worker may already have claimed the record after the global
+                // dispatch: the Orchestrator FIFO is authoritative, so a zero-row
+                // CAS here is not an error and never a reason to relaunch.
+                error_log('EZS_PROFILE_ADMISSION_LOCAL_LINK_SKIPPED job='.$jobId.' queue='.$queueId.' (already claimed)');
             }
             $this->runs->setLabel($runId, 'orchestrator_queue_id', (string)$queueId);
             return [

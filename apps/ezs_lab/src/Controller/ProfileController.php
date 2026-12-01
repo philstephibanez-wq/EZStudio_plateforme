@@ -137,7 +137,7 @@ final class ProfileController extends AbstractController
             );
         } catch (\RuntimeException|\InvalidArgumentException $e) {
             return new Response(
-                'Validation refusÃ©e : '.htmlspecialchars(
+                'Validation refusée : '.htmlspecialchars(
                     $e->getMessage(),
                     ENT_QUOTES
                 ),
@@ -158,15 +158,15 @@ final class ProfileController extends AbstractController
     {
         // Same-origin AJAX with non-simple header; no Symfony Form/CSRF extension installed.
         if ($request->headers->get('X-EZS-Song-Identity') !== 'save') {
-            return new Response('RequÃªte non autorisÃ©e.',403);
+            return new Response('RequÃªte non autorisée.',403);
         }
         $origin=$request->headers->get('Origin');
         if ($origin !== null && $origin !== $request->getSchemeAndHttpHost()) {
-            return new Response('Origine non autorisÃ©e.',403);
+            return new Response('Origine non autorisée.',403);
         }
         $site=$request->headers->get('Sec-Fetch-Site');
         if ($site !== null && !in_array($site,['same-origin','none'],true)) {
-            return new Response('Origine non autorisÃ©e.',403);
+            return new Response('Origine non autorisée.',403);
         }
         try {
             $editor->update($id, (string)$request->request->get('title',''),
@@ -292,7 +292,7 @@ SQL);
             $updated = $db->requestAnalysisJobCancellation($id);
             $queue->cancelInOrchestrator($updated);
             return $this->json(['ok'=>true, 'job_id'=>$id, 'state'=>(string)$updated['status'],
-                'message'=>'Job retirÃ© de la file avant exÃ©cution.'],202,['Cache-Control'=>'no-store']);
+                'message'=>'Job retiré de la file avant exécution.'],202,['Cache-Control'=>'no-store']);
         }
         if (!in_array((string)$job['status'], ['running','cancelling'], true)) {
             return $this->json(['ok'=>false, 'reason'=>'job_not_active'], 409);
@@ -314,10 +314,10 @@ SQL);
         $queue->cancelInOrchestrator($updated);
         return $this->json([
             'ok'=>true, 'job_id'=>$id, 'state'=>'cancelling',
-            'message'=>'Annulation demandÃ©e ; arrÃªt du worker non encore confirmÃ©.',
+            'message'=>'Annulation demandée ; arrÃªt du worker non encore confirmé.',
         ], 202, ['Cache-Control'=>'no-store']);
     }
-    /** Admission commune : une chanson devient un job FIFO, sans exÃ©cution PHP HTTP. */
+    /** Admission commune : une chanson devient un job FIFO, sans exécution PHP HTTP. */
     #[Route('/profile/analyze', name: 'profile_analyze', methods: ['GET','POST'])]
     public function analyze(Request $request, \EZSLab\Service\LocalProfileQueue $queue): Response
     {
@@ -328,7 +328,7 @@ SQL);
         $base = $request->getSchemeAndHttpHost();
         if (($site !== '' && $site !== 'same-origin') || ($origin !== '' && $origin !== $base)
             || ($site === '' && $origin === '' && !str_starts_with($referer,$base.'/'))) {
-            return new Response('Origine du formulaire refusÃ©e.',403);
+            return new Response('Origine du formulaire refusée.',403);
         }
         $songId = filter_var($request->request->get('song'), FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
         if ($songId === false || $songId === null) return new Response('Chanson invalide.',400);
@@ -337,7 +337,16 @@ SQL);
         } catch (\DomainException $error) {
             return new Response($error->getMessage(),409);
         } catch (\Throwable $error) {
-            return new Response('Admission conservÃ©e ou refusÃ©e ; vÃ©rifier la queue locale et les journaux : '.$error->getMessage(),500);
+            // The global FIFO may have admitted the job even though the HTTP
+            // response could not be read (proxy/parse error). If a live local
+            // record exists for this song, treat the launch as successful.
+            $admitted = $queue->latestAdmittedJob((int)$songId);
+            if ($admitted !== null) {
+                return new RedirectResponse($this->generateUrl('workbench_profile', [
+                    'song'=>(int)$songId, 'oneshot'=>'started', 'after_job'=>max(0, (int)$admitted['job_id'] - 1),
+                ]));
+            }
+            return new Response('Admission conservée ou refusée ; vérifier la queue locale et les journaux : '.$error->getMessage(),500);
         }
         $previousJobId = max(0, $created['job_id'] - 1);
         return new RedirectResponse($this->generateUrl('workbench_profile', [

@@ -71,7 +71,7 @@ final class WorkbenchController extends AbstractController
         $base = $request->getSchemeAndHttpHost();
         if (($site !== '' && $site !== 'same-origin') || ($origin !== '' && $origin !== $base)
             || ($site === '' && $origin === '' && !str_starts_with($referer,$base.'/'))) {
-            return new Response('Origine du formulaire refusÃ©e.',403);
+            return new Response('Origine du formulaire refusée.',403);
         }
         $queued = 0; $skippedActive = 0; $skippedMissingSource = 0;
         foreach ($catalog->songs() as $song) {

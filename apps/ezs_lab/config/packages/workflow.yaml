@@ -1,4 +1,4 @@
-﻿framework:
+framework:
     workflows:
         job_lifecycle:
             type: 'state_machine'

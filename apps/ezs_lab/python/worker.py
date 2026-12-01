@@ -104,7 +104,7 @@ def main():
             (ENGINE_VERSION, a.run_id),
         )
         db.commit()
-        log("INFO", "worker dÃ©marrÃ©")
+        log("INFO", "worker démarré")
 
         result = analyze(
             audio,
@@ -160,12 +160,12 @@ def main():
         db.commit()
         progress(100)
         write_progress_file(100, "completed")
-        log("INFO", "analyse terminÃ©e")
+        log("INFO", "analyse terminée")
 
         if a.keep_upload == "0":
             try:
                 audio.unlink(missing_ok=True)
-                log("INFO", "upload source supprimÃ© aprÃ¨s analyse")
+                log("INFO", "upload source supprimé après analyse")
             except Exception as e:
                 log("WARN", f"impossible de supprimer upload: {e}")
 

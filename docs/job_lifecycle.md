@@ -1,4 +1,4 @@
-﻿# Cycle de vie des jobs (job_lifecycle)
+# Cycle de vie des jobs (job_lifecycle)
 
 Diagramme officiel généré par php bin/console workflow:dump job_lifecycle --dump-format=mermaid.
 
