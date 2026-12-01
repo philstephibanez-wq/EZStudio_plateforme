@@ -3,7 +3,7 @@
 import argparse, ast, collections, contextlib, datetime, hashlib, json, os, re, shutil, sqlite3, subprocess, sys, tempfile, time
 from pathlib import Path
 
-VERSION = '1.0.2-R1'
+VERSION = '1.0.3-R1'
 HOME = Path(__file__).resolve().parent
 ROOT = HOME.parent.parent
 REPORT_REMOTE = 'philstephibanez-wq/ezstudio_run_reports'
@@ -19,7 +19,8 @@ CREATE INDEX symbols_name ON symbols(name);
 CREATE TABLE refs(symbol_id INTEGER NOT NULL,path TEXT NOT NULL,line INTEGER NOT NULL,method TEXT NOT NULL,ambiguity INTEGER NOT NULL,scope TEXT NOT NULL,PRIMARY KEY(symbol_id,path,line,method));
 CREATE INDEX refs_path ON refs(path);
 CREATE TABLE function_fingerprints(path TEXT,line INTEGER,name TEXT,language TEXT,method TEXT,digest TEXT);
-CREATE VIEW duplicates AS SELECT f.* FROM function_fingerprints f JOIN (SELECT digest,method,language FROM function_fingerprints GROUP BY digest,method,language HAVING count(*)>1) d USING(digest,method,language);
+-- XREF 1.0.3-R1: test-scope files legitimately duplicate stubs; excluded from duplicates.
+CREATE VIEW duplicates AS SELECT f.* FROM function_fingerprints f JOIN files fi ON fi.path=f.path JOIN (SELECT f2.digest AS dg,f2.method AS me,f2.language AS la FROM function_fingerprints f2 JOIN files fi2 ON fi2.path=f2.path WHERE fi2.scope NOT IN ('test') GROUP BY f2.digest,f2.method,f2.language HAVING count(*)>1) d ON f.digest=d.dg AND f.method=d.me AND f.language=d.la WHERE fi.scope NOT IN ('test');
 CREATE TABLE dynamic_bindings(path TEXT,line INTEGER,kind TEXT,target TEXT);
 CREATE VIEW where_used AS SELECT s.id,s.path,s.line,s.name,s.kind,s.method,f.scope,
  COUNT(DISTINCT r.path || char(0) || r.line) AS incoming,
@@ -107,6 +108,11 @@ def fingerprints(text,ext):
             body=node.body[:]
             if body and isinstance(body[0],ast.Expr) and isinstance(body[0].value,ast.Constant) and isinstance(body[0].value.value,str): body=body[1:]
             if not body: continue
+            # XREF 1.0.3-R1: short bodies keep raw names, so distinct trivial
+            # accessors no longer collide while identical small helpers still do.
+            raw_dump=ast.dump(ast.Module(body=body,type_ignores=[]),include_attributes=False)
+            if sum(1 for _ in ast.walk(ast.Module(body=body,type_ignores=[])))<10:
+                yield node.lineno,node.name,'python_ast_body_candidate',hashlib.sha256(raw_dump.encode()).hexdigest();continue
             names={}
             class Normal(ast.NodeTransformer):
                 def visit_Name(self,n):
@@ -119,7 +125,7 @@ def fingerprints(text,ext):
         pat=r'''(?is)\bfunction\s+&?\s*([\w$-]+)\s*(?:\([^{}]*?\)\s*)?(?::\s*[?\w\\|&]+\s*)?\{'''
         tok=re.compile(r"//[^\n]*|/\*[\s\S]*?\*/|\#[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|[^\s]")
         for m in re.finditer(pat,text):
-            depth=1;parts=[];names={}
+            depth=1;parts=[];raw=[];names={}
             for t in tok.finditer(text,m.end()):
                 v=t.group()
                 if v=='{':depth+=1
@@ -127,10 +133,16 @@ def fingerprints(text,ext):
                     depth-=1
                     if depth==0:break
                 if v.startswith(('//','/*','#')):continue
-                if IDENT.fullmatch(v) and v not in {'return','if','else','for','while','throw','new','true','false','null','let','var','const','foreach','try','catch','await','yield'}:v=names.setdefault(v,'v'+str(len(names)))
+                if IDENT.fullmatch(v) and v not in {'return','if','else','for','while','throw','new','true','false','null','let','var','const','foreach','try','catch','await','yield'}:
+                    raw.append(v)
+                    v=names.setdefault(v,'v'+str(len(names)))
+                else:raw.append(v)
                 parts.append(v)
-            if depth==0 and len(parts)>=3:
-                yield text.count('\n',0,m.start())+1,m.group(1),'brace_body_candidate',hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+            if depth==0 and len(parts)>=1:
+                # XREF 1.0.3-R1: short bodies keep raw tokens, so distinct trivial
+                # bodies (getters, tiny handlers) no longer collide while literally
+                # identical small helpers still do.
+                yield text.count('\n',0,m.start())+1,m.group(1),'brace_body_candidate',hashlib.sha256(json.dumps(parts if len(parts)>=10 else raw).encode()).hexdigest()
 
 def run_php(root,paths):
     if not paths: return {}

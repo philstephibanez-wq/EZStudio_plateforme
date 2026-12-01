@@ -75,7 +75,7 @@
             body: new URLSearchParams({song: button.dataset.song, run: button.dataset.run, ...fields}),
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'FIFO indisponible.');
+        if (!response.ok) throw Object.assign(new Error(data.error || 'FIFO indisponible.'), {status: response.status});
         return data;
     }
     let reports = [];
@@ -400,12 +400,13 @@
                 + (admissionError && !view.active && data.queue_available ? ' · ' + admissionError : '');
             if (state?.status === 'ended' && state.has_error === false && (!valid(data.report) || String(data.report.prompt_revision) !== String(state.prompt_revision_id))) currentLabel += ' · Rapport indisponible';
             drawQueueProgress(state);
-        } catch (_) {
+        } catch (error) {
             if (epoch === generation && !submitting) {
                 currentState = null;
                 button.disabled = true;
                 telemetry = null;
-                currentLabel = queueView(null, false).label;
+                // A server answer (422 metadata, 5xx) is not an Orchestrator outage: show its message.
+                currentLabel = typeof error?.status === 'number' && error.message ? error.message : queueView(null, false).label;
                 drawQueueProgress(null);
             }
         } finally {

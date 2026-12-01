@@ -10,22 +10,33 @@ for (const path of paths) {
   const defs = [], refs = [], fingerprints = [], bindings = [];
   const line = n => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
   const nameOf = n => n && (ts.isIdentifier(n) || ts.isPrivateIdentifier(n) || (ts.isStringLiteral(n) && /^[A-Za-z_$][\w$-]{0,127}$/.test(n.text))) ? n.text : null;
-  function digest(body) {
-    const names = new Map(), parts = [];
+  function digest(body, anonym) {
+    const names = new Map(), parts = [], raw = [];
     function walk(n) {
       if (ts.isIdentifier(n)) {
         if (!names.has(n.text)) names.set(n.text, names.size);
         parts.push(['identifier', names.get(n.text)]);
+        raw.push(['identifier', n.text]);
       } else {
         const children = n.getChildren(sf);
         parts.push(['kind', n.kind]);
+        raw.push(['kind', n.kind]);
         if (children.length) children.forEach(walk);
-        else parts.push(['token', n.getText(sf)]);
+        else {
+          parts.push(['token', n.getText(sf)]);
+          raw.push(['token', n.getText(sf)]);
+        }
       }
       parts.push(['end']);
+      raw.push(['end']);
     }
     walk(body);
-    return crypto.createHash('sha256').update(JSON.stringify(parts)).digest('hex');
+    // XREF 1.0.3-R1: anonymous bodies (<callback>) are closures over local state;
+    // their textual similarity never implies a refactorable duplicate; no fingerprint.
+    // Short named bodies keep raw identifiers, so distinct trivial accessors no
+    // longer collide while literally identical small helpers still do.
+    if (anonym) return null;
+    return crypto.createHash('sha256').update(JSON.stringify(parts.length < 10 ? raw : parts)).digest('hex');
   }
   function visit(n) {
     let name = null, kind = null;
@@ -40,7 +51,8 @@ for (const path of paths) {
       if (label !== '<callback>' && !name && !ts.isVariableDeclaration(n.parent) && (ts.isArrowFunction(n) || ts.isFunctionExpression(n))) {
         defs.push([label, line(n), 'function']);
       }
-      fingerprints.push([line(n), label, 'js_ast_body_candidate', digest(n.body)]);
+      const fp = digest(n.body, label === '<callback>');
+      if (fp !== null) fingerprints.push([line(n), label, 'js_ast_body_candidate', fp]);
     }
     if (ts.isIdentifier(n) || ts.isPrivateIdentifier(n)) refs.push([n.text, line(n)]);
     if (ts.isCallExpression(n)) {

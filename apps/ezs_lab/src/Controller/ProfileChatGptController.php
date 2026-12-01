@@ -35,13 +35,19 @@ final class ProfileChatGptController
                 return $this->reply(['status' => $proof['status'],
                     'result' => $jobs->result($song, $run, $revision), 'error_details' => $jobs->rejectionDetails($queue, $song, $run, $revision)]);
             }
-            $rows = $jobs->candidates($all ? null : $song, $all ? null : $run);
+            // Consultation (monitor/read) never dispatches and stays independent of title/artist
+            // metadata; admission alone keeps the metadata and prompt-revision requirements.
+            $monitor = $request->request->get('monitor') === '1';
+            $consult = $monitor || $read;
+            $rows = $jobs->candidates($all ? null : $song, $all ? null : $run, requireMetadata: !$consult);
             if (!$all) {
                 if (!$rows) {
-                    return $this->reply(['error' => 'Expertise indisponible : vérifiez le titre, l’interprète et l’analyse PROFILE terminée.'], 422);
+                    return $this->reply(['error' => $consult
+                        ? 'Consultation indisponible : aucune analyse PROFILE terminée avec révision active pour cette sélection.'
+                        : 'Expertise indisponible : vérifiez le titre, l’interprète et l’analyse PROFILE terminée.'], 422);
                 }
                 $revision = (int) $rows[0]['revision'];
-                if ($request->request->get('monitor') === '1') {
+                if ($monitor) {
                     // The documentary report remains readable even when Orchestrator is unavailable.
                     $report = $jobs->latestValidResult($song, $run, $revision);
                     try {

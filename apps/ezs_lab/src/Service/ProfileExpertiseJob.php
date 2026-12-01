@@ -33,15 +33,18 @@ final class ProfileExpertiseJob extends Command
         ]);
     }
 
-    public function candidates(?int $song = null, ?int $run = null): array
+    public function candidates(?int $song = null, ?int $run = null, bool $requireMetadata = true): array
     {
-        $stmt = $this->db->pdo()->prepare(<<<'SQL'
+        // Consultation (requireMetadata=false) stays independent of title/artist:
+        // missing metadata must not block FIFO state or stored reports. Admission keeps both.
+        $metadataFilter = $requireMetadata ? "AND trim(s.title) <> '' AND trim(s.artist) <> ''" : '';
+        $stmt = $this->db->pdo()->prepare(<<<SQL
             SELECT s.id AS song, s.title, MAX(r.id) AS run, p.revision_id AS revision
             FROM songs s
             JOIN songs origin ON origin.audio_sha256 = s.audio_sha256
             JOIN scientific_runs r ON r.song_id = origin.id AND r.item = 'profile' AND r.state = 'done'
             JOIN profile_expertise_prompt_active p ON p.id = 1
-            WHERE trim(s.title) <> '' AND trim(s.artist) <> ''
+            WHERE 1=1 $metadataFilter
               AND ((? IS NULL AND s.id = (SELECT MAX(id) FROM songs WHERE audio_sha256 = s.audio_sha256)) OR s.id = ?)
               AND (? IS NULL OR r.id = ?)
             GROUP BY s.id, p.revision_id

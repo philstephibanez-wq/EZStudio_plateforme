@@ -109,6 +109,19 @@ test('terminal OK with only a report from another revision is explicit',async()=
     assert.equal(h.rendered.length,1);
 });
 
+test('HTTP consultation refusal shows the server message, network loss keeps canonical outage label',async()=>{
+    const h=harness(response(null,oldReport));await settle();
+    const refused=new Error('Consultation indisponible : aucune analyse PROFILE terminée avec révision active pour cette sélection.');
+    refused.status=422;
+    await h.read(refused);
+    assert.match(h.context.status.textContent,/Consultation indisponible/);
+    assert.doesNotMatch(h.context.status.textContent,/État FIFO indisponible/);
+    assert.equal(h.context.button.disabled,true);
+    await h.read(new Error('network down'));
+    assert.match(h.context.status.textContent,/État FIFO indisponible/);
+    assert.equal(h.context.button.disabled,true);
+});
+
 test('FIFO polling preserves real search phase and elapsed label',async()=>{
     const h=harness(response(state('progressing')));await settle();
     h.listeners['ezs-expertise-monitor']({detail:[{job:659,song:21,run:355,revision:9,stage:'search',started_at:Math.floor(Date.now()/1000)-5}]});

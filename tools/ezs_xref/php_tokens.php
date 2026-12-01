@@ -30,17 +30,30 @@ foreach ($paths as $path) {
             elseif ($depth === 0 && $v === '{') { $found = true; break; }
         }
         if (!$found) continue;
-        $depth = 1; $parts = []; $names = [];
+        $depth = 1; $parts = []; $rawParts = []; $names = [];
         for ($k++; $k < count($tokens); $k++) {
             $q = $tokens[$k]; $v = $q->text;
             if ($q->id === ord('{') || $q->is([T_CURLY_OPEN,T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
             if ($q->id === ord('}') && --$depth === 0) break;
             if ($q->is($ident)) {
+                $rawParts[] = [$q->id,$v];
                 if (!array_key_exists($v,$names)) $names[$v] = count($names);
                 $parts[] = [$q->id,'identifier',$names[$v]];
-            } else $parts[] = [$q->id,$v];
+            } else { $rawParts[] = [$q->id,$v]; $parts[] = [$q->id,$v]; }
         }
-        if ($depth === 0 && count($parts) >= 3) $fingerprints[] = [$t->line,$name ?? '<callback>','php_token_body_candidate',hash('sha256',json_encode($parts,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE))];
+        if ($depth === 0 && count($parts) >= 1) {
+            // XREF 1.0.3-R1: bodies without any call (no open parenthesis: getters,
+            // setters, assignment-only constructors) are DI/plumbing and never
+            // refactorable duplicates; no fingerprint. Short bodies keep raw tokens,
+            // so structurally-identical but distinct trivial bodies no longer collide,
+            // while literally identical small helpers still do.
+            $hasCall = false;
+            foreach ($rawParts as $rp) { if ($rp[1] === '(') { $hasCall = true; break; } }
+            if ($hasCall && ($name ?? '') !== '__construct') {
+                $digestParts = count($parts) < 10 ? $rawParts : $parts;
+                $fingerprints[] = [$t->line,$name ?? '<callback>','php_token_body_candidate',hash('sha256',json_encode($digestParts,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE))];
+            }
+        }
     }
     echo json_encode(['path'=>$path,'defs'=>$defs,'refs'=>$refs,'fingerprints'=>$fingerprints,'parse_error'=>$parseError],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE),"\n";
 }
