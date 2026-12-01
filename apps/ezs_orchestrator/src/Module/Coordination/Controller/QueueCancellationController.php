@@ -14,6 +14,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Producer-scoped, loopback-only, idempotent cancellation of unclaimed requests. */
 final class QueueCancellationController
 {
+    use JsonReply;
+
     #[Route('/api/v2/queue/jobs/{id<\\d+>}/cancel', name: 'ezs_queue_cancel', methods: ['POST'])]
     public function cancel(Request $request, int $id): JsonResponse
     {
@@ -36,12 +38,5 @@ final class QueueCancellationController
         } catch (\Throwable) {
             return self::reply(['error' => 'queue_unavailable'], 503);
         }
-    }
-
-    private static function reply(array $body, int $status = 200): JsonResponse
-    {
-        return new JsonResponse($body, $status, [
-            'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
-        ]);
     }
 }

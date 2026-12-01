@@ -17,6 +17,7 @@
   - Caches d'exécution centralisés dans `H:\PythonCache`.
   - Runtimes Python isolés dans `var/runtime/`.
 - **Hygiène des fichiers :** Encodage **UTF-8 sans BOM** obligatoire pour tous les fichiers sources, scripts et livrables.
+- **Regroupement des contrôleurs (anti-multiplication des fichiers `src/`, valable pour toute la plateforme) :** Un contrôleur = **une frontière de confiance**. Plusieurs routes partagent un même contrôleur si et seulement si elles ont : (1) la même garde d'accès (authentification, autorisation, loopback, environnement), (2) le même acteur appelant (producteur, exécuteur, diagnostic dev…), (3) le même contrat de réponse (headers par défaut, schéma/version d'API). Dès qu'un des trois critères diffère, un contrôleur séparé est exigé. Le code transversal va dans des traits (ex. `JsonReply`), la logique métier dans des services ; pas de contrôleur mono-route duplicant la garde d'un contrôleur voisin, pas de classe par simple confort d'écriture. Objectifs : moins de fichiers, meilleure maintenabilité, réduction des doublons détectés par l'index XREF.
 - **Anti-régression :** Interdiction des doublons fonctionnels, des correctifs temporaires durcis, ou de la modification de composants indépendants non demandés.
 
 ## 4. Recette, Tests, Standards d'Interface & Livrables

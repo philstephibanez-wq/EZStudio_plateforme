@@ -15,6 +15,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Admission only: never claims, dispatches, starts a worker or migrates LAB jobs. */
 final class QueueAdmissionController
 {
+    use JsonReply;
+
     #[Route('/api/v2/queue/jobs', name: 'ezs_queue_jobs_admit', methods: ['POST'])]
     public function admit(Request $request): JsonResponse
     {
@@ -68,13 +70,5 @@ final class QueueAdmissionController
             'schema' => 'ezs.queue.admission.v1',
             'job' => QueueAdmission::publicRow($row),
         ], 200);
-    }
-
-    private static function reply(array $value, int $status): JsonResponse
-    {
-        return new JsonResponse($value, $status, [
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
     }
 }
