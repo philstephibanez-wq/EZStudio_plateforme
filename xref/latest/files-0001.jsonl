@@ -192,6 +192,7 @@
 {"path": "apps/ezs_lab/schemas/profile-documentary.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/profile-items.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/scripts/_common.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-presets.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-expertise.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-results.py", "language": ".py", "status": "indexed", "scope": "production"}
@@ -724,12 +725,14 @@
 {"path": "shared/src/Hardware/AgentCredentials.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Hardware/Inventory.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Hardware/InventoryRestClient.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "shared/src/IO/JsonFile.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/IO/RemoveTree.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/AttemptLedger.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/CodexQuotaProvider.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/QuotaController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/QuotaReading.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/codex-quota-probe.py", "language": ".py", "status": "indexed", "scope": "production"}
+{"path": "shared/src/Runtime/Environment.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Runtime/PhpCgi.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Runtime/PhpCli.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/_app_header.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
