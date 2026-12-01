@@ -226,6 +226,7 @@
 {"path": "apps/ezs_lab/src/Command/ProfileExpertisePromptInitCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/ProfileOnceCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/QueueSongLabelsCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Command/ScientificIngestPayloadsCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/CatalogController.php", "language": ".php", "status": "indexed", "scope": "production"}
