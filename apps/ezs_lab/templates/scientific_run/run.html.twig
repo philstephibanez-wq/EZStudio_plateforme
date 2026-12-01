@@ -65,13 +65,13 @@
 
 <div class="card">
 <h2>Artefacts</h2>
-<table><thead><tr><th>Rôle</th><th>ID</th><th>SHA-256</th><th>Chemin</th></tr></thead><tbody>
+<table><thead><tr><th>Rôle</th><th>ID</th><th>SHA-256</th><th>Stockage</th></tr></thead><tbody>
 {% for a in run.artifacts %}
 <tr>
 <td>{{ a.role }}</td>
 <td><code>{{ a.artifact_id }}</code></td>
 <td><code>{{ a.sha256 }}</code></td>
-<td>{{ a.path }}</td>
+<td>{% if a.storage is defined and a.storage %}{{ a.storage }}{% elseif a.path %}{{ a.path }}{% else %}indisponible{% endif %}</td>
 </tr>
 {% else %}
 <tr><td colspan="4">Aucun artefact enregistré.</td></tr>

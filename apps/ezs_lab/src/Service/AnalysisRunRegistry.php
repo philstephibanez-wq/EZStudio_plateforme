@@ -555,6 +555,16 @@ SQL;
     /** Runtime-only projection. Missing artifacts are observable, never given stale DB paths. */
     private function decorateArtifact(array $row): array
     {
+        if (($row['role'] ?? '') === 'profile_json') {
+            // The database is the single source of truth for profile_json payloads.
+            $row['path'] = null;
+            $row['storage'] = 'database';
+            $row['resource_available'] = $this->hasPayload((string) $row['artifact_id']);
+            if (!$row['resource_available']) {
+                $row['resource_error'] = 'artifact_payload_missing';
+            }
+            return $row;
+        }
         try {
             $row['path'] = (new LabResourceResolver(new AudioSourceResolver()))->artifact($row);
             $row['resource_available'] = true;

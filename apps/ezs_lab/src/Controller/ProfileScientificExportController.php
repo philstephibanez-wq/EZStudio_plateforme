@@ -75,10 +75,18 @@ final class ProfileScientificExportController extends AbstractController
                 ];
                 if ($role !== 'profile_json' || $profileDocument !== null) continue;
                 try {
-                    $path = (new LabResourceResolver(new AudioSourceResolver()))->artifact($artifact);
-                    if (filesize($path) > self::MAX_PROFILE_JSON) { $missing[] = 'profile_json:trop_volumineux'; continue; }
-                    $raw = file_get_contents($path);
+                    // The database is the single source of truth for profile_json payloads.
+                    $q2 = $pdo->prepare('SELECT payload, sha256 FROM scientific_artifact_payloads WHERE artifact_id=?');
+                    $q2->execute([(string)($artifact['artifact_id'] ?? '')]);
+                    $stored = $q2->fetch(\PDO::FETCH_ASSOC);
+                    if (!$stored) throw new \RuntimeException('artifact_payload_missing');
+                    $raw = $stored['payload'];
+                    if (is_resource($raw)) $raw = stream_get_contents($raw);
                     if (!is_string($raw)) throw new \RuntimeException('artifact_unreadable');
+                    if (strlen($raw) > self::MAX_PROFILE_JSON) { $missing[] = 'profile_json:trop_volumineux'; continue; }
+                    if (!is_string($stored['sha256']) || !hash_equals((string)$stored['sha256'], hash('sha256', $raw))) {
+                        throw new \RuntimeException('artifact_payload_sha_mismatch');
+                    }
                     $doc = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
                     if (!is_array($doc)) throw new \RuntimeException('artifact_not_json_object');
                     $profileDocument = $this->scrub($doc, $redactions, 'profile_json');

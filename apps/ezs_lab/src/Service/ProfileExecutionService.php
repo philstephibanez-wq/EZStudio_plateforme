@@ -70,7 +70,7 @@ final class ProfileExecutionService
 
         $request = json_decode((string)($job['request_json'] ?? ''), true);
         if (!is_array($request)) throw new \RuntimeException('profile_request_invalid');
-        $outputPath = (new LabResourceResolver(new AudioSourceResolver()))->profileOutput($runId, (string)($request['audio_hash'] ?? ''));
+        $outputPath = (new LabResourceResolver(new AudioSourceResolver()))->profileTempOutput($runId);
         if ($outputPath === '' || !is_file($outputPath)) throw new \RuntimeException('profile_output_missing');
 
         $raw = file_get_contents($outputPath);
@@ -79,11 +79,15 @@ final class ProfileExecutionService
         $sha = hash_file('sha256', $outputPath);
         if (!is_string($sha) || $sha === '') throw new \RuntimeException('profile_output_hash_failed');
 
-        $this->runRegistry->registerArtifact($runId, 'profile_json', $outputPath, $sha, [
+        $artifactId = $this->runRegistry->registerArtifact($runId, 'profile_json', $outputPath, $sha, [
             'analysis_job_id' => $jobId,
             'schema' => $result['schema'] ?? 'ezstudio.profile.v1',
             'audio_sha256' => $result['audio_sha256'] ?? '',
         ], 'PROFILE JSON');
+        // The database is the single source of truth: store the payload, then delete the transitional file.
+        $this->runRegistry->storePayload($artifactId, $raw, $sha);
+        if (!@unlink($outputPath)) throw new \RuntimeException('profile_output_cleanup_failed');
+        @rmdir(dirname($outputPath));
 
         $presetManifest = $result['preset'] ?? $result['preset'] ?? null;
         if (!is_array($presetManifest)) {

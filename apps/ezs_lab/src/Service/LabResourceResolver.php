@@ -26,12 +26,16 @@ final class LabResourceResolver
         return rtrim($raw !== '' ? $raw : dirname(__DIR__, 2).'/var/storage', '\\/');
     }
 
-    public function profileOutput(int $scientificRunId, string $audioSha256): string
+    /** Transitional output for a run in progress; the payload is ingested in the database then deleted. */
+    public function profileTempOutput(int $scientificRunId): string
     {
-        $this->assertHash($audioSha256);
         if ($scientificRunId < 1) throw new \InvalidArgumentException('scientific_run_id_invalid');
-        return $this->storageRoot().DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.strtolower($audioSha256)
-            .DIRECTORY_SEPARATOR.sprintf('run-%06d', $scientificRunId).DIRECTORY_SEPARATOR.'profile.json';
+        $root = rtrim(
+            (string) ($_ENV['EZSTUDIO_TMP_ROOT'] ?? $_SERVER['EZSTUDIO_TMP_ROOT'] ?? getenv('EZSTUDIO_TMP_ROOT') ?: ''),
+            '\\/'
+        );
+        if ($root === '') $root = dirname(__DIR__, 2).'/var/tmp';
+        return $root.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.sprintf('run-%06d', $scientificRunId).DIRECTORY_SEPARATOR.'profile.json';
     }
 
     public function stemsStorage(string $audioSha256): string
@@ -56,9 +60,7 @@ final class LabResourceResolver
         $metadata = json_decode((string) ($row['metadata_json'] ?? '{}'), true);
         if (!is_array($metadata)) $metadata = [];
         $candidate = null;
-        if ($role === 'profile_json') {
-            $candidate = $this->profileOutput($run, (string) ($metadata['audio_sha256'] ?? ''));
-        } elseif (in_array($role, ['lead_vocals', 'backing_vocals', 'drums', 'bass', 'guitar', 'piano', 'other'], true)) {
+        if (in_array($role, ['lead_vocals', 'backing_vocals', 'drums', 'bass', 'guitar', 'piano', 'other'], true)) {
             $audio = (string) ($row['audio_sha256'] ?? '');
             $runName = (string) ($metadata['source_stems_run'] ?? '');
             if (!preg_match('/^[a-zA-Z0-9._-]+$/D', $runName) || $runName === '.' || $runName === '..') {

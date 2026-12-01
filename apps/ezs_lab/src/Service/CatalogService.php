@@ -387,6 +387,7 @@ final class CatalogService
                 $stmt->execute();
 
                 foreach ($stmt->fetchAll() as $row) {
+                    if (($row['role'] ?? '') === 'profile_json') continue; // payload stored in the database
                     try {
                         $path = (new LabResourceResolver(new AudioSourceResolver()))->artifact($row);
                         $files[$path] = true;
@@ -745,6 +746,7 @@ final class CatalogService
             $this->bindIds($stmt, $scientificRunIds);
             $stmt->execute();
             foreach ($stmt->fetchAll() as $row) {
+                if (($row['role'] ?? '') === 'profile_json') continue; // payload stored in the database
                 try {
                     $path = (new LabResourceResolver(new AudioSourceResolver()))->artifact($row);
                     $files[$path] = true;

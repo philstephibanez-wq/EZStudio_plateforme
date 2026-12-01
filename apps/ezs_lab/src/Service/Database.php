@@ -880,7 +880,8 @@ SQL;
         $kind = (string)$job['kind'];
         // Physical locations are created in the one-shot runtime envelope only.
         if ($kind === 'profile') {
-            $request['output_path'] = $resources->profileOutput((int)$job['scientific_run_id'], (string)$job['audio_sha256']);
+            // Transitional file only: ingested into scientific_artifact_payloads at completion, then deleted.
+            $request['output_path'] = $resources->profileTempOutput((int)$job['scientific_run_id']);
         } elseif ($kind === 'stems') {
             $request['storage_root'] = $resources->stemsStorage((string)$job['audio_sha256']);
         } elseif (in_array($kind, ['benchmark', 'chords_scientific'], true)) {

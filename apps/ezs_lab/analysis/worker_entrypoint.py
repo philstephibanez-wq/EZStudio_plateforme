@@ -299,8 +299,9 @@ def main() -> int:
             raise RuntimeError(f"profile_runner_missing:{runner}")
         audio_hash = _required_string(request, "audio_hash")
         output_path = Path(_required_string(request, "output_path"))
-        if not _is_under(output_path, storage_root):
-            raise RuntimeError(f"profile_output_outside_lab_storage:{output_path}")
+        # Transitional file only: ingested into the database at completion, then deleted.
+        if not _is_under(output_path, tmp_root):
+            raise RuntimeError(f"profile_output_outside_lab_tmp:{output_path}")
         command = [
             sys.executable, str(runner),
             "--source", str(source),
