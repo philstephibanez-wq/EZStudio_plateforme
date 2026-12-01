@@ -279,6 +279,7 @@
 {"path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/SongIdentityEditor.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Service/SongLookup.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/StemsScientificRunSync.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/WorkbenchCatalog.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -723,6 +724,7 @@
 {"path": "shared/src/Hardware/AgentCredentials.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Hardware/Inventory.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Hardware/InventoryRestClient.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "shared/src/IO/RemoveTree.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/AttemptLedger.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/CodexQuotaProvider.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/QuotaController.php", "language": ".php", "status": "indexed", "scope": "production"}
