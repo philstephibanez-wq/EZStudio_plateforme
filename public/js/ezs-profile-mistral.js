@@ -10,6 +10,10 @@
     busy = true;
     btn.disabled = true;
     if (spark) spark.classList.add('spin');
+    const row = document.getElementById('profile-mistral-row');
+    if (row) { row.hidden = false; row.dataset.st = 'queued'; }
+    const bar0 = document.getElementById('profile-mistral-progress');
+    if (bar0) bar0.value = 0;
     try {
       const fd = new FormData();
       fd.append('song', btn.dataset.song);
@@ -46,12 +50,15 @@
         if (d.state === 'done' || d.state === 'invalid') {
           clearInterval(t);
           if (bar) bar.value = 3;
-          if (spark) spark.classList.remove('spin');
+          const row = document.getElementById('profile-mistral-row');
+          if (row) { row.dataset.st = 'done'; }
           location.reload();
         } else {
-          // job en cours : la barre avance par paliers, l'icône tourne (anim interne)
+          // job en cours : la barre avance par paliers, l'icône animée (anim interne au SVG)
           step = (step + 1) % 3;
           if (bar) bar.value = step;
+          const row = document.getElementById('profile-mistral-row');
+          if (row) { row.hidden = false; row.dataset.st = 'running'; }
         }
       } catch (_) { /* retry au prochain tick */ }
     }, 4000);

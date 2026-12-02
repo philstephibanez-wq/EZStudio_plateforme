@@ -22,6 +22,23 @@ final class ProfileController extends AbstractController
         return ($value === false || $value === null) ? null : (int)$value;
     }
 
+    /** Dernier résultat d'expertise mistral (local) pour la chanson/run sélectionné. */
+    private function latestMistralResult(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
+    {
+        if (!$song || !$run) {
+            return null;
+        }
+        $songIds = $song['song_ids'] ?? [(int) $song['id']];
+        $st = $db->pdo()->prepare(
+            "SELECT model, preset, state, seconds, jsonl, created_at FROM profile_local_results
+             WHERE song_id IN (" . implode(',', array_map('intval', $songIds)) . ") AND source_run_id=? AND model='mistral'
+             ORDER BY created_at DESC LIMIT 1"
+        );
+        $st->execute([(int) $run['id']]);
+        $row = $st->fetch();
+        return $row ?: null;
+    }
+
     #[Route('/workbench/profile', name: 'workbench_profile', methods: ['GET'])]
     public function index(
         Request $request,
@@ -32,6 +49,7 @@ final class ProfileController extends AbstractController
         ProfileValidationService $validation,
         ProfileItemsView $itemsView,
         \EZSLab\Service\ProfileExpertisePrompt $expertisePrompt,
+        \EZSLab\Service\Database $db,
     ): Response {
         $song = $catalog->selectedSong($this->songId($request));
         $runs = [];
@@ -88,6 +106,7 @@ final class ProfileController extends AbstractController
             'profile_items_view' => $itemsView->build($selected),
             'expertise_prompt_active' => $expertisePrompt->active(),
             'expertise_prompt_history' => $expertisePrompt->history(),
+            'mistral_result' => $this->latestMistralResult($db, $song, $selected),
             'profile_validation_subjects' => $selected
                 ? $validation->subjectsForRun($selected)
                 : [],

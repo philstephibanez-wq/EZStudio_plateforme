@@ -123,7 +123,8 @@
     </div>
     <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
       <div class="row" style="justify-content:space-between;font-size:11px"><span id="profile-step-state" class="meta">{{ selected_profile_run ? ('Run #' ~ selected_profile_run.id ~ ' · ' ~ selected_profile_run.state) : 'Prêt' }}</span><span id="profile-step-current" class="meta"></span></div>
-      <div class="row prof-run-row" style="align-items:center;gap:8px" data-st="{{ selected_profile_run ? selected_profile_run.state : 'none' }}" {% if selected_profile_run and selected_profile_run.state in ['done','failed','cancelled'] %}hidden{% endif %}><img src="/shared/img/ezs-icon-profile.svg" alt="" width="16" height="16" class="ezs-run-ic" id="profile-step-ic"><progress id="profile-step-progress" style="flex:1" value="{{ selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0 }}" max="100"></progress></div>
+      {% import 'workbench/_run_progress.html.twig' as ezs_run %}
+      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run ? selected_profile_run.state : 'none', selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0, 100, 'Progression de l\'analyse', selected_profile_run and selected_profile_run.state in ['done','failed','cancelled']) }}
       <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
     </div>
     {% if selected_profile_run %}
@@ -242,7 +243,7 @@
             <li>Préparation</li><li>Connexion</li><li>Recherche</li>
           </ol>
         </div>
-        <div class="row prof-run-row" style="align-items:center;gap:8px" data-st="none" hidden id="profile-mistral-row"><img src="/shared/img/ezs-icon-profile.svg" alt="" width="16" height="16" class="ezs-run-ic" id="profile-mistral-ic"><progress id="profile-mistral-progress" style="flex:1" max="3" value="0" aria-label="Progression de l'expertise mistral"></progress></div>
+        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'none', 0, 3, 'Progression de l\'expertise mistral', true) }}
       <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
@@ -274,6 +275,27 @@
         <span class="meta" data-copy-status role="status"></span>
         <ul data-report-sources style="overflow-wrap:anywhere" hidden></ul>
       </section>
+    {% endif %}
+    {% if mistral_result %}
+      <section class="card" id="profile-mistral-result">
+        <div class="prof-bar">
+          <label for="profile-mistral-jsonl"><strong>Fiche JSONL mistral (local)</strong>
+            <span class="meta">{{ mistral_result.state }} · preset {{ mistral_result.preset }}{% if mistral_result.seconds %} · {{ mistral_result.seconds|number_format(1) }} s{% endif %}</span></label>
+          <button type="button" class="secondary" id="copy-mistral-jsonl">Copier le JSONL</button>
+        </div>
+        <textarea id="profile-mistral-jsonl" readonly rows="5" wrap="off" style="width:100%;box-sizing:border-box;resize:vertical">{{ mistral_result.jsonl }}</textarea>
+      </section>
+      <script>
+      document.getElementById('copy-mistral-jsonl')?.addEventListener('click', async function () {
+        const txt = document.getElementById('profile-mistral-jsonl')?.value || '';
+        const b = this;
+        try {
+          if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); }
+          else { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+          b.textContent = 'Copié ✓'; setTimeout(() => { b.textContent = 'Copier le JSONL'; }, 1500);
+        } catch (_) {}
+      });
+      </script>
     {% endif %}
     {% if selected_song %}<section class="card"><h2>{{ 'history'|trans({},'ezs_quota','fr') }}</h2>
     {% if quota_rows is null %}{{ 'error'|trans({},'ezs_quota','fr') }}{% elseif quota_rows is empty %}{{ 'no_history'|trans({},'ezs_quota','fr') }}{% else %}<div class="table-responsive"><table class="table table-sm"><thead><tr>{% for k in ['date','job','run','revision','status','duration','model','input_tokens','output_tokens','tokens','error_code'] %}<th>{{ k|trans({},'ezs_quota','fr') }}</th>{% endfor %}</tr></thead><tbody>{% for r in quota_rows %}<tr><td>{{ r.started_at|date('d/m/Y H:i:s') }}</td><td>{{ r.job }}</td><td>{{ r.run }}</td><td>{{ r.revision }}</td><td>{{ ('state_' ~ r.status)|trans({},'ezs_quota','fr') }}</td><td>{{ r.duration_ms is null ? '—' : (r.duration_ms / 1000)|number_format(1) ~ ' s' }}</td><td>{{ r.model ?? '—' }}</td><td>{{ r.input_tokens ?? '—' }}</td><td>{{ r.output_tokens ?? '—' }}</td><td>{{ r.total_tokens ?? '—' }}</td><td>{{ r.error ?? '—' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>{% endif %}

@@ -1,0 +1,6 @@
+{% macro row(id, icon, st, value, max, label, hidden) %}
+<div class="row prof-run-row" style="align-items:center;gap:8px" data-st="{{ st }}" id="{{ id }}" {% if hidden %}hidden{% endif %}>
+  <img src="{{ icon }}" alt="" width="16" height="16" class="ezs-run-ic" id="{{ id }}-ic">
+  <progress id="{{ id }}-progress" style="flex:1" value="{{ value }}" max="{{ max }}" aria-label="{{ label }}"></progress>
+</div>
+{% endmacro %}
