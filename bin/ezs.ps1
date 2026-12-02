@@ -14,10 +14,10 @@ if ($h -or ($Action -in @("-h", "--help", "help", "/?"))) {
     Write-Host "  ezs <commande>"
     Write-Host ""
     Write-Host "Commandes disponibles :" -ForegroundColor Yellow
-    Write-Host "  start     Demarre FrankenPHP (port 8000) et le consommateur centralise Orchestrator"
-    Write-Host "  stop      Arrete proprement FrankenPHP et le consommateur centralise Orchestrator"
+    Write-Host "  start     Demarre FrankenPHP (port 8000), le consommateur Orchestrator et llama-server (mistral, port 18976)"
+    Write-Host "  stop      Arrete proprement FrankenPHP, Orchestrator et llama-server"
     Write-Host "  restart   Redemarre l ensemble de la plateforme"
-    Write-Host "  status    Affiche l etat des services (FrankenPHP, Orchestrator Queue)"
+    Write-Host "  status    Affiche l etat des services (FrankenPHP, Orchestrator Queue, llama-server)"
     Write-Host "  -h        Affiche cette aide"
     exit 0
 }
@@ -39,9 +39,11 @@ function Get-OrchestratorQueueProcess {
 function Show-Status {
     $fp = Get-FrankenProcess
     $oq = Get-OrchestratorQueueProcess
+    $llama = & "$PlatformRoot\bin\ezs_llama.ps1" status
     Write-Host "=== Statut EZStudio Plateforme ===" -ForegroundColor Cyan
     Write-Host ("Serveur Web FrankenPHP (8000) : " + $(if ($fp) { "ACTIF (PID $($fp.ProcessId -join ', '))" } else { "ARRETE" })) -ForegroundColor $(if ($fp) { "Green" } else { "Red" })
     Write-Host ("Orchestrator Queue Consumer   : " + $(if ($oq) { "ACTIF (PID $($oq.ProcessId -join ', '))" } else { "ARRETE" })) -ForegroundColor $(if ($oq) { "Green" } else { "Yellow" })
+    Write-Host ("llama-server (mistral, 18976) : " + $llama) -ForegroundColor Green
 }
 
 switch ($Action.ToLower()) {
@@ -57,6 +59,8 @@ switch ($Action.ToLower()) {
             Remove-Item Env:APP_ID -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 1
         }
+        Write-Host "[EZS] Demarrage llama-server (mistral, port 18976)..." -ForegroundColor Cyan
+        & "$PlatformRoot\bin\ezs_llama.ps1" start
         Show-Status
     }
     "stop" {
@@ -64,6 +68,7 @@ switch ($Action.ToLower()) {
         Get-FrankenProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         Get-OrchestratorQueueProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop }
         Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "EZStudio_plateforme" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        & "$PlatformRoot\bin\ezs_llama.ps1" stop
         Start-Sleep -Seconds 1
         if (Get-OrchestratorQueueProcess) { throw 'EZS_CONSUMER_STOP_FAILED' }
         $previousApp = $env:APP_ID

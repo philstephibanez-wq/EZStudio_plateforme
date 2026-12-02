@@ -22,7 +22,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 LLAMA = "http://127.0.0.1:18976"
-MODEL = "ministral"
+MODEL = "mistral"
 PRESET = "R1H"
 
 # Requêtes de recherche par item (preset R1H), identiques au benchmark.
