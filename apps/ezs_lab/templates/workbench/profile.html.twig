@@ -126,9 +126,8 @@
       </div>
     </div>
     <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
-      <div class="row" style="justify-content:space-between;font-size:11px"><span id="profile-step-state" class="meta" data-st="{{ selected_profile_run ? selected_profile_run.state : 'none' }}">{{ selected_profile_run ? ('state.' ~ selected_profile_run.state)|transx({}, 'ezs_profile', ezs_pipeline_locale) : 'state.none'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span><span id="profile-step-current" class="meta"></span></div>
       {% import 'workbench/_run_progress.html.twig' as ezs_run %}
-      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run ? selected_profile_run.state : 'none', selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0, 100, 'Progression de l\'analyse', selected_profile_run and selected_profile_run.state in ['done','failed','cancelled']) }}
+      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run ? selected_profile_run.state : 'waiting', selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0, 100, 'Progression de l\'analyse', ['Préparation','Connexion','Analyse','Finalisation'], selected_profile_run and selected_profile_run.state in ['done','failed','cancelled']) }}
       <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
     </div>
     {% if selected_profile_run %}
@@ -265,11 +264,7 @@
             <li>Préparation</li><li>Connexion</li><li>Recherche</li>
           </ol>
         </div>
-        <div class="row" style="justify-content:space-between;font-size:11px"><span class="meta" id="profile-mistral-status" data-st="none" role="status" aria-live="polite"
-  data-l-queued="{{ 'state.queued'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}"
-  data-l-running="{{ 'state.running'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}"
-  data-l-done="{{ 'state.done'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}">{{ 'state.none'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span><span class="meta"></span></div>
-        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'none', 0, 100, 'Progression de l\'expertise mistral', true) }}
+        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'waiting', 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], true) }}
       <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
