@@ -219,7 +219,7 @@
         <div><span class="badge">3 · Expertise</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Sources</h2></div>
     <div class="prof-actions">
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <button type="button" id="profile-mistral-btn" data-url="{{ path('profile_expertise_mistral') }}" data-status="{{ path('profile_expertise_mistral_status') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}"><img src="/shared/img/ezs-icon-profile.svg" alt="" width="16" height="16" class="ezs-spark" id="profile-mistral-spark"> Expertiser</button>
+        <button type="button" id="profile-mistral-btn" data-url="{{ path('profile_expertise_mistral') }}" data-status="{{ path('profile_expertise_mistral_status') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Expertiser</button>
         <button type="button" class="secondary" data-profile-chatgpt="{{ path('profile_expertise_chatgpt') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">ChatGPT</button>
 
         <script src="/js/ezs-profile-chatgpt.js?v=progress-r12" defer></script>
