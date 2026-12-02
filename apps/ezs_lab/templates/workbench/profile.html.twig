@@ -13,6 +13,18 @@
 .prof-prog-box progress::-webkit-progress-bar{background:#263444;border-radius:0}
 .prof-prog-box progress::-webkit-progress-value{background:#6387af;border-radius:0}
 .prof-prog-box progress::-moz-progress-bar{background:#6387af;border-radius:0}
+.prof-run-row[data-st="queued"] progress::-webkit-progress-value,.prof-run-row[data-st="queued"] progress::-moz-progress-bar{background:var(--ezs-state-waiting)}
+.prof-run-row[data-st="running"] progress::-webkit-progress-value,.prof-run-row[data-st="running"] progress::-moz-progress-bar{background:var(--ezs-state-progressing)}
+.prof-run-row[data-st="done"] progress::-webkit-progress-value{background:var(--ezs-state-ok)}
+.prof-run-row[data-st="failed"] progress::-webkit-progress-value{background:var(--ezs-state-ko)}
+.prof-run-row[data-st="cancelled"] progress::-webkit-progress-value{background:var(--ezs-state-cancelled)}
+.prof-run-row[hidden]{display:none!important}
+#profile-expertise-table tr[data-expertise-item="1"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1a"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1b"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1c"] td:nth-child(2){color:var(--ezs-item-profile-fg)}
+#profile-chatgpt-status[data-st="done"],#profile-step-state[data-st="done"]{color:var(--ezs-state-ok)}
+#profile-chatgpt-status[data-st="running"],#profile-step-state[data-st="running"]{color:var(--ezs-state-progressing)}
+#profile-chatgpt-status[data-st="queued"],#profile-step-state[data-st="queued"]{color:var(--ezs-state-waiting)}
+#profile-chatgpt-status[data-st="failed"],#profile-step-state[data-st="failed"]{color:var(--ezs-state-ko)}
+#profile-chatgpt-status[data-st="cancelled"],#profile-step-state[data-st="cancelled"]{color:var(--ezs-state-cancelled)}
 .profile-expertise-steps{display:flex;flex-wrap:wrap;gap:0 .35rem;list-style:none;margin:0;padding:0;font-size:11px}
 .profile-expertise-steps li{color:inherit;opacity:.65}
 .profile-expertise-steps li+li::before{content:"›";margin-right:.35rem;opacity:.65}
@@ -87,19 +99,6 @@
 </section>
 <script>
 (function(){
-  document.getElementById('copy-diag-btn')?.addEventListener('click',async function(e){
-    e.preventDefault();e.stopPropagation();
-    const p=document.getElementById('diag-json-pre');if(!p)return;
-    const txt=p.textContent||'';
-    try{
-      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);}
-      else{throw new Error('fallback');}
-    }catch(_){
-      const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
-      document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
-    }
-    const st=document.getElementById('copy-diag-status');if(st){st.style.display='inline';setTimeout(()=>{st.style.display='none';},2000);}
-  });
   const card=document.getElementById('part-1-song-card'), tEl=document.getElementById('inplace-title'), aEl=document.getElementById('inplace-artist'), pen=document.getElementById('song-edit-toggle'), btnSave=document.getElementById('song-edit-save'), btnCancel=document.getElementById('song-edit-cancel'), msg=document.getElementById('song-identity-message');
   if(tEl && aEl && card){
     let origT=tEl.value.trim(), origA=aEl.value.trim(); const url=card.dataset.identityUrl||'';
@@ -124,7 +123,8 @@
     </div>
     <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
       <div class="row" style="justify-content:space-between;font-size:11px"><span id="profile-step-state" class="meta">{{ selected_profile_run ? ('Run #' ~ selected_profile_run.id ~ ' · ' ~ selected_profile_run.state) : 'Prêt' }}</span><span id="profile-step-current" class="meta"></span></div>
-      <progress id="profile-step-progress" value="{{ selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0 }}" max="100"></progress>
+      <div class="row prof-run-row" style="align-items:center;gap:8px" data-st="{{ selected_profile_run ? selected_profile_run.state : 'none' }}" {% if selected_profile_run and selected_profile_run.state in ['done','failed','cancelled'] %}hidden{% endif %}><img src="/shared/img/ezs-icon-profile.svg" alt="" width="16" height="16" class="ezs-run-ic" id="profile-step-ic"><progress id="profile-step-progress" style="flex:1" value="{{ selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0 }}" max="100"></progress></div>
+      <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
     </div>
     {% if selected_profile_run %}
       <div id="profile-canonical-results">
@@ -219,9 +219,11 @@
         <div><span class="badge">3 · Expertise</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Sources</h2></div>
     <div class="prof-actions">
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <button type="button" data-profile-chatgpt="{{ path('profile_expertise_chatgpt') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Expertiser</button>
+        <button type="button" id="profile-mistral-btn" data-url="{{ path('profile_expertise_mistral') }}" data-status="{{ path('profile_expertise_mistral_status') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}"><img src="/shared/img/ezs-icon-profile.svg" alt="" width="16" height="16" class="ezs-spark" id="profile-mistral-spark"> Expertiser</button>
+        <button type="button" class="secondary" data-profile-chatgpt="{{ path('profile_expertise_chatgpt') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">ChatGPT</button>
 
         <script src="/js/ezs-profile-chatgpt.js?v=progress-r12" defer></script>
+        <script src="/js/ezs-profile-mistral.js?v=r1" defer></script>
       {% endif %}
       {% if selected_song %}{% include 'workbench/_expertise_action.html.twig' with {expertise_export_url: path('profile_expertise_export', {song: selected_song.id, run: selected_profile_run.id ?? null}|filter(v => v is not null)), expertise_label: 'Bridge Brave', expertise_mode: 'individual'} only %}{% endif %}
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
@@ -240,7 +242,8 @@
             <li>Préparation</li><li>Connexion</li><li>Recherche</li>
           </ol>
         </div>
-        <progress max="3" value="0" aria-label="Étapes d'expertise terminées"></progress>
+        <div class="row prof-run-row" style="align-items:center;gap:8px" data-st="none" hidden id="profile-mistral-row"><img src="/shared/img/ezs-icon-profile.svg" alt="" width="16" height="16" class="ezs-run-ic" id="profile-mistral-ic"><progress id="profile-mistral-progress" style="flex:1" max="3" value="0" aria-label="Progression de l'expertise mistral"></progress></div>
+      <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
       <div data-expertise-spacer aria-hidden="true"></div>
@@ -303,42 +306,6 @@
 
 </div>
 
-<div class="card" style="margin-top:8px;position:relative">
-  <div style="position:absolute;top:11px;left:295px;display:inline-flex;align-items:center;gap:8px;z-index:2">
-    <button type="button" id="copy-diag-btn" class="secondary" style="padding:2px 10px;font-size:11px">Copier &amp; Exporter .json</button>
-    <span id="copy-diag-status" style="display:none;font-size:11px;font-weight:600;color:#4ade80">✓ Copié</span>
-  </div>
-  <details><summary style="cursor:pointer;font-size:12px;font-weight:600;line-height:22px">4 · Diagnostic PROFILE (dump Twig brut)</summary>
-    <pre id="diag-json-pre" style="font-size:11px;max-height:360px;overflow:auto;margin-top:8px">{{ {'selected_song': selected_song, 'selected_profile_run': selected_profile_run ? {'id': selected_profile_run.id, 'public_id': selected_profile_run.public_id, 'state': selected_profile_run.state, 'engine_name': selected_profile_run.engine_name, 'engine_version': selected_profile_run.engine_version} : null, 'profile_summary': profile_summary}|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE')) }}</pre>
-  </details>
-</div>
-<script>
-document.getElementById('copy-diag-btn')?.addEventListener('click', async function() {
-  const pre = document.getElementById('diag-json-pre');
-  if (!pre) return;
-  const txt = pre.textContent || '';
-  try {
-    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); }
-    else { throw new Error('fallback'); }
-  } catch (_) {
-    const ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-  }
-  const blob = new Blob([txt], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'diagnostic-profile-dump.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  const st = document.getElementById('copy-diag-status');
-  if (st) { st.textContent = '✓ Copié + .json'; }
-  if (st) { st.style.display = 'inline'; setTimeout(() => { st.style.display = 'none'; }, 2000); }
-});
-</script>
 <script>
 (function(){
   const ezsPipelineStatus = {

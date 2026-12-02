@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Expertise profile par moteur LOCAL (ministral via llama-server).
+
+Hors ordonnanceur : lance directement, en arrière-plan.
+Lit le prompt ACTIF canonique (profile_expertise_prompt_revision) et la chanson
+depuis la BDD lab en lecture seule, fait une recherche par item (DDGS/lite),
+inférence via llama-server, valide le contrat JSONL (11 items) et upsert le
+résultat dans profile_local_results.
+
+Usage : python -B profile-mistral-local.py --database <EZS_Lab.sqlite> --song <id> --run <id>
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+LLAMA = "http://127.0.0.1:18976"
+MODEL = "ministral"
+PRESET = "R1H"
+
+# Requêtes de recherche par item (preset R1H), identiques au benchmark.
+QUERIES = {
+    "1a": ["site:musicbrainz.org recording lyricist", "song credits lyricist"],
+    "1b": ["site:musicbrainz.org recording composer", "song credits composer"],
+    "1c": ["arranger credits", "liner notes arranger"],
+    "2": ["site:songbpm.com duration", "length seconds"],
+    "3": ["sheet music time signature meter", "time signature"],
+    "4": ["site:songbpm.com BPM", "site:tunebat.com BPM"],
+    "5": ["site:tunebat.com key", "chord progression key"],
+    "6": ["genre style", "album review genre"],
+    "7": ["vocals lead singer", "vocalist"],
+    "8": ["backing vocals choir", "liner notes backing vocals"],
+    "9": ["album credits instruments", "liner notes personnel instruments"],
+}
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def search(title: str, artist: str, max_per_item: int = 3) -> list[dict]:
+    out: list[dict] = []
+    for item, queries in QUERIES.items():
+        for q in queries:
+            url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(f"{title} {artist} {q}")
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")
+                links = re.findall(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html, re.S)
+                snippets = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', html, re.S)
+                for i, (href, label) in enumerate(links[:max_per_item]):
+                    href = re.sub(r"<[^>]+>", "", href)
+                    if "uddg=" in href:
+                        href = urllib.parse.unquote(href.split("uddg=")[1].split("&")[0])
+                    if not href.startswith("https://"):
+                        continue
+                    out.append({
+                        "item": item,
+                        "url": href,
+                        "title": re.sub(r"<[^>]+>", "", label),
+                        "snippet": re.sub(r"<[^>]+>", "", snippets[i]) if i < len(snippets) else "",
+                        "query": q,
+                    })
+            except Exception:
+                continue
+    return out
+
+
+def infer(prompt: str, corpus: list[dict]) -> tuple[str, float]:
+    body = {
+        "model": MODEL,
+        "temperature": 0.2,
+        "max_tokens": 4096,
+        "messages": [
+            {"role": "system", "content": "Tu es un expert musicologique. Tu réponds UNIQUEMENT en JSONL valide, 11 lignes, contrat strict."},
+            {"role": "user", "content": prompt + "\n\nSOURCES DISPONIBLES (corpus) :\n" + json.dumps(corpus, ensure_ascii=False)[:12000]},
+        ],
+    }
+    req = urllib.request.Request(
+        LLAMA + "/v1/chat/completions",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    t0 = time.monotonic()
+    with urllib.request.urlopen(req, timeout=300) as r:
+        d = json.loads(r.read().decode("utf-8"))
+    seconds = round(time.monotonic() - t0, 2)
+    return d["choices"][0]["message"]["content"], seconds
+
+
+def unwrap_jsonl(raw: str) -> str:
+    out = []
+    for line in raw.strip().splitlines():
+        line = re.sub(r"^\s*```+\s*(jsonl|json)?\s*", "", line.strip())
+        line = re.sub(r"\s*```+\s*(jsonl|json)?\s*$", "", line).strip()
+        if line.startswith("{"):
+            out.append(line)
+    return "\n".join(out)
+
+
+def validate(raw: str) -> list[str]:
+    errors = []
+    ids = []
+    for i, line in enumerate(raw.splitlines(), 1):
+        try:
+            o = json.loads(line)
+            ids.append(str(o.get("item_id")))
+            for k in ("item_id", "valeur", "sources", "commentaire"):
+                if k not in o:
+                    errors.append(f"Ligne {i}: champ '{k}' manquant")
+            if not isinstance(o.get("sources"), list):
+                errors.append(f"Ligne {i}: 'sources' n'est pas une liste")
+        except json.JSONDecodeError:
+            errors.append(f"Ligne {i}: JSON invalide")
+    expected = ["1a", "1b", "1c", "2", "3", "4", "5", "6", "7", "8", "9"]
+    missing = [i for i in expected if i not in ids]
+    if missing:
+        errors.append("ITEMs manquants : " + ",".join(missing))
+    return errors
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--database", required=True)
+    ap.add_argument("--song", type=int, required=True)
+    ap.add_argument("--run", type=int, required=True)
+    args = ap.parse_args()
+
+    con = sqlite3.connect(f"file:{args.database}?mode=ro", uri=True)
+    song = con.execute("SELECT title, artist FROM songs WHERE id=?", (args.song,)).fetchone()
+    if not song:
+        print("chanson introuvable", file=sys.stderr)
+        return 2
+    title, artist = song
+    if not title.strip() or not artist.strip():
+        print("titre/interprète requis", file=sys.stderr)
+        return 3
+    rev = con.execute(
+        "SELECT r.id, r.content FROM profile_expertise_prompt_revision r "
+        "JOIN profile_expertise_prompt_active a ON a.revision_id=r.id WHERE a.id=1"
+    ).fetchone()
+    if not rev:
+        print("aucune révision de prompt active", file=sys.stderr)
+        return 4
+    prompt = rev[1].replace("{titre}", title).replace("{artiste}", artist)
+    con.close()
+
+    # upsert état running
+    con = sqlite3.connect(args.database, timeout=15)
+    con.execute("PRAGMA busy_timeout=15000")
+    con.execute(
+        "INSERT OR REPLACE INTO profile_local_results(song_id, source_run_id, model, preset, jsonl, seconds, state, created_at) "
+        "VALUES(?,?,?,?,?,NULL,'running',?)",
+        (args.song, args.run, MODEL, PRESET, "", now()),
+    )
+    con.commit()
+
+    evidence = search(title, artist)
+    raw, seconds = infer(prompt, evidence)
+    raw = unwrap_jsonl(raw)
+    errors = validate(raw)
+    con.execute(
+        "UPDATE profile_local_results SET jsonl=?, seconds=?, state=? WHERE song_id=? AND source_run_id=? AND model=?",
+        (raw, seconds, "done" if not errors else "invalid", args.song, args.run, MODEL),
+    )
+    con.commit()
+    con.close()
+    if errors:
+        print("VALIDATION: " + " | ".join(errors[:5]), file=sys.stderr)
+        return 5
+    print(f"OK run={args.run} song={args.song} seconds={seconds} items={len(raw.splitlines())}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

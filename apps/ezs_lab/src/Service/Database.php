@@ -62,6 +62,17 @@ CREATE TABLE IF NOT EXISTS profile_chatgpt_results (
     jsonl TEXT NOT NULL,
     PRIMARY KEY(song_id, source_run_id, prompt_revision_id)
 );
+CREATE TABLE IF NOT EXISTS profile_local_results (
+    song_id INTEGER NOT NULL,
+    source_run_id INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    preset TEXT NOT NULL DEFAULT '',
+    jsonl TEXT NOT NULL,
+    seconds REAL,
+    state TEXT NOT NULL DEFAULT 'running',
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(song_id, source_run_id, model)
+);
 
 CREATE TABLE IF NOT EXISTS benchmark_runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
