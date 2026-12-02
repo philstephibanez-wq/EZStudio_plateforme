@@ -41,3 +41,5 @@ __pycache__/
 /apps/*/.env.local
 /apps/*/.env.local.php
 /apps/*/.env.*.local
+/apps/*/var/log/
+/public/shared/
