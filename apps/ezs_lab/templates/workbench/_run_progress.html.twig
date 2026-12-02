@@ -1,6 +1,14 @@
-{% macro row(id, icon, st, value, max, label, hidden) %}
-<div class="row prof-run-row" style="align-items:center;gap:8px" data-st="{{ st }}" id="{{ id }}" {% if hidden %}hidden{% endif %}>
-  <img src="{{ icon }}" alt="" width="16" height="16" class="ezs-run-ic" id="{{ id }}-ic">
-  <progress id="{{ id }}-progress" style="flex:1" value="{{ value }}" max="{{ max }}" aria-label="{{ label }}"></progress>
+{% macro row(id, icon, st, value, max, label, steps, hidden) %}
+<div class="ezs-prog" id="{{ id }}" data-st="{{ st }}" data-pct="{{ value }}" {% if hidden %}hidden{% endif %}>
+  <div class="row" style="justify-content:space-between;font-size:11px">
+    <span class="meta ezs-prog-status" id="{{ id }}-status" data-st="{{ st }}" role="status" aria-live="polite"></span>
+  </div>
+  <div class="steps ezs-prog-steps" id="{{ id }}-steps" style="margin:6px 0">{% for s in steps %}<span>{{ s }}</span>{% if not loop.last %} › {% endif %}{% endfor %}</div>
+  <div class="row prof-run-row" style="align-items:center;gap:8px" data-st="{{ st }}" id="{{ id }}-row">
+    <img src="{{ icon }}" alt="" width="16" height="16" class="ezs-run-ic" id="{{ id }}-ic">
+    <progress id="{{ id }}-progress" style="flex:1" value="{{ value }}" max="{{ max }}" aria-label="{{ label }}"></progress>
+    <span class="meta" id="{{ id }}-pct" style="min-width:38px;text-align:right">{{ value }}%</span>
+  </div>
+  <button type="button" class="secondary ezs-prog-ack" id="{{ id }}-ack" hidden>OK</button>
 </div>
 {% endmacro %}

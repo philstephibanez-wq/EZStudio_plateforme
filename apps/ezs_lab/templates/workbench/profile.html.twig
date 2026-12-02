@@ -19,6 +19,10 @@
 .prof-run-row[data-st="failed"] progress::-webkit-progress-value{background:var(--ezs-state-ko)}
 .prof-run-row[data-st="cancelled"] progress::-webkit-progress-value{background:var(--ezs-state-cancelled)}
 .prof-run-row[hidden]{display:none!important}
+#profile-mistral-status[data-st="done"]{color:var(--ezs-state-ok)}
+#profile-mistral-status[data-st="running"]{color:var(--ezs-state-progressing)}
+#profile-mistral-status[data-st="queued"]{color:var(--ezs-state-waiting)}
+#profile-mistral-status[data-st="failed"]{color:var(--ezs-state-ko)}
 #profile-expertise-table tr[data-expertise-item="1"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1a"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1b"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1c"] td:nth-child(2){color:var(--ezs-item-profile-fg)}
 #profile-chatgpt-status[data-st="done"],#profile-step-state[data-st="done"]{color:var(--ezs-state-ok)}
 #profile-chatgpt-status[data-st="running"],#profile-step-state[data-st="running"]{color:var(--ezs-state-progressing)}
@@ -122,7 +126,7 @@
       </div>
     </div>
     <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
-      <div class="row" style="justify-content:space-between;font-size:11px"><span id="profile-step-state" class="meta">{{ selected_profile_run ? ('Run #' ~ selected_profile_run.id ~ ' · ' ~ selected_profile_run.state) : 'Prêt' }}</span><span id="profile-step-current" class="meta"></span></div>
+      <div class="row" style="justify-content:space-between;font-size:11px"><span id="profile-step-state" class="meta" data-st="{{ selected_profile_run ? selected_profile_run.state : 'none' }}">{{ selected_profile_run ? ('state.' ~ selected_profile_run.state)|transx({}, 'ezs_profile', ezs_pipeline_locale) : 'state.none'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span><span id="profile-step-current" class="meta"></span></div>
       {% import 'workbench/_run_progress.html.twig' as ezs_run %}
       {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run ? selected_profile_run.state : 'none', selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0, 100, 'Progression de l\'analyse', selected_profile_run and selected_profile_run.state in ['done','failed','cancelled']) }}
       <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
@@ -225,6 +229,24 @@
 
         <script src="/js/ezs-profile-chatgpt.js?v=progress-r12" defer></script>
         <script src="/js/ezs-profile-mistral.js?v=r1" defer></script>
+        <script src="/js/ezs-progress.js?v=r1" defer></script>
+        <script defer>
+        window.addEventListener('DOMContentLoaded', function () {
+          if (!window.EZSProgress) return;
+          var L = {
+            waiting: {{ 'state.none'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            queued: {{ 'state.queued'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            running: {{ 'state.running'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            done: {{ 'state.done'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            failed: {{ 'state.failed'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            cancelled: {{ 'state.cancelled'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }}
+          };
+          var m = document.getElementById('profile-mistral');
+          if (m) { m.dataset.stayHidden = '1'; window.__mistralProg = EZSProgress.init(m, { labels: L, onAck: function () { location.reload(); } }); }
+          var a = document.getElementById('profile-step');
+          if (a) { EZSProgress.init(a, { labels: L }); }
+        });
+        </script>
       {% endif %}
       {% if selected_song %}{% include 'workbench/_expertise_action.html.twig' with {expertise_export_url: path('profile_expertise_export', {song: selected_song.id, run: selected_profile_run.id ?? null}|filter(v => v is not null)), expertise_label: 'Bridge Brave', expertise_mode: 'individual'} only %}{% endif %}
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
@@ -243,7 +265,11 @@
             <li>Préparation</li><li>Connexion</li><li>Recherche</li>
           </ol>
         </div>
-        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'none', 0, 3, 'Progression de l\'expertise mistral', true) }}
+        <div class="row" style="justify-content:space-between;font-size:11px"><span class="meta" id="profile-mistral-status" data-st="none" role="status" aria-live="polite"
+  data-l-queued="{{ 'state.queued'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}"
+  data-l-running="{{ 'state.running'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}"
+  data-l-done="{{ 'state.done'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}">{{ 'state.none'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span><span class="meta"></span></div>
+        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'none', 0, 100, 'Progression de l\'expertise mistral', true) }}
       <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
