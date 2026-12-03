@@ -54,7 +54,7 @@ final class WorkbenchController extends AbstractController
             $expertiseAvailable = false;
             $expertiseStates = [];
         }
-        return $this->render('workbench/home.html.twig', [
+        return $this->render('profile/home.html.twig', [
             'songs' => $songs,
             'queue_active' => $queue['active'],
             'expertise_available' => $expertiseAvailable,
@@ -62,7 +62,7 @@ final class WorkbenchController extends AbstractController
         ]);
     }
 
-    #[Route('/profile/analyze-all', name: 'profile_analyze_all', methods: ['POST'])]
+    #[Route('/workbench/analyze-all', name: 'profile_analyze_all', methods: ['POST'])]
     public function analyzeAllProfiles(Request $request, \EZSLab\Service\LocalProfileQueue $queue, WorkbenchCatalog $catalog): Response
     {
         $site = (string)$request->headers->get('Sec-Fetch-Site','');
@@ -90,7 +90,7 @@ final class WorkbenchController extends AbstractController
         ]));
     }
 
-    #[Route('/profile/export-all.zip', name: 'profile_export_all_zip', methods: ['GET'])]
+    #[Route('/workbench/export-all.zip', name: 'profile_export_all_zip', methods: ['GET'])]
     public function exportAllProfilesZip(): Response
     {
         $projectDir = dirname(__DIR__, 2);
@@ -183,7 +183,7 @@ final class WorkbenchController extends AbstractController
     #[Route('/import', name: 'workbench_import', methods: ['GET'])]
     public function import(Request $request, WorkbenchCatalog $catalog): Response
     {
-        return $this->render('workbench/import.html.twig', [
+        return $this->render('profile/import.html.twig', [
             'songs' => $catalog->songs(),
             'selected_song' => $catalog->selectedSong($this->songId($request)),
         ]);
@@ -248,7 +248,7 @@ final class WorkbenchController extends AbstractController
             }
         }
 
-        return $this->render('workbench/stems.html.twig', [
+        return $this->render('profile/stems.html.twig', [
             'songs' => $catalog->songs(),
             'selected_song' => $song,
             'latest_run' => $catalog->latestRun($song),
@@ -264,7 +264,7 @@ final class WorkbenchController extends AbstractController
         $run = $catalog->latestChordsRun($song);
 
         if ($run === null) {
-            return $this->render('workbench/no_chords.html.twig', [
+            return $this->render('profile/no_chords.html.twig', [
                 'songs' => $catalog->songs(),
                 'selected_song' => $song,
             ]);
@@ -280,7 +280,7 @@ final class WorkbenchController extends AbstractController
     {
         $song = $catalog->selectedSong($this->songId($request));
 
-        return $this->render('workbench/lyrics.html.twig', [
+        return $this->render('profile/lyrics.html.twig', [
             'songs' => $catalog->songs(),
             'selected_song' => $song,
             'latest_run' => $catalog->latestRun($song),
@@ -292,7 +292,7 @@ final class WorkbenchController extends AbstractController
     {
         $song = $catalog->selectedSong($this->songId($request));
 
-        return $this->render('workbench/runs.html.twig', [
+        return $this->render('profile/runs.html.twig', [
             'songs' => $catalog->songs(),
             'selected_song' => $song,
             'runs' => $song['runs'] ?? [],

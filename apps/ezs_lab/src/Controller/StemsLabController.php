@@ -41,7 +41,7 @@ final class StemsLabController extends AbstractController
             }
         }
 
-        return $this->render('lab/stems.html.twig', [
+        return $this->render('chords/stems.html.twig', [
             'songs' => $catalog->songs(),
             'selected_song' => $song,
             'jobs' => $songJobs,
@@ -168,7 +168,7 @@ final class StemsLabController extends AbstractController
             }
         }
 
-        return $this->render('lab/stems_job.html.twig', [
+        return $this->render('chords/stems_job.html.twig', [
             'job' => $job,
             'scientific_run' => $scientificRun,
             'manifest' => is_array($manifest) ? $manifest : null,

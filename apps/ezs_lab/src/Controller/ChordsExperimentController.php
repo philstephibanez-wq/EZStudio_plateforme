@@ -30,7 +30,7 @@ final class ChordsExperimentController extends AbstractController
             ($songId === false || $songId === null) ? null : (int)$songId
         );
 
-        return $this->render('lab/chords_experiment.html.twig', [
+        return $this->render('chords/chords_experiment.html.twig', [
             'songs' => $catalog->songs(),
             'selected_song' => $song,
             'stems_runs' => $song

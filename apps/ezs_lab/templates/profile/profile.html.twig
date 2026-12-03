@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% import 'workbench/_pipeline_table.html.twig' as ezs_pipeline %}
+{% import 'profile/_pipeline_table.html.twig' as ezs_pipeline %}
 {% set ezs_pipeline_locale = app.request.attributes.get('_locale') ?: 'fr' %}
 {% block title %}PROFILE · EZStudio_lab{% endblock %}
 {% block body %}
@@ -19,6 +19,11 @@
 .prof-run-row[data-st="failed"] progress::-webkit-progress-value{background:var(--ezs-state-ko)}
 .prof-run-row[data-st="cancelled"] progress::-webkit-progress-value{background:var(--ezs-state-cancelled)}
 .prof-run-row[hidden]{display:none!important}
+.verdict{font-weight:700}
+.verdict--bon{color:var(--ezs-state-ok)}
+.verdict--faux{color:var(--ezs-state-ko)}
+.verdict--non_documente{color:var(--ezs-state-cancelling)}
+.verdict--non_fourni{color:var(--ezs-state-waiting)}
 #profile-mistral-status[data-st="done"]{color:var(--ezs-state-ok)}
 #profile-mistral-status[data-st="running"]{color:var(--ezs-state-progressing)}
 #profile-mistral-status[data-st="queued"]{color:var(--ezs-state-waiting)}
@@ -121,12 +126,15 @@
       <div><span class="badge">2 · Analyse LAB</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Logique</h2></div>
       <div class="prof-actions">
         <form method="post" action="{{ path('profile_analyze') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><button type="submit">Analyser</button></form>
+        {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
+        <form method="post" action="{{ path('profile_rapprocher') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><input type="hidden" name="run" value="{{ selected_profile_run.id }}"><button type="submit" class="secondary" title="Calcule et persiste le rapprochement bon/faux/non documenté en BDD">Rapprocher</button></form>
+        {% endif %}
         <button type="button" class="secondary" id="profile-live-cancel" disabled>Annuler</button>
         <form method="get" action="{{ path('workbench_profile') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><select name="run" onchange="this.form.submit()" style="font-size:11px">{% for r in profile_runs %}<option value="{{ r.id }}" {{ selected_profile_run and r.id == selected_profile_run.id ? 'selected' : '' }}>{{ r.public_id }} · {{ r.state }}</option>{% else %}<option>Aucun run</option>{% endfor %}</select></form>
       </div>
     </div>
     <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
-      {% import 'workbench/_run_progress.html.twig' as ezs_run %}
+      {% import 'profile/_run_progress.html.twig' as ezs_run %}
       {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run ? selected_profile_run.state : 'waiting', selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0, 100, 'Progression de l\'analyse', ['Préparation','Connexion','Analyse','Finalisation'], selected_profile_run and selected_profile_run.state in ['done','failed','cancelled']) }}
       <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
     </div>
@@ -137,10 +145,10 @@
           <thead><tr><th>Dimension</th><th>Résultat LAB</th><th>Verdict</th></tr></thead>
           <tbody>
           {% for row in profile_items_view.rows %}
-            <tr><td><strong>{{ row.label|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>{% for line in row.lines %}<div>{% for part in line %}{% if part.documentary|default(false) %}<span class="ezs-value--documentary" title="Provenance documentaire">{% endif %}{% if part.translate %}{{ part.text|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}{% elseif part.taxonomy|default(false) and ezs_pipeline_locale|slice(0,2) == 'fr' %}{% set term = 'taxonomy_' ~ part.text %}{% set translated = term|trans({}, 'ezs_profile_items', ezs_pipeline_locale) %}{{ translated == term ? part.text : translated }}{% else %}{{ part.text }}{% endif %}{% if part.documentary|default(false) %}</span>{% endif %}{% if not loop.last %}{{ row.label == 'item_5' ? ' ' : (row.label == 'item_6' ? ' / ' : ' · ') }}{% endif %}{% endfor %}</div>{% endfor %}</td><td class="meta" data-lab-verdict="{{ row.label|slice(5) }}" title="{{ row.detail|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">—</td></tr>
+            <tr><td><strong>{{ row.label|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>{% for line in row.lines %}<div>{% for part in line %}{% if part.documentary|default(false) %}<span class="ezs-value--documentary" title="Provenance documentaire">{% endif %}{% if part.translate %}{{ part.text|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}{% elseif part.taxonomy|default(false) and ezs_pipeline_locale|slice(0,2) == 'fr' %}{% set term = 'taxonomy_' ~ part.text %}{% set translated = term|trans({}, 'ezs_profile_items', ezs_pipeline_locale) %}{{ translated == term ? part.text : translated }}{% else %}{{ part.text }}{% endif %}{% if part.documentary|default(false) %}</span>{% endif %}{% if not loop.last %}{{ row.label == 'item_5' ? ' ' : (row.label == 'item_6' ? ' / ' : ' · ') }}{% endif %}{% endfor %}</div>{% endfor %}</td><td class="meta" data-lab-verdict="{{ row.label|slice(5) }}" title="{{ row.detail|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">{% set cmp = comparison ? comparison[row.label|slice(5)] ?? null : null %}{% if cmp %}<span class="verdict verdict--{{ cmp.verdict }}">{{ ('verdict.' ~ cmp.verdict)|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% else %}<span class="verdict verdict--non_fourni">{{ 'verdict.non_rapproche'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% endif %}</td></tr>
           {% else %}
             {% for item_id in ['1','1a','1b','1c','2','3','4','5','6','7','8','9'] %}
-              <tr><td><strong>{{ ('item_' ~ item_id)|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>—</td><td class="meta" data-lab-verdict="{{ item_id }}">—</td></tr>
+              <tr><td><strong>{{ ('item_' ~ item_id)|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>—</td><td class="meta" data-lab-verdict="{{ item_id }}">{% set cmp = comparison ? comparison[item_id] ?? null : null %}{% if cmp %}<span class="verdict verdict--{{ cmp.verdict }}">{{ ('verdict.' ~ cmp.verdict)|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% else %}<span class="verdict verdict--non_fourni">{{ 'verdict.non_rapproche'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% endif %}</td></tr>
             {% endfor %}
           {% endfor %}
           </tbody>
@@ -149,15 +157,15 @@
         <p class="meta" role="alert">{{ 'contract_error'|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</p>
       {% endif %}
       </div>
-      {% if profile_items_view.status in ['historical','pending'] %}
+      {% if profile_items_view.status == 'error' %}
         <details id="profile-legacy-results" style="margin-top:24px">
           <summary style="cursor:pointer;font-size:11px;font-weight:600">{{ ('legacy_' ~ profile_items_view.status)|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</summary>
       {% set p = selected_profile_run.metrics %}{% set pv = selected_profile_run.diagnostics.profile_view ?? {} %}{% set vox = pv.vocal_profile.dimensions ?? {} %}
       <table class="prof-tbl">
         <thead><tr><th>Dimension</th><th>Résultat LAB</th><th>Détail</th></tr></thead>
         <tbody>
-          <tr><td><strong>Durée</strong></td><td>{% if p.duration_seconds is defined %}{{ (p.duration_seconds / 60)|round(0, 'floor') }}:{{ '%02d'|format((p.duration_seconds % 60)|round(0, 'floor')) }}{% else %}—{% endif %}</td><td class="meta">{% if p.duration_seconds is defined %}{{ p.duration_seconds|number_format(2) }} s{% endif %}</td></tr>
-          <tr><td><strong>Tempo</strong></td><td>{% if p.tempo.bpm is defined %}{{ p.tempo.bpm|number_format(2) }} BPM{% else %}—{% endif %}</td><td class="meta">{% if p.tempo.confidence is defined %}{{ (p.tempo.confidence * 100)|number_format(0) }}%{% endif %}</td></tr>
+          <tr><td><strong>Durée</strong></td><td>{% if p.duration_seconds is defined %}{{ (p.duration_seconds / 60)|round(0, 'floor') }}:{{ '%02d'|format((p.duration_seconds % 60)|round(0, 'floor')) }}{% else %}<span class="verdict verdict--non_fourni">{{ 'verdict.non_rapproche'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% endif %}</td><td class="meta">{% if p.duration_seconds is defined %}{{ p.duration_seconds|number_format(2) }} s{% endif %}</td></tr>
+          <tr><td><strong>Tempo</strong></td><td>{% if p.tempo.bpm is defined %}{{ p.tempo.bpm|number_format(2) }} BPM{% else %}<span class="verdict verdict--non_fourni">{{ 'verdict.non_rapproche'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% endif %}</td><td class="meta">{% if p.tempo.confidence is defined %}{{ (p.tempo.confidence * 100)|number_format(0) }}%{% endif %}</td></tr>
           <tr><td><strong>Mesure</strong></td><td>{{ p.time_signature.label ?? p.time_signature.suggested_label ?? '—' }}</td><td class="meta">{% if p.time_signature.confidence is defined %}{{ (p.time_signature.confidence * 100)|number_format(0) }}%{% endif %}</td></tr>
           <tr><td><strong>Tonalité</strong></td><td>{{ pv.tonal.label ?? p.key.label ?? '—' }}</td><td class="meta">{% if p.key.confidence is defined %}{{ (p.key.confidence * 100)|number_format(0) }}%{% endif %}</td></tr>
           <tr><td><strong>Genre</strong></td><td>{{ pv.genre_hierarchy.primary.genre ?? '—' }}</td><td class="meta">{% if profile_summary and profile_summary.genres %}{% for x in profile_summary.genres|slice(0,3) %}{{ x.label }} ({{ (x.score*100)|number_format(0) }}%){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</td></tr>
@@ -226,7 +234,7 @@
         <button type="button" id="profile-mistral-btn" data-url="{{ path('profile_expertise_mistral') }}" data-status="{{ path('profile_expertise_mistral_status') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Expertiser</button>
         <button type="button" class="secondary" data-profile-chatgpt="{{ path('profile_expertise_chatgpt') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">ChatGPT</button>
 
-        <script src="/js/ezs-profile-chatgpt.js?v=progress-r12" defer></script>
+        <script src="/js/ezs-profile-chatgpt.js?v=progress-r14" defer></script>
         <script src="/js/ezs-profile-mistral.js?v=r1" defer></script>
         <script src="/js/ezs-progress.js?v=r1" defer></script>
         <script defer>
@@ -247,7 +255,7 @@
         });
         </script>
       {% endif %}
-      {% if selected_song %}{% include 'workbench/_expertise_action.html.twig' with {expertise_export_url: path('profile_expertise_export', {song: selected_song.id, run: selected_profile_run.id ?? null}|filter(v => v is not null)), expertise_label: 'Bridge Brave', expertise_mode: 'individual'} only %}{% endif %}
+      {% if selected_song %}{% include 'profile/_expertise_action.html.twig' with {expertise_export_url: path('profile_expertise_export', {song: selected_song.id, run: selected_profile_run.id ?? null}|filter(v => v is not null)), expertise_label: 'Bridge Brave', expertise_mode: 'individual'} only %}{% endif %}
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <select id="profile-chatgpt-revision" aria-label="Rapport d’expertise" style="font-size:11px" disabled>
           <option value="">Aucune expertise</option>
@@ -277,7 +285,8 @@
         {% for dimension in dimensions %}
           <tr data-expertise-item="{{ dimension|slice(5) }}">
             <td><strong>{{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td>
-            <td data-verdict class="meta">En attente</td><td data-sources class="meta">—</td>
+            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei %}<span class="val">{{ ei.valeur is iterable ? ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) : ei.valeur }}</span>{% if ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}</td>
+            <td data-sources class="meta">{% if ei and ei.sources %}<ul class="src">{% for s in ei.sources %}<li><a href="{{ s.u }}">{{ s.h }}</a></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
           </tr>
         {% endfor %}
         </tbody>
@@ -320,7 +329,7 @@
     {% endif %}
     {% if selected_song %}<section class="card"><h2>{{ 'history'|trans({},'ezs_quota','fr') }}</h2>
     {% if quota_rows is null %}{{ 'error'|trans({},'ezs_quota','fr') }}{% elseif quota_rows is empty %}{{ 'no_history'|trans({},'ezs_quota','fr') }}{% else %}<div class="table-responsive"><table class="table table-sm"><thead><tr>{% for k in ['date','job','run','revision','status','duration','model','input_tokens','output_tokens','tokens','error_code'] %}<th>{{ k|trans({},'ezs_quota','fr') }}</th>{% endfor %}</tr></thead><tbody>{% for r in quota_rows %}<tr><td>{{ r.started_at|date('d/m/Y H:i:s') }}</td><td>{{ r.job }}</td><td>{{ r.run }}</td><td>{{ r.revision }}</td><td>{{ ('state_' ~ r.status)|trans({},'ezs_quota','fr') }}</td><td>{{ r.duration_ms is null ? '—' : (r.duration_ms / 1000)|number_format(1) ~ ' s' }}</td><td>{{ r.model ?? '—' }}</td><td>{{ r.input_tokens ?? '—' }}</td><td>{{ r.output_tokens ?? '—' }}</td><td>{{ r.total_tokens ?? '—' }}</td><td>{{ r.error ?? '—' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>{% endif %}
-    {% include 'workbench/_expertise_prompt.html.twig' %}
+    {% include 'profile/_expertise_prompt.html.twig' %}
   </div>
   <style>
 .v-badge-tip{position:relative;display:inline-block;cursor:help}

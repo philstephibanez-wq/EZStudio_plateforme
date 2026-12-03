@@ -22,6 +22,117 @@ final class ProfileController extends AbstractController
         return ($value === false || $value === null) ? null : (int)$value;
     }
 
+    /** Expertise affichée server-side : items du JSONL persisté (mistral prioritaire, sinon ChatGPT). */
+    private function expertiseItemsFor(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
+    {
+        if (!$song || !$run || ($run['state'] ?? null) !== 'done') {
+            return null;
+        }
+        $songIds = $song['song_ids'] ?? [(int) $song['id']];
+        $placeholders = implode(',', array_map('intval', $songIds));
+        $jsonl = null;
+        $st = $db->pdo()->prepare(
+            "SELECT jsonl FROM profile_local_results WHERE song_id IN ($placeholders) AND source_run_id=? AND model IN ('mistral','ministral') AND state='done' AND jsonl<>'' ORDER BY created_at DESC LIMIT 1"
+        );
+        $st->execute([(int) $run['id']]);
+        $jsonl = $st->fetchColumn();
+        if (!$jsonl) {
+            $st = $db->pdo()->prepare(
+                "SELECT jsonl FROM profile_chatgpt_results WHERE song_id IN ($placeholders) AND source_run_id=? ORDER BY prompt_revision_id DESC LIMIT 1"
+            );
+            $st->execute([(int) $run['id']]);
+            $jsonl = $st->fetchColumn();
+        }
+        if (!$jsonl) {
+            return null;
+        }
+        $items = [];
+        foreach (preg_split('/\r?\n/', trim((string) $jsonl)) as $line) {
+            $line = trim($line);
+            if (!str_starts_with($line, '{')) continue;
+            $o = json_decode($line, true);
+            if (is_array($o) && isset($o['item_id'])) {
+                if (isset($o['sources']) && is_array($o['sources'])) {
+                    $o['sources'] = array_map(static function ($u) {
+                        $u = (string) $u;
+                        $host = parse_url($u, PHP_URL_HOST);
+                        return ['u' => $u, 'h' => $host ?: $u];
+                    }, $o['sources']);
+                }
+                $items[(string) $o['item_id']] = $o;
+            }
+        }
+        return $items ?: null;
+    }
+
+    /** Affichage : lecture seule du rapprochement persisté en BDD (jamais de calcul à l'affichage). */
+    private function comparisonFor(\EZSLab\Service\Database $db, \EZSLab\Service\ProfileComparisonService $comparison, ?array $song, ?array $run): ?array
+    {
+        if (!$song || !$run || ($run['state'] ?? null) !== 'done') {
+            return null;
+        }
+        $songIds = $song['song_ids'] ?? [(int) $song['id']];
+        $st = $db->pdo()->prepare(
+            "SELECT verdicts_json FROM profile_comparisons WHERE song_id IN (" . implode(',', array_map('intval', $songIds)) . ") AND source_run_id=? ORDER BY created_at DESC LIMIT 1"
+        );
+        $st->execute([(int) $run['id']]);
+        $cached = $st->fetchColumn();
+        if (is_string($cached) && $cached !== '') {
+            $d = json_decode($cached, true);
+            if (is_array($d)) {
+                return $d;
+            }
+        }
+        return null;
+    }
+
+    /** Bouton « Rapprocher » : calcule en PHP (analyse canonique vs expertise mistral/ChatGPT) et persiste en BDD. */
+    private function computeAndPersistComparison(\EZSLab\Service\Database $db, \EZSLab\Service\ProfileComparisonService $comparison, int $songId, int $runId): void
+    {
+        $items = $this->canonicalItems($runId);
+        if (!$items) {
+            throw new \RuntimeException('Résultat canonique indisponible.');
+        }
+        $mistral = $db->pdo()->prepare(
+            "SELECT jsonl FROM profile_local_results WHERE song_id=? AND source_run_id=? AND model IN ('mistral','ministral') AND state='done' AND jsonl<>'' ORDER BY created_at DESC LIMIT 1"
+        );
+        $mistral->execute([$songId, $runId]);
+        $jsonl = $mistral->fetchColumn();
+        $model = 'mistral';
+        if (!$jsonl) {
+            $st = $db->pdo()->prepare(
+                "SELECT jsonl FROM profile_chatgpt_results WHERE song_id=? AND source_run_id=? ORDER BY prompt_revision_id DESC LIMIT 1"
+            );
+            $st->execute([$songId, $runId]);
+            $jsonl = $st->fetchColumn() ?: null;
+            $model = 'chatgpt';
+        }
+        if (!$jsonl) {
+            throw new \RuntimeException('Aucune expertise disponible.');
+        }
+        $result = $comparison->compare($items, (string) $jsonl);
+        $up = $db->pdo()->prepare(
+            "INSERT OR REPLACE INTO profile_comparisons(song_id, source_run_id, model, verdicts_json, created_at) VALUES(?,?,?,?,?)"
+        );
+        $up->execute([$songId, $runId, $model, json_encode($result, JSON_UNESCAPED_UNICODE), gmdate('c')]);
+    }
+
+    /** Items canoniques du run profile via le script partagé read-profile-result.py. */
+    private function canonicalItems(int $runId): ?array
+    {
+        $root = dirname(__DIR__, 2);
+        $python = (string) (getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: 'H:/Python/pythoncore-3.14-64/python.exe');
+        $script = $root . '/scripts/read-profile-result.py';
+        if (!is_file($script)) {
+            return null;
+        }
+        $db = dirname(__DIR__, 4) . '/data/databases/EZS_Lab.sqlite';
+        $cmd = escapeshellarg($python) . ' -B ' . escapeshellarg($script) . ' --database ' . escapeshellarg($db) . ' --run-id ' . (int) $runId;
+        $out = @shell_exec($cmd);
+        $d = is_string($out) ? json_decode($out, true) : null;
+        return is_array($d) && ($d['schema'] ?? null) === 'ezstudio.profile.result.v1' ? ($d['items'] ?? null) : null;
+    }
+
     /** Dernier résultat d'expertise mistral (local) pour la chanson/run sélectionné. */
     private function latestMistralResult(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
     {
@@ -50,6 +161,7 @@ final class ProfileController extends AbstractController
         ProfileItemsView $itemsView,
         \EZSLab\Service\ProfileExpertisePrompt $expertisePrompt,
         \EZSLab\Service\Database $db,
+        \EZSLab\Service\ProfileComparisonService $comparison,
     ): Response {
         $song = $catalog->selectedSong($this->songId($request));
         $runs = [];
@@ -95,7 +207,7 @@ final class ProfileController extends AbstractController
         $all=\Shared\Quota\AttemptLedger::rows($platform,\Shared\Quota\AttemptLedger::isTest());
         $ids=$song ? ($song['song_ids'] ?? [(int)$song['id']]) : [];
         $quotaRows=$all===null?null:array_values(array_filter($all,static fn($r)=>in_array($r['song'],$ids,true)));
-        return $this->render('workbench/profile.html.twig', [
+        return $this->render('profile/profile.html.twig', [
             'quota_rows' => $quotaRows,
             'songs' => $catalog->songs(),
             'selected_song' => $song,
@@ -107,6 +219,8 @@ final class ProfileController extends AbstractController
             'expertise_prompt_active' => $expertisePrompt->active(),
             'expertise_prompt_history' => $expertisePrompt->history(),
             'mistral_result' => $this->latestMistralResult($db, $song, $selected),
+            'expertise_items' => $this->expertiseItemsFor($db, $song, $selected),
+            'comparison' => $this->comparisonFor($db, $comparison, $song, $selected),
             'profile_validation_subjects' => $selected
                 ? $validation->subjectsForRun($selected)
                 : [],
@@ -133,7 +247,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route(
-        '/profile/{id<\d+>}/validate',
+        '/workbench/{id<\d+>}/validate',
         name: 'profile_validate',
         methods: ['POST']
     )]
@@ -198,7 +312,7 @@ final class ProfileController extends AbstractController
         return new \Symfony\Component\HttpFoundation\JsonResponse(['ok'=>true,'song_id'=>$id]);
     }
 
-    #[Route('/profile/{id<\d+>}/status', name: 'profile_status', methods: ['GET'])]
+    #[Route('/workbench/{id<\d+>}/status', name: 'profile_status', methods: ['GET'])]
     public function status(int $id, AnalysisRunRegistry $runs): Response
     {
         $run = $runs->run($id);
@@ -213,7 +327,7 @@ final class ProfileController extends AbstractController
         ], 200, ['Cache-Control' => 'no-store']);
     }
     /** Read-only observation of actual LAB one-shot jobs and runner progress. */
-    #[Route('/profile/song/{id<\d+>}/oneshot-status', name: 'profile_oneshot_status', methods: ['GET'])]
+    #[Route('/workbench/song/{id<\d+>}/oneshot-status', name: 'profile_oneshot_status', methods: ['GET'])]
     public function oneShotStatus(int $id, \EZSLab\Service\Database $db): Response
     {
         $stmt = $db->pdo()->prepare(<<<'SQL'
@@ -291,7 +405,7 @@ SQL);
     }
 
     /** Request cancellation of this LAB one-shot only. Never kill a PID from a request. */
-    #[Route('/profile/oneshot/{id<\d+>}/cancel', name: 'profile_once_cancel', methods: ['POST'])]
+    #[Route('/workbench/oneshot/{id<\d+>}/cancel', name: 'profile_once_cancel', methods: ['POST'])]
     public function cancelOneShot(int $id, Request $request, \EZSLab\Service\Database $db, \EZSLab\Service\LocalProfileQueue $queue): Response
     {
         $origin = (string)$request->headers->get('Origin', '');
@@ -337,7 +451,30 @@ SQL);
         ], 202, ['Cache-Control'=>'no-store']);
     }
     /** Admission commune : une chanson devient un job FIFO, sans exécution PHP HTTP. */
-    #[Route('/profile/analyze', name: 'profile_analyze', methods: ['GET','POST'])]
+    /** Bouton « Rapprocher » : calcule le rapprochement en PHP, le persiste en BDD (profile_comparisons), puis affiche. */
+    #[Route('/workbench/profile/rapprocher', name: 'profile_rapprocher', methods: ['POST'])]
+    public function rapprocher(Request $request, \EZSLab\Service\Database $db, \EZSLab\Service\ProfileComparisonService $comparison): Response
+    {
+        $songId = filter_var($request->request->get('song'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $runId = filter_var($request->request->get('run'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($songId === false || $songId === null || $runId === false || $runId === null) {
+            return new Response('Paramètres invalides.', 400);
+        }
+        $song = $db->pdo()->prepare('SELECT id FROM songs WHERE id=?');
+        $song->execute([$songId]);
+        if (!$song->fetchColumn()) {
+            return new Response('Chanson introuvable.', 404);
+        }
+        $run = $db->pdo()->prepare("SELECT id FROM scientific_runs WHERE id=? AND song_id=? AND item='profile' AND state='done'");
+        $run->execute([$runId, $songId]);
+        if (!$run->fetchColumn()) {
+            return new Response('Run profile terminé introuvable.', 422);
+        }
+        $this->computeAndPersistComparison($db, $comparison, (int) $songId, (int) $runId);
+        return new RedirectResponse($this->generateUrl('workbench_profile', ['song' => $songId, 'run' => $runId]));
+    }
+
+    #[Route('/workbench/analyze', name: 'profile_analyze', methods: ['GET','POST'])]
     public function analyze(Request $request, \EZSLab\Service\LocalProfileQueue $queue): Response
     {
         if ($request->isMethod('GET')) return new RedirectResponse($this->generateUrl('workbench_profile'));

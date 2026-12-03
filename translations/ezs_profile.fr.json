@@ -50,5 +50,10 @@
  "state.failed": "Échec",
  "state.none": "Prêt",
  "state.queued": "En file d'attente",
- "state.running": "En cours"
+ "state.running": "En cours",
+ "verdict.bon": "BON",
+ "verdict.faux": "FAUX",
+ "verdict.non_documente": "NON DOCUMENTÉ",
+ "verdict.non_fourni": "NON FOURNI",
+ "verdict.non_rapproche": "NON RAPPROCHÉ"
 }

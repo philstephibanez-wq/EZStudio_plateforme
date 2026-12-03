@@ -59,7 +59,7 @@ final class LabController extends AbstractController
             }
         }
 
-        return $this->render('lab/index.html.twig', [
+        return $this->render('chords/index.html.twig', [
             'songs' => $songs,
             'selected_song' => $selectedSong,
             'latest_run' => $latestRun,
@@ -100,7 +100,7 @@ final class LabController extends AbstractController
             }
         }
 
-        return $this->render('lab/run.html.twig', [
+        return $this->render('chords/run.html.twig', [
             'run' => $run,
             'result' => $result,
             'algorithms' => $db->algorithms($id),

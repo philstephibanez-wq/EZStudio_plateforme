@@ -203,9 +203,7 @@
         }
     }
     function resetVerdicts() {
-        for (const cell of canonical?.querySelectorAll('[data-lab-verdict]') ?? []) {
-            cell.textContent = '—';
-        }
+        return; // rapprochement 100% PHP (ProfileComparisonService) — le JS ne touche plus aux verdicts
     }
     function renderReconciliation(data) {
         const report = matchingReport(data);
@@ -219,6 +217,7 @@
         const documentary = new Set(['1','1a','1b','1c','6']);
         const labels = new Map([['BON',['VRAI','ok']],['VRAI',['VRAI','ok']],['FAUX',['FAUX','ko']],['NON DOCUMENTÉ',['NON DOCUMENTÉ','waiting']]]);
         for (const cell of canonical?.querySelectorAll('[data-lab-verdict]') ?? []) {
+            continue; // rapprochement 100% PHP — le JS ne réécrit jamais les verdicts
             const id = cell.dataset.labVerdict, item = rows.get(id);
             if (!item || duplicates.has(id) || documentary.has(id) || ['invalid','missing','documentary','lab_unknown','pending','not_comparable'].includes(item.state)) continue;
             const label = labels.get(item.verdict);
