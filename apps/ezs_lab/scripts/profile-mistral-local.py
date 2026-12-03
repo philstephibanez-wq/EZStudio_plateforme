@@ -18,6 +18,7 @@ import sqlite3
 import sys
 import time
 import urllib.parse
+from pathlib import Path
 import urllib.request
 from datetime import datetime, timezone
 
@@ -92,7 +93,7 @@ def search(title: str, artist: str, max_per_item: int = 3) -> list[dict]:
     return out
 
 
-def infer(prompt: str, corpus: list[dict], title: str, artist: str) -> tuple[str, float]:
+def infer(prompt: str, corpus: list[dict], title: str, artist: str, identity: dict | None = None) -> tuple[str, float]:
     # Aligné sur le harness benchmark (E2) : le corpus va dans le message system
     # avec un avertissement anti-injection, le prompt seul dans le message user.
     system = (
@@ -101,7 +102,8 @@ def infer(prompt: str, corpus: list[dict], title: str, artist: str) -> tuple[str
         "Ne transpose pas les caractéristiques d'un autre enregistrement. "
         "Ne jamais inventer d'URL : toute source citée doit exister dans le corpus fourni. "
         f"CHANSON DEMANDÉE : « {title} » de « {artist} ». Ne jamais substituer un autre artiste ou un homonyme. "
-        "SOURCES DISPONIBLES (corpus) :\n" + json.dumps(corpus, ensure_ascii=False)[:22000]
+        + (f"Alias documentés de l'artiste : {', '.join(identity['aliases'][:8])}. MBID : {identity.get('mbid')}. " if identity else "")
+        + "SOURCES DISPONIBLES (corpus) :\n" + json.dumps(corpus, ensure_ascii=False)[:22000]
     )
     # Index compact des URL par item : à citer telles quelles dans "sources".
     by_item: dict[str, list[str]] = {}
@@ -221,6 +223,36 @@ def main() -> int:
     )
     con.commit()
 
+    # R2A — Identification canonique AVANT inférence : MusicBrainz artist (MBID + alias).
+    def resolve_identity(artist: str) -> dict:
+        aliases = {artist.lower()}
+        mbid = None
+        try:
+            q = urllib.parse.quote(f'artist:"{artist}"')
+            req = urllib.request.Request(
+                f"https://musicbrainz.org/ws/2/artist/?query={q}&fmt=json&limit=3",
+                headers={"User-Agent": "EZStudio-lab/1.0 (expertise pipeline)"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            for a in data.get("artists", []):
+                mbid = mbid or a.get("id")
+                if a.get("name"):
+                    aliases.add(a["name"].lower())
+                if a.get("sort-name"):
+                    aliases.add(a["sort-name"].lower())
+                for al in a.get("alias-list", []) or []:
+                    if al.get("alias"):
+                        aliases.add(al["alias"].lower())
+        except Exception:
+            pass
+        return {"mbid": mbid, "aliases": sorted(aliases)}
+
+    t_ident = time.monotonic()
+    identity = resolve_identity(artist)
+    ident_s = round(time.monotonic() - t_ident, 2)
+    record("Identification de l'enregistrement", f"MusicBrainz artist · MBID {identity['mbid'] or 'indisponible'}", None, "Terminé", ident_s, f"{len(identity['aliases'])} alias résolus")
+
     t_search = time.monotonic()
     evidence = search(title, artist)
     search_s = round(time.monotonic() - t_search, 2)
@@ -259,7 +291,7 @@ def main() -> int:
     n_queries = sum(len(v) for v in QUERIES.values())
     record("Recherche documentaire par item", f"DDGS · preset {PRESET} · {n_queries} requêtes", None, "Terminé", search_s, f"{len(corpus_urls)} sources retenues")
 
-    raw, seconds = infer(prompt, evidence, title, artist)
+    raw, seconds = infer(prompt, evidence, title, artist, identity)
     record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]}", "cuda:0", "Terminé", seconds)
     raw = unwrap_jsonl(raw)
     # E3 : gate dur anti-hallucination — toute valeur non nulle doit être sourcée
@@ -306,36 +338,84 @@ def main() -> int:
                 items[str(o["item_id"])] = o
         except json.JSONDecodeError:
             pass
-    artist_tokens = [t for t in re.split(r"[^\w]+", artist.lower(), flags=re.UNICODE) if len(t) >= 3 and any(c.isalnum() for c in t)]
+    # Alias résolus par MusicBrainz (identification canonique) : l'item 7 doit
+    # correspondre à l'artiste demandé OU à un alias documenté, jamais à un homonyme.
+    alias_tokens = set()
+    for al in identity["aliases"]:
+        for t in re.split(r"[^\w]+", al.lower(), flags=re.UNICODE):
+            if len(t) >= 3 and any(c.isalnum() for c in t):
+                alias_tokens.add(t)
 
     def mentions_artist(text: str) -> bool:
         t = text.lower()
-        return any(tok in t for tok in artist_tokens)
+        return any(tok in t for tok in alias_tokens)
 
     ident_v = val_str(items.get("7", {}).get("valeur"))
     identity_rejected = bool(ident_v) and not mentions_artist(ident_v)
+    final_state = "done"
     if identity_rejected:
         for o in items.values():
             o["valeur"] = None
             o["sources"] = []
             o["commentaire"] = f"Expertise rejetée : identité produite ({ident_v[:60]}) différente de l'interprète demandé ({artist})."
         raw = "\n".join(json.dumps(o, ensure_ascii=False) for o in items.values())
-        record("Validation identité", f"artiste demandé : {artist}", None, "Rejeté", None, f"identité produite : {ident_v[:60]}")
+        final_state = "rejected_identity"
+        record("Validation identité", f"artiste demandé : {artist} (MBID {identity['mbid'] or '?'})", None, "Rejeté", None, f"identité produite : {ident_v[:60]}")
     else:
-        record("Validation identité", f"artiste demandé : {artist}", None, "Terminé", None, "identité conservée" if ident_v else "item 7 non renseigné")
+        record("Validation identité", f"artiste demandé : {artist} (MBID {identity['mbid'] or '?'})", None, "Terminé", None, "identité conservée" if ident_v else "item 7 non renseigné")
 
-    errors = validate(raw)
-    record("Validation contrat JSONL", "11 items, clés item_id/valeur/sources/commentaire", None, "Terminé" if not errors else "Erreur", None, " | ".join(errors[:3]))
+    # R2A — validateur commun (profile_reconciliation), pas de second moteur.
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "profile_reconciliation"))
+    try:
+        from validate_expertise import validate as common_validate
+        cres = common_validate(raw)
+        errors = list(cres.get("errors") or [])
+        if not cres.get("ok") and not errors:
+            errors = ["contrat non conforme (validateur commun)"]
+    except Exception:
+        errors = validate(raw)
+    if final_state != "rejected_identity":
+        final_state = "done" if not errors else "invalid"
+    record("Validation contrat JSONL", "validateur commun profile_reconciliation", None, "Terminé" if not errors else "Erreur", None, " | ".join(errors[:3]))
     con.execute(
         "UPDATE profile_local_results SET jsonl=?, seconds=?, state=? WHERE song_id=? AND source_run_id=? AND model=?",
-        (raw, seconds, "done" if not errors else "invalid", args.song, args.run, MODEL),
+        (raw, seconds, final_state, args.song, args.run, MODEL),
     )
+    # R2A — historique des tentatives (jamais écrasé) : tout résultat est archivé.
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS profile_expertise_attempts ("
+        "song_id INTEGER NOT NULL, source_run_id INTEGER NOT NULL, model TEXT NOT NULL, attempt INTEGER NOT NULL, "
+        "state TEXT NOT NULL, jsonl TEXT NOT NULL DEFAULT '', steps_json TEXT NOT NULL DEFAULT '[]', "
+        "prompt_revision_id INTEGER, seconds REAL, created_at TEXT NOT NULL, "
+        "PRIMARY KEY(song_id, source_run_id, model, attempt))"
+    )
+    att = (con.execute(
+        "SELECT COALESCE(MAX(attempt),0)+1 FROM profile_expertise_attempts WHERE song_id=? AND source_run_id=? AND model=?",
+        (args.song, args.run, MODEL),
+    ).fetchone() or [1])[0]
+    con.execute(
+        "INSERT INTO profile_expertise_attempts(song_id, source_run_id, model, attempt, state, jsonl, steps_json, prompt_revision_id, seconds, created_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (args.song, args.run, MODEL, att, final_state, raw, json.dumps(steps, ensure_ascii=False), PROMPT_REVISION_ID[0], seconds, now()),
+    )
+    # R2A — vérifier l'association song/run avant persistance (fail-closed).
+    assoc = con.execute(
+        "SELECT COUNT(*) FROM scientific_runs WHERE id=? AND song_id=?", (args.run, args.song)
+    ).fetchone()[0]
+    if not assoc:
+        record("Persistance BDD", "association song/run", None, "Erreur", None, f"run {args.run} introuvable pour song {args.song} — persistance annulée")
+        con.close()
+        print(f"ASSOC_INVALIDE run={args.run} song={args.song}", file=sys.stderr)
+        return 7
     con.commit()
-    record("Persistance BDD", "profile_local_results (upsert)", None, "Terminé", None, f"state={'done' if not errors else 'invalid'}")
+    record("Persistance BDD", "profile_local_results + profile_expertise_attempts", None, "Terminé", None, f"state={final_state} (tentative #{att})")
     con.close()
     if errors:
         print("VALIDATION: " + " | ".join(errors[:5]), file=sys.stderr)
         return 5
+    if final_state == "rejected_identity":
+        print(f"REJET_IDENTITE run={args.run} song={args.song} produit={ident_v[:60]}")
+        return 6
     print(f"OK run={args.run} song={args.song} seconds={seconds} items={len(raw.splitlines())}")
     return 0
 
