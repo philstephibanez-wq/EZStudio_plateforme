@@ -92,7 +92,7 @@ def search(title: str, artist: str, max_per_item: int = 3) -> list[dict]:
     return out
 
 
-def infer(prompt: str, corpus: list[dict]) -> tuple[str, float]:
+def infer(prompt: str, corpus: list[dict], title: str, artist: str) -> tuple[str, float]:
     # Aligné sur le harness benchmark (E2) : le corpus va dans le message system
     # avec un avertissement anti-injection, le prompt seul dans le message user.
     system = (
@@ -100,6 +100,7 @@ def infer(prompt: str, corpus: list[dict]) -> tuple[str, float]:
         "Utilise uniquement les sources effectivement fournies. Retourne null si non documenté. "
         "Ne transpose pas les caractéristiques d'un autre enregistrement. "
         "Ne jamais inventer d'URL : toute source citée doit exister dans le corpus fourni. "
+        f"CHANSON DEMANDÉE : « {title} » de « {artist} ». Ne jamais substituer un autre artiste ou un homonyme. "
         "SOURCES DISPONIBLES (corpus) :\n" + json.dumps(corpus, ensure_ascii=False)[:22000]
     )
     # Index compact des URL par item : à citer telles quelles dans "sources".
@@ -258,7 +259,7 @@ def main() -> int:
     n_queries = sum(len(v) for v in QUERIES.values())
     record("Recherche documentaire par item", f"DDGS · preset {PRESET} · {n_queries} requêtes", None, "Terminé", search_s, f"{len(corpus_urls)} sources retenues")
 
-    raw, seconds = infer(prompt, evidence)
+    raw, seconds = infer(prompt, evidence, title, artist)
     record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]}", "cuda:0", "Terminé", seconds)
     raw = unwrap_jsonl(raw)
     # E3 : gate dur anti-hallucination — toute valeur non nulle doit être sourcée
@@ -284,6 +285,45 @@ def main() -> int:
     raw = "\n".join(gated)
     n_gated = sum(1 for line in raw.splitlines() if '"valeur": null' in line or '"valeur":null' in line)
     record("Gate anti-hallucination (E3)", "validation sources ⊆ corpus", None, "Terminé", None, f"{n_gated} item(s) ramené(s) à null faute de source")
+
+    # Contrôle identité (générique) : l'expertise doit concerner STRICTEMENT
+    # l'artiste demandé. Si l'item 7 (interprète) contredit l'artiste, toute
+    # l'expertise est rejetée (valeurs null) — jamais de substitution d'artiste.
+    def val_str(v) -> str:
+        if v is None:
+            return ""
+        if isinstance(v, list):
+            return " ".join(str(x) for x in v)
+        if isinstance(v, dict):
+            return " ".join(str(x) for x in v.values())
+        return str(v)
+
+    items = {}
+    for line in raw.splitlines():
+        try:
+            o = json.loads(line)
+            if isinstance(o, dict) and o.get("item_id"):
+                items[str(o["item_id"])] = o
+        except json.JSONDecodeError:
+            pass
+    artist_tokens = [t for t in re.split(r"[^\w]+", artist.lower(), flags=re.UNICODE) if len(t) >= 3 and any(c.isalnum() for c in t)]
+
+    def mentions_artist(text: str) -> bool:
+        t = text.lower()
+        return any(tok in t for tok in artist_tokens)
+
+    ident_v = val_str(items.get("7", {}).get("valeur"))
+    identity_rejected = bool(ident_v) and not mentions_artist(ident_v)
+    if identity_rejected:
+        for o in items.values():
+            o["valeur"] = None
+            o["sources"] = []
+            o["commentaire"] = f"Expertise rejetée : identité produite ({ident_v[:60]}) différente de l'interprète demandé ({artist})."
+        raw = "\n".join(json.dumps(o, ensure_ascii=False) for o in items.values())
+        record("Validation identité", f"artiste demandé : {artist}", None, "Rejeté", None, f"identité produite : {ident_v[:60]}")
+    else:
+        record("Validation identité", f"artiste demandé : {artist}", None, "Terminé", None, "identité conservée" if ident_v else "item 7 non renseigné")
+
     errors = validate(raw)
     record("Validation contrat JSONL", "11 items, clés item_id/valeur/sources/commentaire", None, "Terminé" if not errors else "Erreur", None, " | ".join(errors[:3]))
     con.execute(
