@@ -22,30 +22,56 @@ final class ProfileController extends AbstractController
         return ($value === false || $value === null) ? null : (int)$value;
     }
 
-    /** Expertise affichée server-side : items du JSONL persisté (mistral prioritaire, sinon ChatGPT). */
-    private function expertiseItemsFor(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
+    /**
+     * L'expertise unique du song/run : la plus récente produite, quel que soit le moteur
+     * (mistral/ministral local ou ChatGPT). Aucune priorité entre moteurs — on teste
+     * un moteur à la fois, le rapprochement compare CETTE expertise à l'analyse.
+     * @return array{model: string, jsonl: string}|null
+     */
+    private function expertiseFor(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
     {
         if (!$song || !$run || ($run['state'] ?? null) !== 'done') {
             return null;
         }
         $songIds = $song['song_ids'] ?? [(int) $song['id']];
         $placeholders = implode(',', array_map('intval', $songIds));
-        $jsonl = null;
+        $runId = (int) $run['id'];
+        $candidates = [];
         $st = $db->pdo()->prepare(
-            "SELECT jsonl FROM profile_local_results WHERE song_id IN ($placeholders) AND source_run_id=? AND model IN ('mistral','ministral') AND state='done' AND jsonl<>'' ORDER BY created_at DESC LIMIT 1"
+            "SELECT model, jsonl, created_at FROM profile_local_results
+             WHERE song_id IN ($placeholders) AND source_run_id=? AND state='done' AND jsonl<>''
+             ORDER BY created_at DESC LIMIT 1"
         );
-        $st->execute([(int) $run['id']]);
-        $jsonl = $st->fetchColumn();
-        if (!$jsonl) {
-            $st = $db->pdo()->prepare(
-                "SELECT jsonl FROM profile_chatgpt_results WHERE song_id IN ($placeholders) AND source_run_id=? ORDER BY prompt_revision_id DESC LIMIT 1"
-            );
-            $st->execute([(int) $run['id']]);
-            $jsonl = $st->fetchColumn();
+        $st->execute([$runId]);
+        if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
+            $candidates[] = ['model' => (string) $row['model'], 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
         }
-        if (!$jsonl) {
+        $st = $db->pdo()->prepare(
+            "SELECT 'chatgpt' AS model, c.jsonl, r.created_at FROM profile_chatgpt_results c
+             JOIN profile_expertise_prompt_revision r ON r.id = c.prompt_revision_id
+             WHERE c.song_id IN ($placeholders) AND c.source_run_id=? AND c.jsonl<>''
+             ORDER BY r.created_at DESC LIMIT 1"
+        );
+        $st->execute([$runId]);
+        if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
+            $candidates[] = ['model' => 'chatgpt', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
+        }
+        if (!$candidates) {
             return null;
         }
+        usort($candidates, static fn($a, $b) => strcmp($b['at'], $a['at']));
+        $best = $candidates[0];
+        return ['model' => $best['model'], 'jsonl' => $best['jsonl']];
+    }
+
+    /** Expertise affichée server-side : items du JSONL de l'expertise unique (voir expertiseFor). */
+    private function expertiseItemsFor(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
+    {
+        $exp = $this->expertiseFor($db, $song, $run);
+        if (!$exp) {
+            return null;
+        }
+        $jsonl = $exp['jsonl'];
         $items = [];
         foreach (preg_split('/\r?\n/', trim((string) $jsonl)) as $line) {
             $line = trim($line);
@@ -93,23 +119,12 @@ final class ProfileController extends AbstractController
         if (!$items) {
             throw new \RuntimeException('Résultat canonique indisponible.');
         }
-        $mistral = $db->pdo()->prepare(
-            "SELECT jsonl FROM profile_local_results WHERE song_id=? AND source_run_id=? AND model IN ('mistral','ministral') AND state='done' AND jsonl<>'' ORDER BY created_at DESC LIMIT 1"
-        );
-        $mistral->execute([$songId, $runId]);
-        $jsonl = $mistral->fetchColumn();
-        $model = 'mistral';
-        if (!$jsonl) {
-            $st = $db->pdo()->prepare(
-                "SELECT jsonl FROM profile_chatgpt_results WHERE song_id=? AND source_run_id=? ORDER BY prompt_revision_id DESC LIMIT 1"
-            );
-            $st->execute([$songId, $runId]);
-            $jsonl = $st->fetchColumn() ?: null;
-            $model = 'chatgpt';
-        }
-        if (!$jsonl) {
+        $exp = $this->expertiseFor($db, ['id' => $songId, 'song_ids' => [$songId]], ['id' => $runId, 'state' => 'done']);
+        if (!$exp) {
             throw new \RuntimeException('Aucune expertise disponible.');
         }
+        $jsonl = $exp['jsonl'];
+        $model = $exp['model'];
         $result = $comparison->compare($items, (string) $jsonl);
         $up = $db->pdo()->prepare(
             "INSERT OR REPLACE INTO profile_comparisons(song_id, source_run_id, model, verdicts_json, created_at) VALUES(?,?,?,?,?)"
@@ -148,6 +163,35 @@ final class ProfileController extends AbstractController
         $st->execute([(int) $run['id']]);
         $row = $st->fetch();
         return $row ?: null;
+    }
+
+    /** Pipeline de l'expertise (étapes persistées par le runner local) + métadonnées preset/prompt. */
+    private function expertisePipelineFor(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
+    {
+        if (!$song || !$run) {
+            return null;
+        }
+        $songIds = $song['song_ids'] ?? [(int) $song['id']];
+        $st = $db->pdo()->prepare(
+            "SELECT model, preset, state, seconds, steps_json, prompt_revision_id, created_at FROM profile_local_results
+             WHERE song_id IN (" . implode(',', array_map('intval', $songIds)) . ") AND source_run_id=? AND state IN ('done','running','invalid')
+             ORDER BY created_at DESC LIMIT 1"
+        );
+        $st->execute([(int) $run['id']]);
+        $row = $st->fetch(\PDO::FETCH_ASSOC);
+        if (!$row) {
+            return null;
+        }
+        $steps = json_decode((string) ($row['steps_json'] ?? '[]'), true);
+        return [
+            'model' => (string) $row['model'],
+            'preset' => (string) $row['preset'],
+            'state' => (string) $row['state'],
+            'seconds' => $row['seconds'],
+            'prompt_revision_id' => $row['prompt_revision_id'] !== null ? (int) $row['prompt_revision_id'] : null,
+            'created_at' => (string) $row['created_at'],
+            'steps' => is_array($steps) ? $steps : [],
+        ];
     }
 
     #[Route('/workbench/profile', name: 'workbench_profile', methods: ['GET'])]
@@ -220,6 +264,7 @@ final class ProfileController extends AbstractController
             'expertise_prompt_history' => $expertisePrompt->history(),
             'mistral_result' => $this->latestMistralResult($db, $song, $selected),
             'expertise_items' => $this->expertiseItemsFor($db, $song, $selected),
+            'expertise_pipeline' => $this->expertisePipelineFor($db, $song, $selected),
             'comparison' => $this->comparisonFor($db, $comparison, $song, $selected),
             'profile_validation_subjects' => $selected
                 ? $validation->subjectsForRun($selected)

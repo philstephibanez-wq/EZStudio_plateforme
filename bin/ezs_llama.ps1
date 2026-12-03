@@ -80,7 +80,7 @@ if($Action -eq 'start') {
     $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
     $stdout=Join-Path $logDir "llama-$stamp.out.log"
     $stderr=Join-Path $logDir "llama-$stamp.err.log"
-    $argsLine='-m "'+$model+'" --host 127.0.0.1 --port '+$port+' --ctx-size 8192 --parallel 1 -ngl 99'
+    $argsLine='-m "'+$model+'" --host 127.0.0.1 --port '+$port+' --ctx-size 16384 --parallel 1 -ngl 99'
     $child=Start-Process -FilePath $exe -ArgumentList $argsLine -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     $owner=$null
     for($i=0;$i -lt 50;$i++) {

@@ -79,6 +79,8 @@ CREATE TABLE IF NOT EXISTS profile_local_results (
     seconds REAL,
     state TEXT NOT NULL DEFAULT 'running',
     created_at TEXT NOT NULL,
+    steps_json TEXT NOT NULL DEFAULT '[]',
+    prompt_revision_id INTEGER,
     PRIMARY KEY(song_id, source_run_id, model)
 );
 
@@ -170,6 +172,15 @@ ON analysis_jobs(status, created_at, id);
 SQL;
 
         $this->pdo->exec($sql);
+
+        // Colonnes ajoutées après coup sur profile_local_results (idempotent).
+        $plrColumns = array_column($this->pdo->query('PRAGMA table_info(profile_local_results)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if (!in_array('steps_json', $plrColumns, true)) {
+            $this->pdo->exec("ALTER TABLE profile_local_results ADD COLUMN steps_json TEXT NOT NULL DEFAULT '[]'");
+        }
+        if (!in_array('prompt_revision_id', $plrColumns, true)) {
+            $this->pdo->exec('ALTER TABLE profile_local_results ADD COLUMN prompt_revision_id INTEGER');
+        }
 
         $jobColumns = $this->pdo->query('PRAGMA table_info(analysis_jobs)')->fetchAll(PDO::FETCH_ASSOC);
         $jobColumnNames = array_column($jobColumns, 'name');

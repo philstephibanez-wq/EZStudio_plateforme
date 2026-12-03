@@ -63,10 +63,10 @@ final class ProfileComparisonService
             case '3': // mesure "4/4"
                 $na = is_array($a) ? (($a['numerator'] ?? '?') . '/' . ($a['denominator'] ?? '?')) : $this->norm($a);
                 return $this->norm($na) === $this->norm($e);
-            case '5': // tonalité
+            case '5': // tonalité (équivalences FR/EN : Do majeur == C major)
                 $na = is_array($a) ? trim(($a['tonic'] ?? '') . ' ' . ($a['mode'] ?? '')) : $this->norm($a);
                 $ne = is_array($e) ? trim(($e['tonic'] ?? '') . ' ' . ($e['mode'] ?? '')) : $this->norm($e);
-                return $this->norm($na) === $this->norm($ne);
+                return $this->normKey($na) === $this->normKey($ne);
             default: // documentaires : comparaison souple insensible casse/accents
                 return $this->loose($a, $e);
         }
@@ -92,11 +92,48 @@ final class ProfileComparisonService
         return mb_strtolower(trim((string) (is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : $v)));
     }
 
+    /** Normalisation tonalité : traduit les notations FR/EN (do/ré/mi… ↔ C/D/E…, majeur/majeur ↔ major, mineur ↔ minor). */
+    private function normKey(string $v): string
+    {
+        $v = $this->norm($v);
+        $notes = ['do' => 'c', 'ré' => 'd', 're' => 'd', 'mi' => 'e', 'fa' => 'f', 'sol' => 'g', 'la' => 'a', 'si' => 'b'];
+        foreach ($notes as $fr => $en) {
+            $v = preg_replace('/\b' . preg_quote($fr, '/') . '\b/u', $en, $v);
+        }
+        $v = str_replace(['majeur', 'major'], 'major', $v);
+        $v = str_replace(['mineur', 'minor'], 'minor', $v);
+        return preg_replace('/\s+/', ' ', $v);
+    }
+
     private function loose(mixed $a, mixed $e): bool
     {
         $aa = is_array($a) ? $a : [$a]; $ee = is_array($e) ? $e : [$e];
-        $sa = array_map(fn($x) => $this->norm($x), $aa); $se = array_map(fn($x) => $this->norm($x), $ee);
+        // Aplatit les objets du LAB (ex. {"genre":"Pop"}) en leurs valeurs.
+        $flat = function (mixed $x) use (&$flat): array {
+            if (!is_array($x)) return [$x];
+            $out = [];
+            foreach ($x as $v) { foreach ($flat($v) as $s) { if (is_scalar($s)) $out[] = $s; } }
+            return $out;
+        };
+        $sa = []; foreach ($aa as $x) { foreach ($flat($x) as $s) { $sa[] = $this->norm($s); } }
+        $se = []; foreach ($ee as $y) { foreach ($flat($y) as $s) { $se[] = $this->norm($s); } }
         foreach ($sa as $x) { if ($x === '') continue; foreach ($se as $y) { if ($y !== '' && ($x === $y || str_contains($y, $x) || str_contains($x, $y))) return true; } }
+        // Correspondance par tokens (avec tolérance fuzzy 1 caractère sur les tokens longs).
+        $tok = function (array $s): array {
+            $t = [];
+            foreach ($s as $x) { foreach (preg_split('/[^\p{L}\p{N}]+/u', $x) ?: [] as $w) { if (mb_strlen($w) >= 3) $t[$w] = true; } }
+            return $t;
+        };
+        $ta = $tok($sa); $te = $tok($se);
+        if ($ta && $te) {
+            $inter = 0;
+            foreach ($ta as $w => $_) {
+                if (isset($te[$w])) { $inter++; continue; }
+                foreach ($te as $v => $_) { if (mb_strlen($w) >= 5 && levenshtein($w, $v) <= 1) { $inter++; continue 2; } }
+            }
+            $union = count($ta + $te);
+            if ($union > 0 && $inter / $union >= 0.6) return true;
+        }
         return false;
     }
 }

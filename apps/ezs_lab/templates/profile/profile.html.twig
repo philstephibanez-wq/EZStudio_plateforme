@@ -285,7 +285,7 @@
         {% for dimension in dimensions %}
           <tr data-expertise-item="{{ dimension|slice(5) }}">
             <td><strong>{{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td>
-            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei %}<span class="val">{{ ei.valeur is iterable ? ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) : ei.valeur }}</span>{% if ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}</td>
+            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei %}<span class="val">{{ ei.valeur is iterable ? ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) : ei.valeur }}</span>{% if ei.commentaire is defined and ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}</td>
             <td data-sources class="meta">{% if ei and ei.sources %}<ul class="src">{% for s in ei.sources %}<li><a href="{{ s.u }}">{{ s.h }}</a></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
           </tr>
         {% endfor %}
@@ -326,6 +326,15 @@
         } catch (_) {}
       });
       </script>
+    {% endif %}
+    {% if expertise_pipeline and expertise_pipeline.steps is not empty and selected_profile_run %}
+      <details class="ezs-tech-pipeline" style="margin-top:4px"><summary style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline de l'expertise · run #{{ selected_profile_run.id }} · {{ expertise_pipeline.model }} · preset {{ expertise_pipeline.preset }}{% if expertise_pipeline.prompt_revision_id %} · prompt rev #{{ expertise_pipeline.prompt_revision_id }}{% endif %}</summary>
+        <table class="prof-tbl" style="margin-top:4px">{{ ezs_pipeline.header(ezs_pipeline_locale) }}<tbody>
+          {% for s in expertise_pipeline.steps %}
+            {{ ezs_pipeline.row(loop.index, s.step, s.engine, s.device ?: '—', s.status, s.seconds, s.detail) }}
+          {% endfor %}
+        </tbody></table>
+      </details>
     {% endif %}
     {% if selected_song %}<section class="card"><h2>{{ 'history'|trans({},'ezs_quota','fr') }}</h2>
     {% if quota_rows is null %}{{ 'error'|trans({},'ezs_quota','fr') }}{% elseif quota_rows is empty %}{{ 'no_history'|trans({},'ezs_quota','fr') }}{% else %}<div class="table-responsive"><table class="table table-sm"><thead><tr>{% for k in ['date','job','run','revision','status','duration','model','input_tokens','output_tokens','tokens','error_code'] %}<th>{{ k|trans({},'ezs_quota','fr') }}</th>{% endfor %}</tr></thead><tbody>{% for r in quota_rows %}<tr><td>{{ r.started_at|date('d/m/Y H:i:s') }}</td><td>{{ r.job }}</td><td>{{ r.run }}</td><td>{{ r.revision }}</td><td>{{ ('state_' ~ r.status)|trans({},'ezs_quota','fr') }}</td><td>{{ r.duration_ms is null ? '—' : (r.duration_ms / 1000)|number_format(1) ~ ' s' }}</td><td>{{ r.model ?? '—' }}</td><td>{{ r.input_tokens ?? '—' }}</td><td>{{ r.output_tokens ?? '—' }}</td><td>{{ r.total_tokens ?? '—' }}</td><td>{{ r.error ?? '—' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>{% endif %}
