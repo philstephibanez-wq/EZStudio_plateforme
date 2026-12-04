@@ -1,10 +1,13 @@
-/* EZSProgress — FSM partagée barre de progression (waiting/queued/running/done/failed).
-   Une transition à la fois, déclenchée explicitement. Bouton OK en done/failed -> onAck + retour waiting. */
+/* EZSProgress — FSM standard partagée (composant shared).
+   États : ready -> queued -> waiting -> running -> ended_ok | ended_ko.
+   Une transition à la fois, déclenchée explicitement.
+   Bouton OK visible uniquement sur ended_ok/ended_ko constatés DANS cette session ;
+   au clic : onAck + retour à ready. */
 window.EZSProgress = (function () {
-  const STATES = ['waiting', 'queued', 'running', 'done', 'failed', 'cancelled'];
+  const STATES = ['ready', 'queued', 'waiting', 'running', 'ended_ok', 'ended_ko'];
   function labels(el) { return el.dataset.labels ? JSON.parse(el.dataset.labels) : {}; }
   function render(el) {
-    const st = el.dataset.st || 'waiting';
+    const st = STATES.indexOf(el.dataset.st) >= 0 ? el.dataset.st : 'ready';
     const pct = parseInt(el.dataset.pct || '0', 10);
     const L = labels(el);
     const status = el.querySelector('.ezs-prog-status');
@@ -29,11 +32,12 @@ window.EZSProgress = (function () {
       });
     }
     const ack = el.querySelector('.ezs-prog-ack');
-    if (ack) ack.hidden = !(st === 'done' || st === 'failed');
-    el.hidden = (st === 'waiting' && el.dataset.stayHidden === '1');
+    if (ack) ack.hidden = !(el.dataset.ack === '1' && (st === 'ended_ok' || st === 'ended_ko'));
+    el.hidden = (st === 'ready' && el.dataset.stayHidden === '1');
   }
   function set(el, st, pct, step) {
     if (STATES.indexOf(st) < 0) return;
+    if (st === 'ended_ok' || st === 'ended_ko') el.dataset.ack = '1';
     el.dataset.st = st;
     if (pct !== undefined) el.dataset.pct = String(pct);
     el.dataset.step = step || '';
@@ -45,7 +49,7 @@ window.EZSProgress = (function () {
     render(el);
     const ack = el.querySelector('.ezs-prog-ack');
     if (ack) ack.addEventListener('click', function () {
-      set(el, 'waiting', 0, '');
+      set(el, 'ready', 0, '');
       if (opts.onAck) opts.onAck(el);
     });
     return { set: (s, p, st) => set(el, s, p, st), el: el };

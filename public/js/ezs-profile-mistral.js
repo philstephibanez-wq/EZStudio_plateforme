@@ -42,7 +42,7 @@
         const d = await r.json();
         if (d.state === 'done' || d.state === 'invalid') {
           clearInterval(t);
-          if (prog) prog.set(d.state === 'invalid' ? 'failed' : 'done', 100, '');
+          if (prog) prog.set(d.state === 'invalid' ? 'ended_ko' : 'ended_ok', 100, '');
           // le bouton OK du composant gère le retour waiting + refresh (onAck)
         } else if (d.running || d.state === 'running') {
           pct = Math.min(100, pct + 25);

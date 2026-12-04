@@ -55,6 +55,12 @@ final class ProfileMistralController
         if (!is_resource($proc)) {
             return new JsonResponse(['ok' => false, 'error' => 'proc_open a échoué'], 500);
         }
+        // Enregistrement dans l'ordonnanceur (analysis_jobs) : l'expertise locale y apparaît comme les autres jobs.
+        $now = gmdate('Y-m-d\TH:i:s\Z');
+        $this->db->pdo()->prepare(
+            "INSERT INTO analysis_jobs(song_id, scientific_run_id, kind, status, progress, request_json, created_at, updated_at, dispatch_owner)
+             VALUES(?,?, 'expertise', 'queued', 0, ?, ?, ?, 'lab')"
+        )->execute([$song, $run, json_encode(['model' => 'mistral', 'source' => 'local'], JSON_UNESCAPED_UNICODE), $now, $now]);
         // Ne pas attendre : le fils continue en arrière-plan après la réponse.
         return new JsonResponse(['ok' => true, 'launching' => true, 'song' => $song, 'run' => $run, 'model' => 'mistral']);
     }

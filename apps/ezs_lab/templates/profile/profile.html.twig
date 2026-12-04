@@ -15,8 +15,8 @@
 .prof-prog-box progress::-moz-progress-bar{background:#6387af;border-radius:0}
 .prof-run-row[data-st="queued"] progress::-webkit-progress-value,.prof-run-row[data-st="queued"] progress::-moz-progress-bar{background:var(--ezs-state-waiting)}
 .prof-run-row[data-st="running"] progress::-webkit-progress-value,.prof-run-row[data-st="running"] progress::-moz-progress-bar{background:var(--ezs-state-progressing)}
-.prof-run-row[data-st="done"] progress::-webkit-progress-value{background:var(--ezs-state-ok)}
-.prof-run-row[data-st="failed"] progress::-webkit-progress-value{background:var(--ezs-state-ko)}
+.prof-run-row[data-st="ended_ok"] progress::-webkit-progress-value{background:var(--ezs-state-ok)}
+.prof-run-row[data-st="ended_ko"] progress::-webkit-progress-value{background:var(--ezs-state-ko)}
 .prof-run-row[data-st="cancelled"] progress::-webkit-progress-value{background:var(--ezs-state-cancelled)}
 .prof-run-row[hidden]{display:none!important}
 .verdict{font-weight:700}
@@ -24,15 +24,15 @@
 .verdict--faux{color:var(--ezs-state-ko)}
 .verdict--non_documente{color:var(--ezs-state-cancelling)}
 .verdict--non_fourni{color:var(--ezs-state-waiting)}
-#profile-mistral-status[data-st="done"]{color:var(--ezs-state-ok)}
+#profile-mistral-status[data-st="ended_ok"]{color:var(--ezs-state-ok)}
 #profile-mistral-status[data-st="running"]{color:var(--ezs-state-progressing)}
 #profile-mistral-status[data-st="queued"]{color:var(--ezs-state-waiting)}
-#profile-mistral-status[data-st="failed"]{color:var(--ezs-state-ko)}
+#profile-mistral-status[data-st="ended_ko"]{color:var(--ezs-state-ko)}
 #profile-expertise-table tr[data-expertise-item="1"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1a"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1b"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1c"] td:nth-child(2){color:var(--ezs-item-profile-fg)}
-#profile-chatgpt-status[data-st="done"],#profile-step-state[data-st="done"]{color:var(--ezs-state-ok)}
+#profile-chatgpt-status[data-st="ended_ok"],#profile-step-state[data-st="ended_ok"]{color:var(--ezs-state-ok)}
 #profile-chatgpt-status[data-st="running"],#profile-step-state[data-st="running"]{color:var(--ezs-state-progressing)}
 #profile-chatgpt-status[data-st="queued"],#profile-step-state[data-st="queued"]{color:var(--ezs-state-waiting)}
-#profile-chatgpt-status[data-st="failed"],#profile-step-state[data-st="failed"]{color:var(--ezs-state-ko)}
+#profile-chatgpt-status[data-st="ended_ko"],#profile-step-state[data-st="ended_ko"]{color:var(--ezs-state-ko)}
 #profile-chatgpt-status[data-st="cancelled"],#profile-step-state[data-st="cancelled"]{color:var(--ezs-state-cancelled)}
 .profile-expertise-steps{display:flex;flex-wrap:wrap;gap:0 .35rem;list-style:none;margin:0;padding:0;font-size:11px}
 .profile-expertise-steps li{color:inherit;opacity:.65}
@@ -47,11 +47,19 @@
 .prof-grid-2 > *{min-width:0}
 #profile-expertise-column{display:grid;gap:12px}
 #profile-expertise-table td{overflow-wrap:anywhere}
+/* Lignes à hauteur fixe comme le tableau d'analyse (aligné item par item) : contenu long tronqué avec ellipsis, intégral en tooltip. */
+#profile-expertise-table td{height:30px;max-height:30px;overflow:hidden;vertical-align:middle}
+#profile-expertise-table td .val{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profile-expertise-table td .com{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+#profile-expertise-table ul.src{max-height:16px;overflow:hidden;margin:2px 0 0;padding-left:14px}
+#profile-expertise-table ul.src li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #profile-expertise-table th:nth-child(1){width:25%}
 #profile-expertise-table th:nth-child(2){width:50%}
 #profile-expertise-table th:nth-child(3){width:25%}
 #profile-expertise-table [hidden]{display:none}
-.prof-tbl th,.prof-tbl td{white-space:normal;overflow-wrap:anywhere}
+/* Lignes à hauteur fixe des deux côtés : items alignés horizontalement entre les tableaux. */
+.prof-tbl th,.prof-tbl td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-prog-box{min-height:76px}
 #profile-canonical-results .prof-tbl th:nth-child(1){width:25%}
 #profile-canonical-results .prof-tbl th:nth-child(2){width:50%}
 #profile-canonical-results .prof-tbl th:nth-child(3){width:25%}
@@ -134,8 +142,8 @@
       </div>
     </div>
     <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
-      {% import 'profile/_run_progress.html.twig' as ezs_run %}
-      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run ? selected_profile_run.state : 'waiting', selected_profile_run and selected_profile_run.state == 'done' ? 100 : 0, 100, 'Progression de l\'analyse', ['Préparation','Connexion','Analyse','Finalisation'], selected_profile_run and selected_profile_run.state in ['done','failed','cancelled']) }}
+      {% import '@shared/macros/progress.html.twig' as ezs_run %}
+      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run and selected_profile_run.state == 'running' ? 'running' : 'ready', selected_profile_run and selected_profile_run.state == 'running' ? 50 : 0, 100, 'Progression de l\'analyse', ['Préparation','Connexion','Recherche','Inférence'], false) }}
       <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
     </div>
     {% if selected_profile_run %}
@@ -224,15 +232,6 @@
         </table>
       </details>
     {% endif %}
-    {% if expertise_pipeline and expertise_pipeline.steps is not empty and selected_profile_run %}
-      <details class="ezs-tech-pipeline" open style="margin-top:24px"><summary style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline de l'expertise · run #{{ selected_profile_run.id }} · {{ expertise_pipeline.model }} · preset {{ expertise_pipeline.preset }}{% if expertise_pipeline.prompt_revision_id %} · prompt rev #{{ expertise_pipeline.prompt_revision_id }}{% endif %}</summary>
-        <table class="prof-tbl" style="margin-top:4px">{{ ezs_pipeline.header(ezs_pipeline_locale) }}<tbody>
-          {% for s in expertise_pipeline.steps %}
-            {{ ezs_pipeline.row(loop.index, s.step, s.engine, s.device ?: '—', s.status, s.seconds, s.detail) }}
-          {% endfor %}
-        </tbody></table>
-      </details>
-    {% endif %}
   </section>
   <div id="profile-expertise-column">
     <section class="card" id="profile-expertise-table">
@@ -245,21 +244,21 @@
 
         <script src="/js/ezs-profile-chatgpt.js?v=progress-r14" defer></script>
         <script src="/js/ezs-profile-mistral.js?v=r1" defer></script>
-        <script src="/js/ezs-progress.js?v=r1" defer></script>
+        <script src="/shared/js/ezs-progress.js?v=r2" defer></script>
         <script defer>
         window.addEventListener('DOMContentLoaded', function () {
           if (!window.EZSProgress) return;
           var L = {
-            waiting: {{ 'state.none'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            ready: {{ 'state.ready'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
             queued: {{ 'state.queued'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
             running: {{ 'state.running'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            done: {{ 'state.done'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            failed: {{ 'state.failed'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            cancelled: {{ 'state.cancelled'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }}
+            ended_ok: {{ 'state.ended_ok'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            ended_ko: {{ 'state.ended_ko'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
+            waiting: {{ 'state.waiting'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }}
           };
           var m = document.getElementById('profile-mistral');
           if (m) { m.dataset.stayHidden = '1'; window.__mistralProg = EZSProgress.init(m, { labels: L, onAck: function () { location.reload(); } }); }
-          var a = document.getElementById('profile-step');
+          var a = document.getElementById('profile-step'); if (a) a.dataset.stayHidden = '1';
           if (a) { EZSProgress.init(a, { labels: L }); }
         });
         </script>
@@ -281,7 +280,7 @@
             <li>Préparation</li><li>Connexion</li><li>Recherche</li>
           </ol>
         </div>
-        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'waiting', 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], true) }}
+        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'ready', 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], true) }}
       <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
@@ -294,13 +293,23 @@
         {% for dimension in dimensions %}
           <tr data-expertise-item="{{ dimension|slice(5) }}">
             <td><strong>{{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td>
-            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei %}<span class="val">{{ ei.valeur is iterable ? ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) : ei.valeur }}</span>{% if ei.commentaire is defined and ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}</td>
+            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei and ei.commentaire is defined and ei.commentaire %} title="{{ ei.commentaire }}"{% endif %}{% if ei %}<span class="val">{{ ei.valeur is iterable ? ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) : ei.valeur }}</span>{% if ei.commentaire is defined and ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}</td>
             <td data-sources class="meta">{% if ei and ei.sources %}<ul class="src">{% for s in ei.sources %}<li><a href="{{ s.u }}">{{ s.h }}</a></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
           </tr>
         {% endfor %}
+
         </tbody>
       </table>
       {% endif %}
+        {% if expertise_pipeline and expertise_pipeline.steps is not empty and selected_profile_run %}
+          <details class="ezs-tech-pipeline" open style="margin-top:24px"><summary style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline de l'expertise · run #{{ selected_profile_run.id }} · {{ expertise_pipeline.model }} · preset {{ expertise_pipeline.preset }}{% if expertise_pipeline.prompt_revision_id %} · prompt rev #{{ expertise_pipeline.prompt_revision_id }}{% endif %}</summary>
+            <table class="prof-tbl" style="margin-top:4px">{{ ezs_pipeline.header(ezs_pipeline_locale) }}<tbody>
+              {% for s in expertise_pipeline.steps %}
+                {{ ezs_pipeline.row(loop.index, s.step, s.engine, s.device ?: '—', s.status, s.seconds, s.detail) }}
+              {% endfor %}
+            </tbody></table>
+          </details>
+        {% endif %}
     </section>
     {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
       <section class="card" id="profile-chatgpt-result">

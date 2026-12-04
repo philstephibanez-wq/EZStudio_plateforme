@@ -221,6 +221,11 @@ def main() -> int:
         "VALUES(?,?,?,?,?,NULL,'running',?,?,?)",
         (args.song, args.run, MODEL, PRESET, "", now(), "[]", PROMPT_REVISION_ID[0]),
     )
+    # Ordonnanceur : le job expertise passe en running.
+    con.execute(
+        "UPDATE analysis_jobs SET status='running', progress=5, updated_at=? WHERE scientific_run_id=? AND song_id=? AND kind='expertise' AND status IN ('queued','running')",
+        (now(), args.run, args.song),
+    )
     con.commit()
 
     # R2A — Identification canonique AVANT inférence : MusicBrainz artist (MBID + alias).
@@ -253,8 +258,61 @@ def main() -> int:
     ident_s = round(time.monotonic() - t_ident, 2)
     record("Identification de l'enregistrement", f"MusicBrainz artist · MBID {identity['mbid'] or 'indisponible'}", None, "Terminé", ident_s, f"{len(identity['aliases'])} alias résolus")
 
+    # R2B — MusicBrainz structurent : recording (durée, ISRC), work (crédits parolier/compositeur), avec cache.
+    def mb_get(path: str, params: dict, cache_key: str, conw) -> dict | None:
+        try:
+            conw.execute("CREATE TABLE IF NOT EXISTS mb_cache(key TEXT PRIMARY KEY, payload TEXT NOT NULL, created_at TEXT NOT NULL)")
+            row = conw.execute("SELECT payload FROM mb_cache WHERE key=?", (cache_key,)).fetchone()
+            if row:
+                return json.loads(row[0])
+            time.sleep(1.1)  # rate-limit MusicBrainz : 1 req/s
+            q = urllib.parse.urlencode(params | {"fmt": "json"})
+            req = urllib.request.Request(
+                f"https://musicbrainz.org/ws/2/{path}?{q}",
+                headers={"User-Agent": "EZStudio-lab/1.0 (expertise pipeline)"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            conw.execute("INSERT OR REPLACE INTO mb_cache(key, payload, created_at) VALUES(?,?,?)",
+                         (cache_key, json.dumps(data, ensure_ascii=False), now()))
+            conw.commit()
+            return data
+        except Exception:
+            return None
+
+    mb_evidence: list[dict] = []
+    if identity["mbid"]:
+        recs = mb_get("recording", {"query": f'recording:"{title}" AND artist:"{artist}"', "limit": 8, "inc": "releases+isrcs"}, f"rec:{title}|{artist}", con)
+        cands = [r for r in (recs or {}).get("recordings", []) if r.get("length")]
+        # Prefer the earliest release (original studio version), not a reissue.
+        def first_date(r):
+            ds = [rel.get("first-release-date", "9999") for rel in r.get("releases", []) if rel.get("first-release-date")]
+            return min(ds) if ds else "9999"
+        rec = min(cands, key=first_date) if cands else None
+        if rec:
+            rmbid = rec["id"]
+            dur_s = round(rec["length"] / 1000) if rec.get("length") else None
+            isrcs = [i.get("id") for i in rec.get("isrcs", []) if i.get("id")]
+            mb_evidence.append({"item": "0", "url": f"https://musicbrainz.org/recording/{rmbid}",
+                                "title": f"MusicBrainz recording {rec.get('title')}", "snippet": f"MBID {rmbid} · ISRC {', '.join(isrcs) if isrcs else 'n/a'}", "query": "MusicBrainz API"})
+            if dur_s:
+                mb_evidence.append({"item": "2", "url": f"https://musicbrainz.org/recording/{rmbid}",
+                                    "title": "MusicBrainz recording (durée)", "snippet": f"Durée MBID : {dur_s} s", "query": "MusicBrainz API"})
+            work = mb_get("recording/" + rmbid, {"inc": "work-relations"}, f"recwork:{rmbid}", con)
+            w = next((rel.get("work") for rel in (work or {}).get("relations", []) if rel.get("type") == "performance" and rel.get("work")), None)
+            if w:
+                wdata = mb_get("work/" + w["id"], {"inc": "artist-relations"}, f"work:{w['id']}", con)
+                for rel in (wdata or {}).get("relations", []):
+                    t = rel.get("type")
+                    if t in ("composer", "lyricist") and rel.get("artist"):
+                        mb_evidence.append({"item": "1b" if t == "composer" else "1a",
+                                            "url": f"https://musicbrainz.org/work/{w['id']}",
+                                            "title": f"MusicBrainz work · {t}", "snippet": f"{t}: {rel['artist'].get('name')}", "query": "MusicBrainz API"})
+    if mb_evidence:
+        record("Sources structurées MusicBrainz", f"recording/work · {len(mb_evidence)} preuves", None, "Terminé", None, f"{len(mb_evidence)} entrées structurées")
+
     t_search = time.monotonic()
-    evidence = search(title, artist)
+    evidence = mb_evidence + search(title, artist)
     search_s = round(time.monotonic() - t_search, 2)
 
     def norm_url(u: str) -> str:
@@ -315,6 +373,8 @@ def main() -> int:
             o["sources"] = srcs
         gated.append(json.dumps(o, ensure_ascii=False))
     raw = "\n".join(gated)
+    # Réparation standard : virgules traînantes JSON fréquentes en sortie LLM.
+    raw = re.sub(r",(\s*[}\]])", r"\1", raw)
     n_gated = sum(1 for line in raw.splitlines() if '"valeur": null' in line or '"valeur":null' in line)
     record("Gate anti-hallucination (E3)", "validation sources ⊆ corpus", None, "Terminé", None, f"{n_gated} item(s) ramené(s) à null faute de source")
 
@@ -407,6 +467,13 @@ def main() -> int:
         con.close()
         print(f"ASSOC_INVALIDE run={args.run} song={args.song}", file=sys.stderr)
         return 7
+    con.commit()
+    # Ordonnanceur : état final du job expertise.
+    job_status = {"done": "completed", "rejected_identity": "failed", "invalid": "failed"}.get(final_state, "failed")
+    con.execute(
+        "UPDATE analysis_jobs SET status=?, progress=100, updated_at=? WHERE scientific_run_id=? AND song_id=? AND kind='expertise'",
+        (job_status, now(), args.run, args.song),
+    )
     con.commit()
     record("Persistance BDD", "profile_local_results + profile_expertise_attempts", None, "Terminé", None, f"state={final_state} (tentative #{att})")
     con.close()
