@@ -293,7 +293,6 @@
 {"path": "apps/ezs_lab/templates/profile/_expertise_action.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_pipeline_table.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/templates/profile/_run_progress.html.twig", "language": ".twig", "status": "missing", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_song_selector.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/home.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/import.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
@@ -672,7 +671,6 @@
 {"path": "public/js/ezs-profile-expertise-all.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/ezs-profile-expertise.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/ezs-profile-mistral.js", "language": ".js", "status": "indexed", "scope": "production"}
-{"path": "public/js/ezs-progress.js", "language": ".js", "status": "missing", "scope": "production"}
 {"path": "public/js/ezstudio-lab.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/stems-mixer-r3b7.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/router.php", "language": ".php", "status": "indexed", "scope": "production"}
