@@ -882,6 +882,7 @@
 {"symbol_id": 3, "path": "bin/ezs_hardware_inventory.php", "line": 25, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 3, "path": "bin/ezs_hardware_inventory.php", "line": 25, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 3, "path": "bin/ezs_llama.ps1", "line": 10, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 3, "path": "config/packages/csrf_protection.yaml", "line": 1, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 3, "path": "config/packages/monolog.yaml", "line": 46, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 3, "path": "config/packages/monolog.yaml", "line": 55, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 3, "path": "config/routes.yaml", "line": 1, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
@@ -3152,4 +3153,3 @@
 {"symbol_id": 34, "path": "public/js/benchmark-player.js", "line": 577, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 34, "path": "public/js/benchmark-player.js", "line": 577, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 34, "path": "shared/assets/js/ezs-progress.js", "line": 8, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 34, "path": "shared/assets/js/ezs-progress.js", "line": 8, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

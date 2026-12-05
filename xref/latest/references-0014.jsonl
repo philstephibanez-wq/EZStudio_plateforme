@@ -1,3 +1,12 @@
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 72, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 72, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 74, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 74, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 81, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 81, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/items_projection.py", "line": 34, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/items_projection.py", "line": 34, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 99, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 99, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 103, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 303, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 103, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
@@ -3033,14 +3042,3 @@
 {"symbol_id": 332, "path": "apps/ezscore_dev/config/routes.yaml", "line": 7, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 17, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 17, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 29, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 29, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 70, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 70, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 72, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 72, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 92, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 92, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 94, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 94, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 332, "path": "architecture_contracts/hook_runner.py", "line": 99, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}

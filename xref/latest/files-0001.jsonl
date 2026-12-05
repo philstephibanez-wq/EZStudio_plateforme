@@ -606,6 +606,7 @@
 {"path": "config/frankenphp/Caddyfile", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "config/packages/cache.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "config/packages/csrf.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
+{"path": "config/packages/csrf_protection.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "config/packages/debug.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "config/packages/doctrine.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "config/packages/doctrine_migrations.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
@@ -723,7 +724,9 @@
 {"path": "shared/assets/tests/progressbar.html", "language": ".html", "status": "indexed", "scope": "test"}
 {"path": "shared/assets/tests/progressbar.js", "language": ".js", "status": "indexed", "scope": "test"}
 {"path": "shared/config/packages/ezstudio.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
+{"path": "shared/config/packages/property_info.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "shared/config/packages/twig.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
+{"path": "shared/config/packages/web_profiler.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "shared/config/profile/qualification.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "shared/config/services.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "shared/contracts/hardware-inventory.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
@@ -779,6 +782,7 @@
 {"path": "tests/Controller/JobRetrySecurityTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/LabServiceStatusTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/QueueDispatchControllerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "tests/Service/ExplicitMigrationGuardTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/LabSingleDispatchTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueBarrierPathsTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueManagerTest.php", "language": ".php", "status": "indexed", "scope": "test"}

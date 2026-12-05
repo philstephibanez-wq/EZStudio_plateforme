@@ -1,3 +1,13 @@
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 40, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 40, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 43, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 43, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 81, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 81, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 83, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 83, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 89, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 89, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 154, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 154, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 356, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 240, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
@@ -3013,13 +3023,3 @@
 {"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 59, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 65, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 65, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 102, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 102, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 104, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 104, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 141, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 141, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 152, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 152, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 166, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 166, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
