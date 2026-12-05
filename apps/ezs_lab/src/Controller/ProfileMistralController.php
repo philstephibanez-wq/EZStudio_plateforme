@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EZSLab\Controller;
 
 use EZSLab\Service\Database;
+use App\Service\OrchestratorQueueClient;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class ProfileMistralController
 {
-    public function __construct(private readonly Database $db) {}
+    public function __construct(private readonly Database $db, private readonly OrchestratorQueueClient $queue) {}
 
     #[Route('/workbench/profile/expertise-mistral', name: 'profile_expertise_mistral', methods: ['POST'])]
     public function launch(Request $request): JsonResponse
@@ -40,29 +41,26 @@ final class ProfileMistralController
             return new JsonResponse(['ok' => false, 'error' => 'run requis'], 422);
         }
 
-        $root = dirname(__DIR__, 2);
-        $python = (string) (getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: 'H:/Python/pythoncore-3.14-64/python.exe');
-        $script = $root . '/scripts/profile-mistral-local.py';
-        $log = $root . '/var/log/profile-mistral-' . $song . '.log';
-        @mkdir(dirname($log), 0777, true);
-        $proc = proc_open(
-            [$python, '-B', $script, '--database', $this->db->path(), '--song', (string) $song, '--run', (string) $run],
-            [0 => ['file', 'NUL', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']],
-            $pipes,
-            $root,
-            array_merge(getenv() ?: [], ['PYTHONUTF8' => '1', 'PYTHONIOENCODING' => 'utf-8'])
-        );
-        if (!is_resource($proc)) {
-            return new JsonResponse(['ok' => false, 'error' => 'proc_open a échoué'], 500);
-        }
-        // Enregistrement dans l'ordonnanceur (analysis_jobs) : l'expertise locale y apparaît comme les autres jobs.
+        // L'expertise mistral passe par la FIFO Orchestrator : job analysis_jobs (owner=orchestrator)
+        // + dispatch. Le consommateur orchestrateur exécute le script lab (type profile_mistral supporté).
         $now = gmdate('Y-m-d\TH:i:s\Z');
+        // Le chemin de la BDD lab est fourni par le lab lui-même dans le payload :
+        // l'ordonnanceur reste agnostique et ne référence jamais la base lab (EZS-GATE-004).
+        $payload = ['job' => 'profile_mistral', 'category' => 'Expertise', 'model' => 'mistral', 'song_id' => $song, 'run_id' => $run, 'ts' => time(),
+            'database' => dirname(__DIR__, 4) . '/data/databases/EZS_Lab.sqlite'];
         $this->db->pdo()->prepare(
             "INSERT INTO analysis_jobs(song_id, scientific_run_id, kind, status, progress, request_json, created_at, updated_at, dispatch_owner)
-             VALUES(?,?, 'expertise', 'queued', 0, ?, ?, ?, 'lab')"
-        )->execute([$song, $run, json_encode(['model' => 'mistral', 'source' => 'local'], JSON_UNESCAPED_UNICODE), $now, $now]);
-        // Ne pas attendre : le fils continue en arrière-plan après la réponse.
-        return new JsonResponse(['ok' => true, 'launching' => true, 'song' => $song, 'run' => $run, 'model' => 'mistral']);
+             VALUES(?,?, 'expertise', 'queued', 0, ?, ?, ?, 'orchestrator')"
+        )->execute([$song, $run, json_encode($payload, JSON_UNESCAPED_UNICODE), $now, $now]);
+        if ($this->queue !== null) {
+            try {
+                $this->queue->dispatch('lab', $payload);
+            } catch (\Throwable $e) {
+                $root = dirname(__DIR__, 2);
+                @file_put_contents($root . '/var/log/profile-mistral-dispatch.log', gmdate('c') . ' ' . $e->getMessage() . "\n", FILE_APPEND);
+            }
+        }
+        return new JsonResponse(['ok' => true, 'queued' => true, 'song' => $song, 'run' => $run, 'model' => 'mistral']);
     }
 
     #[Route('/workbench/profile/expertise-mistral/status', name: 'profile_expertise_mistral_status', methods: ['GET'])]

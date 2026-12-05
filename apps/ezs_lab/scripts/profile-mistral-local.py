@@ -221,11 +221,17 @@ def main() -> int:
         "VALUES(?,?,?,?,?,NULL,'running',?,?,?)",
         (args.song, args.run, MODEL, PRESET, "", now(), "[]", PROMPT_REVISION_ID[0]),
     )
-    # Ordonnanceur : le job expertise passe en running.
-    con.execute(
-        "UPDATE analysis_jobs SET status='running', progress=5, updated_at=? WHERE scientific_run_id=? AND song_id=? AND kind='expertise' AND status IN ('queued','running')",
-        (now(), args.run, args.song),
-    )
+    # Ordonnanceur : suivi du job UNIQUEMENT si owner=lab (un job owner=orchestrator
+    # est fenced : seuls les receipts orchestrateur font avancer son statut).
+    owner = con.execute(
+        "SELECT dispatch_owner FROM analysis_jobs WHERE scientific_run_id=? AND song_id=? AND kind='expertise' ORDER BY id DESC LIMIT 1",
+        (args.run, args.song),
+    ).fetchone()
+    if owner and owner[0] == "lab":
+        con.execute(
+            "UPDATE analysis_jobs SET status='running', progress=5, updated_at=? WHERE scientific_run_id=? AND song_id=? AND kind='expertise' AND status IN ('queued','running')",
+            (now(), args.run, args.song),
+        )
     con.commit()
 
     # R2A — Identification canonique AVANT inférence : MusicBrainz artist (MBID + alias).
@@ -468,12 +474,13 @@ def main() -> int:
         print(f"ASSOC_INVALIDE run={args.run} song={args.song}", file=sys.stderr)
         return 7
     con.commit()
-    # Ordonnanceur : état final du job expertise.
-    job_status = {"done": "completed", "rejected_identity": "failed", "invalid": "failed"}.get(final_state, "failed")
-    con.execute(
-        "UPDATE analysis_jobs SET status=?, progress=100, updated_at=? WHERE scientific_run_id=? AND song_id=? AND kind='expertise'",
-        (job_status, now(), args.run, args.song),
-    )
+    # Ordonnanceur : état final UNIQUEMENT si owner=lab (fence orchestrator sinon).
+    if owner and owner[0] == "lab":
+        job_status = {"done": "completed", "rejected_identity": "failed", "invalid": "failed"}.get(final_state, "failed")
+        con.execute(
+            "UPDATE analysis_jobs SET status=?, progress=100, updated_at=? WHERE scientific_run_id=? AND song_id=? AND kind='expertise'",
+            (job_status, now(), args.run, args.song),
+        )
     con.commit()
     record("Persistance BDD", "profile_local_results + profile_expertise_attempts", None, "Terminé", None, f"state={final_state} (tentative #{att})")
     con.close()

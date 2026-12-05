@@ -214,6 +214,25 @@ error>[Job #%d] ended (KO): %s
             return;
         }
 
+        // Expertise locale mistral : exécutée par le script lab dédié, pilotée par la FIFO.
+        // Le chemin de la BDD lab arrive dans le payload (fourni par le lab) : l'orchestrateur
+        // ne référence jamais directement la base lab (EZS-GATE-004).
+        if ($source === 'lab' && $type === 'profile_mistral') {
+            $labDb = (string) ($payload['database'] ?? '');
+            if ($labDb === '') {
+                $this->queueManager->markEnded($id, false, 'payload sans chemin de base lab (database)');
+                return;
+            }
+            $this->runSubprocess($id, [$python, $platformRoot.'/apps/ezs_lab/scripts/profile-mistral-local.py',
+                '--database', $labDb,
+                '--song', (string) ($payload['song_id'] ?? 0), '--run', (string) ($payload['run_id'] ?? 0)], $platformRoot, [
+                    'APP_ID' => 'ezs_lab', 'ORCHESTRATOR_JOB_ID' => (string) $id,
+                    'ORCHESTRATOR_BASE_URL' => $baseUrl, 'EZS_QUEUE_INTERNAL_TOKEN' => $internalToken,
+                    'PYTHONUTF8' => '1', 'PYTHONIOENCODING' => 'utf-8',
+                ], 900, $output);
+            return;
+        }
+
         if ($source === 'lab') {
             if ($type === 'profile') {
                 $analysisJobId = (int) ($payload['analysis_job_id'] ?? $payload['job_id'] ?? 0);
