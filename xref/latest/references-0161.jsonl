@@ -1,3 +1,4 @@
+{"symbol_id": 4040, "path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "line": 74, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 4040, "path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "line": 74, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 4040, "path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "line": 76, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 4040, "path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "line": 76, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
@@ -3179,4 +3180,3 @@
 {"symbol_id": 4050, "path": "apps/ezs_lab/scripts/report_diagnostics.py", "line": 72, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 4050, "path": "apps/ezs_lab/scripts/report_diagnostics.py", "line": 108, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 4050, "path": "apps/ezs_lab/scripts/report_diagnostics.py", "line": 121, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 4050, "path": "apps/ezs_lab/scripts/run-profile-all.py", "line": 19, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}

@@ -1750,7 +1750,7 @@
 {"id": 1084, "path": "apps/ezs_lab/scripts/run-profile-all.py", "line": 28, "name": "tuning_revision", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 51, "path": "apps/ezs_lab/extensions/ezs_bridge/bridge.js", "line": 43, "name": "turn", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 5, "production_incoming": 5}
 {"id": 50, "path": "apps/ezs_lab/extensions/ezs_bridge/bridge.js", "line": 42, "name": "turns", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
-{"id": 4025, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 7, "name": "twig", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 119, "production_incoming": 108}
+{"id": 4025, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 7, "name": "twig", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 120, "production_incoming": 109}
 {"id": 278, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/items_projection.py", "line": 18, "name": "txt", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 22, "production_incoming": 17}
 {"id": 1944, "path": "apps/ezs_lab/tests/test_profile_meter_threshold_r3b.py", "line": 8, "name": "types", "kind": "import", "method": "python_ast", "scope": "test", "incoming": 1926, "production_incoming": 1913}
 {"id": 1970, "path": "apps/ezs_lab/tests/test_profile_producers_e04_r3.py", "line": 8, "name": "types", "kind": "import", "method": "python_ast", "scope": "test", "incoming": 1926, "production_incoming": 1913}

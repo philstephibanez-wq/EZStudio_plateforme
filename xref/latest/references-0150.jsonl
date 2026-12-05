@@ -1296,7 +1296,7 @@
 {"symbol_id": 3700, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 138, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3700, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 138, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3700, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/SymfonyDevCachePreparation.php", "line": 44, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 3700, "path": "composer.json", "line": 73, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3700, "path": "composer.json", "line": 74, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3700, "path": "src/Service/JobRetryCoordinator.php", "line": 29, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3700, "path": "src/Service/JobRetryCoordinator.php", "line": 29, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3700, "path": "src/Service/QueueManager.php", "line": 74, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

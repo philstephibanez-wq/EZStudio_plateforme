@@ -1,3 +1,4 @@
+{"symbol_id": 4131, "path": "public/js/ezstudio-lab.js", "line": 53, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4131, "path": "public/js/ezstudio-lab.js", "line": 54, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4131, "path": "scripts/audit_ui_dialogs.py", "line": 15, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4131, "path": "scripts/audit_ui_dialogs.py", "line": 25, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

@@ -17,7 +17,7 @@
     ]
   },
   "references": {
-    "rows": 543839,
+    "rows": 543840,
     "pages": [
       {
         "file": "references-0001.jsonl",
@@ -1019,7 +1019,7 @@
         "file": "references-0167.jsonl",
         "first": 4131,
         "last": 4176,
-        "rows": 3165
+        "rows": 3166
       },
       {
         "file": "references-0168.jsonl",
