@@ -629,6 +629,7 @@
 {"path": "config/routes/framework.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "config/routes/security.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "config/routes/web_profiler.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
+{"path": "config/schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "config/services.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "data/schemas/EZS_Lab.sql", "language": ".sql", "status": "indexed", "scope": "production"}
 {"path": "data/schemas/EZS_Orchestrator.sql", "language": ".sql", "status": "indexed", "scope": "production"}
