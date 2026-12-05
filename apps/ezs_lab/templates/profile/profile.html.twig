@@ -302,7 +302,7 @@
       </table>
       {% endif %}
         {% if expertise_pipeline and expertise_pipeline.steps is not empty and selected_profile_run %}
-          <details class="ezs-tech-pipeline" open style="margin-top:24px"><summary style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline de l'expertise · run #{{ selected_profile_run.id }} · {{ expertise_pipeline.model }} · preset {{ expertise_pipeline.preset }}{% if expertise_pipeline.prompt_revision_id %} · prompt rev #{{ expertise_pipeline.prompt_revision_id }}{% endif %}</summary>
+          <details class="ezs-tech-pipeline" style="margin-top:24px"><summary style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline de l'expertise · run #{{ selected_profile_run.id }} · {{ expertise_pipeline.model }} · preset {{ expertise_pipeline.preset }}{% if expertise_pipeline.prompt_revision_id %} · prompt rev #{{ expertise_pipeline.prompt_revision_id }}{% endif %}</summary>
             <table class="prof-tbl" style="margin-top:4px">{{ ezs_pipeline.header(ezs_pipeline_locale) }}<tbody>
               {% for s in expertise_pipeline.steps %}
                 {{ ezs_pipeline.row(loop.index, s.step, s.engine, s.device ?: '—', s.status, s.seconds, s.detail) }}
