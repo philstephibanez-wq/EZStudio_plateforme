@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfileChatGptController
 {
-    #[Route('/workbench/profile/expertise-chatgpt', name: 'profile_expertise_chatgpt', methods: ['POST'])]
+    #[Route('/profile/expertise-chatgpt', name: 'profile_expertise_chatgpt', methods: ['POST'])]
     public function __invoke(Request $request, ProfileExpertiseJob $jobs): JsonResponse
     {
         if (!in_array($request->server->get('REMOTE_ADDR'), ['127.0.0.1', '::1'], true)

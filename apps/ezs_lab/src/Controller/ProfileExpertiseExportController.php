@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfileExpertiseExportController
 {
-    #[Route('/workbench/profile/expertise-export', name: 'profile_expertise_export', methods: ['GET'])]
+    #[Route('/profile/expertise-export', name: 'profile_expertise_export', methods: ['GET'])]
     public function export(Request $request, Database $db): Response
     {
         $song = $request->query->get('song');

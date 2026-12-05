@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Local-only read-only view of the exact redacted JSON stored in Reports. */
 final class ProfileForensicDiagnosticController extends AbstractController
 {
-    #[Route('/workbench/profile/forensic-diagnostic', name: 'profile_forensic_diagnostic', methods: ['GET'])]
+    #[Route('/profile/forensic-diagnostic', name: 'profile_forensic_diagnostic', methods: ['GET'])]
     public function show(Request $request): Response
     {
         if (getenv('EZS_RAW_DIAGNOSTIC_LOCAL') !== '1'
@@ -83,7 +83,7 @@ final class ProfileForensicDiagnosticController extends AbstractController
     /** Live FIFO/worker timeline rendered in the EXISTING forensic/profile_trace.html.twig.
      * Local-only, read-only, whitelisted JSONL. Does not expose paths, subprocess output or secrets.
      */
-    #[Route('/workbench/profile/forensic-diagnostic/live', name: 'profile_forensic_live', methods: ['GET'])]
+    #[Route('/profile/forensic-diagnostic/live', name: 'profile_forensic_live', methods: ['GET'])]
     public function live(Request $request): Response
     {
         if (getenv('EZS_RAW_DIAGNOSTIC_LOCAL') !== '1'

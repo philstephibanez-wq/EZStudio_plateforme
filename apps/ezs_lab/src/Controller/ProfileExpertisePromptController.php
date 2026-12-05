@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfileExpertisePromptController extends AbstractController
 {
-    #[Route('/workbench/profile/expertise-prompt', name: 'profile_expertise_prompt_save', methods: ['POST'])]
+    #[Route('/profile/expertise-prompt', name: 'profile_expertise_prompt_save', methods: ['POST'])]
     public function save(Request $request, ProfileExpertisePrompt $prompt): Response
     {
         if ($request->headers->get('X-EZS-Expertise-Prompt') !== 'save'

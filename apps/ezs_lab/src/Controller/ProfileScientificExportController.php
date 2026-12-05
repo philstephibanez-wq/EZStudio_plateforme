@@ -18,7 +18,7 @@ final class ProfileScientificExportController extends AbstractController
 {
     private const MAX_PROFILE_JSON = 8_000_000;
 
-    #[Route('/workbench/profile/{id<\d+>}/scientific-export', name: 'profile_scientific_export', methods: ['POST'])]
+    #[Route('/profile/{id<\d+>}/scientific-export', name: 'profile_scientific_export', methods: ['POST'])]
     public function download(int $id, Request $request, Database $database): Response
     {
         // A form POST must come from the same UI origin; never expose this export via GET.

@@ -20,7 +20,7 @@ final class ProfileMistralController
 {
     public function __construct(private readonly Database $db, private readonly OrchestratorQueueClient $queue) {}
 
-    #[Route('/workbench/profile/expertise-mistral', name: 'profile_expertise_mistral', methods: ['POST'])]
+    #[Route('/profile/expertise-mistral', name: 'profile_expertise_mistral', methods: ['POST'])]
     public function launch(Request $request): JsonResponse
     {
         $song = (int) $request->request->get('song', 0);
@@ -63,7 +63,7 @@ final class ProfileMistralController
         return new JsonResponse(['ok' => true, 'queued' => true, 'song' => $song, 'run' => $run, 'model' => 'mistral']);
     }
 
-    #[Route('/workbench/profile/expertise-mistral/status', name: 'profile_expertise_mistral_status', methods: ['GET'])]
+    #[Route('/profile/expertise-mistral/status', name: 'profile_expertise_mistral_status', methods: ['GET'])]
     public function status(Request $request): JsonResponse
     {
         $song = (int) $request->query->get('song', 0);

@@ -14,7 +14,7 @@ final class StemsMediaController extends AbstractController
 {
     private const AUDIO_EXTENSIONS=['wav','mp3','flac','ogg','oga','m4a','aac'];
 
-    #[Route('/workbench/stems/artifact/{artifactId}',name:'workbench_stems_artifact_audio',methods:['GET'])]
+    #[Route('/stems/artifact/{artifactId}',name:'workbench_stems_artifact_audio',methods:['GET'])]
     public function artifact(string $artifactId,AnalysisRunRegistry $runRegistry): Response
     {
         $artifact=$runRegistry->artifact($artifactId);
@@ -29,7 +29,7 @@ final class StemsMediaController extends AbstractController
         return $response;
     }
 
-    #[Route('/workbench/stems/master/{songId<\d+>}',name:'workbench_stems_master_audio',methods:['GET'])]
+    #[Route('/stems/master/{songId<\d+>}',name:'workbench_stems_master_audio',methods:['GET'])]
     public function master(int $songId,Database $db, \EZSLab\Service\AudioSourceResolver $audioSources): Response
     {
         $stmt=$db->pdo()->prepare('SELECT audio_sha256 FROM songs WHERE id=?');

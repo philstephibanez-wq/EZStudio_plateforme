@@ -62,7 +62,7 @@ final class WorkbenchController extends AbstractController
         ]);
     }
 
-    #[Route('/workbench/analyze-all', name: 'profile_analyze_all', methods: ['POST'])]
+    #[Route('/analyze-all', name: 'profile_analyze_all', methods: ['POST'])]
     public function analyzeAllProfiles(Request $request, \EZSLab\Service\LocalProfileQueue $queue, WorkbenchCatalog $catalog): Response
     {
         $site = (string)$request->headers->get('Sec-Fetch-Site','');
@@ -90,7 +90,7 @@ final class WorkbenchController extends AbstractController
         ]));
     }
 
-    #[Route('/workbench/export-all.zip', name: 'profile_export_all_zip', methods: ['GET'])]
+    #[Route('/export-all.zip', name: 'profile_export_all_zip', methods: ['GET'])]
     public function exportAllProfilesZip(): Response
     {
         $projectDir = dirname(__DIR__, 2);
@@ -189,7 +189,7 @@ final class WorkbenchController extends AbstractController
         ]);
     }
 
-    #[Route('/workbench/stems', name: 'workbench_stems', methods: ['GET'])]
+    #[Route('/stems-legacy', name: 'workbench_stems', methods: ['GET'])]
     public function stems(
         Request $request,
         WorkbenchCatalog $catalog,
@@ -257,7 +257,7 @@ final class WorkbenchController extends AbstractController
         ]);
     }
 
-    #[Route('/workbench/chords', name: 'workbench_chords', methods: ['GET'])]
+    #[Route('/chords', name: 'workbench_chords', methods: ['GET'])]
     public function chords(Request $request, WorkbenchCatalog $catalog): Response
     {
         $song = $catalog->selectedSong($this->songId($request));
@@ -275,7 +275,7 @@ final class WorkbenchController extends AbstractController
         );
     }
 
-    #[Route('/workbench/lyrics', name: 'workbench_lyrics', methods: ['GET'])]
+    #[Route('/lyrics', name: 'workbench_lyrics', methods: ['GET'])]
     public function lyrics(Request $request, WorkbenchCatalog $catalog): Response
     {
         $song = $catalog->selectedSong($this->songId($request));
@@ -287,7 +287,7 @@ final class WorkbenchController extends AbstractController
         ]);
     }
 
-    #[Route('/workbench/runs', name: 'workbench_runs', methods: ['GET'])]
+    #[Route('/runs', name: 'workbench_runs', methods: ['GET'])]
     public function runs(Request $request, WorkbenchCatalog $catalog): Response
     {
         $song = $catalog->selectedSong($this->songId($request));

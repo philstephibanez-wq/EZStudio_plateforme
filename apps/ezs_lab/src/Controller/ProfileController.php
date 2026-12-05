@@ -194,7 +194,7 @@ final class ProfileController extends AbstractController
         ];
     }
 
-    #[Route('/workbench/profile', name: 'workbench_profile', methods: ['GET'])]
+    #[Route('/profile', name: 'workbench_profile', methods: ['GET'])]
     public function index(
         Request $request,
         WorkbenchCatalog $catalog,
@@ -292,7 +292,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route(
-        '/workbench/{id<\d+>}/validate',
+        '/{id<\d+>}/validate',
         name: 'profile_validate',
         methods: ['POST']
     )]
@@ -331,7 +331,7 @@ final class ProfileController extends AbstractController
         );
     }
 
-    #[Route('/workbench/profile/song/{id<\\d+>}/identity',name:'profile_song_identity',methods:['POST'])]
+    #[Route('/profile/song/{id<\\d+>}/identity',name:'profile_song_identity',methods:['POST'])]
     public function updateIdentity(int $id, Request $request, \EZSLab\Service\SongIdentityEditor $editor): Response
     {
         // Same-origin AJAX with non-simple header; no Symfony Form/CSRF extension installed.
@@ -357,7 +357,7 @@ final class ProfileController extends AbstractController
         return new \Symfony\Component\HttpFoundation\JsonResponse(['ok'=>true,'song_id'=>$id]);
     }
 
-    #[Route('/workbench/{id<\d+>}/status', name: 'profile_status', methods: ['GET'])]
+    #[Route('/{id<\d+>}/status', name: 'profile_status', methods: ['GET'])]
     public function status(int $id, AnalysisRunRegistry $runs): Response
     {
         $run = $runs->run($id);
@@ -372,7 +372,7 @@ final class ProfileController extends AbstractController
         ], 200, ['Cache-Control' => 'no-store']);
     }
     /** Read-only observation of actual LAB one-shot jobs and runner progress. */
-    #[Route('/workbench/song/{id<\d+>}/oneshot-status', name: 'profile_oneshot_status', methods: ['GET'])]
+    #[Route('/song/{id<\d+>}/oneshot-status', name: 'profile_oneshot_status', methods: ['GET'])]
     public function oneShotStatus(int $id, \EZSLab\Service\Database $db): Response
     {
         $stmt = $db->pdo()->prepare(<<<'SQL'
@@ -450,7 +450,7 @@ SQL);
     }
 
     /** Request cancellation of this LAB one-shot only. Never kill a PID from a request. */
-    #[Route('/workbench/oneshot/{id<\d+>}/cancel', name: 'profile_once_cancel', methods: ['POST'])]
+    #[Route('/oneshot/{id<\d+>}/cancel', name: 'profile_once_cancel', methods: ['POST'])]
     public function cancelOneShot(int $id, Request $request, \EZSLab\Service\Database $db, \EZSLab\Service\LocalProfileQueue $queue): Response
     {
         $origin = (string)$request->headers->get('Origin', '');
@@ -497,7 +497,7 @@ SQL);
     }
     /** Admission commune : une chanson devient un job FIFO, sans exécution PHP HTTP. */
     /** Bouton « Rapprocher » : calcule le rapprochement en PHP, le persiste en BDD (profile_comparisons), puis affiche. */
-    #[Route('/workbench/profile/rapprocher', name: 'profile_rapprocher', methods: ['POST'])]
+    #[Route('/profile/rapprocher', name: 'profile_rapprocher', methods: ['POST'])]
     public function rapprocher(Request $request, \EZSLab\Service\Database $db, \EZSLab\Service\ProfileComparisonService $comparison): Response
     {
         $songId = filter_var($request->request->get('song'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -519,7 +519,7 @@ SQL);
         return new RedirectResponse($this->generateUrl('workbench_profile', ['song' => $songId, 'run' => $runId]));
     }
 
-    #[Route('/workbench/analyze', name: 'profile_analyze', methods: ['GET','POST'])]
+    #[Route('/analyze', name: 'profile_analyze', methods: ['GET','POST'])]
     public function analyze(Request $request, \EZSLab\Service\LocalProfileQueue $queue): Response
     {
         if ($request->isMethod('GET')) return new RedirectResponse($this->generateUrl('workbench_profile'));
