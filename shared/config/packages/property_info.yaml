@@ -1,0 +1,4 @@
+framework:
+    property_info:
+        # Explicite (depuis framework-bundle 7.3) : la valeur par défaut changera en 8.0.
+        with_constructor_extractor: true

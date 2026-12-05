@@ -1,3 +1,6 @@
+imports:
+    - { resource: '../../../shared/config/services.yaml' }
+
 parameters:
     app.queue_database_path: '%kernel.project_dir%/data/databases/EZS_Orchestrator.sqlite'
 

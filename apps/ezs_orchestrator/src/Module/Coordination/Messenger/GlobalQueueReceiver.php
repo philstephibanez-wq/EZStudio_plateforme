@@ -45,7 +45,7 @@ final class GlobalQueueReceiver implements TransportInterface
         $this->db->exec('PRAGMA query_only=ON');
     }
 
-    public function get(): iterable
+    public function get(int $fetchSize = 1): iterable
     {
         if (time() < $this->deferUntil) return [];
         // Explicit incident recovery must never publish a new LAB admission.

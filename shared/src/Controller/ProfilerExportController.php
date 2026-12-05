@@ -31,9 +31,8 @@ final class ProfilerExportController
         }
         foreach ($logs as $f) {
             if (is_file($f)) {
-                $lines = @file($f, FILE_IGNORE_NEW_LINES) ?: [];
                 $out[] = "--- " . basename($f) . " ---";
-                $out[] = implode("\n", array_slice($lines, -45));
+                $out[] = implode("\n", self::tailLines($f, 45));
                 $out[] = "";
             }
         }
@@ -48,5 +47,25 @@ final class ProfilerExportController
         }
         $txt = preg_replace('/(TOKEN|SECRET|PASSWORD|KEY)(["\']?\s*[:=]\s*["\']?|";s:\d+:")([^"\'\r\n]+)/i', '$1$2[MASQUE]', implode("\n", $out)) ?? '';
         return new Response($txt, 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Content-Disposition' => 'attachment; filename="profiler-' . $appName . '-' . ($token ?: 'log') . '.txt"']);
+    }
+
+    /** Lit uniquement les dernières $n lignes d'un fichier, sans charger tout le fichier en mémoire. */
+    private static function tailLines(string $file, int $n): array
+    {
+        $fp = @fopen($file, 'rb');
+        if (!is_resource($fp)) { return []; }
+        $size = (int) @filesize($file);
+        $chunk = 8192;
+        $buffer = '';
+        $pos = $size;
+        while ($pos > 0 && substr_count($buffer, "\n") <= $n) {
+            $read = min($chunk, $pos);
+            $pos -= $read;
+            fseek($fp, $pos);
+            $buffer = stream_get_contents($fp, $read) . $buffer;
+        }
+        fclose($fp);
+        $lines = preg_split('/\r\n|\r|\n/', trim($buffer));
+        return array_slice($lines, -$n);
     }
 }

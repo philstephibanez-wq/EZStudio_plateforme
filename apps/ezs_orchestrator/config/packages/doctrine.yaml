@@ -2,9 +2,6 @@ doctrine:
     dbal:
         url: 'sqlite:///%kernel.project_dir%/data/databases/EZS_Orchestrator.sqlite'
     orm:
-        auto_generate_proxy_classes: true
-        enable_lazy_ghost_objects: true
-        report_fields_where_declared: true
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: true
@@ -14,7 +11,6 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
-                alias: App
 when@test:
     doctrine:
         dbal:

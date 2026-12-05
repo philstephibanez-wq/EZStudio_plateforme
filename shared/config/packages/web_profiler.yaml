@@ -1,0 +1,8 @@
+when@dev:
+    framework:
+        profiler:
+            # Explicite (depuis framework-bundle 7.3) : la valeur par défaut passera à false en 8.0.
+
+when@test:
+    framework:
+        profiler:

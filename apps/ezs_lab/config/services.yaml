@@ -1,3 +1,6 @@
+imports:
+    - { resource: '../../../shared/config/services.yaml' }
+
 parameters:
     app.database_path: '%kernel.project_dir%/data/databases/EZS_Lab.sqlite'
     ezs_lab.app_dir: '%kernel.project_dir%/apps/ezs_lab'

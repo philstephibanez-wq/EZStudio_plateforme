@@ -53,8 +53,8 @@ final class SharedGpuTelemetryService
         fclose($pipes[0]);
         $out = trim((string) stream_get_contents($pipes[1]));
         fclose($pipes[1]); fclose($pipes[2]);
-        if (proc_close($proc) !== 0 || $out === '') { return null; }
-        $f = array_map('trim', str_getcsv(preg_split('/\R/', $out)[0] ?? ''));
+        $line = preg_split('/\\R/', $out)[0] ?? '';
+        $f = array_map('trim', str_getcsv($line, ',', '"', "\\"));
         if (count($f) < 9) { return null; }
         $mu = is_numeric($f[2]) ? (float) $f[2] : 0.0; $mt = is_numeric($f[3]) ? (float) $f[3] : 0.0;
         $pw = is_numeric($f[5]) ? (float) $f[5] : 0.0; $pl = is_numeric($f[6]) ? (float) $f[6] : 0.0;

@@ -6,4 +6,4 @@ doctrine_migrations:
             table_name: ezs_lab_migration_versions
     enable_profiler: false
     services:
-        'Doctrine\Migrations\Provider\SchemaDiffProvider': 'EZSLab\Service\ExplicitMigrationSchemaProvider'
+        'Doctrine\Migrations\Provider\SchemaProvider': 'EZSLab\Service\ExplicitMigrationSchemaProvider'
