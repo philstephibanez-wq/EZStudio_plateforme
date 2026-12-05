@@ -1,3 +1,5 @@
+{"symbol_id": 788, "path": "apps/ezs_lab/python/ezs_science/distributed/capabilities.py", "line": 137, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
+{"symbol_id": 788, "path": "apps/ezs_lab/python/ezs_science/distributed/capabilities.py", "line": 140, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 788, "path": "apps/ezs_lab/python/ezs_science/distributed/capabilities.py", "line": 140, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 788, "path": "apps/ezs_lab/python/ezs_science/distributed/capabilities.py", "line": 145, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 788, "path": "apps/ezs_lab/python/ezs_science/distributed/capabilities.py", "line": 147, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
@@ -3077,5 +3079,3 @@
 {"symbol_id": 819, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 251, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 819, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 251, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 819, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 254, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 819, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 254, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 819, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 277, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}

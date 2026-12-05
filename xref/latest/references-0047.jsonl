@@ -1,3 +1,4 @@
+{"symbol_id": 1020, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1692, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1020, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1694, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1020, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1694, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1020, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1695, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
@@ -3158,4 +3159,3 @@
 {"symbol_id": 1034, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 109, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 1034, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 109, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 1034, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 110, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 1034, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 110, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}

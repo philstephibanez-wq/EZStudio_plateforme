@@ -1,3 +1,5 @@
+{"symbol_id": 603, "path": "architecture_contracts/tests/test_gate.py", "line": 49, "method": "python_ast_candidate", "ambiguity": 38, "scope": "test"}
+{"symbol_id": 603, "path": "architecture_contracts/tests/test_release_tags.py", "line": 61, "method": "lexical_candidate", "ambiguity": 38, "scope": "test"}
 {"symbol_id": 603, "path": "architecture_contracts/tests/test_release_tags.py", "line": 61, "method": "python_ast_candidate", "ambiguity": 38, "scope": "test"}
 {"symbol_id": 603, "path": "architecture_contracts/validate.py", "line": 317, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 603, "path": "architecture_contracts/validate.py", "line": 317, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
@@ -3108,5 +3110,3 @@
 {"symbol_id": 624, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 288, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 624, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 288, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 624, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 305, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 624, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 305, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 624, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 306, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}

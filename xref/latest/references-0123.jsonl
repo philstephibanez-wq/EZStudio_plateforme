@@ -303,6 +303,10 @@
 {"symbol_id": 3310, "path": "src/Service/QueueWaitingCancellation.php", "line": 24, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3310, "path": "src/Service/QueueWaitingCancellation.php", "line": 25, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3310, "path": "src/Service/QueueWaitingCancellation.php", "line": 25, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3310, "path": "src/Service/SharedGpuTelemetryService.php", "line": 56, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3310, "path": "src/Service/SharedGpuTelemetryService.php", "line": 56, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3310, "path": "src/Service/SharedGpuTelemetryService.php", "line": 57, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3310, "path": "src/Service/SharedGpuTelemetryService.php", "line": 57, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3310, "path": "tools/ezs_xref/js_ast.cjs", "line": 47, "method": "js_ast_candidate", "ambiguity": 4, "scope": "tooling"}
 {"symbol_id": 3310, "path": "tools/ezs_xref/js_ast.cjs", "line": 47, "method": "lexical_candidate", "ambiguity": 4, "scope": "tooling"}
 {"symbol_id": 3310, "path": "tools/ezs_xref/js_ast.cjs", "line": 52, "method": "js_ast_candidate", "ambiguity": 4, "scope": "tooling"}
@@ -3139,7 +3143,3 @@
 {"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 223, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 223, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 225, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 225, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 226, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 226, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 359, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}

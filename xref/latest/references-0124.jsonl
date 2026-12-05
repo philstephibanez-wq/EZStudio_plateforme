@@ -1,3 +1,7 @@
+{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 225, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 226, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 226, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 359, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 359, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 360, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3323, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 360, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
@@ -3119,8 +3123,3 @@
 {"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 253, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 253, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 263, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 267, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 267, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 273, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 276, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3324, "path": "src/Service/QueueManager.php", "line": 276, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}

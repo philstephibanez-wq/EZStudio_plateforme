@@ -1,3 +1,13 @@
+{"symbol_id": 3850, "path": "src/Service/ProfileRetryRecovery.php", "line": 46, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 3852, "path": "public/assets/ezs-gpu-monitor.js", "line": 2, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3852, "path": "public/js/ezstudio-lab.js", "line": 17, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3853, "path": "shared/assets/js/ezstudio-shared.js", "line": 6, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3853, "path": "shared/templates/_navbar.html.twig", "line": 6, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3854, "path": "shared/assets/js/ezstudio-shared.js", "line": 3, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3855, "path": "apps/ezs_lab/contracts/PROFILE_ITEMS.json", "line": 12, "method": "lexical_candidate", "ambiguity": 26, "scope": "production"}
+{"symbol_id": 3855, "path": "apps/ezs_lab/contracts/chords.schema.json", "line": 4, "method": "lexical_candidate", "ambiguity": 26, "scope": "production"}
+{"symbol_id": 3855, "path": "apps/ezs_lab/contracts/lyrics.schema.json", "line": 4, "method": "lexical_candidate", "ambiguity": 26, "scope": "production"}
+{"symbol_id": 3855, "path": "apps/ezs_lab/contracts/stems.schema.json", "line": 4, "method": "lexical_candidate", "ambiguity": 26, "scope": "production"}
 {"symbol_id": 3855, "path": "apps/ezs_lab/contracts/timeline.schema.json", "line": 4, "method": "lexical_candidate", "ambiguity": 26, "scope": "production"}
 {"symbol_id": 3855, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.html", "line": 1, "method": "lexical_candidate", "ambiguity": 26, "scope": "production"}
 {"symbol_id": 3855, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/result_projection.py", "line": 57, "method": "lexical_candidate", "ambiguity": 26, "scope": "production"}
@@ -3107,12 +3117,3 @@
 {"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Command/TestQueueCommand.php", "line": 21, "method": "php_token_candidate", "ambiguity": 87, "scope": "production"}
 {"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/EcosystemLifecycleCommand.php", "line": 21, "method": "lexical_candidate", "ambiguity": 87, "scope": "production"}
 {"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/EcosystemLifecycleCommand.php", "line": 21, "method": "php_token_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/EcosystemStatusCommand.php", "line": 20, "method": "lexical_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/EcosystemStatusCommand.php", "line": 20, "method": "php_token_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 18, "method": "lexical_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 18, "method": "php_token_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/ProdModeCommand.php", "line": 18, "method": "lexical_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/ProdModeCommand.php", "line": 18, "method": "php_token_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "src/Kernel.php", "line": 24, "method": "lexical_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "src/Kernel.php", "line": 24, "method": "php_token_candidate", "ambiguity": 87, "scope": "production"}
-{"symbol_id": 3898, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 43, "method": "lexical_candidate", "ambiguity": 87, "scope": "test"}

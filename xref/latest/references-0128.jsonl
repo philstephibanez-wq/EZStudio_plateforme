@@ -1,3 +1,8 @@
+{"symbol_id": 3340, "path": "scripts/audit_ui_dialogs.py", "line": 27, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3340, "path": "scripts/audit_ui_dialogs.py", "line": 32, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3340, "path": "scripts/audit_ui_dialogs.py", "line": 32, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3340, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 40, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3340, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 42, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3340, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 42, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3340, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 44, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3340, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 44, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
@@ -3142,8 +3147,3 @@
 {"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 20, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 21, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 22, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 22, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 23, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 23, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 24, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3351, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 24, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}

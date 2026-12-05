@@ -1,3 +1,7 @@
+{"symbol_id": 235, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 5, "method": "python_ast_candidate", "ambiguity": 61, "scope": "test"}
+{"symbol_id": 235, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 59, "method": "lexical_candidate", "ambiguity": 61, "scope": "test"}
+{"symbol_id": 235, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 59, "method": "python_ast_candidate", "ambiguity": 61, "scope": "test"}
+{"symbol_id": 235, "path": "tests/contracts/test_fifo_profile_state.py", "line": 11, "method": "lexical_candidate", "ambiguity": 61, "scope": "test"}
 {"symbol_id": 235, "path": "tests/contracts/test_fifo_profile_state.py", "line": 11, "method": "python_ast_candidate", "ambiguity": 61, "scope": "test"}
 {"symbol_id": 235, "path": "tests/contracts/test_profile_retry_probe.py", "line": 10, "method": "lexical_candidate", "ambiguity": 61, "scope": "test"}
 {"symbol_id": 235, "path": "tests/contracts/test_profile_retry_probe.py", "line": 10, "method": "python_ast_candidate", "ambiguity": 61, "scope": "test"}
@@ -3053,7 +3057,3 @@
 {"symbol_id": 275, "path": "apps/ezs_lab/python/observability.py", "line": 530, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 275, "path": "apps/ezs_lab/python/observability.py", "line": 530, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 275, "path": "apps/ezs_lab/python/observability.py", "line": 532, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 275, "path": "apps/ezs_lab/python/observability.py", "line": 532, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 275, "path": "apps/ezs_lab/python/observability.py", "line": 533, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 275, "path": "apps/ezs_lab/python/observability.py", "line": 533, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 275, "path": "apps/ezs_lab/python/observability.py", "line": 536, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}

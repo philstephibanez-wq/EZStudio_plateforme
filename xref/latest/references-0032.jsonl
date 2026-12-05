@@ -1,3 +1,5 @@
+{"symbol_id": 676, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 106, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
+{"symbol_id": 676, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 106, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 676, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 107, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 676, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 107, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 676, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_clap_open_vocab.py", "line": 9, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
@@ -3067,5 +3069,3 @@
 {"symbol_id": 710, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 31, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 710, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 31, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 710, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 111, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 710, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 162, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 710, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 162, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}

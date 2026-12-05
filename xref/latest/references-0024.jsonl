@@ -1,3 +1,6 @@
+{"symbol_id": 472, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 74, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
+{"symbol_id": 472, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 74, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
+{"symbol_id": 472, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 93, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 472, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 93, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 472, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 110, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 472, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 110, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
@@ -3107,6 +3110,3 @@
 {"symbol_id": 492, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 49, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 492, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 49, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 492, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 51, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 492, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 51, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 492, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/embedding_mert.py", "line": 30, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 492, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/embedding_mert.py", "line": 30, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}

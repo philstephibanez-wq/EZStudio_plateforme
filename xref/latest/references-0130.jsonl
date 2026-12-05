@@ -1,3 +1,8 @@
+{"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1392, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1733, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1733, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1735, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1735, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1767, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1767, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3356, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1769, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
@@ -3105,8 +3110,3 @@
 {"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 139, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 143, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 143, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 167, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 167, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 169, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 169, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3357, "path": "src/Service/QueueCancellationRecovery.php", "line": 170, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}

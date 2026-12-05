@@ -1,3 +1,7 @@
+{"symbol_id": 400, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 14, "method": "python_ast_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 400, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 100, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 400, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 100, "method": "python_ast_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 400, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 192, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 400, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 192, "method": "python_ast_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 400, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 206, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 400, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 206, "method": "python_ast_candidate", "ambiguity": 13, "scope": "production"}
@@ -3090,7 +3094,3 @@
 {"symbol_id": 414, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 196, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 414, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 266, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 414, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 305, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 414, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 349, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 414, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 431, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 414, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 432, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 414, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 437, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}

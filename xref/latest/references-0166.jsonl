@@ -1,3 +1,12 @@
+{"symbol_id": 4119, "path": "bin/ezs.ps1", "line": 4, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 4119, "path": "bin/ezs.ps1", "line": 10, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 4119, "path": "bin/ezs.ps1", "line": 21, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 4119, "path": "bin/ezs.ps1", "line": 91, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 4119, "path": "docs/CARTE_NOYAUX.md", "line": 9, "method": "lexical_candidate", "ambiguity": 13, "scope": "documentation"}
+{"symbol_id": 4119, "path": "docs/CARTE_NOYAUX.md", "line": 18, "method": "lexical_candidate", "ambiguity": 13, "scope": "documentation"}
+{"symbol_id": 4119, "path": "public/assets/ezs-gpu-monitor.js", "line": 15, "method": "js_ast_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 4119, "path": "public/assets/ezs-gpu-monitor.js", "line": 15, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 4119, "path": "public/assets/ezs-gpu-monitor.js", "line": 22, "method": "js_ast_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 4119, "path": "public/assets/ezs-gpu-monitor.js", "line": 22, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 4119, "path": "public/assets/ezs-gpu-monitor.js", "line": 25, "method": "js_ast_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 4119, "path": "public/assets/ezs-gpu-monitor.js", "line": 25, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
@@ -3165,11 +3174,3 @@
 {"symbol_id": 4131, "path": "bin/ezs_hardware_backend_probe.py", "line": 164, "method": "python_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4131, "path": "public/assets/ezs-gpu-monitor.js", "line": 36, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4131, "path": "public/assets/ezs-gpu-monitor.js", "line": 37, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/assets/ezs-gpu-monitor.js", "line": 43, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/js/benchmark-player.js", "line": 35, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/js/benchmark-player.js", "line": 35, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/js/benchmark-player.js", "line": 39, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/js/benchmark-player.js", "line": 326, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/js/ezs-profile-chatgpt.js", "line": 18, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/js/ezstudio-lab.js", "line": 37, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4131, "path": "public/js/ezstudio-lab.js", "line": 41, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

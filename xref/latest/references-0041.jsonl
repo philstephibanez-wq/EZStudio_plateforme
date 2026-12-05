@@ -1,3 +1,5 @@
+{"symbol_id": 872, "path": "architecture_contracts/hook_runner.py", "line": 137, "method": "python_ast_candidate", "ambiguity": 13, "scope": "production"}
+{"symbol_id": 872, "path": "architecture_contracts/tests/test_batch_reader.py", "line": 8, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
 {"symbol_id": 872, "path": "architecture_contracts/tests/test_gate.py", "line": 9, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
 {"symbol_id": 872, "path": "architecture_contracts/tests/test_gate.py", "line": 21, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
 {"symbol_id": 872, "path": "architecture_contracts/tests/test_gate.py", "line": 78, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
@@ -3104,5 +3106,3 @@
 {"symbol_id": 895, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 23, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 895, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 24, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 895, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 25, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 895, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 26, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 895, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 27, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}

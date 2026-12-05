@@ -1,3 +1,4 @@
+{"symbol_id": 966, "path": "tests/contracts/test_profile_retry_sql.py", "line": 7, "method": "lexical_candidate", "ambiguity": 61, "scope": "test"}
 {"symbol_id": 966, "path": "tests/contracts/test_profile_retry_sql.py", "line": 7, "method": "python_ast_candidate", "ambiguity": 61, "scope": "test"}
 {"symbol_id": 966, "path": "tools/ezs_xref/xref.py", "line": 7, "method": "lexical_candidate", "ambiguity": 61, "scope": "tooling"}
 {"symbol_id": 966, "path": "tools/ezs_xref/xref.py", "line": 7, "method": "python_ast_candidate", "ambiguity": 61, "scope": "tooling"}
@@ -2300,8 +2301,8 @@
 {"symbol_id": 986, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/ProdCutoverDecisionR6B.php", "line": 14, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 986, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/ProdCutoverDecisionR6B.php", "line": 14, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 986, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsNativeAttestation.php", "line": 7, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 986, "path": "apps/ezscore/config/packages/doctrine.yaml", "line": 11, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 986, "path": "apps/ezscore_dev/config/packages/doctrine.yaml", "line": 11, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
+{"symbol_id": 986, "path": "apps/ezscore/config/packages/doctrine.yaml", "line": 15, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
+{"symbol_id": 986, "path": "apps/ezscore_dev/config/packages/doctrine.yaml", "line": 15, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 986, "path": "architecture_contracts/hook_runner.py", "line": 121, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 986, "path": "architecture_contracts/validate.py", "line": 53, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 986, "path": "architecture_contracts/validate.py", "line": 142, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
@@ -3143,4 +3144,3 @@
 {"symbol_id": 998, "path": "apps/ezs_lab/presets/history/modules/00013.json", "line": 8, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 998, "path": "apps/ezs_lab/presets/history/modules/00014.json", "line": 8, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 998, "path": "apps/ezs_lab/presets/history/modules/00015.json", "line": 8, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 998, "path": "apps/ezs_lab/presets/history/modules/00016.json", "line": 8, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

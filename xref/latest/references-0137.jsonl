@@ -1,3 +1,9 @@
+{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 30, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
+{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 30, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
+{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 31, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
+{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 31, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
+{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 32, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
+{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 32, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3418, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 16, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3418, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 43, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3418, "path": "tests/contracts/test_profile_retry_probe.py", "line": 49, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
@@ -3153,9 +3159,3 @@
 {"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 13, "method": "php_token_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 14, "method": "php_token_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 22, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 22, "method": "php_token_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 23, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 23, "method": "php_token_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 24, "method": "php_token_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 25, "method": "php_token_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3428, "path": "shared/src/Quota/QuotaController.php", "line": 26, "method": "php_token_candidate", "ambiguity": 10, "scope": "production"}

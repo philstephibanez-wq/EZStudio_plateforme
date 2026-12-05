@@ -1,3 +1,9 @@
+{"symbol_id": 3412, "path": "architecture_contracts/rules.json", "line": 15, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3412, "path": "architecture_contracts/rules.json", "line": 19, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3412, "path": "architecture_contracts/rules.json", "line": 23, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3412, "path": "architecture_contracts/rules.json", "line": 31, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3412, "path": "architecture_contracts/tests/test_batch_reader.py", "line": 24, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
+{"symbol_id": 3412, "path": "architecture_contracts/tests/test_gate.py", "line": 178, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3412, "path": "architecture_contracts/tests/test_gate.py", "line": 179, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3412, "path": "architecture_contracts/tests/test_gate.py", "line": 193, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3412, "path": "architecture_contracts/tests/test_release_tags.py", "line": 66, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
@@ -3203,9 +3209,3 @@
 {"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 22, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 23, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 23, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
-{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 30, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
-{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 30, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
-{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 31, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
-{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 31, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
-{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 32, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
-{"symbol_id": 3418, "path": "tests/Controller/LabServiceStatusTest.php", "line": 32, "method": "php_token_candidate", "ambiguity": 5, "scope": "test"}
