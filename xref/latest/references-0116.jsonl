@@ -1,3 +1,8 @@
+{"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 302, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 302, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 321, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 321, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 322, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 322, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 323, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3259, "path": "apps/ezs_lab/src/Service/Database.php", "line": 323, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
@@ -3094,7 +3099,3 @@
 {"symbol_id": 3266, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 14, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3266, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 15, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3266, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 15, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3266, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/canonical_profile.py", "line": 32, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3266, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/canonical_profile.py", "line": 33, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3266, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/canonical_profile.py", "line": 33, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3266, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/canonical_profile.py", "line": 98, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}

@@ -2253,7 +2253,7 @@
 {"id": 3149, "path": "public/js/benchmark-player.js", "line": 31, "name": "internalStartPerf", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 3150, "path": "public/js/benchmark-player.js", "line": 32, "name": "internalStartTime", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 4, "production_incoming": 4}
 {"id": 3190, "path": "public/js/benchmark-player.js", "line": 189, "name": "intervals", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 24, "production_incoming": 21}
-{"id": 3326, "path": "public/js/ezs-profile-chatgpt.js", "line": 149, "name": "invalid", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 50, "production_incoming": 38}
+{"id": 3326, "path": "public/js/ezs-profile-chatgpt.js", "line": 149, "name": "invalid", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 51, "production_incoming": 39}
 {"id": 3603, "path": "scripts/audit_ui_dialogs.py", "line": 14, "name": "inventory", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 54, "production_incoming": 45}
 {"id": 3992, "path": "src/Service/QueueRecoveryProcessGuard.php", "line": 26, "name": "inventoryClear", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 4304, "path": "tools/ezs_xref/xref.py", "line": 180, "name": "inventory_state", "kind": "function", "method": "python_ast", "scope": "tooling", "incoming": 3, "production_incoming": 0}

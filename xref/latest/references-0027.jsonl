@@ -1,3 +1,6 @@
+{"symbol_id": 548, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 82, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 548, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 120, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 548, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 136, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 548, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 147, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 548, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 148, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 548, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 261, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
@@ -3118,6 +3121,3 @@
 {"symbol_id": 564, "path": "tools/ezs_xref/xref.py", "line": 314, "method": "python_ast_candidate", "ambiguity": 62, "scope": "tooling"}
 {"symbol_id": 564, "path": "tools/ezs_xref/xref.py", "line": 323, "method": "lexical_candidate", "ambiguity": 62, "scope": "tooling"}
 {"symbol_id": 564, "path": "tools/ezs_xref/xref.py", "line": 323, "method": "python_ast_candidate", "ambiguity": 62, "scope": "tooling"}
-{"symbol_id": 564, "path": "tools/ezs_xref/xref.py", "line": 409, "method": "lexical_candidate", "ambiguity": 62, "scope": "tooling"}
-{"symbol_id": 564, "path": "tools/ezs_xref/xref.py", "line": 409, "method": "python_ast_candidate", "ambiguity": 62, "scope": "tooling"}
-{"symbol_id": 565, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 41, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}

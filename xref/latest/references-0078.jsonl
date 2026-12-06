@@ -1887,10 +1887,10 @@
 {"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 541, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 581, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 581, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 595, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 595, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 605, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 605, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
+{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 598, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
+{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 598, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
+{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 608, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
+{"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 608, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile_forensic_archive.py", "line": 245, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile_forensic_archive.py", "line": 245, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 1976, "path": "apps/ezs_lab/scripts/profile_forensic_archive.py", "line": 247, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}

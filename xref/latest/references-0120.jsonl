@@ -1,3 +1,9 @@
+{"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 126, "method": "js_ast_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 126, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 154, "method": "js_ast_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 154, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 162, "method": "js_ast_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 162, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 164, "method": "js_ast_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 164, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3304, "path": "public/js/ezs-profile-chatgpt.js", "line": 171, "method": "js_ast_candidate", "ambiguity": 4, "scope": "production"}
@@ -3069,9 +3075,3 @@
 {"symbol_id": 3307, "path": "public/assets/ezs-prod-control.js", "line": 14, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3307, "path": "public/assets/ezs-prod-control.js", "line": 14, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3307, "path": "public/assets/ezs-prod-control.js", "line": 15, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3307, "path": "public/assets/ezs-prod-control.js", "line": 15, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3307, "path": "public/assets/ezs-prod-control.js", "line": 21, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3307, "path": "public/assets/ezs-prod-control.js", "line": 21, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3307, "path": "public/js/benchmark-player.js", "line": 42, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3307, "path": "public/js/benchmark-player.js", "line": 42, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3307, "path": "public/js/benchmark-player.js", "line": 46, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}

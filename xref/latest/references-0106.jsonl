@@ -1,3 +1,5 @@
+{"symbol_id": 2971, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 156, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 2971, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 160, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 2971, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 160, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 2971, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 162, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 2971, "path": "apps/ezs_lab/scripts/profile-chatgpt.py", "line": 162, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
@@ -3141,5 +3143,3 @@
 {"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 234, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 266, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 271, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 272, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 276, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}

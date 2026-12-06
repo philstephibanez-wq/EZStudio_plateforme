@@ -1,3 +1,4 @@
+{"symbol_id": 1539, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 128, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 1539, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 129, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 1539, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 129, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 1539, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 130, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -3077,4 +3078,3 @@
 {"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 400, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 401, "method": "js_ast_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 401, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 439, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}

@@ -1,3 +1,4 @@
+{"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 439, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 441, "method": "js_ast_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 441, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 1570, "path": "public/js/ezs-profile-chatgpt.js", "line": 442, "method": "js_ast_candidate", "ambiguity": 10, "scope": "production"}
@@ -3044,4 +3045,3 @@
 {"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 91, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 92, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 92, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 272, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}

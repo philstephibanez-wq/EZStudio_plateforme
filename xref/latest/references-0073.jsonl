@@ -1,3 +1,4 @@
+{"symbol_id": 1792, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 128, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 1792, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 128, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 1792, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 25, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 1792, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 25, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
@@ -3168,4 +3169,3 @@
 {"symbol_id": 1837, "path": "tools/ezs_xref/js_ast.cjs", "line": 33, "method": "js_ast_candidate", "ambiguity": 23, "scope": "tooling"}
 {"symbol_id": 1837, "path": "tools/ezs_xref/js_ast.cjs", "line": 33, "method": "lexical_candidate", "ambiguity": 23, "scope": "tooling"}
 {"symbol_id": 1837, "path": "tools/ezs_xref/js_ast.cjs", "line": 48, "method": "js_ast_candidate", "ambiguity": 23, "scope": "tooling"}
-{"symbol_id": 1837, "path": "tools/ezs_xref/js_ast.cjs", "line": 48, "method": "lexical_candidate", "ambiguity": 23, "scope": "tooling"}

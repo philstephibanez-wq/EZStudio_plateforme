@@ -1,3 +1,7 @@
+{"symbol_id": 458, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 94, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 458, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 94, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 458, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 105, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 458, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 105, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 458, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 108, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 458, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 108, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 458, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 124, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
@@ -3064,8 +3068,3 @@
 {"symbol_id": 472, "path": "shared/src/Quota/codex-quota-probe.py", "line": 75, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 472, "path": "shared/src/Quota/codex-quota-probe.py", "line": 76, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 472, "path": "shared/src/Quota/codex-quota-probe.py", "line": 76, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
-{"symbol_id": 472, "path": "tools/ezs_xref/xref.py", "line": 33, "method": "lexical_candidate", "ambiguity": 33, "scope": "tooling"}
-{"symbol_id": 472, "path": "tools/ezs_xref/xref.py", "line": 33, "method": "python_ast_candidate", "ambiguity": 33, "scope": "tooling"}
-{"symbol_id": 472, "path": "tools/ezs_xref/xref.py", "line": 41, "method": "lexical_candidate", "ambiguity": 33, "scope": "tooling"}
-{"symbol_id": 472, "path": "tools/ezs_xref/xref.py", "line": 41, "method": "python_ast_candidate", "ambiguity": 33, "scope": "tooling"}
-{"symbol_id": 472, "path": "tools/ezs_xref/xref.py", "line": 149, "method": "lexical_candidate", "ambiguity": 33, "scope": "tooling"}

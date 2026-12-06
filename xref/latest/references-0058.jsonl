@@ -1,3 +1,5 @@
+{"symbol_id": 1262, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 134, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 1262, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 141, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1262, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 178, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1262, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 186, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1262, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 189, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
@@ -3136,5 +3138,3 @@
 {"symbol_id": 1299, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "line": 5, "method": "js_ast_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 1299, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "line": 5, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 1299, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "line": 22, "method": "js_ast_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 1299, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "line": 22, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 1299, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "line": 23, "method": "js_ast_candidate", "ambiguity": 18, "scope": "production"}

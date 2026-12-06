@@ -1,3 +1,7 @@
+{"symbol_id": 134, "path": "public/assets/ezs-prod-control.js", "line": 23, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 134, "path": "public/assets/ezs-prod-control.js", "line": 25, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 134, "path": "public/assets/ezs-prod-control.js", "line": 25, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 134, "path": "public/assets/ezs-prod-control.js", "line": 26, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 134, "path": "public/assets/ezs-prod-control.js", "line": 26, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 134, "path": "public/assets/ezs-prod-control.js", "line": 29, "method": "js_ast_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 134, "path": "public/assets/ezs-prod-control.js", "line": 29, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
@@ -3153,6 +3157,3 @@
 {"symbol_id": 159, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 20, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 159, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 20, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 159, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 21, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 159, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 21, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 159, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 411, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 159, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 411, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}

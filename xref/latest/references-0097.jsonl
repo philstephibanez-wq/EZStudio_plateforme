@@ -1,3 +1,4 @@
+{"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 394, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 395, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 395, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 396, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -3031,4 +3032,3 @@
 {"symbol_id": 2526, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/LegacyReadOnlyController.php", "line": 36, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 2526, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/LegacyReadOnlyController.php", "line": 38, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 2526, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/LegacyReadOnlyController.php", "line": 38, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 2526, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/LegacyReadOnlyController.php", "line": 52, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

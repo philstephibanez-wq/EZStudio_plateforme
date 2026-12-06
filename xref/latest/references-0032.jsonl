@@ -1,3 +1,6 @@
+{"symbol_id": 679, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/profile_forensic_probe.py", "line": 34, "method": "python_ast_candidate", "ambiguity": 12, "scope": "production"}
+{"symbol_id": 679, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 86, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
+{"symbol_id": 679, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 86, "method": "python_ast_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 679, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 99, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 679, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 99, "method": "python_ast_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 679, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 139, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
@@ -3076,6 +3079,3 @@
 {"symbol_id": 713, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 44, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 713, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 44, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 713, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 46, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 713, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 46, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 713, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 346, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
-{"symbol_id": 713, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 346, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}

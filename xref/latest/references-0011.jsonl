@@ -1,3 +1,7 @@
+{"symbol_id": 213, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 249, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 213, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 250, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 213, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 250, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 213, "path": "bin/ezs_hardware_backend_probe.py", "line": 56, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 213, "path": "bin/ezs_hardware_backend_probe.py", "line": 161, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 213, "path": "bin/ezs_hardware_backend_probe.py", "line": 164, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 213, "path": "bin/ezs_hardware_backend_probe.py", "line": 164, "method": "python_ast_candidate", "ambiguity": 4, "scope": "production"}
@@ -3094,6 +3098,3 @@
 {"symbol_id": 243, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 105, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 243, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 105, "method": "python_ast_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 243, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 15, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 243, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 15, "method": "python_ast_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 243, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 16, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 243, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 16, "method": "python_ast_candidate", "ambiguity": 3, "scope": "production"}

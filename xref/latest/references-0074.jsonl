@@ -1,3 +1,4 @@
+{"symbol_id": 1837, "path": "tools/ezs_xref/js_ast.cjs", "line": 48, "method": "lexical_candidate", "ambiguity": 23, "scope": "tooling"}
 {"symbol_id": 1837, "path": "tools/ezs_xref/js_ast.cjs", "line": 54, "method": "js_ast_candidate", "ambiguity": 23, "scope": "tooling"}
 {"symbol_id": 1837, "path": "tools/ezs_xref/js_ast.cjs", "line": 54, "method": "lexical_candidate", "ambiguity": 23, "scope": "tooling"}
 {"symbol_id": 1837, "path": "tools/ezs_xref/php_tokens.php", "line": 23, "method": "lexical_candidate", "ambiguity": 23, "scope": "tooling"}
@@ -3120,4 +3121,3 @@
 {"symbol_id": 1862, "path": "tests/contracts/test_profile_consultation.php", "line": 105, "method": "php_token_candidate", "ambiguity": 23, "scope": "test"}
 {"symbol_id": 1862, "path": "tests/contracts/test_profile_consultation.php", "line": 111, "method": "lexical_candidate", "ambiguity": 23, "scope": "test"}
 {"symbol_id": 1862, "path": "tests/contracts/test_profile_consultation.php", "line": 111, "method": "php_token_candidate", "ambiguity": 23, "scope": "test"}
-{"symbol_id": 1862, "path": "tests/contracts/test_profile_consultation.php", "line": 112, "method": "lexical_candidate", "ambiguity": 23, "scope": "test"}

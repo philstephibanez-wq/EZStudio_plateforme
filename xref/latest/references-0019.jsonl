@@ -1,3 +1,6 @@
+{"symbol_id": 392, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 261, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 392, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 266, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 392, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 266, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 392, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 282, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 392, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 282, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 392, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 305, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
@@ -3087,7 +3090,3 @@
 {"symbol_id": 405, "path": "apps/ezs_lab/python/engine.py", "line": 291, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 405, "path": "apps/ezs_lab/python/engine.py", "line": 291, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 405, "path": "apps/ezs_lab/python/engine.py", "line": 293, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 405, "path": "apps/ezs_lab/python/engine.py", "line": 293, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 405, "path": "apps/ezs_lab/python/engine.py", "line": 295, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 405, "path": "apps/ezs_lab/python/engine.py", "line": 296, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 405, "path": "apps/ezs_lab/python/engine.py", "line": 296, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}

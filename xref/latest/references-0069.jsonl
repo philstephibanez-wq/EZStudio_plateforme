@@ -1,3 +1,4 @@
+{"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 272, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 272, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 273, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1619, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 273, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
@@ -3101,4 +3102,3 @@
 {"symbol_id": 1641, "path": "public/assets/ezs-prod-control.js", "line": 16, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 1641, "path": "public/assets/ezs-prod-control.js", "line": 17, "method": "js_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 1641, "path": "public/assets/ezs-prod-control.js", "line": 17, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 1641, "path": "public/assets/ezs-prod-control.js", "line": 18, "method": "js_ast_candidate", "ambiguity": 6, "scope": "production"}
