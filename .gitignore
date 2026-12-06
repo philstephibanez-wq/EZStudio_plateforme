@@ -43,3 +43,6 @@ __pycache__/
 /apps/*/.env.*.local
 /apps/*/var/log/
 /public/shared/
+
+# Artifact généré à chaque recompilation du conteneur (JsonSchemaConfigDumpPass, Symfony 8.2)
+config/schema.json

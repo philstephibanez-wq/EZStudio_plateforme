@@ -13,8 +13,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Expertise profile par moteur LOCAL (ministral / llama-server).
- * Hors ordonnanceur : lancement direct en arrière-plan, résultat dans
- * profile_local_results. N'orchestre rien, ne touche pas au flux ChatGPT.
+ * Passe par la FIFO Orchestrator (analysis_jobs owner=orchestrator + dispatch) ;
+ * le consommateur orchestrateur exécute le script lab. Ne touche pas au flux ChatGPT.
  */
 final class ProfileMistralController
 {
@@ -23,11 +23,35 @@ final class ProfileMistralController
     #[Route('/profile/expertise-mistral', name: 'profile_expertise_mistral', methods: ['POST'])]
     public function launch(Request $request): JsonResponse
     {
-        $song = (int) $request->request->get('song', 0);
-        $run = (int) $request->request->get('run', 0);
         if ($request->headers->get('X-EZS-Expertise') !== 'mistral') {
             return new JsonResponse(['ok' => false, 'error' => 'header requis'], 403);
         }
+        // Mode batch « Expertiser TOUT PROFILE » : dernier run PROFILE terminé par chanson.
+        if ($request->request->get('all') === '1') {
+            $rows = $this->db->pdo()->query(
+                "SELECT s.id AS song_id, MAX(r.id) AS run_id FROM songs s
+                 JOIN scientific_runs r ON r.song_id = s.id AND r.item = 'profile' AND r.state = 'done'
+                 WHERE trim(s.title) <> '' AND trim(s.artist) <> ''
+                 GROUP BY s.id ORDER BY s.title COLLATE NOCASE, s.artist COLLATE NOCASE, s.id"
+            )->fetchAll(\PDO::FETCH_ASSOC);
+            $queued = 0;
+            $done = 0;
+            $has = $this->db->pdo()->prepare(
+                "SELECT 1 FROM profile_local_results WHERE song_id=? AND source_run_id=? AND model='mistral' AND state='done' LIMIT 1"
+            );
+            foreach ($rows as $c) {
+                $songId = (int) $c['song_id'];
+                $runId = (int) $c['run_id'];
+                $has->execute([$songId, $runId]);
+                if ($has->fetchColumn()) { $done++; continue; }
+                $this->dispatchOne($songId, $runId);
+                $queued++;
+            }
+            return new JsonResponse(['ok' => true, 'queued' => $queued, 'done' => $done, 'model' => 'mistral']);
+        }
+
+        $song = (int) $request->request->get('song', 0);
+        $run = (int) $request->request->get('run', 0);
         $row = $this->db->pdo()->prepare('SELECT title, artist FROM songs WHERE id=?');
         $row->execute([$song]);
         $s = $row->fetch();
@@ -40,9 +64,13 @@ final class ProfileMistralController
         if ($run < 1) {
             return new JsonResponse(['ok' => false, 'error' => 'run requis'], 422);
         }
+        $this->dispatchOne($song, $run);
+        return new JsonResponse(['ok' => true, 'queued' => true, 'song' => $song, 'run' => $run, 'model' => 'mistral']);
+    }
 
-        // L'expertise mistral passe par la FIFO Orchestrator : job analysis_jobs (owner=orchestrator)
-        // + dispatch. Le consommateur orchestrateur exécute le script lab (type profile_mistral supporté).
+    /** Admission FIFO d'une expertise mistral (analysis_jobs owner=orchestrator + dispatch). */
+    private function dispatchOne(int $song, int $run): void
+    {
         $now = gmdate('Y-m-d\TH:i:s\Z');
         // Le chemin de la BDD lab est fourni par le lab lui-même dans le payload :
         // l'ordonnanceur reste agnostique et ne référence jamais la base lab (EZS-GATE-004).
@@ -52,15 +80,12 @@ final class ProfileMistralController
             "INSERT INTO analysis_jobs(song_id, scientific_run_id, kind, status, progress, request_json, created_at, updated_at, dispatch_owner)
              VALUES(?,?, 'expertise', 'queued', 0, ?, ?, ?, 'orchestrator')"
         )->execute([$song, $run, json_encode($payload, JSON_UNESCAPED_UNICODE), $now, $now]);
-        if ($this->queue !== null) {
-            try {
-                $this->queue->dispatch('lab', $payload);
-            } catch (\Throwable $e) {
-                $root = dirname(__DIR__, 2);
-                @file_put_contents($root . '/var/log/profile-mistral-dispatch.log', gmdate('c') . ' ' . $e->getMessage() . "\n", FILE_APPEND);
-            }
+        try {
+            $this->queue->dispatch('lab', $payload);
+        } catch (\Throwable $e) {
+            $root = dirname(__DIR__, 2);
+            @file_put_contents($root . '/var/log/profile-mistral-dispatch.log', gmdate('c') . ' ' . $e->getMessage() . "\n", FILE_APPEND);
         }
-        return new JsonResponse(['ok' => true, 'queued' => true, 'song' => $song, 'run' => $run, 'model' => 'mistral']);
     }
 
     #[Route('/profile/expertise-mistral/status', name: 'profile_expertise_mistral_status', methods: ['GET'])]
