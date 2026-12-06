@@ -328,7 +328,7 @@ def main() -> int:
             u = m.group(1) + m.group(3) + m.group(4)
         return u.lower()
 
-    corpus_urls = {norm_url(e["url"]) for e in evidence if e.get("url")}
+    corpus_urls_raw = {norm_url(e["url"]) for e in evidence if e.get("url")}
 
     # E2 : allowlist de domaines fiables pour les sources documentaires.
     TRUSTED_DOMAINS = (
@@ -353,7 +353,48 @@ def main() -> int:
         return True
 
     n_queries = sum(len(v) for v in QUERIES.values())
-    record("Recherche documentaire par item", f"DDGS · preset {PRESET} · {n_queries} requêtes", None, "Terminé", search_s, f"{len(corpus_urls)} sources retenues")
+    record("Recherche documentaire par item", f"DDGS · preset {PRESET} · {n_queries} requêtes", None, "Terminé", search_s, f"{len(corpus_urls_raw)} sources brutes")
+
+    # R2C : qualification du corpus par item. Plafond de sources par item (budget,
+    # jamais un objectif) + écartement des extraits hors sujet (ni artiste ni titre,
+    # domaine non fiable) pour alléger le contexte transmis à Ministral.
+    t_qual = time.monotonic()
+    MAX_PER_ITEM_R2C = 4
+
+    def r2c_score(e: dict) -> int:
+        text = f"{e.get('title', '')} {e.get('snippet', '')}".lower()
+        s = 0
+        if artist.lower() in text:
+            s += 2
+        if title.lower() in text:
+            s += 1
+        host = (urllib.parse.urlsplit(e.get("url") or "").hostname or "").lower().removeprefix("www.")
+        if any(host == d or host.endswith("." + d) for d in TRUSTED_DOMAINS):
+            s += 2
+        if host.endswith("musicbrainz.org"):
+            s += 1  # preuve structurée MB
+        return s
+
+    by_item: dict[str, list[dict]] = {}
+    for e in evidence:
+        by_item.setdefault(e.get("item", "?"), []).append(e)
+    qualified: list[dict] = []
+    n_off = 0
+    for item, evs in by_item.items():
+        on_topic = [e for e in evs if r2c_score(e) > 0]
+        n_off += len(evs) - len(on_topic)
+        on_topic.sort(key=r2c_score, reverse=True)
+        # Les preuves structurées MusicBrainz d'un item ne sont jamais éjectées :
+        # le plafond ne s'applique qu'aux sources web.
+        mb_kept = [e for e in on_topic if "musicbrainz.org" in (e.get("url") or "")]
+        web = [e for e in on_topic if e not in mb_kept]
+        qualified.extend(mb_kept + web[:MAX_PER_ITEM_R2C])
+    n_budget = len(evidence) - n_off - len(qualified)
+    evidence = qualified
+    corpus_urls = {norm_url(e["url"]) for e in evidence if e.get("url")}
+    qual_s = round(time.monotonic() - t_qual, 2)
+    record("Qualification du corpus par item (R2C)", f"plafond {MAX_PER_ITEM_R2C} sources/item · tri pertinence", None, "Terminé", qual_s,
+           f"{n_off} hors sujet · {n_budget} hors budget · {len(corpus_urls)} sources retenues")
 
     raw, seconds = infer(prompt, evidence, title, artist, identity)
     record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]}", "cuda:0", "Terminé", seconds)
