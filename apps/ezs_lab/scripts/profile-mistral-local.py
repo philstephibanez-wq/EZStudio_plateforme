@@ -425,6 +425,71 @@ def main() -> int:
     n_gated = sum(1 for line in raw.splitlines() if '"valeur": null' in line or '"valeur":null' in line)
     record("Gate anti-hallucination (E3)", "validation sources ⊆ corpus", None, "Terminé", None, f"{n_gated} item(s) ramené(s) à null faute de source")
 
+    # R2D : contrôles déterministes post-inférence. Toute incohérence détectée
+    # ramène l'item à null (jamais de valeur contradictoire ou non prouvée).
+    evidence_by_url = {norm_url(e["url"]): e for e in evidence if e.get("url")}
+
+    def r2d_recording_scoped(url: str) -> bool:
+        """Une source ne prouve un item d'enregistrement (2,3,4) que si elle est
+        scoping explicite : MB recording/release, ou extrait mentionnant le titre."""
+        if "musicbrainz.org/recording/" in url or "musicbrainz.org/release/" in url:
+            return True
+        e = evidence_by_url.get(norm_url(url))
+        if e is None:
+            return False
+        hay = f"{e.get('title', '')} {e.get('snippet', '')}".lower()
+        return bool(title) and title.lower() in hay
+
+    n_r2d = 0
+    r2d_lines = []
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            r2d_lines.append(line)
+            continue
+        try:
+            o = json.loads(line)
+        except json.JSONDecodeError:
+            r2d_lines.append(line)
+            continue
+        iid = str(o.get("item_id", ""))
+        v = o.get("valeur")
+        if v is not None and iid in ("2", "3", "4"):
+            srcs = [u for u in (o.get("sources") or []) if isinstance(u, str) and source_ok(u)]
+            if not any(r2d_recording_scoped(u) for u in srcs):
+                o["valeur"] = None
+                o["sources"] = []
+                o["commentaire"] = "Non documenté : aucune source spécifique à cet enregistrement (R2D)."
+                n_r2d += 1
+            else:
+                o["sources"] = srcs
+        if o.get("valeur") is not None and iid == "4" and isinstance(o["valeur"], dict):
+            bpm = o["valeur"].get("bpm")
+            unite = str(o["valeur"].get("unite", "")).lower()
+            com = str(o.get("commentaire", ""))
+            if isinstance(bpm, (int, float)) and not (20 <= float(bpm) <= 400):
+                o["valeur"] = None; o["sources"] = []
+                o["commentaire"] = f"BPM hors plage plausible ({bpm}) — écarté (R2D)."
+                n_r2d += 1
+            elif isinstance(bpm, (int, float)) and unite.startswith("croche"):
+                m = re.search(r"(\d+(?:[.,]\d+)?)\s*noires", com)
+                if m and abs(float(m.group(1).replace(",", ".")) - float(bpm) / 2) > 1.0:
+                    o["valeur"] = None; o["sources"] = []
+                    o["commentaire"] = f"Incohérence mathématique BPM/unité (R2D) : {bpm} croches/min = {float(bpm)/2} noires/min."
+                    n_r2d += 1
+        if o.get("valeur") is not None and iid == "2" and isinstance(o["valeur"], (int, float)):
+            com = str(o.get("commentaire", ""))
+            nums = [float(x) for x in re.findall(r"\b(\d{2,4})\b", com)]
+            bad = [n for n in nums if 30 <= n <= 1200 and abs(n - float(o["valeur"])) > max(2.0, 0.05 * float(o["valeur"]))]
+            if bad:
+                v2 = o["valeur"]
+                o["valeur"] = None; o["sources"] = []
+                o["commentaire"] = f"Contradiction valeur/commentaire (R2D) : {v2} s vs {bad[0]:.0f} s cité."
+                n_r2d += 1
+        r2d_lines.append(json.dumps(o, ensure_ascii=False))
+    raw = "\n".join(r2d_lines)
+    record("Gate cohérence déterministe (R2D)", "BPM/unité · durée vs commentaire · preuve scoping enregistrement", None, "Terminé", None, f"{n_r2d} item(s) corrigé(s)")
+
     # Contrôle identité (générique) : l'expertise doit concerner STRICTEMENT
     # l'artiste demandé. Si l'item 7 (interprète) contredit l'artiste, toute
     # l'expertise est rejetée (valeurs null) — jamais de substitution d'artiste.
