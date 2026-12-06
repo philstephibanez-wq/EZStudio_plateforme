@@ -1,3 +1,4 @@
+{"symbol_id": 3048, "path": "public/assets/ezs-prod-control.js", "line": 16, "method": "js_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3048, "path": "public/assets/ezs-prod-control.js", "line": 16, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3048, "path": "public/assets/ezs-prod-control.js", "line": 17, "method": "js_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3048, "path": "public/assets/ezs-prod-control.js", "line": 17, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -3139,4 +3140,3 @@
 {"symbol_id": 3069, "path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "line": 26, "method": "php_token_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3069, "path": "apps/ezs_lab/templates/base.html.twig", "line": 38, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3069, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 9, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3069, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 11, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}

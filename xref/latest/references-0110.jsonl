@@ -1,3 +1,4 @@
+{"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 26, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 33, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 53, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 63, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
@@ -3173,4 +3174,3 @@
 {"symbol_id": 3141, "path": "apps/ezs_lab/src/Service/ProfileItemsView.php", "line": 63, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3141, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 174, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3141, "path": "apps/ezs_lab/templates/chords/run.html.twig", "line": 74, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 3141, "path": "apps/ezs_lab/tests/test_profile_contracts_e02.py", "line": 25, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}

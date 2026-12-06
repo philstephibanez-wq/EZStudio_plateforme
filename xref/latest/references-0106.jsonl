@@ -1,3 +1,5 @@
+{"symbol_id": 2969, "path": "public/assets/ezs-infrastructure.js", "line": 221, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 2969, "path": "public/assets/ezs-infrastructure.js", "line": 224, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 2970, "path": "public/assets/ezs-infrastructure.js", "line": 42, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 2970, "path": "public/assets/ezs-infrastructure.js", "line": 73, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 2970, "path": "public/assets/ezs-infrastructure.js", "line": 237, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
@@ -3141,4 +3143,3 @@
 {"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 255, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 284, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
 {"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 40, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}
-{"symbol_id": 3016, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 42, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}

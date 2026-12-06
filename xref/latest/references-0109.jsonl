@@ -1,3 +1,4 @@
+{"symbol_id": 3069, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 11, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3069, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 12, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3069, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 14, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3069, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 15, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
@@ -3114,4 +3115,3 @@
 {"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/chords_experiment.html.twig", "line": 7, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/chords_experiment.html.twig", "line": 63, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/chords_experiment.html.twig", "line": 74, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 3099, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 26, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

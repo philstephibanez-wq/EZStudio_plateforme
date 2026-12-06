@@ -1,3 +1,4 @@
+{"symbol_id": 2474, "path": "apps/ezs_lab/presets/profile/semantic.clap-open-vocabulary.r3b35c.json", "line": 2, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2474, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 140, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2474, "path": "apps/ezs_lab/python/ezs_science/distributed/worker_protocol.py", "line": 51, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2474, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/canonical_profile.py", "line": 78, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
@@ -3019,4 +3020,3 @@
 {"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 339, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 393, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 393, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 2512, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 394, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}

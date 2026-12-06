@@ -1,3 +1,5 @@
+{"symbol_id": 2450, "path": "public/js/benchmark-player.js", "line": 366, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 2450, "path": "public/js/benchmark-player.js", "line": 366, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2450, "path": "public/js/benchmark-player.js", "line": 368, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2450, "path": "public/js/benchmark-player.js", "line": 368, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2450, "path": "public/js/benchmark-player.js", "line": 388, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
@@ -3015,4 +3017,3 @@
 {"symbol_id": 2474, "path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2c.json", "line": 2, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2474, "path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2c.json", "line": 11, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 2474, "path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2c.json", "line": 463, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 2474, "path": "apps/ezs_lab/presets/profile/semantic.clap-open-vocabulary.r3b35c.json", "line": 2, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
