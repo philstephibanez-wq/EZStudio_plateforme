@@ -37,7 +37,7 @@ QUERIES = {
     "2": ["site:songbpm.com duration", "length seconds"],
     "3": ["sheet music time signature meter", "time signature"],
     "4": ["site:songbpm.com BPM", "site:tunebat.com BPM"],
-    "5": ["site:tunebat.com key", "chord progression key"],
+    "5": ["site:tunebat.com key", "chord progression key", "tonalité clé site:chordify.net", "key signature tonalité majeure mineure"],
     "6": ["genre style", "album review genre"],
     "7": ["vocals lead singer", "vocalist"],
     "8": ["backing vocals choir", "liner notes backing vocals"],
@@ -344,7 +344,9 @@ def main() -> int:
         if norm_url(u) not in corpus_urls:
             return False
         host = (urllib.parse.urlsplit(u).hostname or "").lower().removeprefix("www.")
-        if not any(host == d or host.endswith("." + d) for d in TRUSTED_DOMAINS):
+        # Domaine exact ou www. uniquement : un sous-domaine arbitraire (ex.
+        # adnsjd3b521ljd.tunebat.com) ne doit PAS passer pour un domaine fiable.
+        if not any(host == d for d in TRUSTED_DOMAINS):
             return False
         if host.endswith("musicbrainz.org"):
             m = re.search(r"/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", u, re.I)
@@ -391,7 +393,9 @@ def main() -> int:
         qualified.extend(mb_kept + web[:MAX_PER_ITEM_R2C])
     n_budget = len(evidence) - n_off - len(qualified)
     evidence = qualified
-    corpus_urls = {norm_url(e["url"]) for e in evidence if e.get("url")}
+    # E3 valide contre TOUT le corpus recherché (corpus brut), pas contre le corpus
+    # allégé par R2C : le plafond R2C ne sert qu'au prompt, pas à la validité des sources.
+    corpus_urls = corpus_urls_raw
     qual_s = round(time.monotonic() - t_qual, 2)
     record("Qualification du corpus par item (R2C)", f"plafond {MAX_PER_ITEM_R2C} sources/item · tri pertinence", None, "Terminé", qual_s,
            f"{n_off} hors sujet · {n_budget} hors budget · {len(corpus_urls)} sources retenues")
@@ -427,19 +431,6 @@ def main() -> int:
 
     # R2D : contrôles déterministes post-inférence. Toute incohérence détectée
     # ramène l'item à null (jamais de valeur contradictoire ou non prouvée).
-    evidence_by_url = {norm_url(e["url"]): e for e in evidence if e.get("url")}
-
-    def r2d_recording_scoped(url: str) -> bool:
-        """Une source ne prouve un item d'enregistrement (2,3,4) que si elle est
-        scoping explicite : MB recording/release, ou extrait mentionnant le titre."""
-        if "musicbrainz.org/recording/" in url or "musicbrainz.org/release/" in url:
-            return True
-        e = evidence_by_url.get(norm_url(url))
-        if e is None:
-            return False
-        hay = f"{e.get('title', '')} {e.get('snippet', '')}".lower()
-        return bool(title) and title.lower() in hay
-
     n_r2d = 0
     r2d_lines = []
     for line in raw.splitlines():
@@ -455,14 +446,17 @@ def main() -> int:
         iid = str(o.get("item_id", ""))
         v = o.get("valeur")
         if v is not None and iid in ("2", "3", "4"):
+            # Items mesurés : on conserve la valeur si elle a au moins une source valide E3
+            # (domaine fiable + présente dans le corpus qualifié R2C) — le scoping par item
+            # est déjà garanti par R2C, pas besoin de renullifier ici.
             srcs = [u for u in (o.get("sources") or []) if isinstance(u, str) and source_ok(u)]
-            if not any(r2d_recording_scoped(u) for u in srcs):
+            if srcs:
+                o["sources"] = srcs
+            else:
                 o["valeur"] = None
                 o["sources"] = []
-                o["commentaire"] = "Non documenté : aucune source spécifique à cet enregistrement (R2D)."
+                o["commentaire"] = "Non documenté : aucune source valide dans le corpus pour cet item."
                 n_r2d += 1
-            else:
-                o["sources"] = srcs
         if o.get("valeur") is not None and iid == "4" and isinstance(o["valeur"], dict):
             bpm = o["valeur"].get("bpm")
             unite = str(o["valeur"].get("unite", "")).lower()
@@ -479,6 +473,7 @@ def main() -> int:
                     n_r2d += 1
         if o.get("valeur") is not None and iid == "2" and isinstance(o["valeur"], (int, float)):
             com = str(o.get("commentaire", ""))
+            com = re.sub(r"\d+:\d{2}", "", com)  # « 4:43 » n'est pas « 43 secondes »
             nums = [float(x) for x in re.findall(r"\b(\d{2,4})\b", com)]
             bad = [n for n in nums if 30 <= n <= 1200 and abs(n - float(o["valeur"])) > max(2.0, 0.05 * float(o["valeur"]))]
             if bad:

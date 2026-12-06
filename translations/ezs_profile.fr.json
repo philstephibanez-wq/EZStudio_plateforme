@@ -59,5 +59,6 @@
  "verdict.faux": "FAUX",
  "verdict.non_documente": "NON DOCUMENTÉ",
  "verdict.non_fourni": "NON FOURNI",
+ "verdict.documente": "DOCUMENTÉ",
  "verdict.non_rapproche": "NON RAPPROCHÉ"
 }

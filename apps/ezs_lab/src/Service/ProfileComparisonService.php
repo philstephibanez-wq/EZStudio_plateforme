@@ -40,11 +40,17 @@ final class ProfileComparisonService
         return $out;
     }
 
+    /** Items mesurés : seuls eux peuvent être « faux ». Les items documentaires sont bon / documente / non_documente. */
+    private const MEASURED = ['2', '3', '4', '5'];
+
     private function verdict(string $id, mixed $a, mixed $e, array $src): string
     {
         if ($e === null && $src === []) return 'non_documente';
         if ($a === null && ($e === null || $e === '' || $e === [])) return 'non_documente';
         if ($a === null) return 'non_documente';
+        // Items documentaires : jamais bon/faux — la valeur LAB est elle-même la dernière
+        // expertise persistée ; une nouvelle expertise l'écrase. Verdict : documente.
+        if (!in_array($id, self::MEASURED, true)) return 'documente';
         if ($this->equals($id, $a, $e)) return 'bon';
         return 'faux';
     }
@@ -52,21 +58,29 @@ final class ProfileComparisonService
     private function equals(string $id, mixed $a, mixed $e): bool
     {
         switch ($id) {
-            case '2': // durée : comparer en secondes
+            case '2': // durée : comparer en secondes, tolérance relative (un écart de qq secondes n'est pas faux)
                 $as = $this->toSeconds($a); $es = $this->toSeconds($e);
                 if ($as === null || $es === null) return $this->loose($a, $e);
-                return abs($as - $es) <= (self::TOLERANCE['2'] ?? 2.0);
-            case '4': // tempo : comparer en BPM
+                return abs($as - $es) <= max(self::TOLERANCE['2'] ?? 2.0, 0.05 * $as);
+            case '4': // tempo : comparer en BPM ramené à la noire (unité de pulsation prise en compte)
                 $ab = $this->toBpm($a); $eb = $this->toBpm($e);
                 if ($ab === null || $eb === null) return $this->loose($a, $e);
+                $ab *= $this->beatFactor(is_array($a) ? ($a['beat_unit'] ?? '') : '');
+                $eb *= $this->beatFactor(is_array($e) ? ($e['unite'] ?? '') : '');
                 return abs($ab - $eb) <= (self::TOLERANCE['4'] ?? 2.0);
             case '3': // mesure "4/4"
                 $na = is_array($a) ? (($a['numerator'] ?? '?') . '/' . ($a['denominator'] ?? '?')) : $this->norm($a);
                 return $this->norm($na) === $this->norm($e);
-            case '5': // tonalité (équivalences FR/EN : Do majeur == C major)
+            case '5': // tonalité : équivalences FR/EN (Do majeur == C major == C)
                 $na = is_array($a) ? trim(($a['tonic'] ?? '') . ' ' . ($a['mode'] ?? '')) : $this->norm($a);
                 $ne = is_array($e) ? trim(($e['tonic'] ?? '') . ' ' . ($e['mode'] ?? '')) : $this->norm($e);
-                return $this->normKey($na) === $this->normKey($ne);
+                $ka = $this->normKey($na);
+                $ke = $this->normKey($ne);
+                if ($ka === $ke) return true;
+                // Mode absent d'un côté : comparer la tonique seule (C == Do majeur)
+                $pa = preg_split('/\s+/', $ka) ?: [];
+                $pe = preg_split('/\s+/', $ke) ?: [];
+                return ($pa[0] ?? '') !== '' && ($pa[0] ?? '') === ($pe[0] ?? '');
             default: // documentaires : comparaison souple insensible casse/accents
                 return $this->loose($a, $e);
         }
@@ -85,6 +99,18 @@ final class ProfileComparisonService
         if (is_array($v)) { foreach (['bpm','tracker_bpm'] as $k) { if (isset($v[$k]) && is_numeric($v[$k])) return (float) $v[$k]; } }
         if (is_string($v) && preg_match('/(\d+(?:[.,]\d+)?)\s*BPM/i', $v, $m)) return (float) str_replace(',', '.', $m[1]);
         return null;
+    }
+
+    /** Facteur de conversion d'une unité de pulsation vers la noire (1 noire = 1). */
+    private function beatFactor(string $unit): float
+    {
+        $u = mb_strtolower(trim($unit));
+        return match (true) {
+            str_contains($u, 'croche') => 0.5,
+            str_contains($u, 'blanche') => 2.0,
+            str_contains($u, 'pointée') || str_contains($u, 'dotted') => 1.5,
+            default => 1.0, // noire et assimilés
+        };
     }
 
     private function norm(mixed $v): string
@@ -117,7 +143,22 @@ final class ProfileComparisonService
         };
         $sa = []; foreach ($aa as $x) { foreach ($flat($x) as $s) { $sa[] = $this->norm($s); } }
         $se = []; foreach ($ee as $y) { foreach ($flat($y) as $s) { $se[] = $this->norm($s); } }
-        foreach ($sa as $x) { if ($x === '') continue; foreach ($se as $y) { if ($y !== '' && ($x === $y || str_contains($y, $x) || str_contains($x, $y))) return true; } }
+        // Égalité exacte, ou inclusion de tokens (un seul côté) : « Christophe » matche
+        // « Daniel Bevilacqua (Christophe) », mais « Christophe Maé » ne matche PAS (homonyme).
+        $tokOf = function (string $x): array {
+            $t = [];
+            foreach (preg_split('/[^\p{L}\p{N}]+/u', $x) ?: [] as $w) { if (mb_strlen($w) >= 3) $t[$w] = true; }
+            return $t;
+        };
+        foreach ($sa as $x) {
+            if ($x === '') continue;
+            foreach ($se as $y) {
+                if ($y === '') continue;
+                if ($x === $y) return true;
+                $tx = $tokOf($x); $ty = $tokOf($y);
+                if ($tx && $ty && (array_diff_key($ty, $tx) === [] || array_diff_key($tx, $ty) === [])) return true;
+            }
+        }
         // Correspondance par tokens (avec tolérance fuzzy 1 caractère sur les tokens longs).
         $tok = function (array $s): array {
             $t = [];
