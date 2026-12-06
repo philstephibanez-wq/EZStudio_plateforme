@@ -1,3 +1,4 @@
+{"symbol_id": 354, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/embedding_mert.py", "line": 75, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 354, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/meter_chords_shared.py", "line": 32, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 354, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/meter_chords_shared.py", "line": 32, "method": "python_ast_candidate", "ambiguity": 33, "scope": "production"}
 {"symbol_id": 354, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 74, "method": "lexical_candidate", "ambiguity": 33, "scope": "production"}
@@ -3060,4 +3061,3 @@
 {"symbol_id": 373, "path": "apps/ezs_lab/python/engine.py", "line": 490, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 373, "path": "apps/ezs_lab/python/engine.py", "line": 490, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 373, "path": "apps/ezs_lab/python/engine.py", "line": 491, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 373, "path": "apps/ezs_lab/python/engine.py", "line": 491, "method": "python_ast_candidate", "ambiguity": 16, "scope": "production"}
