@@ -30,16 +30,16 @@ PROMPT_REVISION_ID = [0]  # renseigné dans main() depuis la révision active
 # Requêtes de recherche par item (preset R1H), identiques au benchmark.
 QUERIES = {
     # Désambiguation d'abord : identité (pseudonyme/nom civil), version originale, homonymes à écarter.
-    "0": ["original studio version year label catalogue reference EP", "nom civil pseudonyme biographie", "site:encyclopedisque.fr", "site:catalogue.bnf.fr"],
-    "1a": ["site:musicbrainz.org recording lyricist", "song credits lyricist"],
-    "1b": ["site:musicbrainz.org recording composer", "song credits composer"],
-    "1c": ["arranger credits", "liner notes arranger"],
-    "2": ["site:songbpm.com duration", "length seconds"],
+    "0": ["original studio version year label catalogue reference EP", "nom civil pseudonyme biographie", "site:encyclopedisque.fr", "site:catalogue.bnf.fr", "site:music.apple.com"],
+    "1a": ["site:musicbrainz.org recording lyricist", "song credits lyricist", "site:music.apple.com lyrics"],
+    "1b": ["site:musicbrainz.org recording composer", "song credits composer", "site:music.apple.com composer"],
+    "1c": ["arranger credits", "liner notes arranger", "site:music.apple.com production engineering", "site:bandcamp.com credits"],
+    "2": ["site:songbpm.com duration", "length seconds", "site:open.spotify.com", "site:youtube.com durée clip officiel"],
     "3": ["sheet music time signature meter", "time signature"],
     "4": ["site:songbpm.com BPM", "site:tunebat.com BPM"],
     "5": ["site:tunebat.com key", "chord progression key", "tonalité clé site:chordify.net", "key signature tonalité majeure mineure"],
     "6": ["genre style", "album review genre"],
-    "7": ["vocals lead singer", "vocalist"],
+    "7": ["vocals lead singer", "vocalist", "site:youtube.com clip officiel"],
     "8": ["backing vocals choir", "liner notes backing vocals"],
     "9": ["album credits instruments", "liner notes personnel instruments"],
 }
@@ -336,6 +336,8 @@ def main() -> int:
         "qobuz.com", "wikipedia.org", "luckeirse.be", "bach.oktav.com", "songbpm.com",
         "tunebat.com", "geerdes.media", "histoiredeschansons.com", "tencymusic.com",
         "lemonde.fr", "allmusic.com", "guiljam.nl", "lecarnetdenotes.com",
+        "music.apple.com", "open.spotify.com", "youtube.com", "music.youtube.com",
+        "bandcamp.com",
     )
 
     def source_ok(u: str) -> bool:
