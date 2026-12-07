@@ -18,7 +18,43 @@ final class KeyNotationExtension extends AbstractExtension
 
     public function getFilters(): array
     {
-        return [new TwigFilter('key_alt', $this->alt(...))];
+        return [
+            new TwigFilter('key_alt', $this->alt(...)),
+            new TwigFilter('key_symbol', $this->symbol(...)),
+        ];
+    }
+
+    /**
+     * Notation compacte d'accord : « Si mineur » -> « Bm », « Do majeur » -> « C »,
+     * « B minor » -> « Bm ». Si aucune note reconnue, renvoie l'entrée telle quelle.
+     */
+    public function symbol(string $label): string
+    {
+        return self::toSymbol($label);
+    }
+
+    public static function toSymbol(string $label): string
+    {
+        $lower = mb_strtolower(trim($label));
+        $sym = null;
+        foreach (self::FR2EN as $fr => $en) {
+            $candidate = preg_replace('/\b' . preg_quote($fr, '/') . '\b/u', $en, $lower, 1, $count);
+            if ($count > 0 && $candidate !== null) {
+                $sym = $candidate;
+                break;
+            }
+        }
+        $sym ??= $lower;
+        $mode = '';
+        if (preg_match('/\b(majeur|major)\b/u', $sym)) {
+            $mode = '';
+        } elseif (preg_match('/\b(mineur|minor)\b/u', $sym)) {
+            $mode = 'm';
+        }
+        $sym = trim((string) preg_replace('/\b(majeur|major|mineur|minor)\b/u', '', $sym));
+        $sym = (string) preg_replace('/\s+/', ' ', $sym);
+        if ($sym === '') return trim($label);
+        return strtoupper(mb_substr($sym, 0, 1)) . mb_substr($sym, 1) . $mode;
     }
 
     public function alt(string $label): string

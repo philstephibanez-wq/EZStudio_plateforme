@@ -63,7 +63,7 @@ final class ProfileItemsView
                 case '4':
                     if($v['primary_bpm']!==null){$parts[]=$literal(round($v['primary_bpm']).' BPM');$parts[]=$key('unit_'.$v['beat_unit']);} else $parts[]=$key('primary_unknown');
                     if($v['tracker_bpm']!==null){$parts[]=$key('tracker');$parts[]=$literal(round($v['tracker_bpm']).' BPM');} break;
-                case '5': $parts[]=$literal($v['tonic'].' '.$v['mode']); $lines[]=[['text'=>$v['tonic'],'translate'=>false,'taxonomy'=>true],['text'=>$v['mode'],'translate'=>false,'taxonomy'=>true]]; break;
+                case '5': $sym=\EZSLab\Twig\KeyNotationExtension::toSymbol($v['tonic'].' '.$v['mode']); $parts[]=$literal($sym); $lines[]=[['text'=>$sym,'translate'=>false]]; break;
                 case '6': foreach($v as $genre) {
                     $labels=array_values(array_unique(array_filter([$genre['family'],$genre['genre'],$genre['subgenre']],static fn($x)=>$x!==null)));
                     $parts[]=$literal(implode(' / ',$labels));
