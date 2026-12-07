@@ -221,6 +221,130 @@ def source_policy_for(cfg: dict, url: str, item: str | None = None):
     return "neutral", None
 
 
+def norm_url(u: str) -> str:
+    """Normalisation déclarative du corpus (dedupe.normalize) : minuscules,
+    sans www., sans slash final. Jamais de matching par sous-chaîne."""
+    u = (u or "").strip().rstrip("/")
+    m = re.match(r"(https://)(www\.)([^/]+)(.*)", u)
+    if m:
+        u = m.group(1) + m.group(3) + m.group(4)
+    return u.lower()
+
+
+def qualify_corpus(cfg: dict, evidence: list[dict], title: str, artist: str):
+    """R1I étapes 3+4 : politique de sources + ranking à poids déclaratifs + corpus borné.
+
+    100% piloté par la config : blacklist exclude avant classement, pénalité déclarative,
+    poids ranking.weights, bonus whitelist plafonné (jamais véracité), plafond
+    corpus.max_sources_per_item, dédup URL normalisée, détection de syndication.
+    Retourne (qualified, trace, stats) : trace détaille par item les candidats retenus
+    et rejetés avec score, sous-scores, policy et motifs normalisés (rejection_reasons).
+    """
+    rank = cfg.get("ranking", {})
+    w = rank.get("weights", {})
+    weights = {k: float(w.get(k, 0)) for k in ("relevance", "authority", "recording_match", "evidence_quality", "freshness")}
+    wl_bonus_max = float(rank.get("whitelist_bonus_max", 20))
+    min_score = float(rank.get("min_score", 0))
+    corpus_cfg = cfg.get("corpus", {})
+    max_per_item = int(corpus_cfg.get("max_sources_per_item", 4))
+    detect_synd = bool(corpus_cfg.get("detect_syndication", True))
+
+    def sub_scores(e: dict, item: str):
+        text = f"{e.get('title', '')} {e.get('snippet', '')}".lower()
+        url = e.get("url", "") or ""
+        host = _host(url)
+        state, rule = source_policy_for(cfg, url, item)
+        rel = (0.67 if artist.lower() in text else 0.0) + (0.33 if title.lower() in text else 0.0)
+        auth = 0.0
+        if state == "whitelist" and wl_bonus_max > 0:
+            auth = min(float(rule.get("bonus", 0)), wl_bonus_max) / wl_bonus_max
+        rec = 1.0 if ("musicbrainz.org/recording/" in url or "musicbrainz.org/work/" in url) \
+            else (0.5 if title.lower() and title.lower() in url.lower() else 0.0)
+        ev = 1.0 if host.endswith("musicbrainz.org") else (0.6 if state == "whitelist" else 0.2)
+        fresh = 0.0  # sous-score neutre : la fraicheur ne pénalise pas les sources historiques
+        return {"relevance": round(rel, 4), "authority": round(auth, 4), "recording_match": round(rec, 4),
+                "evidence_quality": round(ev, 4), "freshness": fresh}, state, rule
+
+    def score(e: dict, item: str):
+        subs, state, rule = sub_scores(e, item)
+        s = sum(weights[k] * subs[k] for k in subs)
+        if state == "whitelist":
+            s += min(float(rule.get("bonus", 0)), wl_bonus_max)  # bonus de priorité, plafonné
+        elif state == "blacklist" and rule.get("mode") == "penalize":
+            s -= float(rule.get("penalty", 0))
+        return round(s, 4), subs, state, rule
+
+    by_item: dict[str, list[dict]] = {}
+    for e in evidence:
+        by_item.setdefault(e.get("item", "?"), []).append(e)
+
+    qualified: list[dict] = []
+    stats = {"duplicate_url": 0, "blacklist_exclude": 0, "blacklist_penalty_below_threshold": 0,
+             "off_topic": 0, "low_score": 0, "syndication_duplicate": 0, "over_budget": 0, "retained": 0}
+    trace = {"config_version": cfg.get("config_version"),
+             "fingerprint": (cfg.get("fingerprint") or {}).get("sha256"),
+             "weights": weights, "min_score": min_score, "max_sources_per_item": max_per_item,
+             "items": {}}
+
+    for item, evs in by_item.items():
+        seen_urls: set[str] = set()
+        seen_content: set[str] = set()
+        scored: list[tuple] = []
+        rejected: list[dict] = []
+        for e in evs:
+            url = e.get("url", "") or ""
+            nu = norm_url(url)
+            state, rule = source_policy_for(cfg, url, item)
+            if nu and nu in seen_urls:
+                stats["duplicate_url"] += 1
+                rejected.append({"url": url, "motifs": ["duplicate_url"], "policy": state})
+                continue
+            if nu:
+                seen_urls.add(nu)
+            if state == "blacklist" and rule.get("mode") == "exclude":
+                stats["blacklist_exclude"] += 1  # exclusion stricte AVANT classement
+                rejected.append({"url": url, "motifs": ["blacklist_exclude"],
+                                 "policy": {"state": "blacklist", "domain": rule.get("domain"), "mode": "exclude"}})
+                continue
+            s, subs, state, rule = score(e, item)
+            motifs: list[str] = []
+            if subs["relevance"] <= 0 and state != "whitelist":
+                motifs.append("off_topic")
+            if state == "blacklist" and rule.get("mode") == "penalize" and s <= min_score:
+                motifs.append("blacklist_penalty_below_threshold")
+            elif s <= min_score and "off_topic" not in motifs:
+                motifs.append("low_score")
+            if detect_synd:
+                chash = re.sub(r"\s+", " ", f"{e.get('title', '')} {e.get('snippet', '')}").strip().lower()[:200]
+                if chash and chash in seen_content:
+                    motifs.append("syndication_duplicate")
+                elif chash:
+                    seen_content.add(chash)
+            if motifs:
+                for mreason in motifs:
+                    stats[mreason] = stats.get(mreason, 0) + 1
+                rejected.append({"url": url, "score": s, "sous_scores": subs, "motifs": motifs, "policy": state})
+                continue
+            scored.append((s, subs, state, rule, e))
+        scored.sort(key=lambda t: t[0], reverse=True)
+        wl = [t for t in scored if t[2] == "whitelist"]
+        other = [t for t in scored if t[2] != "whitelist"]
+        retained = wl + other[:max_per_item]  # les whitelistées ne sont jamais éjectées par le plafond
+        for s, subs, state, rule, e in scored:
+            if (s, subs, state, rule, e) in retained:
+                continue
+            stats["over_budget"] += 1
+            rejected.append({"url": e.get("url", ""), "score": s, "sous_scores": subs,
+                             "motifs": ["over_budget"], "policy": state})
+        stats["retained"] += len(retained)
+        qualified.extend(t[4] for t in retained)
+        trace["items"][item] = {
+            "retained": [{"url": t[4].get("url", ""), "score": t[0], "sous_scores": t[1], "policy": t[2]} for t in retained],
+            "rejected": rejected,
+        }
+    return qualified, trace, stats
+
+
 def infer(prompt: str, corpus: list[dict], title: str, artist: str, identity: dict | None = None) -> tuple[str, float]:
     # Aligné sur le harness benchmark (E2) : le corpus va dans le message system
     # avec un avertissement anti-injection, le prompt seul dans le message user.
@@ -347,6 +471,10 @@ def main() -> int:
     # upsert état running
     con = sqlite3.connect(args.database, timeout=15)
     con.execute("PRAGMA busy_timeout=15000")
+    # Trace de qualification R1I (candidats retenus/rejetés + motifs) : colonne dédiée.
+    if "sourcing_trace_json" not in {r[1] for r in con.execute("PRAGMA table_info(profile_local_results)")}:
+        con.execute("ALTER TABLE profile_local_results ADD COLUMN sourcing_trace_json TEXT")
+        con.commit()
     # Upsert 'running' sans jamais écraser un résultat 'done' (clé primaire song/run/model).
     con.execute(
         "INSERT INTO profile_local_results(song_id, source_run_id, model, preset, jsonl, seconds, state, created_at, steps_json, prompt_revision_id) "
@@ -471,13 +599,6 @@ def main() -> int:
     evidence = mb_evidence + web_evidence
     search_s = round(time.monotonic() - t_search, 2)
 
-    def norm_url(u: str) -> str:
-        u = u.strip().rstrip("/")
-        m = re.match(r"(https://)(www\.)([^/]+)(.*)", u)
-        if m:
-            u = m.group(1) + m.group(3) + m.group(4)
-        return u.lower()
-
     corpus_urls_raw = {norm_url(e["url"]) for e in evidence if e.get("url")}
 
     # E2 : la whitelist déclarative remplace l'ancienne allowlist codée en dur.
@@ -505,65 +626,18 @@ def main() -> int:
            f"{web_cfg.get('provider', 'ddgs')} · config v{src['config_version']} · {n_queries} requêtes" if web_cfg.get("enabled", True) else "DÉSACTIVÉE (web_search.enabled=false) — sources structurées uniquement",
            None, "Terminé", search_s, f"{len(corpus_urls_raw)} sources brutes")
 
-    # R2C : qualification du corpus par item, pilotée par la config déclarative.
-    # Plafond de sources par item (budget, jamais un objectif) + écartement des
-    # extraits hors sujet + politique whitelist/blacklist (blacklist avant classement).
+    # R1I étapes 3+4 : qualification, ranking à poids déclaratifs et corpus borné,
+    # avec trace complète des candidats retenus/rejetés (motifs normalisés).
     t_qual = time.monotonic()
-    MAX_PER_ITEM_R2C = int(cfg.get("corpus", {}).get("max_sources_per_item", 4))
-
-    def r2c_score(e: dict) -> int:
-        text = f"{e.get('title', '')} {e.get('snippet', '')}".lower()
-        s = 0
-        if artist.lower() in text:
-            s += 2
-        if title.lower() in text:
-            s += 1
-        state, rule = source_policy_for(cfg, e.get("url", ""), e.get("item", "?"))
-        if state == "whitelist":
-            s += 2
-        if _host(e.get("url", "")).endswith("musicbrainz.org"):
-            s += 1  # preuve structurée MB
-        return s
-
-    by_item: dict[str, list[dict]] = {}
-    for e in evidence:
-        by_item.setdefault(e.get("item", "?"), []).append(e)
-    qualified: list[dict] = []
-    n_off = 0
-    n_excluded = 0
-    n_penalized = 0
-    for item, evs in by_item.items():
-        kept: list[dict] = []
-        for e in evs:
-            state, rule = source_policy_for(cfg, e.get("url", ""), item)
-            if state == "blacklist":
-                mode = rule.get("mode", "exclude")
-                if mode == "exclude":
-                    n_excluded += 1  # blacklist stricte AVANT classement
-                    continue
-                e = dict(e)
-                e["_penalty"] = float(rule.get("penalty", 0))  # pénalité déclarative
-                n_penalized += 1
-            kept.append(e)
-        on_topic = [e for e in kept if r2c_score(e) - float(e.get("_penalty", 0)) > 0]
-        n_off += len(kept) - len(on_topic)
-        on_topic.sort(key=lambda e: r2c_score(e) - float(e.get("_penalty", 0)), reverse=True)
-        # Sources whitelistées prioritaires et jamais éjectées ; le plafond ne
-        # s'applique qu'aux sources non whitelistées. Seules les whitelistées
-        # pourront prouver (E3).
-        def is_certified(e: dict) -> bool:
-            return source_policy_for(cfg, e.get("url", ""), item)[0] == "whitelist"
-        certified = [e for e in on_topic if is_certified(e)]
-        other = [e for e in on_topic if not is_certified(e)]
-        qualified.extend(certified + other[:MAX_PER_ITEM_R2C])
-    n_budget = len(evidence) - n_off - n_excluded - len(qualified)
-    evidence = qualified
+    evidence, sourcing_trace, qstats = qualify_corpus(cfg, evidence, title, artist)
     # E3 valide contre TOUT le corpus recherché (corpus brut), pas contre le corpus
-    # allégé par R2C : le plafond R2C ne sert qu'au prompt, pas à la validité des sources.
+    # allégé : le plafond ne sert qu'au prompt, pas à la validité des sources.
     corpus_urls = corpus_urls_raw
     qual_s = round(time.monotonic() - t_qual, 2)
-    record("Qualification du corpus par item (R2C)", f"plafond {MAX_PER_ITEM_R2C} sources/item · whitelist/blacklist déclaratives", None, "Terminé", qual_s,
-           f"{n_excluded} blacklistés · {n_penalized} pénalisés · {n_off} hors sujet · {n_budget} hors budget · {len(corpus_urls)} sources retenues")
+    record("Qualification + ranking + corpus (R1I)",
+           f"poids déclaratifs v{src['config_version']} · plafond {sourcing_trace['max_sources_per_item']}/item · dédup/syndication",
+           None, "Terminé", qual_s,
+           " · ".join(f"{k}={v}" for k, v in qstats.items()))
 
     raw, seconds = infer(prompt, evidence, title, artist, identity)
     record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]}", "cuda:0", "Terminé", seconds)
@@ -744,8 +818,8 @@ def main() -> int:
     con.execute(
         # Un run 'done' n'est jamais dégradé par un run ultérieur 'invalid' :
         # la tentative reste tracée dans profile_expertise_attempts.
-        "UPDATE profile_local_results SET jsonl=?, seconds=?, state=? WHERE song_id=? AND source_run_id=? AND model=? AND (state<>'done' OR ?='done')",
-        (raw, seconds, final_state, args.song, args.run, MODEL, final_state),
+        "UPDATE profile_local_results SET jsonl=?, seconds=?, state=?, sourcing_trace_json=? WHERE song_id=? AND source_run_id=? AND model=? AND (state<>'done' OR ?='done')",
+        (raw, seconds, final_state, json.dumps(sourcing_trace, ensure_ascii=False), args.song, args.run, MODEL, final_state),
     )
     # R2A — historique des tentatives (jamais écrasé) : tout résultat est archivé.
     con.execute(

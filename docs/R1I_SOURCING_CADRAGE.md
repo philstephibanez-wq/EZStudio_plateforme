@@ -92,6 +92,23 @@ plus aucune requête ni domaine en dur (`QUERIES`, `TRUSTED_DOMAINS`, `PRESET` s
 - Validation E2E (song 69 / run 442, tentative #4) : config BDD rev #1 chargée, recherche
   38 sources, qualification, inférence, gates E3/R2D OK ; résultat `done` non dégradé.
 
+**Étapes 3+4 — ranking déclaratif + corpus borné traçable (fait)** :
+- `qualify_corpus()` dans `profile-mistral-local.py` : blacklist `exclude` avant
+  classement, `penalize` avec pénalité déclarative, score = somme pondérée des
+  sous-scores (relevance, authority, recording_match, evidence_quality, freshness)
+  par `ranking.weights` + bonus whitelist plafonné à `whitelist_bonus_max`
+  (jamais véracité) ; rejet si `score <= ranking.min_score` (`low_score`) ou
+  pertinence nulle (`off_topic`) ; dédup URL normalisée (`duplicate_url`) ;
+  syndication par contenu normalisé (`syndication_duplicate`) ; plafond
+  `corpus.max_sources_per_item` (`over_budget`, les whitelistées jamais éjectées).
+- **Trace complète** persistée dans `profile_local_results.sourcing_trace_json`
+  (nouvelle colonne, guard ALTER PHP + Python) : par item, retenus et rejetés avec
+  score, sous-scores, policy et motifs normalisés (`rejection_reasons` du contrat) +
+  version/empreinte de la config appliquée. Le JSONL final garde son contrat à 4 clés
+  inchangé ; seules les sources retenues y figurent (gate E3 ⊆ corpus whitelisté).
+- Validation : smoke unitaire de tous les motifs + E2E song 69/run 442 (tentative #5,
+  `done`, trace 8640 octets / 10 items persistée).
+
 ## 6. Principes repris du plan (impératifs)
 
 - Rien de spécifique à une chanson en dur dans le moteur Python.

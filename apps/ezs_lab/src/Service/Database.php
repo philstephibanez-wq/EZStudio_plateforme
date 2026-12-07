@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS profile_local_results (
     created_at TEXT NOT NULL,
     steps_json TEXT NOT NULL DEFAULT '[]',
     prompt_revision_id INTEGER,
+    sourcing_trace_json TEXT,
     PRIMARY KEY(song_id, source_run_id, model)
 );
 
@@ -185,6 +186,9 @@ SQL;
         }
         if (!in_array('prompt_revision_id', $plrColumns, true)) {
             $this->pdo->exec('ALTER TABLE profile_local_results ADD COLUMN prompt_revision_id INTEGER');
+        }
+        if (!in_array('sourcing_trace_json', $plrColumns, true)) {
+            $this->pdo->exec('ALTER TABLE profile_local_results ADD COLUMN sourcing_trace_json TEXT');
         }
 
         $jobColumns = $this->pdo->query('PRAGMA table_info(analysis_jobs)')->fetchAll(PDO::FETCH_ASSOC);
