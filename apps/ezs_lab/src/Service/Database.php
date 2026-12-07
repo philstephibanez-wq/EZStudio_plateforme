@@ -6,6 +6,8 @@ use PDO;
 final class Database
 {
     private ?PDO $pdo = null;
+    /** Schéma assuré une fois par process worker (le DDL est en IF NOT EXISTS). */
+    private static array $schemaReady = [];
 
     public function __construct(private readonly string $databasePath) {}
 
@@ -31,8 +33,11 @@ final class Database
         $pdo->exec('PRAGMA journal_mode = WAL');
 
         $this->pdo = $pdo;
-        $this->ensureSchema();
-        $this->ensureAnalysisResourceLockSchema();
+        if (!isset(self::$schemaReady[$this->databasePath])) {
+            $this->ensureSchema();
+            $this->ensureAnalysisResourceLockSchema();
+            self::$schemaReady[$this->databasePath] = true;
+        }
 
         return $this->pdo;
     }

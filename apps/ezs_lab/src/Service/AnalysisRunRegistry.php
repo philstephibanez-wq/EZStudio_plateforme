@@ -8,8 +8,15 @@ class AnalysisRunRegistry
 {
     public function __construct(private readonly Database $db) {}
 
+    /** DDL en IF NOT EXISTS : exécuté une fois par process worker, pas à chaque appel. */
+    private static bool $schemaReady = false;
+
     public function ensureSchema(): void
     {
+        if (self::$schemaReady) {
+            return;
+        }
+        self::$schemaReady = true;
         $sql = <<<'SQL'
 CREATE TABLE IF NOT EXISTS scientific_runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -487,14 +494,22 @@ SQL;
 
     public function runsForSongItem(int $songId, string $item): array
     {
-        $this->ensureSchema();
+        return $this->runsForSongsItem([$songId], $item);
+    }
 
+    /** Requête groupée (IN) pour éviter le N+1 quand plusieurs chansons sont chargées. */
+    public function runsForSongsItem(array $songIds, string $item): array
+    {
+        $this->ensureSchema();
+        $songIds = array_values(array_unique(array_map('intval', $songIds)));
+        if ($songIds === []) return [];
+        $marks = implode(',', array_fill(0, count($songIds), '?'));
         $stmt = $this->db->pdo()->prepare(
-            'SELECT * FROM scientific_runs
-             WHERE song_id=? AND item=?
-             ORDER BY id DESC'
+            "SELECT * FROM scientific_runs
+             WHERE song_id IN ($marks) AND item=?
+             ORDER BY id DESC"
         );
-        $stmt->execute([$songId,$item]);
+        $stmt->execute([...$songIds, $item]);
         return $stmt->fetchAll();
     }
 

@@ -215,14 +215,14 @@ final class ProfileController extends AbstractController
 
         if ($song) {
             $seen = [];
-            foreach ($song['song_ids'] ?? [(int)$song['id']] as $songId) {
-                foreach ($runRegistry->runsForSongItem((int)$songId, 'profile') as $row) {
-                    $id = (int)$row['id'];
-                    if (isset($seen[$id])) continue;
-                    $seen[$id] = true;
-                    $full = $runRegistry->run($id);
-                    if ($full) $runs[] = $full;
-                }
+            // Une requête groupée pour tous les song_ids du groupe (évite le N+1).
+            $allSongIds = array_map('intval', $song['song_ids'] ?? [(int)$song['id']]);
+            foreach ($runRegistry->runsForSongsItem($allSongIds, 'profile') as $row) {
+                $id = (int)$row['id'];
+                if (isset($seen[$id])) continue;
+                $seen[$id] = true;
+                $full = $runRegistry->run($id);
+                if ($full) $runs[] = $full;
             }
             usort($runs, static fn(array $a, array $b): int => (int)$b['id'] <=> (int)$a['id']);
 
