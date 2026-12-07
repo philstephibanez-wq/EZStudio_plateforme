@@ -926,6 +926,7 @@
 {"symbol_id": 3, "path": "docs/QUALIFICATION_ISO_25010.md", "line": 15, "method": "lexical_candidate", "ambiguity": 63, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/R1I_SOURCING_CADRAGE.md", "line": 54, "method": "lexical_candidate", "ambiguity": 63, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/R1I_SOURCING_CADRAGE.md", "line": 58, "method": "lexical_candidate", "ambiguity": 63, "scope": "documentation"}
+{"symbol_id": 3, "path": "docs/R1I_SOURCING_CADRAGE.md", "line": 77, "method": "lexical_candidate", "ambiguity": 63, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/RECETTE_ISSUE_2_E2E.md", "line": 17, "method": "lexical_candidate", "ambiguity": 63, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/cdc-scientific-pipelines.md", "line": 137, "method": "lexical_candidate", "ambiguity": 63, "scope": "documentation"}
 {"symbol_id": 3, "path": "docs/cdc-scientific-pipelines.md", "line": 152, "method": "lexical_candidate", "ambiguity": 63, "scope": "documentation"}
@@ -3144,4 +3145,3 @@
 {"symbol_id": 33, "path": "apps/ezs_lab/tests/test_profile_producers_e04_r3.py", "line": 187, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 33, "path": "apps/ezs_lab/tests/test_profile_producers_e04_r3.py", "line": 191, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 33, "path": "apps/ezs_lab/tests/test_profile_producers_e04_r3.py", "line": 199, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
-{"symbol_id": 33, "path": "apps/ezs_lab/tests/test_profile_producers_e04_r3.py", "line": 206, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}

@@ -777,6 +777,7 @@
 {"path": "shared/templates/_navbar.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/_quota.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/base.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "shared/templates/base_embed.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/macros/ezs_ui.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/macros/progress.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/translations/ezs_quota.fr.json", "language": ".json", "status": "indexed", "scope": "production"}
