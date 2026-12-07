@@ -2,8 +2,8 @@ when@dev:
     framework:
         profiler:
             # R1 perf : la collecte par requête (polls compris) saturait les workers.
-            # Off par défaut ; `ezs start --debug` (EZS_PROFILER_COLLECT=1) la réactive.
-            collect: '%env(default:false:bool:EZS_PROFILER_COLLECT)%'
+            # Off en dev ; debug = logs monolog + fifo_trace.jsonl + ezs start -Profiler (APP_DEBUG=1).
+            collect: false
 
 when@test:
     framework:

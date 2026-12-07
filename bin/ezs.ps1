@@ -68,7 +68,7 @@ switch ($Action.ToLower()) {
             # Mode debug à la demande : profiler collect + pages d'erreur détaillées.
             # Le cache est pré-chauffé dans le MEME mode (debug=true) -> pas de course au rename.
             $env:APP_DEBUG = "1"
-            $env:EZS_PROFILER_COLLECT = "1"
+            $env:EZS_PROFILER_COLLECT = "0"
         } else {
             $env:APP_DEBUG = "0"
             $env:EZS_PROFILER_COLLECT = "0"

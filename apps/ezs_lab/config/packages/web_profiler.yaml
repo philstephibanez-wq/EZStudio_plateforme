@@ -1,10 +1,10 @@
 when@dev:
     web_profiler:
-        toolbar: '%env(default:false:bool:EZS_PROFILER_COLLECT)%'
+        toolbar: false
 
     framework:
         profiler:
-            collect: '%env(default:false:bool:EZS_PROFILER_COLLECT)%'
+            collect: false
 
 when@test:
     framework:
