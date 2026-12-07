@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ezstudio.expertise.sourcing.v1",
+  "title": "EZStudio R1I — Configuration declarative de sourcing documentaire (web search, politique de sources, ranking, corpus) pour l'expertise Ministral",
+  "description": "Contrat unique versionne pilotant la collecte web amont, la qualification whitelist/blacklist, le classement et la constitution du corpus documentaire. Aucun domaine, poids, seuil ou regle metier specifique a une chanson ne doit etre code en dur dans le moteur : tout passe par cette configuration. La whitelist est un bonus de priorite, jamais une preuve de veracite. La correspondance de domaine est stricte (exact ou sous-domaines explicitement autorises), jamais par simple sous-chaine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "config_version",
+    "fingerprint",
+    "web_search",
+    "source_policy",
+    "ranking",
+    "corpus",
+    "rejection_reasons"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ezstudio.expertise.sourcing.v1"
+    },
+    "config_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Version semantique de la configuration (ex. 1.0.0). Toute mutation passe par une nouvelle version; aucune promotion automatique."
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "sha256"],
+      "properties": {
+        "algorithm": {
+          "const": "sha256-canonical-json",
+          "description": "sha256 du JSON canonique (cles triees, separateurs compacts, sans le champ fingerprint lui-meme)."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "web_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "provider",
+        "https_only",
+        "timeout_seconds",
+        "max_results_per_query",
+        "max_candidates_per_item",
+        "queries"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "false = comportement sans Web Search (repli operationnel)."
+        },
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Nom de l'adaptateur fournisseur (interchangeable, ex. ddgs). Aucune logique fournisseur dans le moteur."
+        },
+        "https_only": {
+          "type": "boolean",
+          "description": "true = seules les URL https:// sont conservees."
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "max_results_per_query": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "max_candidates_per_item": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Plafond de candidats bruts retenus par item avant qualification."
+        },
+        "queries": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "$ref": "#/$defs/itemId"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/$defs/queryTemplate"
+            }
+          },
+          "description": "Requetes par item. Les champs {titre} et {artiste} sont remplaces par le moteur; aucun autre champ n'est autorise."
+        }
+      }
+    },
+    "source_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_state", "whitelist", "blacklist"],
+      "properties": {
+        "default_state": {
+          "enum": ["neutral"],
+          "description": "Une source non listee est neutre : aucun bonus ni penalite."
+        },
+        "whitelist": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/whitelistRule"
+          },
+          "description": "Bonus de priorite uniquement. Ne neutralise jamais la pertinence, la correspondance avec l'enregistrement ni la qualite de la preuve, et ne vaut jamais veracite."
+        },
+        "blacklist": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/blacklistRule"
+          },
+          "description": "Appliquee AVANT le classement. mode=exclude rejette le candidat; mode=penalize applique une penalite (le candidat peut survivre si son score reste au-dessus du seuil)."
+        }
+      }
+    },
+    "ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weights", "whitelist_bonus_max", "min_score"],
+      "properties": {
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["relevance", "authority", "recording_match", "evidence_quality", "freshness"],
+          "properties": {
+            "relevance": { "$ref": "#/$defs/nonnegWeight" },
+            "authority": { "$ref": "#/$defs/nonnegWeight" },
+            "recording_match": { "$ref": "#/$defs/nonnegWeight" },
+            "evidence_quality": { "$ref": "#/$defs/nonnegWeight" },
+            "freshness": { "$ref": "#/$defs/nonnegWeight" }
+          },
+          "description": "Poids des criteres de classement. La fraicheur ne doit pas penaliser artificiellement les sources historiques ou les metadonnees discographiques stables (poids 0 possible)."
+        },
+        "whitelist_bonus_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Plafond du bonus whitelist ajoute au score (jamais une garantie de fiabilite)."
+        },
+        "min_score": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Tout candidat avec score <= min_score est rejete (motif low_score)."
+        }
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_sources_per_item", "keep_rejected_candidates", "detect_syndication", "dedupe"],
+      "properties": {
+        "max_sources_per_item": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Corpus borne par item (budget, jamais un objectif)."
+        },
+        "keep_rejected_candidates": {
+          "type": "boolean",
+          "description": "true = les candidats rejetes et leurs motifs sont conserves pour tracabilite."
+        },
+        "detect_syndication": {
+          "type": "boolean",
+          "description": "true = detection des contenus syndiques/repris d'une meme source lorsque les donnees le permettent."
+        },
+        "dedupe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["normalize"],
+          "properties": {
+            "normalize": {
+              "enum": ["lowercase-strip-www-strip-trailing-slash"],
+              "description": "Normalisation de l'URL avant deduplication (jamais de matching par sous-chaine)."
+            }
+          }
+        }
+      }
+    },
+    "rejection_reasons": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "blacklist_exclude",
+          "blacklist_penalty_below_threshold",
+          "duplicate_url",
+          "syndication_duplicate",
+          "off_topic",
+          "over_budget",
+          "invalid_source_structure",
+          "not_in_corpus",
+          "low_score"
+        ]
+      },
+      "description": "Motifs normalises de rejet produits par le moteur. Toute trace de candidat rejete doit citer l'un de ces motifs."
+    }
+  },
+  "$defs": {
+    "itemId": {
+      "type": "string",
+      "pattern": "^(0|[1-9][a-c]?)$",
+      "description": "0 = desambiguisation d'identite (recherche amont); 1, 1a, 1b, 1c, 2..9 = items du contrat ezstudio.profile.items.v1."
+    },
+    "queryTemplate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^(?:[^\\{\\}]|\\{titre\\}|\\{artiste\\})*$",
+      "description": "Requete avec champs {titre} et/ou {artiste} uniquement."
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^(?=.{1,253}\\.?$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}\\.?$",
+      "description": "Nom de domaine en minuscules, sans protocole ni chemin."
+    },
+    "itemScope": {
+      "oneOf": [
+        { "const": "*", "description": "portee globale" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/itemId" },
+          "description": "portee limitee a une liste d'items"
+        }
+      ]
+    },
+    "matchMode": {
+      "enum": ["exact", "subdomains"],
+      "description": "exact = hote egal au domaine (www. ignore); subdomains = hote egal au domaine ou sous-domaine direct/indirect explicite. Jamais de correspondance par sous-chaine."
+    },
+    "whitelistRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "match", "bonus", "items"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain" },
+        "match": { "$ref": "#/$defs/matchMode" },
+        "bonus": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Bonus ajoute au score, plafonne par ranking.whitelist_bonus_max."
+        },
+        "items": { "$ref": "#/$defs/itemScope" }
+      }
+    },
+    "blacklistRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "match", "mode", "items"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain" },
+        "match": { "$ref": "#/$defs/matchMode" },
+        "mode": {
+          "enum": ["exclude", "penalize"]
+        },
+        "penalty": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "items": { "$ref": "#/$defs/itemScope" }
+      },
+      "if": {
+        "properties": { "mode": { "const": "penalize" } }
+      },
+      "then": {
+        "required": ["penalty"],
+        "description": "Une regle penalize exige un champ penalty explicite."
+      }
+    },
+    "nonnegWeight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    }
+  }
+}

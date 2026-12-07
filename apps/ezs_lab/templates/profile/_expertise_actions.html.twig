@@ -1,0 +1,21 @@
+<section class="card" style="min-width:0;align-self:start">
+  <h2>Expertise PROFILE</h2>
+  {% if expertise_prompt_active %}
+    <p>Prompt actif : <strong>#{{ expertise_prompt_active.id }}</strong>
+      · <small style="overflow-wrap:anywhere">SHA-256 : {{ expertise_prompt_active.sha256 }}</small></p>
+  {% else %}
+    <p>Aucun prompt actif.</p>
+  {% endif %}
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0">
+    {% include '@shared/_editor_modal.html.twig' with {
+      editor_url: path('profile_expertise_prompt_page'),
+      editor_title: 'Prompt d’expertise PROFILE',
+      editor_label: 'Éditer le prompt…'
+    } only %}
+    {% include '@shared/_editor_modal.html.twig' with {
+      editor_url: path('sourcing_config_index'),
+      editor_title: 'Sourcing R1I — 100% déclaratif',
+      editor_label: 'Sourcing R1I — whitelist / blacklist…'
+    } only %}
+  </p>
+</section>

@@ -1,0 +1,7 @@
+{% extends app.request.query.get('embed') == '1' ? '@shared/base_embed.html.twig' : 'base.html.twig' %}
+
+{% block title %}Prompt d’expertise PROFILE — EZStudio_lab{% endblock %}
+
+{% block body %}
+{% include 'profile/_expertise_prompt.html.twig' %}
+{% endblock %}

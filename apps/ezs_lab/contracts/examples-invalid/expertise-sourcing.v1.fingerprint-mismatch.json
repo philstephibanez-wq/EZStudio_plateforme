@@ -1,0 +1,234 @@
+{
+  "schema": "ezstudio.expertise.sourcing.v1",
+  "config_version": "1.0.0",
+  "fingerprint": {
+    "algorithm": "sha256-canonical-json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "web_search": {
+    "enabled": true,
+    "provider": "ddgs",
+    "https_only": true,
+    "timeout_seconds": 15,
+    "max_results_per_query": 3,
+    "max_candidates_per_item": 30,
+    "queries": {
+      "0": [
+        "original studio version year label catalogue reference EP",
+        "nom civil pseudonyme biographie",
+        "site:encyclopedisque.fr",
+        "site:catalogue.bnf.fr",
+        "site:music.apple.com"
+      ],
+      "1a": [
+        "site:musicbrainz.org recording lyricist",
+        "song credits lyricist",
+        "site:music.apple.com lyrics"
+      ],
+      "1b": [
+        "site:musicbrainz.org recording composer",
+        "song credits composer",
+        "site:music.apple.com composer"
+      ],
+      "1c": [
+        "arranger credits",
+        "liner notes arranger",
+        "site:music.apple.com production engineering",
+        "site:bandcamp.com credits"
+      ],
+      "2": [
+        "site:songbpm.com duration",
+        "length seconds",
+        "site:open.spotify.com",
+        "site:youtube.com duree clip officiel"
+      ],
+      "3": [
+        "sheet music time signature meter",
+        "time signature"
+      ],
+      "4": [
+        "site:songbpm.com BPM",
+        "site:tunebat.com BPM"
+      ],
+      "5": [
+        "site:tunebat.com key",
+        "chord progression key",
+        "tonalite cle site:chordify.net",
+        "key signature tonalite majeure mineure"
+      ],
+      "6": [
+        "genre style",
+        "album review genre"
+      ],
+      "7": [
+        "vocals lead singer",
+        "vocalist",
+        "site:youtube.com clip officiel"
+      ],
+      "8": [
+        "backing vocals choir",
+        "liner notes backing vocals"
+      ],
+      "9": [
+        "album credits instruments",
+        "liner notes personnel instruments"
+      ]
+    }
+  },
+  "source_policy": {
+    "default_state": "neutral",
+    "whitelist": [
+      {
+        "domain": "musicbrainz.org",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "discogs.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "catalogue.bnf.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": [
+          "0",
+          "1a",
+          "1b",
+          "1c"
+        ]
+      },
+      {
+        "domain": "encyclopedisque.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": [
+          "0"
+        ]
+      },
+      {
+        "domain": "qobuz.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "wikipedia.org",
+        "match": "exact",
+        "bonus": 10,
+        "items": [
+          "0",
+          "6"
+        ]
+      },
+      {
+        "domain": "songbpm.com",
+        "match": "exact",
+        "bonus": 15,
+        "items": [
+          "2",
+          "4"
+        ]
+      },
+      {
+        "domain": "tunebat.com",
+        "match": "exact",
+        "bonus": 15,
+        "items": [
+          "4",
+          "5"
+        ]
+      },
+      {
+        "domain": "music.apple.com",
+        "match": "exact",
+        "bonus": 15,
+        "items": "*"
+      },
+      {
+        "domain": "open.spotify.com",
+        "match": "exact",
+        "bonus": 10,
+        "items": [
+          "2",
+          "7"
+        ]
+      },
+      {
+        "domain": "youtube.com",
+        "match": "exact",
+        "bonus": 5,
+        "items": [
+          "2",
+          "7"
+        ]
+      },
+      {
+        "domain": "music.youtube.com",
+        "match": "exact",
+        "bonus": 5,
+        "items": [
+          "2",
+          "7"
+        ]
+      },
+      {
+        "domain": "bandcamp.com",
+        "match": "exact",
+        "bonus": 15,
+        "items": [
+          "1c",
+          "9"
+        ]
+      }
+    ],
+    "blacklist": [
+      {
+        "domain": "example-spam.com",
+        "match": "exact",
+        "mode": "exclude",
+        "items": "*"
+      },
+      {
+        "domain": "content-farm.example",
+        "match": "subdomains",
+        "mode": "penalize",
+        "penalty": 50,
+        "items": "*"
+      }
+    ]
+  },
+  "ranking": {
+    "weights": {
+      "relevance": 30,
+      "authority": 25,
+      "recording_match": 20,
+      "evidence_quality": 15,
+      "freshness": 10
+    },
+    "whitelist_bonus_max": 20,
+    "min_score": 0
+  },
+  "corpus": {
+    "max_sources_per_item": 4,
+    "keep_rejected_candidates": true,
+    "detect_syndication": true,
+    "dedupe": {
+      "normalize": "lowercase-strip-www-strip-trailing-slash"
+    }
+  },
+  "rejection_reasons": [
+    "blacklist_exclude",
+    "blacklist_penalty_below_threshold",
+    "duplicate_url",
+    "syndication_duplicate",
+    "off_topic",
+    "over_budget",
+    "invalid_source_structure",
+    "not_in_corpus",
+    "low_score"
+  ]
+}

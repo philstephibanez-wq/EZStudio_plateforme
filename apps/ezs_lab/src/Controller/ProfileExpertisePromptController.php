@@ -12,6 +12,15 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfileExpertisePromptController extends AbstractController
 {
+    #[Route('/profile/expertise-prompt/page', name: 'profile_expertise_prompt_page', methods: ['GET'])]
+    public function page(ProfileExpertisePrompt $prompt): Response
+    {
+        return $this->render('profile/expertise_prompt_page.html.twig', [
+            'expertise_prompt_active' => $prompt->active(),
+            'expertise_prompt_history' => $prompt->history(),
+        ]);
+    }
+
     #[Route('/profile/expertise-prompt', name: 'profile_expertise_prompt_save', methods: ['POST'])]
     public function save(Request $request, ProfileExpertisePrompt $prompt): Response
     {

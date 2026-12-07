@@ -1,0 +1,7 @@
+{# Composant shared réutilisable : bouton ouvrant un éditeur dans la modal large Bootstrap.
+   Usage : {% include '@shared/_editor_modal.html.twig' with {editor_url: path('...'), editor_title: '...', editor_label: '...'} only %}
+   Nécessite /shared/js/ezs-editor-modal.js (EZS.editorModal). #}
+<button type="button" class="secondary"
+        data-ezs-editor
+        data-ezs-editor-url="{{ editor_url }}"
+        data-ezs-editor-title="{{ editor_title|default('Éditeur') }}">{{ editor_label|default('Ouvrir…') }}</button>

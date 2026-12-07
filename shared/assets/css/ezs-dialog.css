@@ -17,3 +17,8 @@
 /* Bootstrap's backdrop is a sibling, not a descendant. */
 .modal-backdrop { position:fixed; inset:0; z-index:1050; background:#000; }
 .modal-backdrop.show { opacity:.5; }
+
+/* Wide variant for editor modals (iframes) — shared component ezs-editor-modal.js */
+.ezs-dialog.ezs-dialog--wide .modal-dialog { max-width:min(1100px,94vw); }
+.ezs-dialog.ezs-dialog--wide .modal-content { padding:16px; }
+.ezs-dialog.ezs-dialog--wide iframe { border-radius:4px; background:var(--bg,#f5f6f8); }

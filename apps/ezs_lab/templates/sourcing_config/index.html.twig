@@ -1,0 +1,200 @@
+{% extends app.request.query.get('embed') == '1' ? '@shared/base_embed.html.twig' : 'base.html.twig' %}
+
+{% block title %}Sourcing R1I — EZStudio_lab{% endblock %}
+
+{% block body %}
+<section class="card" id="sourcing-config-panel" style="min-width:0">
+  <h2>Configuration de sourcing R1I (100% déclarative)</h2>
+  <p class="meta">
+    Whitelist / blacklist / requêtes / ranking / corpus éditables ci-dessous, persistés en BDD et versionnés.
+    La whitelist est un <strong>bonus de priorité, jamais une preuve de véracité</strong>.
+    La blacklist <code>exclude</code> s'applique avant le classement. Rien n'est codé en dur côté moteur.
+  </p>
+
+  {% if active %}
+    <p>Révision active : <strong>#{{ active.id }}</strong> · version <strong>{{ active.config_version }}</strong>
+      · <small>SHA-256 : {{ active.content_sha256 }}</small></p>
+
+    <div class="row" style="align-items:start">
+      <div style="flex:1;min-width:280px">
+        <h3>Whitelist ({{ active.content.source_policy.whitelist|default([])|length }})</h3>
+        <table>
+          <thead><tr><th>Domaine</th><th>Match</th><th>Bonus</th><th>Items</th></tr></thead>
+          <tbody>
+          {% for r in active.content.source_policy.whitelist|default([]) %}
+            <tr><td>{{ r.domain }}</td><td>{{ r.match }}</td><td>{{ r.bonus }}</td><td>{{ r.items is iterable ? r.items|join(', ') : r.items }}</td></tr>
+          {% else %}
+            <tr><td colspan="4">Aucune entrée.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div style="flex:1;min-width:280px">
+        <h3>Blacklist ({{ active.content.source_policy.blacklist|default([])|length }})</h3>
+        <table>
+          <thead><tr><th>Domaine</th><th>Match</th><th>Mode</th><th>Pénalité</th><th>Items</th></tr></thead>
+          <tbody>
+          {% for r in active.content.source_policy.blacklist|default([]) %}
+            <tr><td>{{ r.domain }}</td><td>{{ r.match }}</td><td>{{ r.mode }}</td><td>{{ r.penalty|default('—') }}</td><td>{{ r.items is iterable ? r.items|join(', ') : r.items }}</td></tr>
+          {% else %}
+            <tr><td colspan="5">Aucune entrée.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>Éditer whitelist / blacklist</h3>
+    <form data-sourcing-action="create_lists" method="post" action="{{ path('sourcing_config_save') }}">
+      <input type="hidden" name="base_json" id="sourcing-base-json" value="">
+      <table id="wl-table">
+        <thead><tr><th>Domaine (whitelist)</th><th>Match</th><th>Bonus</th><th>Items</th><th></th></tr></thead>
+        <tbody>
+        {% for r in active.content.source_policy.whitelist|default([]) %}
+          <tr>
+            <td><input name="wl_domain[]" required value="{{ r.domain }}" placeholder="ex. musicbrainz.org" style="width:100%;box-sizing:border-box"></td>
+            <td><select name="wl_match[]"><option value="exact"{{ r.match == 'exact' ? ' selected' : '' }}>exact</option><option value="subdomains"{{ r.match == 'subdomains' ? ' selected' : '' }}>sous-domaines</option></select></td>
+            <td><input name="wl_bonus[]" type="number" min="0" max="100" step="1" value="{{ r.bonus }}" style="width:70px"></td>
+            <td><input name="wl_items[]" value="{{ r.items is iterable ? r.items|join(',') : r.items }}" placeholder="* ou 2,4,5" style="width:110px"></td>
+            <td><button type="button" class="secondary row-del" title="Supprimer">✕</button></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p><button type="button" class="secondary" data-add-row="wl">+ Ajouter un domaine whitelisté</button></p>
+
+      <table id="bl-table">
+        <thead><tr><th>Domaine (blacklist)</th><th>Match</th><th>Mode</th><th>Pénalité</th><th>Items</th><th></th></tr></thead>
+        <tbody>
+        {% for r in active.content.source_policy.blacklist|default([]) %}
+          <tr>
+            <td><input name="bl_domain[]" required value="{{ r.domain }}" placeholder="ex. spam.example" style="width:100%;box-sizing:border-box"></td>
+            <td><select name="bl_match[]"><option value="exact"{{ r.match == 'exact' ? ' selected' : '' }}>exact</option><option value="subdomains"{{ r.match == 'subdomains' ? ' selected' : '' }}>sous-domaines</option></select></td>
+            <td><select name="bl_mode[]"><option value="exclude"{{ r.mode == 'exclude' ? ' selected' : '' }}>exclude</option><option value="penalize"{{ r.mode == 'penalize' ? ' selected' : '' }}>penalize</option></select></td>
+            <td><input name="bl_penalty[]" type="number" min="0" max="1000" step="1" value="{{ r.penalty|default(50) }}" style="width:70px"></td>
+            <td><input name="bl_items[]" value="{{ r.items is iterable ? r.items|join(',') : r.items }}" placeholder="* ou 2,4,5" style="width:110px"></td>
+            <td><button type="button" class="secondary row-del" title="Supprimer">✕</button></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td><input name="bl_domain[]" value="" placeholder="ex. spam.example" style="width:100%;box-sizing:border-box"></td>
+            <td><select name="bl_match[]"><option value="exact">exact</option><option value="subdomains">sous-domaines</option></select></td>
+            <td><select name="bl_mode[]"><option value="exclude">exclude</option><option value="penalize">penalize</option></select></td>
+            <td><input name="bl_penalty[]" type="number" min="0" max="1000" step="1" value="50" style="width:70px"></td>
+            <td><input name="bl_items[]" value="*" style="width:110px"></td>
+            <td><button type="button" class="secondary row-del" title="Supprimer">✕</button></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p><button type="button" class="secondary" data-add-row="bl">+ Ajouter un domaine blacklisté</button></p>
+
+      <label for="sourcing-config-note">Note (facultative)</label>
+      <input id="sourcing-config-note" name="note" type="text" maxlength="500" style="width:100%;box-sizing:border-box" placeholder="ex. ajout de qobuz.com en whitelist">
+      <p>
+        <button type="submit">Créer une révision</button>
+        <small>L'empreinte sha256 est recalculée serveur. La création ne modifie pas la révision active.</small>
+      </p>
+    </form>
+
+    <details style="margin-top:12px">
+      <summary>Mode avancé — JSON complet (schéma <code>ezstudio.expertise.sourcing.v1</code>)</summary>
+      <form data-sourcing-action="create" method="post" action="{{ path('sourcing_config_save') }}" style="margin-top:8px">
+        <textarea id="sourcing-config-json" name="json" rows="18" spellcheck="false" style="width:100%;box-sizing:border-box;resize:vertical;font-family:monospace">{{ active.content_json }}</textarea>
+        <input name="note" type="text" maxlength="500" placeholder="Note (facultative)" style="width:100%;box-sizing:border-box;margin-top:6px">
+        <button type="submit">Créer une révision depuis ce JSON</button>
+        <small>Empreinte sha256 vérifiée telle quelle.</small>
+      </form>
+    </details>
+  {% else %}
+    <p>Aucune révision active. Initialisation requise.</p>
+  {% endif %}
+
+  <h3>Historique des révisions</h3>
+  {% for revision in history %}
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-top:8px">
+      <details style="flex:1;min-width:0">
+        <summary>#{{ revision.id }} · v{{ revision.config_version }} · {{ revision.created_at|date('d/m/Y H:i', 'Europe/Paris') }}{% if active and revision.id == active.id %} · <strong>Active</strong>{% endif %}{% if revision.note %} · {{ revision.note }}{% endif %}</summary>
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ revision.content_json }}</pre>
+        <small style="overflow-wrap:anywhere">SHA-256 : {{ revision.content_sha256 }}</small>
+        {% if not active or revision.id != active.id %}
+          <form data-sourcing-action="activate" method="post" action="{{ path('sourcing_config_save') }}">
+            <input type="hidden" name="revision" value="{{ revision.id }}">
+            <button type="submit" class="secondary">Activer #{{ revision.id }}</button>
+          </form>
+        {% endif %}
+      </details>
+    </div>
+  {% else %}
+    <p>Aucune révision.</p>
+  {% endfor %}
+  <p id="sourcing-config-status" role="status" aria-live="polite"></p>
+</section>
+
+<script>
+(() => {
+  const panel = document.getElementById('sourcing-config-panel');
+  const status = document.getElementById('sourcing-config-status');
+  if (!panel || !status) return;
+  let busy = false;
+
+  // Lignes éditables des tableaux whitelist/blacklist
+  const rowHtml = (p) => p === 'wl'
+    ? '<tr><td><input name="wl_domain[]" required placeholder="ex. musicbrainz.org" style="width:100%;box-sizing:border-box"></td>'
+      + '<td><select name="wl_match[]"><option value="exact">exact</option><option value="subdomains">sous-domaines</option></select></td>'
+      + '<td><input name="wl_bonus[]" type="number" min="0" max="100" step="1" value="20" style="width:70px"></td>'
+      + '<td><input name="wl_items[]" value="*" style="width:110px"></td>'
+      + '<td><button type="button" class="secondary row-del" title="Supprimer">✕</button></td></tr>'
+    : '<tr><td><input name="bl_domain[]" value="" placeholder="ex. spam.example" style="width:100%;box-sizing:border-box"></td>'
+      + '<td><select name="bl_match[]"><option value="exact">exact</option><option value="subdomains">sous-domaines</option></select></td>'
+      + '<td><select name="bl_mode[]"><option value="exclude">exclude</option><option value="penalize">penalize</option></select></td>'
+      + '<td><input name="bl_penalty[]" type="number" min="0" max="1000" step="1" value="50" style="width:70px"></td>'
+      + '<td><input name="bl_items[]" value="*" style="width:110px"></td>'
+      + '<td><button type="button" class="secondary row-del" title="Supprimer">✕</button></td></tr>';
+  panel.addEventListener('click', (event) => {
+    const add = event.target.closest('[data-add-row]');
+    if (add) {
+      const table = document.getElementById(add.dataset.addRow + '-table');
+      table.querySelector('tbody').insertAdjacentHTML('beforeend', rowHtml(add.dataset.addRow));
+      return;
+    }
+    const del = event.target.closest('.row-del');
+    if (del) del.closest('tr').remove();
+  });
+
+  panel.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!form.matches('form[data-sourcing-action]')) return;
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    status.textContent = 'Enregistrement…';
+    try {
+      const body = new FormData(form);
+      body.set('action', form.dataset.sourcingAction);
+      if (form.dataset.sourcingAction === 'create_lists') {
+        const ta = document.getElementById('sourcing-config-json');
+        const base = document.getElementById('sourcing-base-json');
+        if (base && ta) base.value = ta.value;
+      }
+      const resp = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'X-EZS-Sourcing-Config': 'save' },
+        body
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        status.textContent = 'Erreur ' + resp.status + ' : ' + (data.error || 'requête invalide');
+      } else {
+        status.textContent = 'Révision #' + data.id + ' enregistrée. Rechargez la page pour la voir.';
+        if (form.dataset.sourcingAction === 'activate') window.location.reload();
+      }
+    } catch (e) {
+      status.textContent = 'Erreur réseau : ' + e.message;
+    } finally {
+      busy = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

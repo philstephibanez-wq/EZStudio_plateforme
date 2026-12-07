@@ -24,73 +24,201 @@ from datetime import datetime, timezone
 
 LLAMA = "http://127.0.0.1:18976"
 MODEL = "mistral"
-PRESET = "R1H"
 PROMPT_REVISION_ID = [0]  # renseigné dans main() depuis la révision active
+SOURCING = [None]  # renseigné dans main() : dict avec revision_id/sha256/config/source
 
-# Requêtes de recherche par item (preset R1H), identiques au benchmark.
-QUERIES = {
-    # Désambiguation d'abord : identité (pseudonyme/nom civil), version originale, homonymes à écarter.
-    "0": ["original studio version year label catalogue reference EP", "nom civil pseudonyme biographie", "site:encyclopedisque.fr", "site:catalogue.bnf.fr", "site:music.apple.com"],
-    "1a": ["site:musicbrainz.org recording lyricist", "song credits lyricist", "site:music.apple.com lyrics"],
-    "1b": ["site:musicbrainz.org recording composer", "song credits composer", "site:music.apple.com composer"],
-    "1c": ["arranger credits", "liner notes arranger", "site:music.apple.com production engineering", "site:bandcamp.com credits"],
-    "2": ["site:songbpm.com duration", "length seconds", "site:open.spotify.com", "site:youtube.com durée clip officiel"],
-    "3": ["sheet music time signature meter", "time signature"],
-    "4": ["site:songbpm.com BPM", "site:tunebat.com BPM"],
-    "5": ["site:tunebat.com key", "chord progression key", "tonalité clé site:chordify.net", "key signature tonalité majeure mineure"],
-    "6": ["genre style", "album review genre"],
-    "7": ["vocals lead singer", "vocalist", "site:youtube.com clip officiel"],
-    "8": ["backing vocals choir", "liner notes backing vocals"],
-    "9": ["album credits instruments", "liner notes personnel instruments"],
-}
+# R1I — 100% déclaratif : plus aucune requête ni domaine en dur ici.
+# La configuration de sourcing (web_search, whitelist/blacklist, ranking, corpus)
+# est chargée depuis la révision active en BDD (expertise_sourcing_config_active) ;
+# repli EXPLICITE sur le seed du dépôt uniquement si aucune révision n'existe.
+SEED_CONFIG = Path(__file__).resolve().parents[1] / "contracts" / "expertise-sourcing.v1.example.json"
 
 
 def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def search(title: str, artist: str, max_per_item: int = 3) -> list[dict]:
-    """Recherche par item via l'API DDGS (comme le harness benchmark), repli
-    scraping DDG HTML si ddgs indisponible. Résultats dédoublonnés, HTTPS only."""
+def _canonical_sha256(cfg: dict) -> str:
+    import hashlib
+    body = {k: v for k, v in cfg.items() if k != "fingerprint"}
+    canon = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
+def load_sourcing_config(database: str) -> dict:
+    """Charge la révision active de la config de sourcing (lecture seule).
+    L'empreinte sha256 est vérifiée ; toute incohérence est fatale (fail-closed)."""
+    row = None
+    try:
+        con = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+        try:
+            row = con.execute(
+                "SELECT r.id, r.config_version, r.content_sha256, r.content_json "
+                "FROM expertise_sourcing_config_revision r "
+                "JOIN expertise_sourcing_config_active a ON a.revision_id=r.id WHERE a.id=1"
+            ).fetchone()
+        finally:
+            con.close()
+    except sqlite3.OperationalError:
+        row = None
+    if row is not None:
+        source, rev_id, version, sha_stored, raw = "bdd", int(row[0]), str(row[1]), str(row[2]), str(row[3])
+    else:
+        # Repli explicite (jamais silencieux) : seed du dépôt, journalisé comme tel.
+        source, rev_id, raw = "seed", 0, SEED_CONFIG.read_text(encoding="utf-8")
+        cfg0 = json.loads(raw)
+        version, sha_stored = str(cfg0.get("config_version", "?")), str(cfg0.get("fingerprint", {}).get("sha256", ""))
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or cfg.get("schema") != "ezstudio.expertise.sourcing.v1":
+        raise RuntimeError("sourcing_config_schema_invalide")
+    for key in ("web_search", "source_policy", "ranking", "corpus", "rejection_reasons", "config_version", "fingerprint"):
+        if key not in cfg:
+            raise RuntimeError(f"sourcing_config_cle_manquante:{key}")
+    if _canonical_sha256(cfg) != cfg["fingerprint"]["sha256"] or sha_stored != cfg["fingerprint"]["sha256"]:
+        raise RuntimeError("sourcing_config_fingerprint_mismatch")
+    return {"source": source, "revision_id": rev_id, "config_version": version, "sha256": sha_stored, "config": cfg}
+
+
+# --- Adaptateurs Web Search interchangeables (R1I étape 2) -------------------
+# Le moteur ne connaît que l'interface search(query, max_results) -> list[dict]
+# avec des résultats normalisés {url, title, snippet}. Aucun fournisseur n'est
+# codé en dur dans la logique métier : le choix vient de la config (web_search.provider).
+
+class WebSearchProvider:
+    name = "abstract"
+
+    def search(self, query: str, max_results: int) -> list[dict]:
+        raise NotImplementedError
+
+
+class DdgsProvider(WebSearchProvider):
+    name = "ddgs"
+
+    def search(self, query: str, max_results: int) -> list[dict]:
+        from ddgs import DDGS  # type: ignore
+        return [
+            {"url": str(r.get("href", "")), "title": str(r.get("title", "")), "snippet": str(r.get("body", ""))}
+            for r in DDGS().text(query, max_results=max_results)
+        ]
+
+
+class DdgHtmlProvider(WebSearchProvider):
+    name = "ddg-html"
+
+    def __init__(self, timeout: int = 15):
+        self.timeout = timeout
+
+    def search(self, query: str, max_results: int) -> list[dict]:
+        url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(query)
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        html = urllib.request.urlopen(req, timeout=self.timeout).read().decode("utf-8", "replace")
+        links = re.findall(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html, re.S)
+        snippets = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', html, re.S)
+        out = []
+        for i, (href, label) in enumerate(links[:max_results]):
+            href = re.sub(r"<[^>]+>", "", href)
+            if "uddg=" in href:
+                href = urllib.parse.unquote(href.split("uddg=")[1].split("&")[0])
+            out.append({
+                "url": href,
+                "title": re.sub(r"<[^>]+>", "", label),
+                "snippet": re.sub(r"<[^>]+>", "", snippets[i]) if i < len(snippets) else "",
+            })
+        return out
+
+
+_PROVIDERS = {"ddgs": DdgsProvider, "ddg-html": DdgHtmlProvider}
+
+
+def make_provider(web_search_cfg: dict) -> WebSearchProvider:
+    name = str(web_search_cfg.get("provider", "ddgs"))
+    cls = _PROVIDERS.get(name)
+    if cls is None:
+        raise RuntimeError(f"web_search_provider_inconnu:{name}")
+    if cls is DdgHtmlProvider:
+        return cls(timeout=int(web_search_cfg.get("timeout_seconds", 15)))
+    return cls()
+
+
+def search(title: str, artist: str, web_cfg: dict, provider: WebSearchProvider) -> list[dict]:
+    """Recherche par item pilotée par la config déclarative (web_search.queries).
+    Résultats normalisés, dédoublonnés, filtrés selon https_only. Repli explicite
+    sur ddg-html si le fournisseur principal ne retourne rien."""
     out: list[dict] = []
     seen: set[str] = set()
+    https_only = bool(web_cfg.get("https_only", True))
+    max_per_query = int(web_cfg.get("max_results_per_query", 3))
+    queries: dict = web_cfg.get("queries", {})
 
-    def add(item: str, url: str, t: str, body: str, q: str) -> None:
-        if url.startswith("https://") and url not in seen:
+    def add(item: str, r: dict, q: str) -> None:
+        url = str(r.get("url", ""))
+        if https_only and not url.startswith("https://"):
+            return
+        if url and url not in seen:
             seen.add(url)
-            out.append({"item": item, "url": url, "title": t, "snippet": body, "query": f"{item} {q}"})
+            out.append({"item": item, "url": url, "title": r.get("title", ""), "snippet": r.get("snippet", ""), "query": f"{item} {q}"})
 
-    try:
-        from ddgs import DDGS  # type: ignore
-        for item, queries in QUERIES.items():
-            for q in queries:
+    def run_all(prov: WebSearchProvider) -> int:
+        n = 0
+        for item, qlist in queries.items():
+            for q in qlist:
+                q = str(q).replace("{titre}", title).replace("{artiste}", artist)
+                full = f"{title} {artist} {q}"
                 try:
-                    for r in DDGS().text(f"{title} {artist} {q}", max_results=max_per_item):
-                        add(item, r.get("href", ""), r.get("title", ""), r.get("body", ""), q)
+                    for r in prov.search(full, max_per_query):
+                        before = len(out)
+                        add(item, r, q)
+                        n += len(out) - before
                 except Exception:
                     continue
-        if out:
-            return out
-    except ImportError:
-        pass
+        return n
 
-    for item, queries in QUERIES.items():
-        for q in queries:
-            url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(f"{title} {artist} {q}")
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")
-                links = re.findall(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html, re.S)
-                snippets = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', html, re.S)
-                for i, (href, label) in enumerate(links[:max_per_item]):
-                    href = re.sub(r"<[^>]+>", "", href)
-                    if "uddg=" in href:
-                        href = urllib.parse.unquote(href.split("uddg=")[1].split("&")[0])
-                    add(item, href, re.sub(r"<[^>]+>", "", label),
-                        re.sub(r"<[^>]+>", "", snippets[i]) if i < len(snippets) else "", q)
-            except Exception:
-                continue
+    if run_all(provider) == 0 and provider.name != "ddg-html":
+        # Repli explicite fournisseur secondaire (journalisé dans les steps).
+        run_all(DdgHtmlProvider(timeout=int(web_cfg.get("timeout_seconds", 15))))
     return out
+
+
+# --- Politique de sources déclarative (whitelist/blacklist) ------------------
+
+def _host(url: str) -> str:
+    return (urllib.parse.urlsplit(url or "").hostname or "").lower().removeprefix("www.")
+
+
+def domain_matches(host: str, rule: dict) -> bool:
+    """Correspondance stricte : domaine exact, ou sous-domaines UNIQUEMENT si la
+    règle déclare match=subdomains. Jamais de correspondance par sous-chaîne."""
+    d = str(rule.get("domain", "")).lower()
+    if not d:
+        return False
+    if host == d:
+        return True
+    return rule.get("match") == "subdomains" and host.endswith("." + d)
+
+
+def rule_applies_to_item(rule: dict, item: str) -> bool:
+    items = rule.get("items", "*")
+    return items == "*" or (isinstance(items, list) and item in items)
+
+
+def whitelist_rules(cfg: dict) -> list[dict]:
+    return list(cfg.get("source_policy", {}).get("whitelist", []))
+
+
+def blacklist_rules(cfg: dict) -> list[dict]:
+    return list(cfg.get("source_policy", {}).get("blacklist", []))
+
+
+def source_policy_for(cfg: dict, url: str, item: str | None = None):
+    """Retourne ('whitelist', rule) / ('blacklist', rule) / ('neutral', None)."""
+    host = _host(url)
+    for rule in blacklist_rules(cfg):
+        if domain_matches(host, rule) and (item is None or rule_applies_to_item(rule, item)):
+            return "blacklist", rule
+    for rule in whitelist_rules(cfg):
+        if domain_matches(host, rule) and (item is None or rule_applies_to_item(rule, item)):
+            return "whitelist", rule
+    return "neutral", None
 
 
 def infer(prompt: str, corpus: list[dict], title: str, artist: str, identity: dict | None = None) -> tuple[str, float]:
@@ -211,7 +339,10 @@ def main() -> int:
         return 4
     PROMPT_REVISION_ID[0] = int(rev[0])
     prompt = rev[1].replace("{titre}", title).replace("{artiste}", artist)
+    # R1I — config de sourcing déclarative (BDD, révision active) ; fail-closed si invalide.
+    SOURCING[0] = load_sourcing_config(args.database)
     con.close()
+    PRESET_LABEL = f"R1I-{SOURCING[0]['config_version']}"
 
     # upsert état running
     con = sqlite3.connect(args.database, timeout=15)
@@ -223,7 +354,7 @@ def main() -> int:
         "ON CONFLICT(song_id, source_run_id, model) DO UPDATE SET "
         "preset=excluded.preset, jsonl='', seconds=NULL, state='running', created_at=excluded.created_at, steps_json='[]', prompt_revision_id=excluded.prompt_revision_id "
         "WHERE profile_local_results.state<>'done'",
-        (args.song, args.run, MODEL, PRESET, "", now(), "[]", PROMPT_REVISION_ID[0]),
+        (args.song, args.run, MODEL, PRESET_LABEL, "", now(), "[]", PROMPT_REVISION_ID[0]),
     )
     # Ordonnanceur : suivi du job UNIQUEMENT si owner=lab (un job owner=orchestrator
     # est fenced : seuls les receipts orchestrateur font avancer son statut).
@@ -321,8 +452,23 @@ def main() -> int:
     if mb_evidence:
         record("Sources structurées MusicBrainz", f"recording/work · {len(mb_evidence)} preuves", None, "Terminé", None, f"{len(mb_evidence)} entrées structurées")
 
+    # R1I — la source de vérité est la config déclarative active (rien en dur).
+    src = SOURCING[0]
+    cfg = src["config"]
+    web_cfg = cfg["web_search"]
+    record("Configuration de sourcing (R1I)",
+           f"{'BDD révision #' + str(src['revision_id']) if src['source'] == 'bdd' else 'SEED contrat (aucune révision active en BDD)'} · v{src['config_version']} · sha256 {src['sha256'][:12]}…",
+           None, "Terminé", None, f"web_search.enabled={web_cfg.get('enabled')} · provider={web_cfg.get('provider')}")
+
     t_search = time.monotonic()
-    evidence = mb_evidence + search(title, artist)
+    if web_cfg.get("enabled", True):
+        provider = make_provider(web_cfg)
+        web_evidence = search(title, artist, web_cfg, provider)
+    else:
+        # enabled=false : repli opérationnel EXPLICITE sur les seules sources structurées.
+        provider = None
+        web_evidence = []
+    evidence = mb_evidence + web_evidence
     search_s = round(time.monotonic() - t_search, 2)
 
     def norm_url(u: str) -> str:
@@ -334,40 +480,36 @@ def main() -> int:
 
     corpus_urls_raw = {norm_url(e["url"]) for e in evidence if e.get("url")}
 
-    # E2 : allowlist de domaines fiables pour les sources documentaires.
-    TRUSTED_DOMAINS = (
-        "musicbrainz.org", "discogs.com", "catalogue.bnf.fr", "encyclopedisque.fr",
-        "qobuz.com", "wikipedia.org", "luckeirse.be", "bach.oktav.com", "songbpm.com",
-        "tunebat.com", "geerdes.media", "histoiredeschansons.com", "tencymusic.com",
-        "lemonde.fr", "allmusic.com", "guiljam.nl", "lecarnetdenotes.com",
-        "music.apple.com", "open.spotify.com", "youtube.com", "music.youtube.com",
-        "bandcamp.com",
-    )
+    # E2 : la whitelist déclarative remplace l'ancienne allowlist codée en dur.
+    # Correspondance de domaine STRICTE selon la règle (exact / subdomains), jamais sous-chaîne.
+    def is_whitelisted(u: str) -> bool:
+        host = _host(u)
+        return any(domain_matches(host, rule) for rule in whitelist_rules(cfg))
 
     def source_ok(u: str) -> bool:
-        """Source valide si URL du corpus, domaine fiable, et structure correcte
-        (ex. MBID MusicBrainz = UUID)."""
+        """Source valide si URL du corpus, domaine whitelisté (config déclarative),
+        et structure correcte (ex. MBID MusicBrainz = UUID)."""
         if norm_url(u) not in corpus_urls:
             return False
-        host = (urllib.parse.urlsplit(u).hostname or "").lower().removeprefix("www.")
-        # Domaine exact ou www. uniquement : un sous-domaine arbitraire (ex.
-        # adnsjd3b521ljd.tunebat.com) ne doit PAS passer pour un domaine fiable.
-        if not any(host == d for d in TRUSTED_DOMAINS):
+        if not is_whitelisted(u):
             return False
-        if host.endswith("musicbrainz.org"):
+        host = _host(u)
+        if host == "musicbrainz.org" or host.endswith(".musicbrainz.org"):
             m = re.search(r"/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", u, re.I)
             if not m:
                 return False  # MBID invalide (ex. MQH0KYhx648XcQl8VxMJ2n)
         return True
 
-    n_queries = sum(len(v) for v in QUERIES.values())
-    record("Recherche documentaire par item", f"DDGS · preset {PRESET} · {n_queries} requêtes", None, "Terminé", search_s, f"{len(corpus_urls_raw)} sources brutes")
+    n_queries = sum(len(v) for v in web_cfg.get("queries", {}).values())
+    record("Recherche documentaire par item",
+           f"{web_cfg.get('provider', 'ddgs')} · config v{src['config_version']} · {n_queries} requêtes" if web_cfg.get("enabled", True) else "DÉSACTIVÉE (web_search.enabled=false) — sources structurées uniquement",
+           None, "Terminé", search_s, f"{len(corpus_urls_raw)} sources brutes")
 
-    # R2C : qualification du corpus par item. Plafond de sources par item (budget,
-    # jamais un objectif) + écartement des extraits hors sujet (ni artiste ni titre,
-    # domaine non fiable) pour alléger le contexte transmis à Ministral.
+    # R2C : qualification du corpus par item, pilotée par la config déclarative.
+    # Plafond de sources par item (budget, jamais un objectif) + écartement des
+    # extraits hors sujet + politique whitelist/blacklist (blacklist avant classement).
     t_qual = time.monotonic()
-    MAX_PER_ITEM_R2C = 4
+    MAX_PER_ITEM_R2C = int(cfg.get("corpus", {}).get("max_sources_per_item", 4))
 
     def r2c_score(e: dict) -> int:
         text = f"{e.get('title', '')} {e.get('snippet', '')}".lower()
@@ -376,10 +518,10 @@ def main() -> int:
             s += 2
         if title.lower() in text:
             s += 1
-        host = (urllib.parse.urlsplit(e.get("url") or "").hostname or "").lower().removeprefix("www.")
-        if any(host == d or host.endswith("." + d) for d in TRUSTED_DOMAINS):
+        state, rule = source_policy_for(cfg, e.get("url", ""), e.get("item", "?"))
+        if state == "whitelist":
             s += 2
-        if host.endswith("musicbrainz.org"):
+        if _host(e.get("url", "")).endswith("musicbrainz.org"):
             s += 1  # preuve structurée MB
         return s
 
@@ -388,27 +530,40 @@ def main() -> int:
         by_item.setdefault(e.get("item", "?"), []).append(e)
     qualified: list[dict] = []
     n_off = 0
+    n_excluded = 0
+    n_penalized = 0
     for item, evs in by_item.items():
-        on_topic = [e for e in evs if r2c_score(e) > 0]
-        n_off += len(evs) - len(on_topic)
-        on_topic.sort(key=r2c_score, reverse=True)
-        # Recherche élargie, sources certifiées prioritaires : les sources certifiées
-        # (allowlist, dont MusicBrainz) ne sont jamais éjectées ; le plafond ne s'applique
-        # qu'aux sources non certifiées. Seules les certifiées pourront prouver (E3).
+        kept: list[dict] = []
+        for e in evs:
+            state, rule = source_policy_for(cfg, e.get("url", ""), item)
+            if state == "blacklist":
+                mode = rule.get("mode", "exclude")
+                if mode == "exclude":
+                    n_excluded += 1  # blacklist stricte AVANT classement
+                    continue
+                e = dict(e)
+                e["_penalty"] = float(rule.get("penalty", 0))  # pénalité déclarative
+                n_penalized += 1
+            kept.append(e)
+        on_topic = [e for e in kept if r2c_score(e) - float(e.get("_penalty", 0)) > 0]
+        n_off += len(kept) - len(on_topic)
+        on_topic.sort(key=lambda e: r2c_score(e) - float(e.get("_penalty", 0)), reverse=True)
+        # Sources whitelistées prioritaires et jamais éjectées ; le plafond ne
+        # s'applique qu'aux sources non whitelistées. Seules les whitelistées
+        # pourront prouver (E3).
         def is_certified(e: dict) -> bool:
-            host = (urllib.parse.urlsplit(e.get("url") or "").hostname or "").lower().removeprefix("www.")
-            return any(host == d for d in TRUSTED_DOMAINS)
+            return source_policy_for(cfg, e.get("url", ""), item)[0] == "whitelist"
         certified = [e for e in on_topic if is_certified(e)]
         other = [e for e in on_topic if not is_certified(e)]
         qualified.extend(certified + other[:MAX_PER_ITEM_R2C])
-    n_budget = len(evidence) - n_off - len(qualified)
+    n_budget = len(evidence) - n_off - n_excluded - len(qualified)
     evidence = qualified
     # E3 valide contre TOUT le corpus recherché (corpus brut), pas contre le corpus
     # allégé par R2C : le plafond R2C ne sert qu'au prompt, pas à la validité des sources.
     corpus_urls = corpus_urls_raw
     qual_s = round(time.monotonic() - t_qual, 2)
-    record("Qualification du corpus par item (R2C)", f"plafond {MAX_PER_ITEM_R2C} sources/item · tri pertinence", None, "Terminé", qual_s,
-           f"{n_off} hors sujet · {n_budget} hors budget · {len(corpus_urls)} sources retenues")
+    record("Qualification du corpus par item (R2C)", f"plafond {MAX_PER_ITEM_R2C} sources/item · whitelist/blacklist déclaratives", None, "Terminé", qual_s,
+           f"{n_excluded} blacklistés · {n_penalized} pénalisés · {n_off} hors sujet · {n_budget} hors budget · {len(corpus_urls)} sources retenues")
 
     raw, seconds = infer(prompt, evidence, title, artist, identity)
     record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]}", "cuda:0", "Terminé", seconds)
