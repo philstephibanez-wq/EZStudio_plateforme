@@ -15,6 +15,8 @@ final class LabRetryService
         'lab:stems' => ['stems_scientific', 'stems'],
         'lab:chords' => ['chords_scientific', 'chords'],
         'lab:lyrics' => ['lyrics_scientific', 'lyrics'],
+        'lab:profile_mistral' => ['expertise'],
+        'lab:profile_chatgpt' => ['expertise'],
     ];
 
     public function __construct(private readonly Database $database) {}
@@ -74,7 +76,10 @@ final class LabRetryService
             if ($identity['source'] === 'lab' && $run === null) throw new \DomainException('scientific_run_introuvable');
             $already = $job['status'] === 'queued' && (int)$job['progress'] === 0 && $job['error'] === null;
             if (!$already && !in_array($job['status'], self::RETRYABLE, true)) throw new \DomainException('etat_metier_non_readmissible_'.$job['status']);
-            if ($run !== null && $identity['source'] === 'lab' && !in_array($run['state'], [...self::RETRYABLE, 'queued'], true)) {
+            // Une expertise (kind=expertise) est en lecture seule sur un run terminé :
+            // l'état 'done' du run est normal et ne bloque pas la relance.
+            if ($run !== null && $identity['source'] === 'lab' && !in_array($run['state'], [...self::RETRYABLE, 'queued'], true)
+                && !($job['kind'] === 'expertise' && $run['state'] === 'done')) {
                 throw new \DomainException('etat_run_non_readmissible_'.$run['state']);
             }
             $pdo->prepare('INSERT INTO ezs_retry_receipts(global_job_id,attempt,lab_job_id,state,original_job,original_run,created_at) VALUES(?,?,?,?,?,?,?)')

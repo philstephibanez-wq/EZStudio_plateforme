@@ -76,10 +76,15 @@ final class ProfileMistralController
         // l'ordonnanceur reste agnostique et ne référence jamais la base lab (EZS-GATE-004).
         $payload = ['job' => 'profile_mistral', 'category' => 'Expertise', 'model' => 'mistral', 'song_id' => $song, 'run_id' => $run, 'ts' => time(),
             'database' => dirname(__DIR__, 4) . '/data/databases/EZS_Lab.sqlite'];
-        $this->db->pdo()->prepare(
+        $stmt = $this->db->pdo()->prepare(
             "INSERT INTO analysis_jobs(song_id, scientific_run_id, kind, status, progress, request_json, created_at, updated_at, dispatch_owner)
              VALUES(?,?, 'expertise', 'queued', 0, ?, ?, ?, 'orchestrator')"
-        )->execute([$song, $run, json_encode($payload, JSON_UNESCAPED_UNICODE), $now, $now]);
+        );
+        $stmt->execute([$song, $run, json_encode($payload, JSON_UNESCAPED_UNICODE), $now, $now]);
+        // analysis_job_id dans le payload : requis pour la relance FIFO (retry prepare).
+        $payload['analysis_job_id'] = (int) $this->db->pdo()->lastInsertId();
+        $this->db->pdo()->prepare("UPDATE analysis_jobs SET request_json=? WHERE id=?")
+            ->execute([json_encode($payload, JSON_UNESCAPED_UNICODE), $payload['analysis_job_id']]);
         try {
             $this->queue->dispatch('lab', $payload);
         } catch (\Throwable $e) {

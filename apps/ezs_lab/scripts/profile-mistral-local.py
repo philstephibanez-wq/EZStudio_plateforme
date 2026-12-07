@@ -388,11 +388,15 @@ def main() -> int:
         on_topic = [e for e in evs if r2c_score(e) > 0]
         n_off += len(evs) - len(on_topic)
         on_topic.sort(key=r2c_score, reverse=True)
-        # Les preuves structurées MusicBrainz d'un item ne sont jamais éjectées :
-        # le plafond ne s'applique qu'aux sources web.
-        mb_kept = [e for e in on_topic if "musicbrainz.org" in (e.get("url") or "")]
-        web = [e for e in on_topic if e not in mb_kept]
-        qualified.extend(mb_kept + web[:MAX_PER_ITEM_R2C])
+        # Recherche élargie, sources certifiées prioritaires : les sources certifiées
+        # (allowlist, dont MusicBrainz) ne sont jamais éjectées ; le plafond ne s'applique
+        # qu'aux sources non certifiées. Seules les certifiées pourront prouver (E3).
+        def is_certified(e: dict) -> bool:
+            host = (urllib.parse.urlsplit(e.get("url") or "").hostname or "").lower().removeprefix("www.")
+            return any(host == d for d in TRUSTED_DOMAINS)
+        certified = [e for e in on_topic if is_certified(e)]
+        other = [e for e in on_topic if not is_certified(e)]
+        qualified.extend(certified + other[:MAX_PER_ITEM_R2C])
     n_budget = len(evidence) - n_off - len(qualified)
     evidence = qualified
     # E3 valide contre TOUT le corpus recherché (corpus brut), pas contre le corpus
@@ -433,6 +437,25 @@ def main() -> int:
 
     # R2D : contrôles déterministes post-inférence. Toute incohérence détectée
     # ramène l'item à null (jamais de valeur contradictoire ou non prouvée).
+    evidence_by_url = {norm_url(e["url"]): e for e in evidence if e.get("url")}
+
+    def r2d_title_scoped(url: str) -> bool:
+        """Pour mesure (3) et tonalité (5), la source doit concerner CE titre :
+        MB recording/release, URL contenant le titre, ou extrait citant le titre
+        (sinon une page Tunebat d'une AUTRE chanson fait preuve à tort)."""
+        u = (url or "").lower()
+        if "musicbrainz.org/recording/" in u or "musicbrainz.org/release/" in u:
+            return True
+        t = re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+        if t and re.sub(r"[^a-z0-9]+", " ", u).find(t) >= 0:
+            return True
+        e = evidence_by_url.get(norm_url(url))
+        if e is not None:
+            hay = f"{e.get('title', '')} {e.get('snippet', '')}".lower()
+            if t and t in hay:
+                return True
+        return False
+
     n_r2d = 0
     r2d_lines = []
     for line in raw.splitlines():
@@ -447,7 +470,17 @@ def main() -> int:
             continue
         iid = str(o.get("item_id", ""))
         v = o.get("valeur")
-        if v is not None and iid in ("2", "3", "4"):
+        if v is not None and iid in ("3", "5"):
+            # Mesure/tonalité : preuve scoping titre obligatoire (anti source d'une autre chanson).
+            srcs = [u for u in (o.get("sources") or []) if isinstance(u, str) and source_ok(u)]
+            if not any(r2d_title_scoped(u) for u in srcs):
+                o["valeur"] = None
+                o["sources"] = []
+                o["commentaire"] = "Non documenté : aucune source spécifique à ce titre pour cet item (R2D)."
+                n_r2d += 1
+            else:
+                o["sources"] = srcs
+        if v is not None and iid in ("2", "4"):
             # Items mesurés : on conserve la valeur si elle a au moins une source valide E3
             # (domaine fiable + présente dans le corpus qualifié R2C) — le scoping par item
             # est déjà garanti par R2C, pas besoin de renullifier ici.
@@ -475,7 +508,10 @@ def main() -> int:
                     n_r2d += 1
         if o.get("valeur") is not None and iid == "2" and isinstance(o["valeur"], (int, float)):
             com = str(o.get("commentaire", ""))
-            com = re.sub(r"\d+:\d{2}", "", com)  # « 4:43 » n'est pas « 43 secondes »
+            # « 4:43 », « 3 min 36 s », « 216 s » ne sont pas des secondes isolées :
+            # on retire les nombres suivis d'une unité de temps avant comparaison.
+            com = re.sub(r"\d+:\d{2}", "", com)
+            com = re.sub(r"\d+(?:[.,]\d+)?\s*(?:min|mn|s|sec|secs|secondes?)\b", "", com, flags=re.I)
             nums = [float(x) for x in re.findall(r"\b(\d{2,4})\b", com)]
             bad = [n for n in nums if 30 <= n <= 1200 and abs(n - float(o["valeur"])) > max(2.0, 0.05 * float(o["valeur"]))]
             if bad:
@@ -587,12 +623,15 @@ def main() -> int:
     con.commit()
     record("Persistance BDD", "profile_local_results + profile_expertise_attempts", None, "Terminé", None, f"state={final_state} (tentative #{att})")
     con.close()
+    # « invalid » (contrat JSONL) et « rejected_identity » sont des résultats métier
+    # normaux, persistés dans profile_expertise_attempts : ils ne doivent PAS faire
+    # échouer le sous-processus (exit 0), sinon la FIFO se suspendrait pour rien.
     if errors:
         print("VALIDATION: " + " | ".join(errors[:5]), file=sys.stderr)
-        return 5
+        return 0
     if final_state == "rejected_identity":
         print(f"REJET_IDENTITE run={args.run} song={args.song} produit={ident_v[:60]}")
-        return 6
+        return 0
     print(f"OK run={args.run} song={args.song} seconds={seconds} items={len(raw.splitlines())}")
     return 0
 

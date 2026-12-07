@@ -258,7 +258,7 @@
             waiting: {{ 'state.waiting'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }}
           };
           var m = document.getElementById('profile-mistral');
-          if (m) { m.dataset.stayHidden = '1'; window.__mistralProg = EZSProgress.init(m, { labels: L, onAck: function () { location.reload(); } }); }
+          if (m) { window.__mistralProg = EZSProgress.init(m, { labels: L, onAck: function () { location.reload(); } }); }
           var a = document.getElementById('profile-step');
           if (a) { EZSProgress.init(a, { labels: L }); }
         });
@@ -274,14 +274,8 @@
     </div>
       </div>
     {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-      <div id="profile-chatgpt-progress" class="prof-prog-box" aria-label="Progression de l'expertise ChatGPT">
-        <div class="row" style="justify-content:space-between;font-size:11px">
-          <span class="meta" id="profile-chatgpt-status" role="status" aria-live="polite">Prêt</span>
-          <ol class="profile-expertise-steps" aria-label="Étapes de l'expertise">
-            <li>Préparation</li><li>Connexion</li><li>Recherche</li>
-          </ol>
-        </div>
-        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'ready', 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], true) }}
+      <div id="profile-chatgpt-progress" class="prof-prog-box" aria-label="Progression de l'expertise">
+        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'ready', 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], false) }}
       <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
