@@ -49,14 +49,19 @@ function Show-Status {
 switch ($Action.ToLower()) {
     "start" {
         Write-Host "[EZS] Demarrage de la plateforme sur FrankenPHP..." -ForegroundColor Cyan
+        # APP_DEBUG=0 pour tout le start (web + CLI) : en debug, chaque requête fait un
+        # check de fraîcheur du conteneur (centaines de stat) — avec les polls 2-4 s,
+        # frankenphp saturait le CPU. Le cache est pré-chauffé ici, plus de rebuild à
+        # la volée donc plus de course au rename. Restauration en fin de bloc.
+        $prevDebug = $env:APP_DEBUG
+        $env:APP_DEBUG = "0"
+        try {
         if (-not (Get-FrankenProcess)) {
             # Pre-chauffe les caches en CLI (process unique, opcache off, aucun worker) :
             # sinon plusieurs workers reconstruisent var/cache en parallele au 1er
             # demarrage et le rename() echoue sur Windows ("Acces refuse", code 5).
             foreach ($appId in @('ezs_lab', 'orchestrator')) {
                 $env:APP_ID = $appId
-                # Sans --no-debug : le runtime dev tourne en debug=true, il faut chauffer
-                # le MEME cache, sinon les workers reconstruisent var/cache a la volee.
                 & $phpBin -d opcache.enable_cli=0 "$PlatformRoot\bin\console" cache:warmup 2>$null
                 Remove-Item Env:APP_ID -ErrorAction SilentlyContinue
             }
@@ -76,6 +81,9 @@ switch ($Action.ToLower()) {
         Write-Host "[EZS] Demarrage llama-server (mistral, port 18976)..." -ForegroundColor Cyan
         & "$PlatformRoot\bin\ezs_llama.ps1" start
         Show-Status
+        } finally {
+            if ($null -eq $prevDebug) { Remove-Item Env:APP_DEBUG -ErrorAction SilentlyContinue } else { $env:APP_DEBUG = $prevDebug }
+        }
     }
     "stop" {
         Write-Host "[EZS] Arret de la plateforme..." -ForegroundColor Yellow
@@ -87,9 +95,11 @@ switch ($Action.ToLower()) {
         if (Get-OrchestratorQueueProcess) { throw 'EZS_CONSUMER_STOP_FAILED' }
         $previousApp = $env:APP_ID
         $previousSuffix = $env:EZS_CACHE_SUFFIX
+        $previousDebug = $env:APP_DEBUG
         try {
             $env:APP_ID = 'orchestrator'
             $env:EZS_CACHE_SUFFIX = 'cli'
+            $env:APP_DEBUG = '0'
             & $phpBin -d opcache.enable_cli=0 "$PlatformRoot\bin\console" orchestrator:queue:consume --seal-interrupted
             if ($LASTEXITCODE -ne 0) { throw 'EZS_STOP_SEAL_FAILED' }
         } finally {
@@ -97,6 +107,7 @@ switch ($Action.ToLower()) {
             # Restaure impérativement : un suffixe oublié fuirait dans la session PowerShell
             # et le prochain "start" lancerait les workers web sur le cache -cli partagé.
             if ($null -eq $previousSuffix) { Remove-Item Env:EZS_CACHE_SUFFIX -ErrorAction SilentlyContinue } else { $env:EZS_CACHE_SUFFIX = $previousSuffix }
+            if ($null -eq $previousDebug) { Remove-Item Env:APP_DEBUG -ErrorAction SilentlyContinue } else { $env:APP_DEBUG = $previousDebug }
         }
         # Purge des caches de TOUS les noyaux tant qu'aucun worker FrankenPHP ne tourne :
         # sinon un worker garde les fichiers ouverts et le prochain boot plante en
