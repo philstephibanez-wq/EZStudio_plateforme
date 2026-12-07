@@ -40,6 +40,15 @@
 {"path": "apps/ezs_lab/contracts/PROFILE_PROJECTION_E04_R2.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "apps/ezs_lab/contracts/PROFILE_UI_E05_R1.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "apps/ezs_lab/contracts/chords.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.bad-domain.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.blacklist-mode-invalid.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.fingerprint-mismatch.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.match-substring.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.missing-config-version.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.negative-weight.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.penalize-without-penalty.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.unknown-item.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/expertise-sourcing.v1.example.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/lyrics.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/profile-documentary.v1.example.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/profile-projection.v1.json", "language": ".json", "status": "indexed", "scope": "production"}
@@ -178,6 +187,7 @@
 {"path": "apps/ezs_lab/python/requirements-observability.txt", "language": ".txt", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "apps/ezs_lab/python/worker.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/chain-preset.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/schemas/expertise-sourcing.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/module-preset.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/phase-preset.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/profile-documentary.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
@@ -213,6 +223,7 @@
 {"path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/start-benchmark-worker.ps1", "language": ".ps1", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/validate-profile-contracts.py", "language": ".py", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/scripts/validate-r1i-sourcing.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/verify_profile_forensic.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/HardwareInventoryCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/LabGlobalQueueWorkerCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -641,6 +652,7 @@
 {"path": "docs/Infographie du consensus musical par item.png", "language": ".png", "status": "unsupported_inventory_only", "scope": "documentation"}
 {"path": "docs/METHODE DE LIVRAISON.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/QUALIFICATION_ISO_25010.md", "language": ".md", "status": "indexed", "scope": "documentation"}
+{"path": "docs/R1I_SOURCING_CADRAGE.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/RECETTE_ISSUE_1_DISPATCH.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/RECETTE_ISSUE_2_E2E.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/SECURITY_ORCHESTRATOR_ACCESS.md", "language": ".md", "status": "indexed", "scope": "documentation"}
