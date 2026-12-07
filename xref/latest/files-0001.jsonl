@@ -194,6 +194,7 @@
 {"path": "apps/ezs_lab/schemas/profile-items.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/_common.py", "language": ".py", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-presets.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-expertise.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-results.py", "language": ".py", "status": "indexed", "scope": "production"}
