@@ -1,7 +1,10 @@
 param(
     [Parameter(Position = 0)]
     [string]$Action = "help",
-    [Alias("help")][switch]$h
+    [Alias("help")][switch]$h,
+    # ezs start -Profiler : APP_DEBUG=1 + profiler collect pour le debug (lent).
+    # Par défaut (sans --debug) : APP_DEBUG=0, profiler off -> rapide.
+    [switch]$Profiler
 )
 
 $ErrorActionPreference = "Stop"
@@ -15,6 +18,7 @@ if ($h -or ($Action -in @("-h", "--help", "help", "/?"))) {
     Write-Host ""
     Write-Host "Commandes disponibles :" -ForegroundColor Yellow
     Write-Host "  start     Demarre FrankenPHP (port 8000), le consommateur Orchestrator et llama-server (mistral, port 18976)"
+    Write-Host "  start -Profiler   Idem avec APP_DEBUG=1 + profiler (lent, pour débuguer)"
     Write-Host "  stop      Arrete proprement FrankenPHP, Orchestrator et llama-server"
     Write-Host "  restart   Redemarre l ensemble de la plateforme"
     Write-Host "  status    Affiche l etat des services (FrankenPHP, Orchestrator Queue, llama-server)"
@@ -40,7 +44,12 @@ function Show-Status {
     $fp = Get-FrankenProcess
     $oq = Get-OrchestratorQueueProcess
     $llama = & "$PlatformRoot\bin\ezs_llama.ps1" status
+    $modeFile = "$PlatformRoot\var\tmp\ezs_mode.txt"
+    if (Test-Path $modeFile) { $mode = (Get-Content $modeFile -Raw).Trim() } else { $mode = "inconnu (arret?)" }
+    $modeLabel = if ($mode -eq 'debug=1') { "$mode (lent, profiler actif - ezs start --debug)" } else { "$mode (rapide, profiler off)" }
+    $modeColor = if ($mode -eq 'debug=1') { 'Yellow' } else { 'Green' }
     Write-Host "=== Statut EZStudio Plateforme ===" -ForegroundColor Cyan
+    Write-Host ("Mode : " + $modeLabel) -ForegroundColor $modeColor
     Write-Host ("Serveur Web FrankenPHP (8000) : " + $(if ($fp) { "ACTIF (PID $($fp.ProcessId -join ', '))" } else { "ARRETE" })) -ForegroundColor $(if ($fp) { "Green" } else { "Red" })
     Write-Host ("Orchestrator Queue Consumer   : " + $(if ($oq) { "ACTIF (PID $($oq.ProcessId -join ', '))" } else { "ARRETE" })) -ForegroundColor $(if ($oq) { "Green" } else { "Yellow" })
     Write-Host ("llama-server (mistral, 18976) : " + $llama) -ForegroundColor Green
@@ -54,7 +63,17 @@ switch ($Action.ToLower()) {
         # frankenphp saturait le CPU. Le cache est pré-chauffé ici, plus de rebuild à
         # la volée donc plus de course au rename. Restauration en fin de bloc.
         $prevDebug = $env:APP_DEBUG
-        $env:APP_DEBUG = "0"
+        $prevProfiler = $env:EZS_PROFILER_COLLECT
+        if ($Profiler) {
+            # Mode debug à la demande : profiler collect + pages d'erreur détaillées.
+            # Le cache est pré-chauffé dans le MEME mode (debug=true) -> pas de course au rename.
+            $env:APP_DEBUG = "1"
+            $env:EZS_PROFILER_COLLECT = "1"
+        } else {
+            $env:APP_DEBUG = "0"
+            $env:EZS_PROFILER_COLLECT = "0"
+        }
+        "debug=$($env:APP_DEBUG)" | Out-File -FilePath "$PlatformRoot\var\tmp\ezs_mode.txt" -Encoding ascii
         try {
         if (-not (Get-FrankenProcess)) {
             # Pre-chauffe les caches en CLI (process unique, opcache off, aucun worker) :
@@ -83,6 +102,7 @@ switch ($Action.ToLower()) {
         Show-Status
         } finally {
             if ($null -eq $prevDebug) { Remove-Item Env:APP_DEBUG -ErrorAction SilentlyContinue } else { $env:APP_DEBUG = $prevDebug }
+            if ($null -eq $prevProfiler) { Remove-Item Env:EZS_PROFILER_COLLECT -ErrorAction SilentlyContinue } else { $env:EZS_PROFILER_COLLECT = $prevProfiler }
         }
     }
     "stop" {
@@ -113,6 +133,7 @@ switch ($Action.ToLower()) {
         # sinon un worker garde les fichiers ouverts et le prochain boot plante en
         # "Cannot rename ... Accès refusé (code: 5)" (var/cache/<app_id>/).
         Remove-Item -Path "$PlatformRoot\var\cache\*" -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path "$PlatformRoot\var\tmp\ezs_mode.txt" -ErrorAction SilentlyContinue
         Write-Host "[EZS] Plateforme arretee." -ForegroundColor Green
     }
     "restart" {
