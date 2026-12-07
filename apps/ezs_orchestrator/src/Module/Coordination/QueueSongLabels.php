@@ -38,43 +38,71 @@ final class QueueSongLabels
         if (!$ids || count($ids)>100) return [];
         $root = dirname(__DIR__, 5);
         $started = microtime(true);
-        $php = PHP_OS_FAMILY === 'Windows' ? 'H:/FRANKENPHP/bin/php.exe' : PHP_BINARY;
-        if (!is_file($php) || !is_file($root.'/bin/console')) {
-            self::songLabelTrace('cli_or_console_missing', count($ids), $started);
+        sort($ids);
+        // R1: plus de sous-processus PHP par lecture — cache fichier 30 s + HTTP GET
+        // vers l'endpoint interne du lab (communication inter-sites propre).
+        $cacheFile = $root . '/var/cache/orchestrator/song_labels_' . md5(implode(',', $ids)) . '.json';
+        $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
+        if (is_array($cached) && (microtime(true) - (float) ($cached['at'] ?? 0)) < 30.0 && is_array($cached['labels'] ?? null)) {
+            return $cached['labels'];
+        }
+        $token = self::resolveLabToken($root);
+        if ($token === '') {
+            self::songLabelTrace('token_missing', count($ids), $started);
             return [];
         }
         try {
-            $process = new Process([$php, 'bin/console', 'lab:queue:song-labels', implode(',', $ids), '--no-interaction', '--no-ansi'], $root, ['APP_ID'=>'ezs_lab']);
-            $process->setTimeout(10);
-            $process->run();
-            if (!$process->isSuccessful()) {
-                self::songLabelTrace('cli_failed', count($ids), $started, $process->getExitCode());
+            $url = 'http://127.0.0.1:8000/internal/analysis/desktop/song-labels?ids=' . implode(',', $ids);
+            $context = stream_context_create(['http' => [
+                'method' => 'GET',
+                'header' => "X-EZScore-Analysis-Token: $token\r\nAccept: application/json\r\nHost: lab.ezstudio.local",
+                'timeout' => 2,
+                'ignore_errors' => true,
+            ]]);
+            $body = @file_get_contents($url, false, $context);
+            if (!is_string($body) || strlen($body) > 130000) {
+                self::songLabelTrace('http_failed', count($ids), $started);
                 return [];
             }
-            if (strlen($process->getOutput())>130000) {
-                self::songLabelTrace('output_too_large', count($ids), $started);
-                return [];
-            }
-            $data=json_decode(trim($process->getOutput()),true,8,JSON_THROW_ON_ERROR);
-            if (($data['schema']??null)!=='ezstudio.lab.song-labels.v2' || !is_array($data['labels']??null)) {
+            $data = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
+            if (($data['schema'] ?? null) !== 'ezstudio.lab.song-labels.v2' || !is_array($data['labels'] ?? null)) {
                 self::songLabelTrace('contract_invalid', count($ids), $started);
                 return [];
             }
-            $out=[];
+            $out = [];
             foreach ($ids as $id) {
-                $name=$data['labels'][$id]??null;
-                if (is_string($name) && trim($name)!=='' && mb_strlen($name)<=300) $out[$id]=$name;
+                $name = $data['labels'][$id] ?? null;
+                if (is_string($name) && trim($name) !== '' && mb_strlen($name) <= 300) $out[$id] = $name;
             }
-            if (count($out)!==count($ids)) self::songLabelTrace('labels_partial', count($ids), $started, null, count($out));
+            @file_put_contents($cacheFile, json_encode(['at' => microtime(true), 'labels' => $out], JSON_UNESCAPED_UNICODE));
             return $out;
-        } catch (\Symfony\Component\Process\Exception\ProcessTimedOutException) {
-            self::songLabelTrace('cli_timeout', count($ids), $started);
-        } catch (\JsonException) {
-            self::songLabelTrace('json_invalid', count($ids), $started);
         } catch (\Throwable) {
             self::songLabelTrace('resolver_exception', count($ids), $started);
         }
         return [];
+    }
+
+    /** Token interne du lab, lu depuis apps/ezs_lab/.env.local (mémoire uniquement). */
+    private static function resolveLabToken(string $root): string
+    {
+        $path = $root . '/apps/ezs_lab/.env.local';
+        if (!is_file($path) || !is_readable($path)) return '';
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) return '';
+        try {
+            while (($line = fgets($handle, 16384)) !== false) {
+                $line = trim($line);
+                if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+                [$key, $value] = explode('=', $line, 2);
+                if (trim($key) === 'EZSTUDIO_ANALYSIS_WORKER_TOKEN') {
+                    $v = trim($value, " \t\n\r\0\x0B\"'");
+                    return preg_match('/^[A-Za-z0-9_\-]{16,128}$/', $v) ? $v : '';
+                }
+            }
+        } finally {
+            fclose($handle);
+        }
+        return '';
     }
 
     /** Fixed diagnostic fields only; no payload, process output, paths or secrets. */

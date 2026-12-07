@@ -70,7 +70,59 @@ final class JobsPageController
         ]);
     }
 
-    #[Route('/jobs/{id}/retry', name: 'ezs_v2_jobs_retry', methods: ['POST'], requirements: ['id' => '\d+'])]
+    /**
+     * R1.3 : endpoint JSON léger pour le polling (toutes les 4 s) — rend uniquement la
+     * région live, sans l'historique ni les 200 tokens CSRF de la page complète.
+     */
+    #[Route('/jobs/live', name: 'ezs_v2_jobs_live', methods: ['GET'])]
+    public function live(Request $request, Environment $twig, LabQueueProbe $labQueue, QueueActionCsrfManager $csrf): Response
+    {
+        $filters = [
+            'state' => (string) $request->query->get('state', 'all'),
+            'actor' => (string) $request->query->get('actor', 'all'),
+            'category' => (string) $request->query->get('category', 'all'),
+            'item' => (string) $request->query->get('item', 'all'),
+            'limit' => (int) $request->query->get('limit', 30),
+        ];
+        $globalQueue = GlobalQueueDashboard::read(null, $filters);
+        $blockedId = (static function (): int {
+            $file = \App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 6));
+            $raw = is_file($file) ? @file_get_contents($file) : false;
+            $pause = is_string($raw) ? json_decode($raw, true) : null;
+            return is_array($pause) && ($pause['schema'] ?? null) === 'ezs.queue.pause_on_ko.v1'
+                && is_int($pause['global_job_id'] ?? null) ? $pause['global_job_id'] : 0;
+        })();
+        $retryTokens = [];
+        $deleteTokens = [];
+        foreach (($globalQueue['jobs'] ?? []) as $row) {
+            $jid = (int) ($row['id'] ?? 0);
+            if ($jid <= 0) continue;
+            if (($row['state'] ?? '') === 'waiting') {
+                $deleteTokens[$jid] = $csrf->generate($request, 'delete_job_' . $jid);
+            }
+            if (($row['state'] ?? '') === 'ended' && !empty($row['has_error']) && $jid === $blockedId) {
+                $retryTokens[$jid] = $csrf->generate($request, 'retry_job_' . $jid);
+            }
+        }
+        $region = $twig->render('jobs/_live_region.html.twig', [
+            'global_queue' => $globalQueue,
+            'queue_blocked_job_id' => $blockedId,
+            'retry_tokens' => $retryTokens,
+            'delete_tokens' => $deleteTokens,
+        ]);
+        $available = (bool) ($globalQueue['available'] ?? false);
+        $badge = '<span id="queue-availability-badge" class="badge ' . ($available ? 'text-bg-success' : 'text-bg-secondary') . '">'
+            . ($available ? 'Base accessible' : 'Indisponible') . '</span>';
+        return new \Symfony\Component\HttpFoundation\JsonResponse([
+            'ok' => true,
+            'region' => $region,
+            'badge' => $badge,
+            'paused' => is_file(\App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 6))),
+            'blocked_job_id' => $blockedId,
+        ], 200, ['Cache-Control' => 'private, no-store']);
+    }
+
+    #[Route('/jobs/{id}/retry', name: 'ezs_v2_jobs_retry', methods: ['POST'], requirements: ['id' => '\\d+'])]
     public function retry(int $id, Request $request, JobRetryCoordinator $coordinator, QueueActionCsrfManager $csrf): Response
     {
         // Local workstation-only workflow; authenticated remote HTTP is not sufficient.

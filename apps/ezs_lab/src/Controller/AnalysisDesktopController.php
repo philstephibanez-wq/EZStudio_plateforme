@@ -49,6 +49,28 @@ final class AnalysisDesktopController extends AbstractController
         return $this->json(['schema_version'=>'ezstudio.analysis-desktop.v1','jobs'=>$this->db->analysisQueue()]);
     }
 
+    /** Labels des chansons pour l'affichage orchestrateur (évite un sous-processus PHP par lecture). */
+    #[Route('/song-labels', name: 'lab_internal_song_labels', methods: ['GET'])]
+    public function songLabels(Request $request): JsonResponse
+    {
+        $this->guard->assertAuthorized($request);
+        $ids = explode(',', (string) $request->query->get('ids', ''));
+        $ids = array_values(array_filter(array_map('intval', $ids), static fn(int $v): bool => $v > 0));
+        if (count($ids) > 100 || $ids === []) {
+            return $this->json(['schema' => 'ezstudio.lab.song-labels.v2', 'labels' => new \stdClass()]);
+        }
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $q = $this->db->pdo()->prepare("SELECT id,title,artist FROM songs WHERE id IN ($marks)");
+        $q->execute($ids);
+        $labels = [];
+        foreach ($q->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $title = trim((string) $row['title']);
+            $artist = trim((string) $row['artist']);
+            if ($title !== '') $labels[(int) $row['id']] = mb_substr($title . ($artist !== '' ? ' — ' . $artist : ''), 0, 300);
+        }
+        return $this->json(['schema' => 'ezstudio.lab.song-labels.v2', 'labels' => (object) $labels], 200, ['Cache-Control' => 'private, no-store']);
+    }
+
     #[Route('/jobs/claim', name: 'lab_internal_analysis_claim', methods: ['POST'])]
     public function claim(Request $request): Response
     {
