@@ -2825,7 +2825,8 @@
 {"symbol_id": 31, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 549, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 31, "path": "apps/ezs_lab/src/Controller/ProfileForensicDiagnosticController.php", "line": 20, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 31, "path": "apps/ezs_lab/src/Controller/ProfileForensicDiagnosticController.php", "line": 91, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 31, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1271, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 31, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1153, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 31, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1282, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 31, "path": "apps/ezs_lab/src/Service/LabAnalysisTokenGuard.php", "line": 46, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 31, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 72, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 31, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 115, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
@@ -3148,4 +3149,3 @@
 {"symbol_id": 34, "path": "public/js/benchmark-player.js", "line": 167, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 34, "path": "public/js/benchmark-player.js", "line": 168, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 34, "path": "public/js/benchmark-player.js", "line": 168, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 34, "path": "public/js/benchmark-player.js", "line": 169, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
