@@ -222,6 +222,7 @@
 {"path": "apps/ezs_lab/scripts/runtime_report_transport_l1h.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/start-benchmark-worker.ps1", "language": ".ps1", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/scripts/test-r1i-sourcing.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/validate-profile-contracts.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/validate-r1i-sourcing.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/verify_profile_forensic.py", "language": ".py", "status": "indexed", "scope": "production"}
