@@ -149,6 +149,9 @@
 {"path": "shared/assets/js/ezs-dialog.js", "line": 32, "kind": "event_candidate", "target": "shown.bs.modal"}
 {"path": "shared/assets/js/ezs-dialog.js", "line": 33, "kind": "event_candidate", "target": "hidden.bs.modal"}
 {"path": "shared/assets/js/ezs-dialog.js", "line": 44, "kind": "event_candidate", "target": "submit"}
+{"path": "shared/assets/js/ezs-editor-modal.js", "line": 28, "kind": "event_candidate", "target": "click"}
+{"path": "shared/assets/js/ezs-editor-modal.js", "line": 29, "kind": "event_candidate", "target": "hidden.bs.modal"}
+{"path": "shared/assets/js/ezs-editor-modal.js", "line": 33, "kind": "event_candidate", "target": "click"}
 {"path": "shared/assets/js/ezs-progress.js", "line": 13, "kind": "selector_candidate", "target": "ezs-prog-status"}
 {"path": "shared/assets/js/ezs-progress.js", "line": 18, "kind": "selector_candidate", "target": "prof-run-row"}
 {"path": "shared/assets/js/ezs-progress.js", "line": 27, "kind": "selector_candidate", "target": "ezs-prog-steps"}

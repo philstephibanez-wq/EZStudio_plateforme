@@ -250,6 +250,7 @@
 {"path": "apps/ezs_lab/src/Controller/ScientificRunController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ServiceStatusController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/SourceImportController.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Controller/SourcingConfigController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/StemsLabController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -287,6 +288,8 @@
 {"path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/SongIdentityEditor.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/SongLookup.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Service/SourcingConfigRegistry.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/StemsScientificRunSync.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/WorkbenchCatalog.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -304,9 +307,11 @@
 {"path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/forensic/profile_trace.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_action.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/profile/_expertise_actions.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_pipeline_table.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_song_selector.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/profile/expertise_prompt_page.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/home.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/import.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/lyrics.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
@@ -317,6 +322,7 @@
 {"path": "apps/ezs_lab/templates/scientific_run/compare.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/scientific_run/run.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/scientific_run/song.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/sourcing_config/index.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/tests/extensions/test_popup.cjs", "language": ".cjs", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/profile_items_ui_e05.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_contracts_e02.py", "language": ".py", "status": "indexed", "scope": "test"}
@@ -733,6 +739,7 @@
 {"path": "shared/assets/img/ezs-spark.svg", "language": ".svg", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "shared/assets/img/icons-preview.html", "language": ".html", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-dialog.js", "language": ".js", "status": "indexed", "scope": "production"}
+{"path": "shared/assets/js/ezs-editor-modal.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-progress.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-quota.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezstudio-shared.js", "language": ".js", "status": "indexed", "scope": "production"}
@@ -764,6 +771,7 @@
 {"path": "shared/src/Runtime/PhpCgi.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Runtime/PhpCli.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/_app_header.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "shared/templates/_editor_modal.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/_footer.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/_gpu_monitor.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/_navbar.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
@@ -801,6 +809,7 @@
 {"path": "tests/Service/LabSingleDispatchTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueBarrierPathsTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueManagerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "tests/Service/SourcingConfigRegistryTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Twig/KeyNotationExtensionTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/bootstrap.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/fifo_catalog_state.test.cjs", "language": ".cjs", "status": "indexed", "scope": "test"}
