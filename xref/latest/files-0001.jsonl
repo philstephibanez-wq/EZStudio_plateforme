@@ -532,6 +532,7 @@
 {"path": "apps/ezs_orchestrator/src/Service/QueueManager.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/templates/hardware/index.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_orchestrator/templates/jobs/_live_region.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/templates/jobs/index.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/templates/layout/base.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezscore/.prod-frozen", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
@@ -788,6 +789,7 @@
 {"path": "tests/Service/LabSingleDispatchTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueBarrierPathsTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueManagerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "tests/Twig/KeyNotationExtensionTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/bootstrap.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/fifo_catalog_state.test.cjs", "language": ".cjs", "status": "indexed", "scope": "test"}
 {"path": "tests/contracts/fifo_profile_state.test.cjs", "language": ".cjs", "status": "indexed", "scope": "test"}
