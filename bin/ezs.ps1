@@ -18,7 +18,7 @@ if ($h -or ($Action -in @("-h", "--help", "help", "/?"))) {
     Write-Host ""
     Write-Host "Commandes disponibles :" -ForegroundColor Yellow
     Write-Host "  start     Demarre FrankenPHP (port 8000), le consommateur Orchestrator et llama-server (mistral, port 18976)"
-    Write-Host "  start -Profiler   Idem avec APP_DEBUG=1 + profiler (lent, pour débuguer)"
+    Write-Host "  start -Profiler   Idem avec APP_DEBUG=1 + profiler (lent, pour debuguer)"
     Write-Host "  stop      Arrete proprement FrankenPHP, Orchestrator et llama-server"
     Write-Host "  restart   Redemarre l ensemble de la plateforme"
     Write-Host "  status    Affiche l etat des services (FrankenPHP, Orchestrator Queue, llama-server)"
