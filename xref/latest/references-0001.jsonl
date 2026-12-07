@@ -2246,7 +2246,7 @@
 {"symbol_id": 11, "path": "architecture_contracts/validate.py", "line": 187, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 11, "path": "architecture_contracts/validate.py", "line": 291, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 11, "path": "architecture_contracts/validate.py", "line": 291, "method": "python_ast_candidate", "ambiguity": 61, "scope": "production"}
-{"symbol_id": 11, "path": "bin/ezs.ps1", "line": 98, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
+{"symbol_id": 11, "path": "bin/ezs.ps1", "line": 104, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 11, "path": "bin/ezs_llama.ps1", "line": 77, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 11, "path": "bin/ezs_llama.ps1", "line": 79, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
 {"symbol_id": 11, "path": "scripts/audit_ui_dialogs.py", "line": 27, "method": "lexical_candidate", "ambiguity": 61, "scope": "production"}
