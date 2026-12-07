@@ -1,7 +1,9 @@
 when@dev:
     framework:
         profiler:
-            # Explicite (depuis framework-bundle 7.3) : la valeur par défaut passera à false en 8.0.
+            # R1 perf : la collecte par requête (polls compris) saturait les workers.
+            # Le profiler reste dispo en test ; en dev on desactive la collecte.
+            collect: false
 
 when@test:
     framework:
