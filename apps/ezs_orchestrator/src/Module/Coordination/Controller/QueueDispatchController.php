@@ -96,15 +96,55 @@ final class QueueDispatchController extends AbstractController
                 return $this->json(['ok'=>false,'error'=>'invalid_identity'], 422);
             }
         }
+        // Un seul scan de job_queue pour tout le lot (sinon N requêtes json_extract
+        // = plusieurs secondes côté orchestrateur, le catalogue lab tombait en timeout).
         $conn = $entityManager->getConnection();
-        $states = $conn->transactional(function () use ($entityManager, $identities): array {
-            $out = [];
-            foreach ($identities as $identity) {
-                $out[] = $this->readProfileExpertiseState($entityManager, $identity['song'], $identity['run'], $identity['revision']);
-            }
-            return $out;
-        });
+        $rows = $conn->fetchAllAssociative(<<<'SQL'
+SELECT id, status, progress, has_error, attempts, payload
+FROM job_queue
+WHERE source = 'lab' AND json_extract(payload, '$.job') = 'profile_chatgpt'
+AND status IN ('waiting','progressing','cancelling','ended','cancelled')
+ORDER BY id
+SQL);
+        $byIdentity = [];
+        foreach ($rows as $row) {
+            $payload = json_decode((string) $row['payload'], true);
+            if (!is_array($payload)) continue;
+            $song = (int) ($payload['song_id'] ?? 0);
+            $run = (int) ($payload['run_id'] ?? 0);
+            if ($song < 1 || $run < 1) continue;
+            $row['prompt_revision_id'] = (int) ($payload['prompt_revision_id'] ?? 0);
+            $byIdentity[$song . ':' . $run][] = $row;
+        }
+        $states = [];
+        foreach ($identities as $identity) {
+            $states[] = $this->pickProfileExpertiseState($byIdentity[$identity['song'] . ':' . $identity['run']] ?? [], (int) $identity['revision']);
+        }
         return $this->json(['ok'=>true,'states'=>$states], 200, ['Cache-Control'=>'private, no-store']);
+    }
+
+    /** Même ordre de priorité que readProfileExpertiseState : actif d'abord, waiting asc, puis ended/cancelled (révision) id desc. */
+    private function pickProfileExpertiseState(array $rows, int $revision): ?array
+    {
+        $rank = static fn (string $s): int => in_array($s, ['progressing', 'cancelling'], true) ? 0 : ($s === 'waiting' ? 1 : 2);
+        $pool = [];
+        foreach ($rows as $row) {
+            $st = (string) $row['status'];
+            if ($rank($st) <= 1) { $pool[] = $row; continue; }
+            if (($st === 'ended' || $st === 'cancelled') && (int) $row['prompt_revision_id'] === $revision) { $pool[] = $row; }
+        }
+        if ($pool === []) return null;
+        usort($pool, static function (array $a, array $b) use ($rank): int {
+            $ra = $rank((string) $a['status']); $rb = $rank((string) $b['status']);
+            if ($ra !== $rb) return $ra <=> $rb;
+            return $ra <= 1 ? ((int) $a['id'] <=> (int) $b['id']) : ((int) $b['id'] <=> (int) $a['id']);
+        });
+        $row = $pool[0];
+        return [
+            'queue_id' => (int) $row['id'], 'status' => (string) $row['status'],
+            'progress' => (int) $row['progress'], 'has_error' => (bool) $row['has_error'],
+            'attempts' => (int) $row['attempts'], 'prompt_revision_id' => (int) $row['prompt_revision_id'],
+        ];
     }
 
     private function readProfileExpertiseState(\Doctrine\ORM\EntityManagerInterface $entityManager, int $song, int $run, int $revision): ?array
