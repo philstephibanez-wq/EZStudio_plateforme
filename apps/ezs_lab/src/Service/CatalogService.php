@@ -676,7 +676,15 @@ final class CatalogService
 
         $this->cancelOrchestratorJobsForSongs($songIds);
         $this->db->cancelStaleAnalysisJobsForSongs($songIds, 60);
-        $this->db->requestAnalysisCancellationForSongs($songIds);
+        try {
+            $this->db->requestAnalysisCancellationForSongs($songIds);
+        } catch (\RuntimeException $e) {
+            // Cascade maître : les jobs admis restants ont déjà été annulés via l'API
+            // ci-dessus ; on ne bloque pas la suppression sur le protocole global.
+            if (!str_starts_with($e->getMessage(), 'orchestrator_cancel_requires_global_protocol')) {
+                throw $e;
+            }
+        }
 
         $deadline = microtime(true) + 30.0;
         do {

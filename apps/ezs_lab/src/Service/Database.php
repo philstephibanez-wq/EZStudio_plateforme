@@ -1462,20 +1462,15 @@ SQL;
         if ($songIds === []) return [];
 
         $marks = implode(',', array_fill(0, count($songIds), '?'));
-        // Les jobs orchestrator-owned encore pending (jamais admis à la FIFO) ne
-        // bloquent pas : ils sont supprimés en cascade avec la chanson.
+        // Les jobs orchestrator-owned ne bloquent pas la suppression en cascade :
+        // admis -> annulés via l'API, puis supprimés localement dans la transaction.
         $stmt = $this->pdo()->prepare(
             "SELECT id,kind,status,progress,updated_at
-             FROM analysis_jobs j
-             WHERE j.song_id IN ($marks)
-               AND j.status IN ('queued','running','cancelling')
-               AND NOT (
-                   j.dispatch_owner='orchestrator' AND EXISTS (
-                       SELECT 1 FROM global_queue_admission_outbox o
-                       WHERE o.job_id=j.id AND o.state='pending'
-                   )
-               )
-             ORDER BY j.id"
+             FROM analysis_jobs
+             WHERE song_id IN ($marks)
+               AND status IN ('queued','running','cancelling')
+               AND (dispatch_owner IS NULL OR dispatch_owner<>'orchestrator')
+             ORDER BY id"
         );
         $stmt->execute($songIds);
         return $stmt->fetchAll();

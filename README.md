@@ -1,6 +1,6 @@
 # EZStudio Plateforme (`v5.0a1`)
 
-Plateforme unifiée multi-noyaux **Symfony 7.4** regroupant l'ensemble de l'écosystème musical et d'ingénierie audio **EZStudio** au sein d'un monorepo unique, avec isolation stricte des données, des sessions et des cycles de vie.
+Plateforme unifiée multi-noyaux **Symfony 8.2** regroupant l'ensemble de l'écosystème musical et d'ingénierie audio **EZStudio** au sein d'un monorepo unique, avec isolation stricte des données, des sessions et des cycles de vie.
 
 > **Source de vérité de l'arborescence :** [docs/CARTE_NOYAUX.md](docs/CARTE_NOYAUX.md). En cas de divergence, ce fichier et le code prévalent.
 
