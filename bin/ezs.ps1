@@ -86,12 +86,18 @@ switch ($Action.ToLower()) {
         Start-Sleep -Seconds 1
         if (Get-OrchestratorQueueProcess) { throw 'EZS_CONSUMER_STOP_FAILED' }
         $previousApp = $env:APP_ID
+        $previousSuffix = $env:EZS_CACHE_SUFFIX
         try {
             $env:APP_ID = 'orchestrator'
             $env:EZS_CACHE_SUFFIX = 'cli'
             & $phpBin -d opcache.enable_cli=0 "$PlatformRoot\bin\console" orchestrator:queue:consume --seal-interrupted
             if ($LASTEXITCODE -ne 0) { throw 'EZS_STOP_SEAL_FAILED' }
-        } finally { $env:APP_ID = $previousApp }
+        } finally {
+            $env:APP_ID = $previousApp
+            # Restaure impérativement : un suffixe oublié fuirait dans la session PowerShell
+            # et le prochain "start" lancerait les workers web sur le cache -cli partagé.
+            if ($null -eq $previousSuffix) { Remove-Item Env:EZS_CACHE_SUFFIX -ErrorAction SilentlyContinue } else { $env:EZS_CACHE_SUFFIX = $previousSuffix }
+        }
         # Purge des caches de TOUS les noyaux tant qu'aucun worker FrankenPHP ne tourne :
         # sinon un worker garde les fichiers ouverts et le prochain boot plante en
         # "Cannot rename ... Accès refusé (code: 5)" (var/cache/<app_id>/).

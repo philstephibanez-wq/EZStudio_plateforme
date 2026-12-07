@@ -9,7 +9,10 @@ final class CatalogService
 {
     private const ITEMS = ['profile', 'stems', 'chords', 'lyrics'];
 
-    public function __construct(private readonly Database $db) {}
+    public function __construct(
+        private readonly Database $db,
+        private readonly \App\Service\OrchestratorQueueClient $queue,
+    ) {}
 
     public function songs(): array
     {
@@ -612,6 +615,45 @@ final class CatalogService
         }
     }
 
+    /**
+     * Annulation des jobs actifs appartenant à l'orchestrateur avant suppression :
+     * - job admis à la FIFO (global_job_id connu) -> cancel via l'API orchestrateur,
+     *   seul maître de la file (jamais d'accès direct à sa BDD privée) ;
+     * - job encore pending sans global_job_id (jamais admis) -> annulation locale.
+     */
+    private function cancelOrchestratorJobsForSongs(array $songIds): void
+    {
+        $marks = implode(',', array_fill(0, count($songIds), '?'));
+        $st = $this->db->pdo()->prepare(
+            "SELECT j.id, o.global_job_id
+             FROM analysis_jobs j
+             LEFT JOIN global_queue_admission_outbox o ON o.job_id = j.id
+             WHERE j.song_id IN ($marks) AND j.dispatch_owner='orchestrator'
+               AND j.status IN ('queued','running','cancelling')"
+        );
+        $st->execute($songIds);
+        $now = gmdate('c');
+        $upJob = $this->db->pdo()->prepare(
+            "UPDATE analysis_jobs SET status='cancelled', error='catalog_delete_cancelled', progress=0, updated_at=? WHERE id=? AND status IN ('queued','running','cancelling')"
+        );
+        $upOutbox = $this->db->pdo()->prepare(
+            "UPDATE global_queue_admission_outbox SET state='cancelled', updated_at=? WHERE job_id=?"
+        );
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $jobId = (int) $row['id'];
+            $gid = (int) ($row['global_job_id'] ?? 0);
+            if ($gid > 0) {
+                try {
+                    $this->queue->cancel($gid);
+                } catch (\Throwable) {
+                    // La FIFO reste maître : on trace localement, on ne bloque pas la suppression.
+                }
+                $upOutbox->execute([$now, $jobId]);
+            }
+            $upJob->execute([$now, $jobId]);
+        }
+    }
+
     public function deleteGroup(int $songId): array
     {
         $stmt = $this->db->pdo()->prepare(
@@ -641,6 +683,7 @@ final class CatalogService
         );
         $marks = implode(',', array_fill(0, count($songIds), '?'));
 
+        $this->cancelOrchestratorJobsForSongs($songIds);
         $this->db->cancelStaleAnalysisJobsForSongs($songIds, 60);
         $this->db->requestAnalysisCancellationForSongs($songIds);
 
