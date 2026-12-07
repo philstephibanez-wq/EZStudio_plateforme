@@ -616,41 +616,32 @@ final class CatalogService
     }
 
     /**
-     * Annulation des jobs actifs appartenant à l'orchestrateur avant suppression :
-     * - job admis à la FIFO (global_job_id connu) -> cancel via l'API orchestrateur,
-     *   seul maître de la file (jamais d'accès direct à sa BDD privée) ;
-     * - job encore pending sans global_job_id (jamais admis) -> annulation locale.
+     * Annulation des jobs actifs admis à la FIFO avant suppression : cancel via l'API
+     * orchestrateur (seul maître de la file, jamais d'accès direct à sa BDD privée).
+     * Les jobs pending (jamais admis, sans global_job_id) n'ont jamais quitté le lab :
+     * ils sont supprimés avec le reste des dépendances dans la transaction de deleteGroup.
      */
     private function cancelOrchestratorJobsForSongs(array $songIds): void
     {
         $marks = implode(',', array_fill(0, count($songIds), '?'));
         $st = $this->db->pdo()->prepare(
-            "SELECT j.id, o.global_job_id
+            "SELECT o.global_job_id
              FROM analysis_jobs j
-             LEFT JOIN global_queue_admission_outbox o ON o.job_id = j.id
+             JOIN global_queue_admission_outbox o ON o.job_id = j.id
              WHERE j.song_id IN ($marks) AND j.dispatch_owner='orchestrator'
-               AND j.status IN ('queued','running','cancelling')"
+               AND j.status IN ('queued','running','cancelling')
+               AND o.state='admitted' AND o.global_job_id IS NOT NULL"
         );
         $st->execute($songIds);
-        $now = gmdate('c');
-        $upJob = $this->db->pdo()->prepare(
-            "UPDATE analysis_jobs SET status='cancelled', error='catalog_delete_cancelled', progress=0, updated_at=? WHERE id=? AND status IN ('queued','running','cancelling')"
-        );
-        $upOutbox = $this->db->pdo()->prepare(
-            "UPDATE global_queue_admission_outbox SET state='cancelled', updated_at=? WHERE job_id=?"
-        );
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $jobId = (int) $row['id'];
-            $gid = (int) ($row['global_job_id'] ?? 0);
+            $gid = (int) $row['global_job_id'];
             if ($gid > 0) {
                 try {
                     $this->queue->cancel($gid);
                 } catch (\Throwable) {
-                    // La FIFO reste maître : on trace localement, on ne bloque pas la suppression.
+                    // La FIFO reste maître : la suppression locale continue de toute façon.
                 }
-                $upOutbox->execute([$now, $jobId]);
             }
-            $upJob->execute([$now, $jobId]);
         }
     }
 
@@ -814,6 +805,23 @@ final class CatalogService
         $pdo = $this->db->pdo();
         $pdo->beginTransaction();
         try {
+            // Suppression maître : on jette la chanson ET tout ce qui en dépend.
+            // Les triggers fence du protocole global sont retires le temps de la
+            // transaction (le DDL SQLite est transactionnel : rollback les restaure),
+            // après avoir annulé via l'API les jobs admis à la FIFO.
+            $this->db->dropGlobalQueueFenceTriggers();
+            if ($jobIds !== []) {
+                $jobIdMarks = implode(',', array_fill(0, count($jobIds), '?'));
+                $stmt = $pdo->prepare("DELETE FROM global_queue_terminal_receipts WHERE job_id IN ($jobIdMarks)");
+                $this->bindIds($stmt, $jobIds);
+                $stmt->execute();
+                // global_queue_admission_outbox cascade sur analysis_jobs.
+                $stmt = $pdo->prepare("DELETE FROM analysis_jobs WHERE id IN ($jobIdMarks)");
+                $this->bindIds($stmt, $jobIds);
+                $stmt->execute();
+            }
+            $this->db->createGlobalQueueFenceTriggers();
+
             if ($scientificRunIds !== []) {
                 $runMarks = implode(',', array_fill(0, count($scientificRunIds), '?'));
 

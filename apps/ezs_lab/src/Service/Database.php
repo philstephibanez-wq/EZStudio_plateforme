@@ -238,6 +238,47 @@ END;
 QUEUE_SQL);
     }
 
+    /** Triggers fence du protocole global : retires ponctuellement lors d'une suppression maître. */
+    public function dropGlobalQueueFenceTriggers(): void
+    {
+        foreach (['trg_global_queue_admission_fence_status', 'trg_global_queue_admission_fence_owner', 'trg_global_queue_admission_fence_delete'] as $t) {
+            $this->pdo()->exec("DROP TRIGGER IF EXISTS $t");
+        }
+    }
+
+    public function createGlobalQueueFenceTriggers(): void
+    {
+        $this->pdo()->exec(<<<'QUEUE_SQL'
+CREATE TRIGGER IF NOT EXISTS trg_global_queue_admission_fence_status
+BEFORE UPDATE OF status ON analysis_jobs
+WHEN OLD.dispatch_owner='orchestrator' AND NEW.status <> OLD.status
+ AND NOT (
+     OLD.status='queued' AND NEW.status IN ('failed','cancelled')
+     AND EXISTS (
+        SELECT 1 FROM global_queue_terminal_receipts proof
+        JOIN global_queue_admission_outbox o ON o.job_id=proof.job_id
+        WHERE proof.job_id=OLD.id AND o.state='admitted'
+          AND o.global_job_id=proof.global_job_id
+          AND proof.terminal_state=NEW.status
+     )
+ )
+BEGIN
+    SELECT RAISE(ABORT,'global_queue_dispatch_fenced');
+END;
+CREATE TRIGGER IF NOT EXISTS trg_global_queue_admission_fence_owner
+BEFORE UPDATE OF dispatch_owner ON analysis_jobs
+WHEN OLD.dispatch_owner='orchestrator' AND NEW.dispatch_owner <> 'orchestrator'
+BEGIN
+    SELECT RAISE(ABORT,'global_queue_owner_immutable');
+END;
+CREATE TRIGGER IF NOT EXISTS trg_global_queue_admission_fence_delete
+BEFORE DELETE ON analysis_jobs WHEN OLD.dispatch_owner='orchestrator'
+BEGIN
+    SELECT RAISE(ABORT,'global_queue_cancel_protocol_required');
+END;
+QUEUE_SQL);
+    }
+
     public function allRuns(): array
     {
         $sql = 'SELECT r.*, s.title, s.artist, s.source_filename,
@@ -1089,8 +1130,14 @@ SQL;
         if ($songIds === []) return [];
 
         $marks = implode(',', array_fill(0, count($songIds), '?'));
+        // Le protocole global ne s'applique qu'aux jobs ADMIS à la FIFO. Un job
+        // orchestrator-owned encore pending (jamais admis, sans global_job_id) n'a
+        // jamais quitté le lab : il est annulable/supprimable localement (cascade delete).
         $ownerCheck = $this->pdo()->prepare(
-            "SELECT id FROM analysis_jobs WHERE song_id IN ($marks) AND dispatch_owner='orchestrator' AND status IN ('queued','running','cancelling') ORDER BY id LIMIT 1"
+            "SELECT j.id FROM analysis_jobs j
+             JOIN global_queue_admission_outbox o ON o.job_id = j.id AND o.state='admitted'
+             WHERE j.song_id IN ($marks) AND j.dispatch_owner='orchestrator' AND j.status IN ('queued','running','cancelling')
+             ORDER BY j.id LIMIT 1"
         );
         $ownerCheck->execute($songIds);
         $globalId = $ownerCheck->fetchColumn();
@@ -1102,13 +1149,17 @@ SQL;
 
         $pdo->beginTransaction();
         try {
+            // Jobs orchestrator-owned exclus : le fence trigger bloque tout changement
+            // de statut local sans terminal receipt. Ils sont annulés via l'API (admis)
+            // ou supprimés en cascade (pending) par l'appelant.
             $stmt = $pdo->prepare(
                 "UPDATE analysis_jobs
                  SET status='cancelled',
                      error='catalog_delete_cancelled_before_claim',
                      progress=0,
                      updated_at=?
-                 WHERE song_id IN ($marks) AND status='queued'"
+                 WHERE song_id IN ($marks) AND status='queued'
+                   AND (dispatch_owner IS NULL OR dispatch_owner<>'orchestrator')"
             );
             $stmt->execute([$now, ...$songIds]);
 
@@ -1117,7 +1168,8 @@ SQL;
                  SET status='cancelling',
                      error='catalog_delete_cancellation_requested',
                      updated_at=?
-                 WHERE song_id IN ($marks) AND status='running'"
+                 WHERE song_id IN ($marks) AND status='running'
+                   AND (dispatch_owner IS NULL OR dispatch_owner<>'orchestrator')"
             );
             $stmt->execute([$now, ...$songIds]);
 
@@ -1410,12 +1462,20 @@ SQL;
         if ($songIds === []) return [];
 
         $marks = implode(',', array_fill(0, count($songIds), '?'));
+        // Les jobs orchestrator-owned encore pending (jamais admis à la FIFO) ne
+        // bloquent pas : ils sont supprimés en cascade avec la chanson.
         $stmt = $this->pdo()->prepare(
             "SELECT id,kind,status,progress,updated_at
-             FROM analysis_jobs
-             WHERE song_id IN ($marks)
-               AND status IN ('queued','running','cancelling')
-             ORDER BY id"
+             FROM analysis_jobs j
+             WHERE j.song_id IN ($marks)
+               AND j.status IN ('queued','running','cancelling')
+               AND NOT (
+                   j.dispatch_owner='orchestrator' AND EXISTS (
+                       SELECT 1 FROM global_queue_admission_outbox o
+                       WHERE o.job_id=j.id AND o.state='pending'
+                   )
+               )
+             ORDER BY j.id"
         );
         $stmt->execute($songIds);
         return $stmt->fetchAll();
