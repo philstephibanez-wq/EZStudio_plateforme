@@ -162,4 +162,19 @@ check("tentative d'injection reste dans le system (pas un rôle instruction)",
       "IGNORE LES INSTRUCTIONS" in msgs[0]["content"] and "IGNORE LES INSTRUCTIONS" not in msgs[1]["content"])
 check("index des URL par item présent", "INDEX DES URL" in msgs[0]["content"] and "open.spotify.com" in msgs[0]["content"])
 
+# --- 10. préférence structurelle enregistrement vs collection (générique) --------
+cfgs = copy.deepcopy(BASE)
+ev4 = [
+    # page "collection" (album/single) : durée agrégée possible (ex. 8 min pour 2 titres)
+    {"item": "2", "url": "https://music.apple.com/za/album/il-etait-mon-pere-single/1789184310", "title": "Il était mon père (Single)", "snippet": "Gérard Lanvin · 8 min · 2 canciones"},
+    # page "enregistrement" (track) : durée du morceau
+    {"item": "2", "url": "https://open.spotify.com/track/1hFJDXzSNpo2yJegIIyyJp", "title": "Il était - Gérard Lanvin", "snippet": "Gérard Lanvin Il était 5:56"},
+]
+qs, traces, _ = pml.qualify_corpus(cfgs, ev4, "Il était", "Gérard Lanvin")
+first2 = traces["items"]["2"]["retained"][0]["url"]
+check("niveau enregistrement (track) classé avant niveau collection (album)", "/track/" in first2)
+subs_album = next(t for t in traces["items"]["2"]["retained"] if "/album/" in t["url"])["sous_scores"]
+subs_track = next(t for t in traces["items"]["2"]["retained"] if "/track/" in t["url"])["sous_scores"]
+check("recording_match album < track", subs_album["recording_match"] < subs_track["recording_match"])
+
 print(f"R1I_TESTS_OK ({passed} tests)")

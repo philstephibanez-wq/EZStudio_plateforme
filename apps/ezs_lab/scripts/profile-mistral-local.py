@@ -258,8 +258,20 @@ def qualify_corpus(cfg: dict, evidence: list[dict], title: str, artist: str):
         auth = 0.0
         if state == "whitelist" and wl_bonus_max > 0:
             auth = min(float(rule.get("bonus", 0)), wl_bonus_max) / wl_bonus_max
-        rec = 1.0 if ("musicbrainz.org/recording/" in url or "musicbrainz.org/work/" in url) \
-            else (0.5 if title.lower() and title.lower() in url.lower() else 0.0)
+        # recording_match : préférence STRUCTURELLE générique (aucune chanson en dur)
+        # niveau enregistrement (MB recording/work, /track/, /song/) > titre dans l'URL
+        # > niveau collection (/album/, /release/, /artist/, /playlist/) > autre.
+        path = urllib.parse.urlsplit(url).path.lower()
+        if "musicbrainz.org/recording/" in url or "musicbrainz.org/work/" in url:
+            rec = 1.0
+        elif any(seg in path for seg in ("/track/", "/song/", "/recording/")):
+            rec = 0.9
+        elif title.lower() and title.lower() in url.lower():
+            rec = 0.6
+        elif any(seg in path for seg in ("/album/", "/release/", "/artist/", "/playlist/")):
+            rec = 0.2  # page de collection : peut agréger plusieurs morceaux (ex. durée d'un single à 2 titres)
+        else:
+            rec = 0.3 if title.lower() in text else 0.0
         ev = 1.0 if host.endswith("musicbrainz.org") else (0.6 if state == "whitelist" else 0.2)
         fresh = 0.0  # sous-score neutre : la fraicheur ne pénalise pas les sources historiques
         return {"relevance": round(rel, 4), "authority": round(auth, 4), "recording_match": round(rec, 4),
@@ -713,8 +725,9 @@ def main() -> int:
             continue
         iid = str(o.get("item_id", ""))
         v = o.get("valeur")
-        if v is not None and iid in ("3", "5"):
-            # Mesure/tonalité : preuve scoping titre obligatoire (anti source d'une autre chanson).
+        if v is not None and iid in ("2", "3", "5"):
+            # Durée/mesure/tonalité : preuve scoping titre obligatoire (anti source d'une autre
+            # chanson ou d'une page de collection agrégeant plusieurs morceaux).
             srcs = [u for u in (o.get("sources") or []) if isinstance(u, str) and source_ok(u)]
             if not any(r2d_title_scoped(u) for u in srcs):
                 o["valeur"] = None

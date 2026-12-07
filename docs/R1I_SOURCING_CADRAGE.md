@@ -109,6 +109,24 @@ plus aucune requête ni domaine en dur (`QUERIES`, `TRUSTED_DOMAINS`, `PRESET` s
 - Validation : smoke unitaire de tous les motifs + E2E song 69/run 442 (tentative #5,
   `done`, trace 8640 octets / 10 items persistée).
 
+**Étape 7 — benchmark avec/sans Web Search (fait)** : `scripts/benchmark-r1i-websearch.py`
+(d sangre : copie de la BDD en var/tmp, 2 modes par chanson, rapport JSON
+`var/tmp/r1i_benchmark_<ts>.json`). Résultat (songs 10/22/69, 2026-12-07) :
+- web ON : couverture 6/11, 0/11, 5/11 items ; sources retenues 41/0/26 ;
+  rejets tracés (off_topic, over_budget, syndication_duplicate) ; recherche ~170-184 s
+  (DDGS), inférence 8-33 s.
+- web OFF (sources structurées MB seules) : couverture 0/11 partout (gate E3 +
+  prompt : rien de prouvé) — le web search est bien le moteur de couverture.
+- Réserve : song 22 → 52/52 candidats off_topic (heuristique pertinence artiste/titre
+  dans le texte) ; à calibrer via les poids déclaratifs si besoin.
+- Fix générique « durée d'une collection » (ex. Apple « 8 min pour 2 titres ») :
+  sous-score `recording_match` structurel — niveau enregistrement (MB recording/work,
+  /track/, /song/) > titre dans l'URL > niveau collection (/album/, /release/,
+  /artist/, /playlist/) ; + gate R2D scoping titre étendu à l'item 2. Aucun domaine ni
+  chanson en dur ; les poids restent ajustables via la config éditable (UI).
+
+**Étape 6 — tests contractuels** : `scripts/test-r1i-sourcing.py`, 32 tests offline OK.
+
 ## 6. Principes repris du plan (impératifs)
 
 - Rien de spécifique à une chanson en dur dans le moteur Python.
