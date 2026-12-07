@@ -275,7 +275,9 @@
       </div>
     {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
       <div id="profile-chatgpt-progress" class="prof-prog-box" aria-label="Progression de l'expertise">
-        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', 'ready', 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], false) }}
+        {% set es = expertise_status ?? null %}
+        {% set es_st = es ? (es.state == 'done' ? 'ended_ok' : (es.state in ['invalid','ended_ko','cancelled'] ? 'ended_ko' : (es.state == 'running' ? 'running' : (es.state == 'queued' ? 'queued' : 'ready')))) : 'ready' %}
+        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', es_st, es ? es.progress : 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], false) }}
       <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}

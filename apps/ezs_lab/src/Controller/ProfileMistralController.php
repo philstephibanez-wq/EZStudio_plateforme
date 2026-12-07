@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EZSLab\Controller;
 
 use EZSLab\Service\Database;
+use EZSLab\Service\ProfileExpertiseStatus;
 use App\Service\OrchestratorQueueClient;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -94,24 +95,32 @@ final class ProfileMistralController
     }
 
     #[Route('/profile/expertise-mistral/status', name: 'profile_expertise_mistral_status', methods: ['GET'])]
-    public function status(Request $request): JsonResponse
+    public function status(Request $request, ProfileExpertiseStatus $expertiseStatus): JsonResponse
     {
         $song = (int) $request->query->get('song', 0);
         $run = (int) $request->query->get('run', 0);
+        if ($song < 1 || $run < 1) {
+            return new JsonResponse(['ok' => false, 'error' => 'params invalides'], 400);
+        }
+        $s = $expertiseStatus->status($song, $run);
+        $items = 0;
         $st = $this->db->pdo()->prepare(
-            "SELECT model, preset, state, seconds, jsonl FROM profile_local_results WHERE song_id=? AND source_run_id=? AND model='mistral'"
+            "SELECT jsonl FROM profile_local_results WHERE song_id=? AND source_run_id=? AND model='mistral'"
         );
         $st->execute([$song, $run]);
-        $row = $st->fetch();
-        if (!$row) {
-            return new JsonResponse(['state' => 'none']);
+        $jsonl = (string) ($st->fetchColumn() ?: '');
+        if ($jsonl !== '') {
+            $items = substr_count($jsonl, "\n") + 1;
         }
         return new JsonResponse([
-            'state' => $row['state'],
-            'model' => $row['model'],
-            'preset' => $row['preset'],
-            'seconds' => $row['seconds'] === null ? null : (float) $row['seconds'],
-            'items' => substr_count((string) $row['jsonl'], "\n") + ((string) $row['jsonl'] !== '' ? 1 : 0),
+            'state' => $s['state'],
+            'progress' => $s['progress'],
+            'attempts' => $s['attempts'],
+            'live' => $s['live'],
+            'model' => $s['model'],
+            'preset' => $s['preset'],
+            'seconds' => $s['seconds'],
+            'items' => $items,
         ]);
     }
 }

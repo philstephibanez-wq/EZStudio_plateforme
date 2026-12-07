@@ -14,6 +14,17 @@ final class ProfileItemsView
     public function build(?array $run): array
     {
         if (!$run || ($run['state'] ?? null) !== 'done') return ['status'=>'pending','rows'=>[]];
+        // Le résultat canonique d'un run terminé est immuable : cache fichier validé par
+        // updated_at du run, pour éviter un sous-processus Python (~1 s) à chaque rendu.
+        $cacheFile = dirname(__DIR__, 4) . '/var/cache/ezs_lab/profile_view_' . (int) $run['id'] . '.json';
+        $stamp = (string) ($run['updated_at'] ?? '');
+        $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
+        if (is_array($cached) && ($cached['updated_at'] ?? null) === $stamp && is_array($cached['result'] ?? null)) {
+            $result = $cached['result'];
+            $rows = self::rows($result);
+            $historical = !array_key_exists('scientific_items', $run['diagnostics']['profile_view'] ?? []);
+            return ['status'=>$historical?'historical':'ready','rows'=>$rows];
+        }
         try {
             $root = dirname(__DIR__, 2);
             $python = (string)(getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: 'H:/Python/pythoncore-3.14-64/python.exe');
@@ -22,6 +33,7 @@ final class ProfileItemsView
             $process->mustRun();
             $result = json_decode($process->getOutput(), true, 512, JSON_THROW_ON_ERROR);
             if (($result['schema'] ?? null) !== 'ezstudio.profile.result.v1' || ($result['run_id'] ?? null) !== (int)$run['id'] || ($result['song_id'] ?? null) !== (int)$run['song_id']) throw new \RuntimeException('profile_items_identity_mismatch');
+            @file_put_contents($cacheFile, json_encode(['updated_at' => $stamp, 'result' => $result], JSON_UNESCAPED_UNICODE));
             $rows = self::rows($result);
             $historical = !array_key_exists('scientific_items', $run['diagnostics']['profile_view'] ?? []);
             return ['status'=>$historical?'historical':'ready','rows'=>$rows];

@@ -15,6 +15,15 @@ final class LabQueueProbe
             return ['connected' => false, 'reason' => 'token_not_configured', 'jobs' => [], 'source' => 'lab_queue_live'];
         }
 
+        // Sonde temps réel : cache fichier 3 s. La page /jobs est re-rendue toutes les 4 s,
+        // un appel HTTP bloquant (timeout 2 s) par rendu saturait les workers pour rien.
+        $cacheFile = dirname(__DIR__, 4) . '/var/cache/orchestrator/lab_queue_probe.json';
+        $now = microtime(true);
+        $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
+        if (is_array($cached) && ($now - (float) ($cached['at'] ?? 0)) < 10.0 && is_array($cached['status'] ?? null)) {
+            return $cached['status'];
+        }
+
         try {
             $fetch = $this->fetch ?? static function (string $url, array $headers): string {
                 $context = stream_context_create(['http' => [
@@ -58,7 +67,9 @@ final class LabQueueProbe
                     'priority' => is_int($job['priority'] ?? null) ? $job['priority'] : null,
                 ];
             }
-            return ['connected' => true, 'reason' => null, 'jobs' => $items, 'source' => 'lab_queue_live'];
+            $status = ['connected' => true, 'reason' => null, 'jobs' => $items, 'source' => 'lab_queue_live'];
+            @file_put_contents($cacheFile, json_encode(['at' => $now, 'status' => $status], JSON_UNESCAPED_UNICODE));
+            return $status;
         } catch (\Throwable $e) {
             // No secret, response body, or exception details exposed to the UI.
             return ['connected' => false, 'reason' => 'lab_queue_unavailable_or_invalid', 'jobs' => [], 'source' => 'lab_queue_live'];

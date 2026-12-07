@@ -42,7 +42,12 @@ class Kernel extends BaseKernel
 
     public function getCacheDir(): string
     {
-        return $this->getProjectDir() . '/var/cache/' . $this->appId . '/' . $this->environment;
+        // Suffixe optionnel (EZS_CACHE_SUFFIX) : isole le cache d'un process (ex. consumer
+        // CLI "-cli") de celui des workers web du meme noyau. Sans isolement, plusieurs
+        // processus reconstruisent var/cache en parallele et le rename() Windows echoue
+        // ("Acces refuse", code 5) -> 500 sporadiques.
+        $suffix = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) (getenv('EZS_CACHE_SUFFIX') ?: ''));
+        return $this->getProjectDir() . '/var/cache/' . $this->appId . '/' . $this->environment . ($suffix !== '' ? '-' . $suffix : '');
     }
 
     public function getLogDir(): string

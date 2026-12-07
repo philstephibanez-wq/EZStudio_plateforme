@@ -61,11 +61,20 @@ final class ProfileExpertiseJob extends Command
         foreach ($this->candidates() as $row) {
             $identities[] = ['song'=>(int)$row['song'], 'run'=>(int)$row['run'], 'revision'=>(int)$row['revision']];
         }
+        // Appel inter-sites synchrone au rendu du catalogue : on ne le refait pas à chaque
+        // page (cache fichier 5 s, lecture de statut uniquement — aucune persistance BDD).
+        $cacheFile = dirname(__DIR__, 4) . '/var/cache/ezs_lab/expertise_states_catalogue.json';
+        $now = microtime(true);
+        $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
+        if (is_array($cached) && ($now - (float) ($cached['at'] ?? 0)) < 5.0 && is_array($cached['states'] ?? null)) {
+            return $cached['states'];
+        }
         $states = $this->queue->profileExpertiseStates($identities);
         $out = [];
         foreach ($identities as $index => $identity) {
             $out[$identity['song']] = ['identity'=>$identity, 'state'=>$states[$index]];
         }
+        @file_put_contents($cacheFile, json_encode(['at' => $now, 'states' => $out], JSON_UNESCAPED_UNICODE));
         return $out;
     }
 

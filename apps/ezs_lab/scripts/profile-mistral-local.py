@@ -216,9 +216,13 @@ def main() -> int:
     # upsert état running
     con = sqlite3.connect(args.database, timeout=15)
     con.execute("PRAGMA busy_timeout=15000")
+    # Upsert 'running' sans jamais écraser un résultat 'done' (clé primaire song/run/model).
     con.execute(
-        "INSERT OR REPLACE INTO profile_local_results(song_id, source_run_id, model, preset, jsonl, seconds, state, created_at, steps_json, prompt_revision_id) "
-        "VALUES(?,?,?,?,?,NULL,'running',?,?,?)",
+        "INSERT INTO profile_local_results(song_id, source_run_id, model, preset, jsonl, seconds, state, created_at, steps_json, prompt_revision_id) "
+        "VALUES(?,?,?,?,?,NULL,'running',?,?,?) "
+        "ON CONFLICT(song_id, source_run_id, model) DO UPDATE SET "
+        "preset=excluded.preset, jsonl='', seconds=NULL, state='running', created_at=excluded.created_at, steps_json='[]', prompt_revision_id=excluded.prompt_revision_id "
+        "WHERE profile_local_results.state<>'done'",
         (args.song, args.run, MODEL, PRESET, "", now(), "[]", PROMPT_REVISION_ID[0]),
     )
     # Ordonnanceur : suivi du job UNIQUEMENT si owner=lab (un job owner=orchestrator
@@ -583,8 +587,10 @@ def main() -> int:
         final_state = "done" if not errors else "invalid"
     record("Validation contrat JSONL", "validateur commun profile_reconciliation", None, "Terminé" if not errors else "Erreur", None, " | ".join(errors[:3]))
     con.execute(
-        "UPDATE profile_local_results SET jsonl=?, seconds=?, state=? WHERE song_id=? AND source_run_id=? AND model=?",
-        (raw, seconds, final_state, args.song, args.run, MODEL),
+        # Un run 'done' n'est jamais dégradé par un run ultérieur 'invalid' :
+        # la tentative reste tracée dans profile_expertise_attempts.
+        "UPDATE profile_local_results SET jsonl=?, seconds=?, state=? WHERE song_id=? AND source_run_id=? AND model=? AND (state<>'done' OR ?='done')",
+        (raw, seconds, final_state, args.song, args.run, MODEL, final_state),
     )
     # R2A — historique des tentatives (jamais écrasé) : tout résultat est archivé.
     con.execute(

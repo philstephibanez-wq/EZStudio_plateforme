@@ -12,7 +12,9 @@ final class SharedGpuTelemetryService
         $nowMs = (int) round(microtime(true) * 1000);
         $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
 
-        if (is_array($cached) && ($cached['available'] ?? false) === true && ($nowMs - (int) ($cached['timestamp_ms'] ?? 0)) < 1200) {
+        // TTL 5 s aligné sur le polling UI (2 s) : un seul nvidia-smi (~5 s) par fenêtre,
+        // au lieu d'un appel bloquant quasiment à chaque poll.
+        if (is_array($cached) && ($cached['available'] ?? false) === true && ($nowMs - (int) ($cached['timestamp_ms'] ?? 0)) < 5000) {
             return $cached;
         }
 

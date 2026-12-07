@@ -158,6 +158,7 @@ final class ProfileController extends AbstractController
         $st = $db->pdo()->prepare(
             "SELECT model, preset, state, seconds, jsonl, created_at FROM profile_local_results
              WHERE song_id IN (" . implode(',', array_map('intval', $songIds)) . ") AND source_run_id=? AND model='mistral'
+             AND state='done' AND jsonl<>''
              ORDER BY created_at DESC LIMIT 1"
         );
         $st->execute([(int) $run['id']]);
@@ -206,6 +207,7 @@ final class ProfileController extends AbstractController
         \EZSLab\Service\ProfileExpertisePrompt $expertisePrompt,
         \EZSLab\Service\Database $db,
         \EZSLab\Service\ProfileComparisonService $comparison,
+        \EZSLab\Service\ProfileExpertiseStatus $expertiseStatus,
     ): Response {
         $song = $catalog->selectedSong($this->songId($request));
         $runs = [];
@@ -265,6 +267,11 @@ final class ProfileController extends AbstractController
             'mistral_result' => $this->latestMistralResult($db, $song, $selected),
             'expertise_items' => $this->expertiseItemsFor($db, $song, $selected),
             'expertise_pipeline' => $this->expertisePipelineFor($db, $song, $selected),
+            // Rendu serveur = état local persisté uniquement (jamais d'appel HTTP bloquant
+            // à l'orchestrateur au chargement de page) ; l'état live FIFO arrive par le polling JS.
+            'expertise_status' => $song && $selected
+                ? $expertiseStatus->status((int) $song['id'], (int) $selected['id'], false)
+                : null,
             'comparison' => $this->comparisonFor($db, $comparison, $song, $selected),
             'profile_validation_subjects' => $selected
                 ? $validation->subjectsForRun($selected)

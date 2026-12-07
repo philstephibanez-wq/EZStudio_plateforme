@@ -50,13 +50,27 @@ switch ($Action.ToLower()) {
     "start" {
         Write-Host "[EZS] Demarrage de la plateforme sur FrankenPHP..." -ForegroundColor Cyan
         if (-not (Get-FrankenProcess)) {
+            # Pre-chauffe les caches en CLI (process unique, opcache off, aucun worker) :
+            # sinon plusieurs workers reconstruisent var/cache en parallele au 1er
+            # demarrage et le rename() echoue sur Windows ("Acces refuse", code 5).
+            foreach ($appId in @('ezs_lab', 'orchestrator')) {
+                $env:APP_ID = $appId
+                # Sans --no-debug : le runtime dev tourne en debug=true, il faut chauffer
+                # le MEME cache, sinon les workers reconstruisent var/cache a la volee.
+                & $phpBin -d opcache.enable_cli=0 "$PlatformRoot\bin\console" cache:warmup 2>$null
+                Remove-Item Env:APP_ID -ErrorAction SilentlyContinue
+            }
             Start-Process -FilePath $frankenBin -ArgumentList "run", "--config", $caddyConfig, "--adapter", "caddyfile" -WorkingDirectory $PlatformRoot -WindowStyle Hidden
             Start-Sleep -Seconds 2
         }
         if (-not (Get-OrchestratorQueueProcess)) {
             $env:APP_ID = "orchestrator"
+            # Cache DEDIE au consumer CLI : jamais de rebuild concurrent avec les workers
+            # web du meme noyau (sinon rename Windows en course -> "Acces refuse", 500).
+            $env:EZS_CACHE_SUFFIX = "cli"
             Start-Process -FilePath $phpBin -ArgumentList "bin/console", "orchestrator:queue:consume", "--loop" -WorkingDirectory $PlatformRoot -WindowStyle Hidden
             Remove-Item Env:APP_ID -ErrorAction SilentlyContinue
+            Remove-Item Env:EZS_CACHE_SUFFIX -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 1
         }
         Write-Host "[EZS] Demarrage llama-server (mistral, port 18976)..." -ForegroundColor Cyan
@@ -74,10 +88,14 @@ switch ($Action.ToLower()) {
         $previousApp = $env:APP_ID
         try {
             $env:APP_ID = 'orchestrator'
+            $env:EZS_CACHE_SUFFIX = 'cli'
             & $phpBin -d opcache.enable_cli=0 "$PlatformRoot\bin\console" orchestrator:queue:consume --seal-interrupted
             if ($LASTEXITCODE -ne 0) { throw 'EZS_STOP_SEAL_FAILED' }
         } finally { $env:APP_ID = $previousApp }
-        Remove-Item -Path "$PlatformRoot\apps\ezs_lab\var\cache\*" -Recurse -Force -ErrorAction SilentlyContinue
+        # Purge des caches de TOUS les noyaux tant qu'aucun worker FrankenPHP ne tourne :
+        # sinon un worker garde les fichiers ouverts et le prochain boot plante en
+        # "Cannot rename ... Accès refusé (code: 5)" (var/cache/<app_id>/).
+        Remove-Item -Path "$PlatformRoot\var\cache\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "[EZS] Plateforme arretee." -ForegroundColor Green
     }
     "restart" {
