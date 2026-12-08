@@ -177,4 +177,19 @@ subs_album = next(t for t in traces["items"]["2"]["retained"] if "/album/" in t[
 subs_track = next(t for t in traces["items"]["2"]["retained"] if "/track/" in t["url"])["sous_scores"]
 check("recording_match album < track", subs_album["recording_match"] < subs_track["recording_match"])
 
+# --- 11. v2 : sondes structurées (sans réseau : _json_path + mapping) -------------
+v2 = json.loads((ROOT / "contracts" / "expertise-sourcing.v2.example.json").read_text(encoding="utf-8"))
+check("v2: schéma accepté", v2["schema"] == "ezstudio.expertise.sourcing.v2")
+check("v2: 2 sondes déclarées", len(v2["structured_probes"]) == 2)
+check("v2: inference verify_pass", v2["inference"]["verify_pass"] is True and v2["inference"]["max_tokens"] == 8192)
+check("v2: _json_path data", pml._json_path({"data": [1, 2]}, "data") == [1, 2])
+check("v2: _json_path absent", pml._json_path({"x": 1}, "data") is None)
+probe = v2["structured_probes"][0]
+tpl = probe["url_template"]
+url = tpl.replace("{titre}", "Il%20%C3%A9tait").replace("{artiste}", "G%C3%A9rard%20Lanvin")
+check("v2: url_template encode les placeholders", "api.deezer.com" in url and "%20" in url and "{titre}" not in url)
+row = {"link": "https://www.deezer.com/track/123", "title": "Il était", "duration": 236}
+f = probe["response"]["fields"]
+check("v2: mapping fields", row.get(f["url"]) == "https://www.deezer.com/track/123" and row.get(f["snippet"]) == 236)
+
 print(f"R1I_TESTS_OK ({passed} tests)")

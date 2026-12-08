@@ -13,6 +13,8 @@ namespace EZSLab\Service;
 final class SourcingConfigValidator
 {
     public const SCHEMA_ID = 'ezstudio.expertise.sourcing.v1';
+    public const SCHEMA_ID_V2 = 'ezstudio.expertise.sourcing.v2';
+    private const SCHEMA_IDS = [self::SCHEMA_ID, self::SCHEMA_ID_V2];
 
     public const REJECTION_REASONS = [
         'blacklist_exclude',
@@ -85,19 +87,20 @@ final class SourcingConfigValidator
             $errors[] = $path . ': ' . $msg;
         };
 
-        $rootKeys = ['schema', 'config_version', 'fingerprint', 'web_search', 'source_policy', 'ranking', 'corpus', 'rejection_reasons'];
+        $rootKeys = ['schema', 'config_version', 'fingerprint', 'web_search', 'source_policy', 'ranking', 'corpus', 'rejection_reasons',
+            'structured_probes', 'inference'];
         foreach (array_keys($c) as $k) {
             if (!in_array($k, $rootKeys, true)) {
                 $err((string) $k, 'clé inconnue (additionalProperties interdit)');
             }
         }
-        foreach ($rootKeys as $k) {
+        foreach (['schema', 'config_version', 'fingerprint', 'web_search', 'source_policy', 'ranking', 'corpus', 'rejection_reasons'] as $k) {
             if (!array_key_exists($k, $c)) {
                 $err($k, 'clé requise manquante');
             }
         }
-        if (isset($c['schema']) && $c['schema'] !== self::SCHEMA_ID) {
-            $err('schema', 'const attendue ' . self::SCHEMA_ID);
+        if (isset($c['schema']) && !in_array($c['schema'], self::SCHEMA_IDS, true)) {
+            $err('schema', 'const attendue ' . implode(' ou ', self::SCHEMA_IDS));
         }
         if (isset($c['config_version']) && (!is_string($c['config_version']) || !preg_match(self::SEMVER, $c['config_version']))) {
             $err('config_version', 'version semver requise (ex. 1.0.0)');
@@ -261,6 +264,51 @@ final class SourcingConfigValidator
         if (!is_array($rr) || $rr === [] || count($rr) !== count(array_unique($rr))
             || array_diff($rr, self::REJECTION_REASONS) !== []) {
             $err('rejection_reasons', 'liste non vide et unique de motifs normalisés requis');
+        }
+
+        // structured_probes (v2, optionnel)
+        if (array_key_exists('structured_probes', $c)) {
+            $probes = $c['structured_probes'];
+            if (!is_array($probes) || count($probes) > 20) {
+                $err('structured_probes', 'liste (max 20) requise');
+            } elseif (is_array($probes)) {
+                foreach ($probes as $i => $probe) {
+                    $path = "structured_probes.$i";
+                    if (!is_array($probe)) { $err($path, 'objet requis'); continue; }
+                    foreach (array_keys($probe) as $k) {
+                        if (!in_array($k, ['id', 'provider', 'enabled', 'items', 'url_template', 'response'], true)) {
+                            $err("$path.$k", 'clé inconnue');
+                        }
+                    }
+                    foreach (['id', 'provider', 'enabled', 'items', 'url_template', 'response'] as $k) {
+                        if (!array_key_exists($k, $probe)) { $err("$path.$k", 'clé requise manquante'); }
+                    }
+                    if (isset($probe['url_template']) && (!is_string($probe['url_template'])
+                        || !preg_match('/^https:\/\/(?:[^{}]|\{titre\}|\{artiste\})+$/', $probe['url_template']))) {
+                        $err("$path.url_template", 'URL https avec {titre}/{artiste} uniquement');
+                    }
+                    if (isset($probe['response']) && (!is_array($probe['response'])
+                        || !isset($probe['response']['list_path'], $probe['response']['fields'])
+                        || !is_array($probe['response']['fields'])
+                        || array_diff(['url', 'title', 'snippet'], array_keys($probe['response']['fields'])) !== [])) {
+                        $err("$path.response", 'list_path + fields{url,title,snippet} requis');
+                    }
+                    if (isset($probe['items']) && $probe['items'] !== '*'
+                        && (!is_array($probe['items']) || array_filter($probe['items'], fn ($x) => !is_string($x) || !preg_match(self::ITEM_ID, $x)) !== [])) {
+                        $err("$path.items", "'*' ou liste d'items valides requise");
+                    }
+                }
+            }
+        }
+
+        // inference (v2, optionnel)
+        if (array_key_exists('inference', $c)) {
+            $inf = $c['inference'];
+            if (!is_array($inf) || count($inf) !== 2 || !isset($inf['max_tokens'], $inf['verify_pass'])
+                || !is_int($inf['max_tokens']) || $inf['max_tokens'] < 1024 || $inf['max_tokens'] > 32768
+                || !is_bool($inf['verify_pass'])) {
+                $err('inference', 'max_tokens (1024..32768) + verify_pass (booléen) requis');
+            }
         }
 
         return $errors;

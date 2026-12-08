@@ -31,27 +31,72 @@
     }
   });
 
+  let timer = null;
+  let pct = 0;
+
   function poll() {
     const url = btn.dataset.status + '?song=' + btn.dataset.song + '&run=' + btn.dataset.run;
     const prog = window.__mistralProg;
     const steps = ['Préparation', 'Connexion', 'Recherche', 'Inférence'];
-    let pct = 0;
-    const t = setInterval(async () => {
+    const tick = async () => {
       try {
         const r = await fetch(url, { credentials: 'same-origin' });
         const d = await r.json();
         if (d.state === 'done' || d.state === 'invalid') {
-          clearInterval(t);
+          if (timer) clearInterval(timer);
           if (prog) prog.set(d.state === 'invalid' ? 'ended_ko' : 'ended_ok', 100, '');
           // le bouton OK du composant gère le retour waiting + refresh (onAck)
-        } else if (d.running || d.state === 'running') {
-          pct = Math.min(100, pct + 25);
+        } else if (d.state === 'running' || d.state === 'queued') {
+          // progression réelle renvoyée par le statut live (FIFO) quand disponible
+          const p = (typeof d.progress === 'number' && d.progress > 0) ? d.progress : Math.min(100, pct + 25);
+          pct = p;
           const i = Math.min(steps.length - 1, Math.floor(pct / 25));
-          if (prog) prog.set('running', pct, steps[i] + '…');
+          if (prog) prog.set(d.state === 'running' ? 'running' : 'queued', d.state === 'running' ? pct : 0, steps[i] + '…');
         } else {
           if (prog) prog.set('queued', 0, '');
         }
       } catch (_) { /* retry au prochain tick */ }
-    }, 4000);
+      // Rendu live des étapes du pipeline (persistées au fur et à mesure par le moteur)
+      if (Array.isArray(d.steps)) renderSteps(d.steps, d.state);
+    };
+
+    function renderSteps(steps, state) {
+      const body = document.getElementById('expertise-pipeline-body');
+      if (body) {
+        body.textContent = '';
+        steps.forEach((s, i) => {
+          const tr = document.createElement('tr');
+          const cells = [String(i + 1), s.step || '', s.engine || '', s.device || '—', s.status || '', s.seconds != null ? Number(s.seconds).toFixed(2) + 's' : '—'];
+          cells.forEach((c, j) => {
+            const td = document.createElement('td');
+            td.textContent = c;
+            if (j === 2 && s.detail) td.title = s.detail;
+            if (j >= 3) td.className = 'meta';
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        });
+      }
+      // Ligne de progression : l'étape RÉELLE en cours remplace les 4 phases statiques.
+      const stepsLine = document.getElementById('profile-mistral-steps');
+      if (stepsLine && steps.length) {
+        const done = steps.filter(s => s.status === 'Terminé').length;
+        const total = 10;
+        const cur = steps.find(s => s.status === 'En cours') || steps[steps.length - 1];
+        const pct = Math.min(95, Math.round(100 * done / total));
+        stepsLine.textContent = `Étape ${Math.min(done + 1, total)}/${total} · ${cur ? cur.step : ''}`;
+        if (prog && (state === 'running' || state === 'queued')) prog.set(state === 'running' ? 'running' : 'queued', state === 'running' ? pct : 0, '');
+      }
+    }
+    // Poll aussi au chargement : un re-run lancé après un résultat 'done' doit afficher
+    // sa progression même sans clic sur "Expertiser". Idempotent (un seul intervalle).
+    if (!timer) {
+      tick();
+      timer = setInterval(tick, 4000);
+    } else {
+      tick();
+    }
   }
+
+  poll();
 })();

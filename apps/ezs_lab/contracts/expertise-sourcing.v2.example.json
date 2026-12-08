@@ -1,0 +1,344 @@
+{
+  "schema": "ezstudio.expertise.sourcing.v2",
+  "config_version": "2.0.0",
+  "fingerprint": {
+    "algorithm": "sha256-canonical-json",
+    "sha256": "9f765b420482174ff0c5522ec4d87bd5a2975268188152769f4425dc624dc3b4"
+  },
+  "web_search": {
+    "enabled": true,
+    "provider": "ddgs",
+    "https_only": true,
+    "timeout_seconds": 15,
+    "max_results_per_query": 5,
+    "max_candidates_per_item": 30,
+    "queries": {
+      "0": [
+        "nom civil pseudonyme biographie site:radiofrance.fr",
+        "site:franceinfo.fr",
+        "site:deezer.com artist",
+        "ISRC label catalogue référence site:discogs.com"
+      ],
+      "1a": [
+        "site:discogs.com release credits paroles lyrics",
+        "site:musicbrainz.org work lyricist",
+        "site:api.deezer.com track",
+        "\"paroles\" crédits site:radiofrance.fr"
+      ],
+      "1b": [
+        "site:discogs.com release credits musique composer",
+        "site:musicbrainz.org work composer",
+        "site:api.deezer.com track",
+        "\"musique\" crédits site:francebleu.fr"
+      ],
+      "1c": [
+        "site:discogs.com release credits arrangé production",
+        "liner notes arranger",
+        "site:musicbrainz.org recording"
+      ],
+      "2": [
+        "site:api.deezer.com/track",
+        "site:open.spotify.com/track",
+        "site:musicbrainz.org recording",
+        "site:songbpm.com duration",
+        "durée officielle single length seconds ISRC"
+      ],
+      "3": [
+        "sheet music time signature meter",
+        "site:musicbrainz.org",
+        "partition signature rythmique"
+      ],
+      "4": [
+        "site:songbpm.com BPM",
+        "site:tunebat.com BPM",
+        "tempo BPM mesuré"
+      ],
+      "5": [
+        "site:tunebat.com key",
+        "chord progression key tonalité",
+        "site:discogs.com"
+      ],
+      "6": [
+        "site:radiofrance.fr genre style",
+        "site:francebleu.fr",
+        "site:deezer.com album genre",
+        "site:qobuz.com album genre",
+        "album review genre site:lemonde.fr"
+      ],
+      "7": [
+        "site:deezer.com artist",
+        "site:api.deezer.com artist",
+        "interprète chanteur site:radiofrance.fr",
+        "clip officiel site:youtube.com"
+      ],
+      "8": [
+        "site:discogs.com release credits choeurs backing vocals",
+        "liner notes backing vocals choeur"
+      ],
+      "9": [
+        "site:discogs.com release credits musiciens instruments",
+        "site:musicbrainz.org recording",
+        "liner notes personnel instruments site:bandcamp.com"
+      ]
+    }
+  },
+  "source_policy": {
+    "default_state": "neutral",
+    "whitelist": [
+      {
+        "domain": "allmusic.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "bach.oktav.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "bandcamp.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "catalogue.bnf.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "discogs.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "encyclopedisque.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "geerdes.media",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "guiljam.nl",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "histoiredeschansons.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "lecarnetdenotes.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "lemonde.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "luckeirse.be",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "music.apple.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "music.youtube.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "musicbrainz.org",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "open.spotify.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "qobuz.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "songbpm.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "tencymusic.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "tunebat.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "wikipedia.org",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "youtube.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "api.deezer.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "deezer.com",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "radiofrance.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "francebleu.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      },
+      {
+        "domain": "franceinfo.fr",
+        "match": "exact",
+        "bonus": 20,
+        "items": "*"
+      }
+    ],
+    "blacklist": [
+      {
+        "domain": "example-spam.com",
+        "match": "exact",
+        "mode": "exclude",
+        "items": "*"
+      },
+      {
+        "domain": "content-farm.example",
+        "match": "subdomains",
+        "mode": "penalize",
+        "penalty": 50,
+        "items": "*"
+      }
+    ]
+  },
+  "ranking": {
+    "weights": {
+      "relevance": 30,
+      "authority": 25,
+      "recording_match": 20,
+      "evidence_quality": 15,
+      "freshness": 10
+    },
+    "whitelist_bonus_max": 20,
+    "min_score": 0
+  },
+  "corpus": {
+    "max_sources_per_item": 4,
+    "keep_rejected_candidates": true,
+    "detect_syndication": true,
+    "dedupe": {
+      "normalize": "lowercase-strip-www-strip-trailing-slash"
+    }
+  },
+  "rejection_reasons": [
+    "blacklist_exclude",
+    "blacklist_penalty_below_threshold",
+    "duplicate_url",
+    "syndication_duplicate",
+    "off_topic",
+    "over_budget",
+    "invalid_source_structure",
+    "not_in_corpus",
+    "low_score"
+  ],
+  "structured_probes": [
+    {
+      "id": "deezer-track-search",
+      "provider": "deezer-api",
+      "enabled": true,
+      "items": [
+        "0",
+        "1a",
+        "1b",
+        "2",
+        "6",
+        "7",
+        "9"
+      ],
+      "url_template": "https://api.deezer.com/search?q=track:\"{titre}\" artist:\"{artiste}\"&limit=5",
+      "response": {
+        "list_path": "data",
+        "fields": {
+          "url": "link",
+          "title": "title",
+          "snippet": "duration"
+        }
+      }
+    },
+    {
+      "id": "deezer-artist",
+      "provider": "deezer-api",
+      "enabled": true,
+      "items": [
+        "0",
+        "7"
+      ],
+      "url_template": "https://api.deezer.com/search/artist?q=artist:\"{artiste}\"&limit=3",
+      "response": {
+        "list_path": "data",
+        "fields": {
+          "url": "link",
+          "title": "name",
+          "snippet": "nb_fan"
+        }
+      }
+    }
+  ],
+  "inference": {
+    "max_tokens": 8192,
+    "verify_pass": true
+  }
+}

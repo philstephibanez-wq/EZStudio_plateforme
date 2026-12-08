@@ -125,7 +125,24 @@ plus aucune requête ni domaine en dur (`QUERIES`, `TRUSTED_DOMAINS`, `PRESET` s
   /artist/, /playlist/) ; + gate R2D scoping titre étendu à l'item 2. Aucun domaine ni
   chanson en dur ; les poids restent ajustables via la config éditable (UI).
 
-**Étape 6 — tests contractuels** : `scripts/test-r1i-sourcing.py`, 32 tests offline OK.
+**Étape 6 — tests contractuels** : `scripts/test-r1i-sourcing.py`, 39 tests offline OK.
+
+**R1I v2 — sondes structurées + passe de vérification (fait)** :
+- schéma `expertise-sourcing.v2` (rétro-compatible v1) : `structured_probes` (templates
+  d'URL API https par item, mapping JSON des champs, provenance `probe:<id>`) +
+  `inference` (`max_tokens`, `verify_pass`) ;
+- le moteur exécute les sondes AVANT la recherche web (ex. API Deezer sans clé :
+  durée exacte 236 s pour « Il était (mon père) », crédits, lien track) ;
+- passe de vérification LLM : re-vérifie chaque valeur non nulle contre le corpus,
+  ne retenu que si les 11 item_id sont exactement présents (garde-fou) ;
+- config active BDD v2.0.0 (27 domaines whitelistés incl. api.deezer.com/deezer.com/
+  radiofrance.fr, requêtes par item vers sources d'autorité, max 5 résultats/requête).
+
+**Progression live (fix UX)** : sonde file accepte `profile_mistral`, `ORCHESTRATOR_BASE_URL`
+corrigée (port 8000), validateur client `prompt_revision_id>=0`, payload avec révision,
+étapes « En cours » persistées au fur et à mesure + rendues live dans le tableau pipeline,
+% réel poussé vers la FIFO, ligne de progression = étape réelle en cours, icône animée
+quand running. Fix générique anti « page de collection » pour les preuves de durée.
 
 ## 6. Principes repris du plan (impératifs)
 

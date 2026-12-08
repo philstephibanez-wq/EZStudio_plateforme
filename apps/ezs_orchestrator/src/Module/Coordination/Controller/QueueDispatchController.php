@@ -102,7 +102,7 @@ final class QueueDispatchController extends AbstractController
         $rows = $conn->fetchAllAssociative(<<<'SQL'
 SELECT id, status, progress, has_error, attempts, payload
 FROM job_queue
-WHERE source = 'lab' AND json_extract(payload, '$.job') = 'profile_chatgpt'
+WHERE source = 'lab' AND json_extract(payload, '$.job') IN ('profile_chatgpt','profile_mistral')
 AND status IN ('waiting','progressing','cancelling','ended','cancelled')
 ORDER BY id
 SQL);
@@ -153,7 +153,7 @@ SQL);
 SELECT id, status, progress, has_error, attempts,
        CAST(json_extract(payload, '$.prompt_revision_id') AS INTEGER) AS prompt_revision_id
 FROM job_queue
-WHERE source = 'lab' AND json_extract(payload, '$.job') = 'profile_chatgpt'
+WHERE source = 'lab' AND json_extract(payload, '$.job') IN ('profile_chatgpt','profile_mistral')
 AND CAST(json_extract(payload, '$.song_id') AS INTEGER) = :song
 AND CAST(json_extract(payload, '$.run_id') AS INTEGER) = :run
 AND status IN ('waiting','progressing','cancelling','ended','cancelled')

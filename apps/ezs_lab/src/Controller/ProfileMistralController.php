@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace EZSLab\Controller;
 
 use EZSLab\Service\Database;
+use EZSLab\Service\LocalProfileQueue;
+use EZSLab\Service\ProfileExpertisePrompt;
 use EZSLab\Service\ProfileExpertiseStatus;
 use App\Service\OrchestratorQueueClient;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,7 +21,12 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class ProfileMistralController
 {
-    public function __construct(private readonly Database $db, private readonly OrchestratorQueueClient $queue) {}
+    public function __construct(
+        private readonly Database $db,
+        private readonly OrchestratorQueueClient $queue,
+        private readonly ProfileExpertisePrompt $prompt,
+        private readonly LocalProfileQueue $localQueue,
+    ) {}
 
     #[Route('/profile/expertise-mistral', name: 'profile_expertise_mistral', methods: ['POST'])]
     public function launch(Request $request): JsonResponse
@@ -75,7 +82,9 @@ final class ProfileMistralController
         $now = gmdate('Y-m-d\TH:i:s\Z');
         // Le chemin de la BDD lab est fourni par le lab lui-même dans le payload :
         // l'ordonnanceur reste agnostique et ne référence jamais la base lab (EZS-GATE-004).
+        $activePrompt = $this->prompt->active();
         $payload = ['job' => 'profile_mistral', 'category' => 'Expertise', 'model' => 'mistral', 'song_id' => $song, 'run_id' => $run, 'ts' => time(),
+            'prompt_revision_id' => (int) ($activePrompt['id'] ?? 0),
             'database' => dirname(__DIR__, 4) . '/data/databases/EZS_Lab.sqlite'];
         $stmt = $this->db->pdo()->prepare(
             "INSERT INTO analysis_jobs(song_id, scientific_run_id, kind, status, progress, request_json, created_at, updated_at, dispatch_owner)
@@ -105,12 +114,30 @@ final class ProfileMistralController
         $s = $expertiseStatus->status($song, $run);
         $items = 0;
         $st = $this->db->pdo()->prepare(
-            "SELECT jsonl FROM profile_local_results WHERE song_id=? AND source_run_id=? AND model='mistral'"
+            "SELECT jsonl, steps_json FROM profile_local_results WHERE song_id=? AND source_run_id=? AND model='mistral'"
         );
         $st->execute([$song, $run]);
-        $jsonl = (string) ($st->fetchColumn() ?: '');
+        $row = $st->fetch(\PDO::FETCH_ASSOC) ?: ['jsonl' => '', 'steps_json' => '[]'];
+        $jsonl = (string) ($row['jsonl'] ?? '');
         if ($jsonl !== '') {
             $items = substr_count($jsonl, "\n") + 1;
+        }
+        $steps = json_decode((string) ($row['steps_json'] ?? '[]'), true);
+        $steps = is_array($steps) ? array_values($steps) : [];
+        // Progression réelle déduite des étapes persistées (10 étapes prévues) ;
+        // best-effort : pousse le % vers la FIFO orchestrateur pour la colonne Progression.
+        if ($s['state'] === 'running' || $s['state'] === 'queued') {
+            $done = count(array_filter($steps, static fn ($st) => ($st['status'] ?? '') === 'Terminé'));
+            $pct = min(95, (int) round(100 * $done / 10));
+            $s['progress'] = max((int) $s['progress'], $pct);
+            try {
+                $admitted = $this->localQueue->latestAdmittedJob($song);
+                if ($admitted !== null) {
+                    $this->queue->reportProgress((int) $admitted['global_job_id'], $s['state'] === 'running' ? max($pct, 5) : 0);
+                }
+            } catch (\Throwable) {
+                // best-effort : ne jamais bloquer le statut
+            }
         }
         return new JsonResponse([
             'state' => $s['state'],
@@ -121,6 +148,7 @@ final class ProfileMistralController
             'preset' => $s['preset'],
             'seconds' => $s['seconds'],
             'items' => $items,
+            'steps' => is_array($steps) ? array_values($steps) : [],
         ]);
     }
 }

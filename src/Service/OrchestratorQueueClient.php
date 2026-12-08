@@ -121,7 +121,7 @@ final class OrchestratorQueueClient
         if ($state !== null && (!is_array($state) || !in_array($state['status'] ?? null, ['waiting','progressing','cancelling','ended','cancelled'], true)
             || !is_bool($state['has_error'] ?? null)
             || !is_int($state['queue_id'] ?? null) || $state['queue_id'] < 1
-            || !is_int($state['prompt_revision_id'] ?? null) || $state['prompt_revision_id'] < 1
+            || !is_int($state['prompt_revision_id'] ?? null) || $state['prompt_revision_id'] < 0
             || !is_int($state['attempts'] ?? null) || $state['attempts'] < 0
             || !is_int($state['progress'] ?? null) || $state['progress'] < 0 || $state['progress'] > 100)) {
             throw new \RuntimeException('orchestrator_profile_state_invalid');

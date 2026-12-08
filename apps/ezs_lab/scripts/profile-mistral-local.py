@@ -69,7 +69,7 @@ def load_sourcing_config(database: str) -> dict:
         cfg0 = json.loads(raw)
         version, sha_stored = str(cfg0.get("config_version", "?")), str(cfg0.get("fingerprint", {}).get("sha256", ""))
     cfg = json.loads(raw)
-    if not isinstance(cfg, dict) or cfg.get("schema") != "ezstudio.expertise.sourcing.v1":
+    if not isinstance(cfg, dict) or cfg.get("schema") not in ("ezstudio.expertise.sourcing.v1", "ezstudio.expertise.sourcing.v2"):
         raise RuntimeError("sourcing_config_schema_invalide")
     for key in ("web_search", "source_policy", "ranking", "corpus", "rejection_reasons", "config_version", "fingerprint"):
         if key not in cfg:
@@ -176,6 +176,62 @@ def search(title: str, artist: str, web_cfg: dict, provider: WebSearchProvider) 
     if run_all(provider) == 0 and provider.name != "ddg-html":
         # Repli explicite fournisseur secondaire (journalisé dans les steps).
         run_all(DdgHtmlProvider(timeout=int(web_cfg.get("timeout_seconds", 15))))
+    return out
+
+
+# --- Sondes structurées déclaratives (R1I v2) ----------------------------------
+
+def _json_path(data, path: str):
+    cur = data
+    for part in path.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
+
+
+def run_structured_probes(cfg: dict, title: str, artist: str, timeout: int = 15) -> list[dict]:
+    """Exécute les sondes structurées déclaratives (API publiques, sans règle métier
+    par chanson). Chaque sonde produit des preuves {item, url, title, snippet, query}
+    avec provenance 'probe:<id>' — injectées dans le corpus AVANT qualification."""
+    out: list[dict] = []
+    probes = cfg.get("structured_probes") or []
+    for probe in probes:
+        if not isinstance(probe, dict) or not probe.get("enabled", True):
+            continue
+        tpl = str(probe.get("url_template", ""))
+        url = tpl.replace("{titre}", title).replace("{artiste}", artist)
+        # Encodage sûr de l'URL complète (espaces, quotes, accents) en gardant la structure.
+        url = urllib.parse.quote(url, safe=":/?&=%")
+        items = probe.get("items", "*")
+        target_items = ["0", "1a", "1b", "1c", "2", "3", "4", "5", "6", "7", "8", "9"] if items == "*" else list(items)
+        resp = probe.get("response", {})
+        list_path = str(resp.get("list_path", ""))
+        fields = resp.get("fields", {})
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "EZStudio-lab/1.0 (structured probe)"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = json.loads(r.read().decode("utf-8"))
+        except Exception:
+            continue
+        rows = _json_path(data, list_path) if list_path else data
+        if isinstance(rows, dict):
+            rows = [rows]
+        if not isinstance(rows, list):
+            continue
+        for row in rows[:10]:
+            if not isinstance(row, dict):
+                continue
+            ev = {
+                "url": str(row.get(str(fields.get("url", "url")), "")),
+                "title": str(row.get(str(fields.get("title", "title")), "")),
+                "snippet": str(row.get(str(fields.get("snippet", "snippet")), "")),
+            }
+            if not ev["url"].startswith("https://"):
+                continue
+            for item in target_items:
+                out.append({"item": item, "url": ev["url"], "title": ev["title"], "snippet": ev["snippet"],
+                            "query": f"probe:{probe.get('id', '?')}"})
     return out
 
 
@@ -390,13 +446,14 @@ def build_messages(prompt: str, corpus: list[dict], title: str, artist: str, ide
     ]
 
 
-def infer(prompt: str, corpus: list[dict], title: str, artist: str, identity: dict | None = None) -> tuple[str, float]:
+def infer(prompt: str, corpus: list[dict], title: str, artist: str, identity: dict | None = None,
+          max_tokens: int = 4096) -> tuple[str, float]:
     # Aligné sur le harness benchmark (E2) : le corpus va dans le message system
     # avec un avertissement anti-injection, le prompt seul dans le message user.
     body = {
         "model": MODEL,
         "temperature": 0,
-        "max_tokens": 4096,
+        "max_tokens": max_tokens,
         "messages": build_messages(prompt, corpus, title, artist, identity),
     }
     req = urllib.request.Request(
@@ -451,9 +508,21 @@ def main() -> int:
 
     # Pipeline d'expertise : étapes persistées au fur et à mesure (comme les moteurs LAB).
     steps: list[dict] = []
+    t_prev = [time.monotonic()]
 
     def record(step: str, engine: str, device: str | None, status: str, seconds: float | None, detail: str = "") -> None:
-        steps.append({"step": step, "engine": engine, "device": device, "status": status, "seconds": seconds, "detail": detail})
+        now_m = time.monotonic()
+        if status != "En cours" and seconds is None:
+            seconds = round(now_m - t_prev[0], 2)  # durée réelle de l'étape terminée, jamais vide
+        t_prev[0] = now_m
+        entry = {"step": step, "engine": engine, "device": device, "status": status, "seconds": seconds, "detail": detail}
+        # Une étape "Terminé" remplace l'éventuelle entrée "En cours" de même nom (live).
+        for i, s in enumerate(steps):
+            if s["step"] == step:
+                steps[i] = entry
+                break
+        else:
+            steps.append(entry)
         try:
             conw = sqlite3.connect(args.database, timeout=15)
             conw.execute("PRAGMA busy_timeout=15000")
@@ -519,6 +588,37 @@ def main() -> int:
         )
     con.commit()
 
+    # R1I — Web Search AMONT, EN PREMIER (avant l'identification structurée) :
+    # la source de vérité est la config déclarative active (rien en dur).
+    src = SOURCING[0]
+    cfg = src["config"]
+    web_cfg = cfg["web_search"]
+    record("Configuration de sourcing (R1I)",
+           f"{'BDD révision #' + str(src['revision_id']) if src['source'] == 'bdd' else 'SEED contrat (aucune révision active en BDD)'} · v{src['config_version']} · sha256 {src['sha256'][:12]}…",
+           None, "Terminé", None, f"web_search.enabled={web_cfg.get('enabled')} · provider={web_cfg.get('provider')}")
+
+    # R1I v2 — sondes structurées déclaratives AVANT la recherche web (preuves avec provenance).
+    probe_evidence = run_structured_probes(cfg, title, artist)
+    if probe_evidence:
+        record("Sondes structurées (R1I v2)", f"{len(cfg.get('structured_probes') or [])} sondes · {len(probe_evidence)} preuves", None, "Terminé", None,
+               f"{len(probe_evidence)} entrées structurées (provenance probe:*)")
+
+    t_search = time.monotonic()
+    n_queries_pre = sum(len(v) for v in web_cfg.get("queries", {}).values())
+    record("Recherche web amont par item (R1I)", f"{web_cfg.get('provider', 'ddgs')} · {n_queries_pre} requêtes", None, "En cours", None, "démarrage…")
+    if web_cfg.get("enabled", True):
+        provider = make_provider(web_cfg)
+        web_evidence = search(title, artist, web_cfg, provider)
+    else:
+        # enabled=false : repli opérationnel EXPLICITE sur les seules sources structurées.
+        provider = None
+        web_evidence = []
+    search_s = round(time.monotonic() - t_search, 2)
+    n_queries = sum(len(v) for v in web_cfg.get("queries", {}).values())
+    record("Recherche web amont par item (R1I)",
+           f"{web_cfg.get('provider', 'ddgs')} · config v{src['config_version']} · {n_queries} requêtes" if web_cfg.get("enabled", True) else "DÉSACTIVÉE (web_search.enabled=false) — sources structurées uniquement",
+           None, "Terminé", search_s, f"{len(web_evidence)} sources web brutes")
+
     # R2A — Identification canonique AVANT inférence : MusicBrainz artist (MBID + alias).
     def resolve_identity(artist: str) -> dict:
         aliases = {artist.lower()}
@@ -544,6 +644,7 @@ def main() -> int:
             pass
         return {"mbid": mbid, "aliases": sorted(aliases)}
 
+    record("Identification de l'enregistrement", "MusicBrainz artist", None, "En cours", None, "démarrage…")
     t_ident = time.monotonic()
     identity = resolve_identity(artist)
     ident_s = round(time.monotonic() - t_ident, 2)
@@ -602,25 +703,7 @@ def main() -> int:
     if mb_evidence:
         record("Sources structurées MusicBrainz", f"recording/work · {len(mb_evidence)} preuves", None, "Terminé", None, f"{len(mb_evidence)} entrées structurées")
 
-    # R1I — la source de vérité est la config déclarative active (rien en dur).
-    src = SOURCING[0]
-    cfg = src["config"]
-    web_cfg = cfg["web_search"]
-    record("Configuration de sourcing (R1I)",
-           f"{'BDD révision #' + str(src['revision_id']) if src['source'] == 'bdd' else 'SEED contrat (aucune révision active en BDD)'} · v{src['config_version']} · sha256 {src['sha256'][:12]}…",
-           None, "Terminé", None, f"web_search.enabled={web_cfg.get('enabled')} · provider={web_cfg.get('provider')}")
-
-    t_search = time.monotonic()
-    if web_cfg.get("enabled", True):
-        provider = make_provider(web_cfg)
-        web_evidence = search(title, artist, web_cfg, provider)
-    else:
-        # enabled=false : repli opérationnel EXPLICITE sur les seules sources structurées.
-        provider = None
-        web_evidence = []
-    evidence = mb_evidence + web_evidence
-    search_s = round(time.monotonic() - t_search, 2)
-
+    evidence = mb_evidence + probe_evidence + web_evidence
     corpus_urls_raw = {norm_url(e["url"]) for e in evidence if e.get("url")}
 
     # E2 : la whitelist déclarative remplace l'ancienne allowlist codée en dur.
@@ -643,13 +726,9 @@ def main() -> int:
                 return False  # MBID invalide (ex. MQH0KYhx648XcQl8VxMJ2n)
         return True
 
-    n_queries = sum(len(v) for v in web_cfg.get("queries", {}).values())
-    record("Recherche documentaire par item",
-           f"{web_cfg.get('provider', 'ddgs')} · config v{src['config_version']} · {n_queries} requêtes" if web_cfg.get("enabled", True) else "DÉSACTIVÉE (web_search.enabled=false) — sources structurées uniquement",
-           None, "Terminé", search_s, f"{len(corpus_urls_raw)} sources brutes")
-
     # R1I étapes 3+4 : qualification, ranking à poids déclaratifs et corpus borné,
     # avec trace complète des candidats retenus/rejetés (motifs normalisés).
+    record("Qualification + ranking + corpus (R1I)", "poids déclaratifs · plafond par item", None, "En cours", None, "démarrage…")
     t_qual = time.monotonic()
     evidence, sourcing_trace, qstats = qualify_corpus(cfg, evidence, title, artist)
     # E3 valide contre TOUT le corpus recherché (corpus brut), pas contre le corpus
@@ -661,9 +740,43 @@ def main() -> int:
            None, "Terminé", qual_s,
            " · ".join(f"{k}={v}" for k, v in qstats.items()))
 
-    raw, seconds = infer(prompt, evidence, title, artist, identity)
-    record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]}", "cuda:0", "Terminé", seconds)
+    inf_cfg = cfg.get("inference", {})
+    max_tokens = int(inf_cfg.get("max_tokens", 4096))
+    record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]} · max_tokens={max_tokens}", "cuda:0", "En cours", None, "démarrage…")
+    raw, seconds = infer(prompt, evidence, title, artist, identity, max_tokens=max_tokens)
+    record("Inférence expertise", f"llama-server · {MODEL} · prompt rev #{PROMPT_REVISION_ID[0]} · max_tokens={max_tokens}", "cuda:0", "Terminé", seconds)
     raw = unwrap_jsonl(raw)
+
+    # R1I v2 — passe de vérification (self-consistency) : chaque valeur non nulle est
+    # re-vérifiée contre le corpus ; les contradictions entre sources sont résolues ou nullifiées.
+    if inf_cfg.get("verify_pass", False):
+        record("Passe de vérification (R1I v2)", f"llama-server · {MODEL} · re-vérification contre le corpus", "cuda:0", "En cours", None, "démarrage…")
+        verify_prompt = (
+            "VÉRIFICATION DE L'EXPERTISE — Tu reçois le corpus de sources et un premier JSONL d'expertise. "
+            "Pour chaque ligne : si la valeur est non nulle, elle DOIT être explicitement étayée par au moins une source du corpus ; "
+            "si des sources se contredisent (ex. durées différentes), garde la valeur la mieux sourcée au niveau de l'enregistrement "
+            "(page track/recording, pas page album/collection) et signale la divergence en commentaire ; sinon mets \"valeur\": null, \"sources\": []. "
+            "Ne corrige jamais une valeur sans source. Retourne exclusivement le JSONL corrigé, même format, 11 lignes, clés item_id/valeur/sources/commentaire."
+        )
+        vraw, vseconds = infer(verify_prompt, evidence, title, artist, identity, max_tokens=max_tokens)
+        vraw = unwrap_jsonl(vraw)
+        # Ne garde la passe de vérif que si elle contient EXACTEMENT les 11 item_id attendus ; sinon on conserve la 1re.
+        expected_ids = {"1a", "1b", "1c", "2", "3", "4", "5", "6", "7", "8", "9"}
+        vids = set()
+        for l in vraw.splitlines():
+            l = l.strip()
+            if l.startswith("{"):
+                try:
+                    o = json.loads(l)
+                    if isinstance(o, dict) and o.get("item_id") is not None:
+                        vids.add(str(o["item_id"]))
+                except json.JSONDecodeError:
+                    pass
+        if vids == expected_ids:
+            raw = vraw
+            seconds = round(seconds + vseconds, 2)
+        record("Passe de vérification (R1I v2)", f"llama-server · {MODEL} · {vseconds}s", "cuda:0", "Terminé", vseconds,
+               "JSONL vérifié retenu" if raw == vraw else "1re passe conservée (vérif non conforme)")
     # E3 : gate dur anti-hallucination — toute valeur non nulle doit être sourcée
     # par une URL réellement présente dans le corpus, sinon valeur=null.
     gated = []
@@ -699,6 +812,12 @@ def main() -> int:
         MB recording/release, URL contenant le titre, ou extrait citant le titre
         (sinon une page Tunebat d'une AUTRE chanson fait preuve à tort)."""
         u = (url or "").lower()
+        # Règle générique : une page de COLLECTION (/album/, /release/, /artist/, /playlist/)
+        # agrège plusieurs morceaux (ex. « 8 min pour 2 titres ») et ne prouve JAMAIS une
+        # valeur d'enregistrement, même si l'URL contient le titre (slug d'album).
+        path = urllib.parse.urlsplit(url).path.lower()
+        if "musicbrainz.org" not in u and any(seg in path for seg in ("/album/", "/release/", "/artist/", "/playlist/")):
+            return False
         if "musicbrainz.org/recording/" in u or "musicbrainz.org/release/" in u:
             return True
         t = re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()

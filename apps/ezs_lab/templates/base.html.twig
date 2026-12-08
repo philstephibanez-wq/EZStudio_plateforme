@@ -91,6 +91,12 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
 .wrap{max-width:none!important;margin:18px 18px 0 calc(var(--ezs-perf-width) + 18px)!important;padding:0 18px 40px!important}
 @media(max-width:1050px){:root{--ezs-perf-width:280px}}
 </style>
+<style>
+/* Icône de run : visible dans tous les états, animée uniquement quand ça tourne */
+@keyframes ezs-run-spin{to{transform:rotate(360deg)}}
+.ezs-prog .ezs-run-ic{display:inline-block}
+.ezs-prog[data-st="running"] .ezs-run-ic{animation:ezs-run-spin 1.1s linear infinite}
+</style>
 <link rel="stylesheet" href="/css/ezstudio-dark.css?v=1">
 
 <link rel="stylesheet" href="/shared/css/ezs-dialog.css?v=2">

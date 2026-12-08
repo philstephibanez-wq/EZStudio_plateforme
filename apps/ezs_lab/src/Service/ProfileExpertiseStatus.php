@@ -53,11 +53,6 @@ final class ProfileExpertiseStatus
             'seconds' => $row !== null && $row['seconds'] !== null ? (float) $row['seconds'] : null,
         ];
 
-        // Résultat persisté terminé : autorité finale, on ne consulte pas la FIFO.
-        if ($local === 'done' || $local === 'invalid') {
-            return ['state' => $local, 'progress' => 100, 'attempts' => 0, 'live' => false] + $base;
-        }
-
         $active = $this->prompt->active();
         $revision = (int) ($active['id'] ?? 0);
         $liveState = null;
@@ -67,6 +62,22 @@ final class ProfileExpertiseStatus
             } catch (\Throwable) {
                 $liveState = null;
             }
+        }
+
+        // Une nouvelle tentative en cours (FIFO) a priorité sur un résultat persisté :
+        // sinon un re-run lancé après un 'done' n'afficherait jamais sa progression.
+        if ($liveState !== null && in_array((string) $liveState['status'], ['progressing', 'waiting', 'cancelling'], true)) {
+            return [
+                'state' => ((string) $liveState['status'] === 'progressing') ? 'running' : 'queued',
+                'progress' => (int) $liveState['progress'],
+                'attempts' => (int) $liveState['attempts'],
+                'live' => true,
+            ] + $base;
+        }
+
+        // Résultat persisté terminé : autorité finale.
+        if ($local === 'done' || $local === 'invalid') {
+            return ['state' => $local, 'progress' => 100, 'attempts' => 0, 'live' => false] + $base;
         }
 
         if ($liveState !== null) {

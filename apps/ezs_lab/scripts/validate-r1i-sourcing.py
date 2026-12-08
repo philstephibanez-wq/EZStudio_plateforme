@@ -19,7 +19,9 @@ from jsonschema import Draft202012Validator
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas" / "expertise-sourcing.v1.schema.json"
+SCHEMA_V2 = ROOT / "schemas" / "expertise-sourcing.v2.schema.json"
 EXAMPLE = ROOT / "contracts" / "expertise-sourcing.v1.example.json"
+EXAMPLE_V2 = ROOT / "contracts" / "expertise-sourcing.v2.example.json"
 INVALID_DIR = ROOT / "contracts" / "examples-invalid"
 
 
@@ -75,6 +77,20 @@ def main() -> int:
             print("INVALIDE (exemple valide rejete !): " + e, file=sys.stderr)
         return 1
 
+    # v2 : schéma + exemple v2 (structured_probes + inference)
+    schema2 = load(SCHEMA_V2)
+    Draft202012Validator.check_schema(schema2)
+    example2 = load(EXAMPLE_V2)
+    errors2 = validate_config(schema2, example2)
+    if errors2:
+        for e in errors2:
+            print("INVALIDE (exemple v2 rejete !): " + e, file=sys.stderr)
+        return 1
+    # un exemple v1 doit aussi passer sous le schéma v2 (rétro-compatible)
+    if validate_config(schema2, example):
+        print("INVALIDE (exemple v1 rejeté par le schéma v2 !)", file=sys.stderr)
+        return 1
+
     invalid_files = sorted(INVALID_DIR.glob("expertise-sourcing.v1.*.json"))
     if not invalid_files:
         print("AUCUN exemple invalide trouve dans " + str(INVALID_DIR), file=sys.stderr)
@@ -87,7 +103,7 @@ def main() -> int:
             return 1
         print(f"rejete (OK): {f.name} -> {errs[0][:120]}")
 
-    print(f"R1I_SOURCING_CONTRACTS_VALID schema={schema['$id']} exemple=OK invalides={len(invalid_files)}/OK")
+    print(f"R1I_SOURCING_CONTRACTS_VALID schema={schema['$id']}+v2 exemple=OK exemple_v2=OK invalides={len(invalid_files)}/OK")
     return 0
 
 
