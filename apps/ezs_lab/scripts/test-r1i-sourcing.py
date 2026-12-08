@@ -192,4 +192,54 @@ row = {"link": "https://www.deezer.com/track/123", "title": "Il était", "durati
 f = probe["response"]["fields"]
 check("v2: mapping fields", row.get(f["url"]) == "https://www.deezer.com/track/123" and row.get(f["snippet"]) == 236)
 
+# --- R1I.3 : régression des anomalies P1/P2 (audit 2026-12-08) --------------------
+
+# P2-10 : normalisation du matching (points, parenthèses, accents)
+check("r1i3: match_key point", pml.match_key("George.Harrison") == "george harrison")
+check("r1i3: match_key parenthèse", pml.match_key("My Sweet Lord (G#m)") == "my sweet lord")
+check("r1i3: match_key accents", pml.match_key("Gérard Lanvin") == "gerard lanvin")
+
+# P2-10 : un corpus « george harrison » n'est plus off_topic quand la BDD dit « George.Harrison »
+ev_h = [{"item": "7", "url": "https://www.deezer.com/artist/123",
+         "title": "George Harrison — My Sweet Lord", "snippet": "George Harrison official", "query": "ddgs"}]
+qh, _, statsh = pml.qualify_corpus(BASE, ev_h, "My Sweet Lord (G#m)", "George.Harrison")
+check("r1i3: plus de off_topic=tout sur artiste à point", statsh["off_topic"] == 0 and statsh["retained"] == 1)
+
+# P2-7 : le plafond s'applique AUSSI aux sources whitelistées (plus de dispense)
+cfg_cap = copy.deepcopy(BASE)
+ev_cap = [{"item": "2", "url": f"https://musicbrainz.org/recording/{i:04d}", "title": "Il était", "snippet": f"Gérard Lanvin extrait {i}", "query": "ddgs"} for i in range(8)]
+qc, _, statsc = pml.qualify_corpus(cfg_cap, ev_cap, "Il était", "Gérard Lanvin")
+check("r1i3: plafond dur y compris whitelist", len(qc) == int(BASE["corpus"]["max_sources_per_item"]) and statsc["over_budget"] == 8 - len(qc))
+
+# P2-8 : max_candidates_per_item réellement appliqué
+cfg_mc = copy.deepcopy(BASE)
+cfg_mc["corpus"]["max_candidates_per_item"] = 3
+qm, _, _ = pml.qualify_corpus(cfg_mc, ev_cap, "Il était", "Gérard Lanvin")
+check("r1i3: max_candidates_per_item appliqué", len(qm) <= 3)
+
+# P1-2 : dédup par couple (item, URL), pas globale — la même URL reste dispo pour un autre item
+ev_dup = [{"item": "2", "url": "https://musicbrainz.org/recording/abcd", "title": "Il était", "snippet": "Gérard Lanvin extrait A", "query": "ddgs"},
+          {"item": "2", "url": "https://musicbrainz.org/recording/abcd", "title": "Il était", "snippet": "Gérard Lanvin extrait A", "query": "ddgs"},
+          {"item": "3", "url": "https://musicbrainz.org/recording/abcd", "title": "Il était", "snippet": "Gérard Lanvin extrait B", "query": "ddgs"}]
+qd, _, statsd = pml.qualify_corpus(BASE, ev_dup, "Il était", "Gérard Lanvin")
+check("r1i3: dedup par (item,url)", statsd["duplicate_url"] == 1 and len(qd) == 2)
+
+# Étape 5 : repair_jsonl répare une ligne cassée et remplit les items manquants
+broken = '{"item_id":"1a","valeur":"Gérard Lanvin","sources":["https://musicbrainz.org/work/x",],}\n{"item_id":"2","valeur":236,\nnot json at all\n{"item_id":"7","valeur":"Gérard Lanvin","sources":[]}'
+rep = pml.repair_jsonl(broken)
+ids = [json.loads(l)["item_id"] for l in rep.splitlines()]
+vals = {json.loads(l)["item_id"]: json.loads(l)["valeur"] for l in rep.splitlines()}
+check("r1i3: repair_jsonl 11 items ordonnés", ids == pml.EXPECTED_ITEM_IDS)
+check("r1i3: repair_jsonl conserve valeurs valides + virgule traînante", vals["1a"] == "Gérard Lanvin" and vals["2"] is None and vals["7"] == "Gérard Lanvin")
+check("r1i3: repair_jsonl items manquants en null", all(vals[i] is None for i in ("1b", "1c", "3", "4", "5", "6", "8", "9")))
+check("r1i3: repair_jsonl valide au contrat", pml.validate(rep) == [])
+
+# P1-3 : les sondes rendent aussi leurs erreurs (étape toujours tracée)
+cfg_bad = copy.deepcopy(BASE)
+cfg_bad["structured_probes"] = [{"id": "ko", "enabled": True, "items": ["2"],
+                                 "url_template": "https://127.0.0.1:1/x?q={titre}",
+                                 "response": {"list_path": "data", "fields": {"url": "link", "title": "title", "snippet": "s"}}}]
+out, errs = pml.run_structured_probes(cfg_bad, "Il était", "Gérard Lanvin", timeout=2)
+check("r1i3: sonde en erreur -> liste erreurs non vide", out == [] and len(errs) == 1 and errs[0]["probe"] == "ko")
+
 print(f"R1I_TESTS_OK ({passed} tests)")
