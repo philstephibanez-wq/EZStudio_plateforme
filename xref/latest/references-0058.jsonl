@@ -1,3 +1,5 @@
+{"symbol_id": 1225, "path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "line": 170, "method": "php_token_candidate", "ambiguity": 21, "scope": "production"}
+{"symbol_id": 1225, "path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "line": 174, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 1225, "path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "line": 174, "method": "php_token_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 1225, "path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "line": 177, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 1225, "path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "line": 177, "method": "php_token_candidate", "ambiguity": 21, "scope": "production"}
@@ -3112,6 +3114,3 @@
 {"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 72, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 144, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 144, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
-{"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 145, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
-{"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 145, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
-{"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 146, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}

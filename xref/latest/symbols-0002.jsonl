@@ -137,7 +137,7 @@
 {"id": 1603, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1820, "name": "latestRunForSong", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 1536, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 915, "name": "latestScientificState", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 1744, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 192, "name": "latestValidResult", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
-{"id": 1440, "path": "apps/ezs_lab/src/Controller/ProfileMistralController.php", "line": 25, "name": "launch", "kind": "function", "method": "php_token", "scope": "production", "incoming": 9, "production_incoming": 9}
+{"id": 1440, "path": "apps/ezs_lab/src/Controller/ProfileMistralController.php", "line": 30, "name": "launch", "kind": "function", "method": "php_token", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 1528, "path": "apps/ezs_lab/src/Service/BenchmarkLauncher.php", "line": 15, "name": "launch", "kind": "function", "method": "php_token", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 3367, "path": "public/js/benchmark-player.js", "line": 310, "name": "left", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 20, "production_incoming": 19}
 {"id": 3429, "path": "public/js/ezs-profile-chatgpt.js", "line": 27, "name": "left", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 20, "production_incoming": 19}
@@ -793,9 +793,9 @@
 {"id": 2180, "path": "apps/ezs_lab/tests/test_profile_result_e04_r2.py", "line": 12, "name": "projection", "kind": "function", "method": "python_ast", "scope": "test", "incoming": 33, "production_incoming": 19}
 {"id": 3727, "path": "public/js/stems-mixer-r3b7.js", "line": 114, "name": "promises", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 1706, "path": "apps/ezs_lab/src/Service/PresetRegistry.php", "line": 376, "name": "promotePhaseRevision", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 46, "path": "apps/ezs_lab/extensions/ezs_bridge/bridge.js", "line": 35, "name": "prompt", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 93, "production_incoming": 83}
-{"id": 3586, "path": "public/js/ezs-profile-expertise.js", "line": 18, "name": "prompt", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 93, "production_incoming": 83}
-{"id": 3593, "path": "public/js/ezs-profile-expertise.js", "line": 26, "name": "prompt", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 93, "production_incoming": 83}
+{"id": 46, "path": "apps/ezs_lab/extensions/ezs_bridge/bridge.js", "line": 35, "name": "prompt", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 95, "production_incoming": 85}
+{"id": 3586, "path": "public/js/ezs-profile-expertise.js", "line": 18, "name": "prompt", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 95, "production_incoming": 85}
+{"id": 3593, "path": "public/js/ezs-profile-expertise.js", "line": 26, "name": "prompt", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 95, "production_incoming": 85}
 {"id": 848, "path": "apps/ezs_lab/scripts/ezs_chatgpt_session.py", "line": 13, "name": "protect", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 4, "production_incoming": 4}
 {"id": 3057, "path": "public/assets/ezs-gpu-monitor.js", "line": 20, "name": "pts", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 3648, "path": "public/js/ezstudio-lab.js", "line": 15, "name": "pts", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 2, "production_incoming": 2}
@@ -1447,7 +1447,7 @@
 {"id": 105, "path": "apps/ezs_lab/extensions/ezs_bridge/popup.html", "line": 1, "name": "status", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 808, "production_incoming": 707}
 {"id": 1385, "path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "line": 210, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 808, "production_incoming": 707}
 {"id": 1425, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 368, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 808, "production_incoming": 707}
-{"id": 1442, "path": "apps/ezs_lab/src/Controller/ProfileMistralController.php", "line": 98, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 808, "production_incoming": 707}
+{"id": 1442, "path": "apps/ezs_lab/src/Controller/ProfileMistralController.php", "line": 105, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 808, "production_incoming": 707}
 {"id": 1736, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 86, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 808, "production_incoming": 707}
 {"id": 1759, "path": "apps/ezs_lab/src/Service/ProfileExpertiseStatus.php", "line": 30, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 808, "production_incoming": 707}
 {"id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/LabQueueProbe.php", "line": 11, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 808, "production_incoming": 707}

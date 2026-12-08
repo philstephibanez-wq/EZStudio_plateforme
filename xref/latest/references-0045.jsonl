@@ -1,3 +1,6 @@
+{"symbol_id": 941, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 497, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
+{"symbol_id": 941, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 497, "method": "php_token_candidate", "ambiguity": 65, "scope": "production"}
+{"symbol_id": 941, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 500, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
 {"symbol_id": 941, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 500, "method": "php_token_candidate", "ambiguity": 65, "scope": "production"}
 {"symbol_id": 941, "path": "apps/ezs_lab/src/Controller/ProfileForensicDiagnosticController.php", "line": 34, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
 {"symbol_id": 941, "path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "line": 108, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
@@ -3106,6 +3109,3 @@
 {"symbol_id": 968, "path": "docs/R1I_SOURCING_CADRAGE.md", "line": 58, "method": "lexical_candidate", "ambiguity": 65, "scope": "documentation"}
 {"symbol_id": 968, "path": "docs/R1I_SOURCING_CADRAGE.md", "line": 77, "method": "lexical_candidate", "ambiguity": 65, "scope": "documentation"}
 {"symbol_id": 968, "path": "docs/R1I_SOURCING_CADRAGE.md", "line": 114, "method": "lexical_candidate", "ambiguity": 65, "scope": "documentation"}
-{"symbol_id": 968, "path": "docs/RECETTE_ISSUE_2_E2E.md", "line": 17, "method": "lexical_candidate", "ambiguity": 65, "scope": "documentation"}
-{"symbol_id": 968, "path": "docs/cdc-scientific-pipelines.md", "line": 137, "method": "lexical_candidate", "ambiguity": 65, "scope": "documentation"}
-{"symbol_id": 968, "path": "docs/cdc-scientific-pipelines.md", "line": 152, "method": "lexical_candidate", "ambiguity": 65, "scope": "documentation"}

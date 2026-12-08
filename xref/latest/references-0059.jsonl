@@ -1,3 +1,6 @@
+{"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 145, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
+{"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 145, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
+{"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 146, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 146, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 147, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 1236, "path": "architecture_contracts/hook_runner.py", "line": 147, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
@@ -3125,6 +3128,3 @@
 {"symbol_id": 1298, "path": "apps/ezs_lab/presets/chain/ezstudio-lab-compat.v2a.json", "line": 9, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
 {"symbol_id": 1298, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 3, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
 {"symbol_id": 1298, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 4, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
-{"symbol_id": 1298, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 5, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
-{"symbol_id": 1298, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 6, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
-{"symbol_id": 1298, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 7, "method": "lexical_candidate", "ambiguity": 65, "scope": "production"}
