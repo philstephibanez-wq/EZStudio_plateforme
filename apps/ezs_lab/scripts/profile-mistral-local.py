@@ -861,7 +861,8 @@ def main() -> int:
         if rec:
             rmbid = rec["id"]
             dur_s = round(rec["length"] / 1000) if rec.get("length") else None
-            isrcs = [i.get("id") for i in rec.get("isrcs", []) if i.get("id")]
+            # R1I.3.2 : selon les inc, MB renvoie isrcs comme liste de chaînes OU de dicts
+            isrcs = [i.get("id") if isinstance(i, dict) else i for i in rec.get("isrcs", []) if i]
             mb_evidence.append({"item": "0", "url": f"https://musicbrainz.org/recording/{rmbid}",
                                 "title": f"MusicBrainz recording {rec.get('title')}", "snippet": f"MBID {rmbid} · ISRC {', '.join(isrcs) if isrcs else 'n/a'}", "query": "MusicBrainz API"})
             if dur_s:
