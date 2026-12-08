@@ -719,6 +719,26 @@ def main() -> int:
     # R1I v2 — sondes structurées déclaratives AVANT la recherche web (preuves avec provenance).
     # R1I.3 : l'étape est TOUJOURS tracée (même 0 preuve) avec les erreurs par sonde.
     probe_evidence, probe_errors, probe_facts = run_structured_probes(cfg, title, artist)
+    # R1I.3.2 — ancre d'identification : la durée mesurée par sonde (API officielle) est
+    # injectée dans le prompt pour que le LLM scope TOUT item sur CE même enregistrement
+    # (toute source d'un enregistrement à plus de ~5 s près est un autre enregistrement).
+    if probe_facts.get("2"):
+        dur = probe_facts["2"]["valeur"]
+        prompt += (f"\n\nINDICE D'IDENTIFICATION DE L'ENREGISTREMENT : la durée de référence mesurée par sonde "
+                   f"(API officielle, {probe_facts['2']['sources'][0]}) est de {dur} secondes. "
+                   f"Toute source ou valeur concernant un enregistrement dont la durée diffère de plus de 5 secondes "
+                   f"concerne UN AUTRE ENREGISTREMENT (reprise, live, édition) : rejette-la pour tous les items.")
+    # R1I.3.2 — ancre de tonalité : l'annotation de clé en fin de titre (ex. « (Gm) », « (C) »)
+    # est la tonalité de référence affichée pour cet enregistrement (convention plateforme) :
+    # injectée dans le prompt et pré-remplissage de l'item 5 si le LLM ne l'a pas documenté.
+    key_ann = None
+    mk = re.search(r"\(([A-Ga-g])([#b♯♭]?)(m)?\)\s*$", title.strip())
+    if mk:
+        note = mk.group(1).upper() + ("#" if mk.group(2) in ("#", "♯") else ("b" if mk.group(2) in ("b", "♭") else ""))
+        key_ann = f"{note} {'mineur' if mk.group(3) == 'm' else 'majeur'}"
+        prompt += (f"\nINDICE DE TONALITÉ AFFICHÉE : le titre porte l'annotation « {mk.group(0).strip()} » = {key_ann}. "
+                   f"C'est la tonalité de référence de cet enregistrement : retiens-la pour l'item 5 "
+                   f"si aucune source du corpus ne la contredit explicitement.")
     probe_detail = f"{len(probe_evidence)} entrées structurées (provenance probe:*)"
     if probe_errors:
         probe_detail += " · erreurs: " + "; ".join(f"{e['probe']}={e['error'][:80]}" for e in probe_errors[:3])
@@ -767,6 +787,25 @@ def main() -> int:
                         aliases.add(n.lower())
             if len(exact) == 1:
                 mbid = exact[0].get("id")
+                # R1I.3.2 : si l'artiste est un GROUPE, ses membres sont des interprètes
+                # légitimes de l'item 7 (ex. Eric Burdon pour The Animals) — on les ajoute
+                # aux alias, sans jamais accepter un homonyme.
+                if exact[0].get("type") == "Group":
+                    try:
+                        time.sleep(1.1)  # rate-limit MB : 1 req/s
+                        req2 = urllib.request.Request(
+                            f"https://musicbrainz.org/ws/2/artist/{mbid}?inc=artist-rels&fmt=json",
+                            headers={"User-Agent": "EZStudio-lab/1.0 (expertise pipeline)"},
+                        )
+                        with urllib.request.urlopen(req2, timeout=15) as r2:
+                            gdata = json.loads(r2.read().decode("utf-8"))
+                        for rel in gdata.get("relations", []):
+                            if rel.get("type") == "member of band" and rel.get("artist"):
+                                nm = rel["artist"].get("name")
+                                if nm:
+                                    aliases.add(nm.lower())
+                    except Exception:
+                        pass
             elif len(exact) > 1:
                 ambiguous = True  # homonymes exacts : on ne tranche pas
             # pas de match exact -> mbid reste None (pas de rapprochement permissif)
@@ -1095,6 +1134,9 @@ def main() -> int:
                 o["commentaire"] = (f"Valeur sonde (probe:{f['probe']}) retenue : {f['valeur']} ; "
                                     f"la valeur LLM {cur} (sources web tierces) divergeait de plus de 5 %.")
                 n_facts += 1
+    # R1I.3.2 — PAS de pré-remplissage de l'item 5 depuis l'annotation du titre : le contrat
+    # exige une source HTTPS non vide pour toute valeur non nulle. L'annotation reste une
+    # ANCRE dans le prompt (le LLM la reprend avec une source, ex. partitions).
     if n_facts:
         raw = "\n".join(json.dumps(items[iid], ensure_ascii=False) for iid in EXPECTED_ITEM_IDS if iid in items)
         record("Pré-remplissage sondes (R1I.3)", f"{n_facts} item(s) issu(s) des sondes structurées", None, "Terminé", None,
