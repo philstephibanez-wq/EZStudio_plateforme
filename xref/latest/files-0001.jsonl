@@ -49,6 +49,7 @@
 {"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.penalize-without-penalty.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.unknown-item.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/expertise-sourcing.v1.example.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/expertise-sourcing.v2.example.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/lyrics.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/profile-documentary.v1.example.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/profile-projection.v1.json", "language": ".json", "status": "indexed", "scope": "production"}
@@ -188,6 +189,7 @@
 {"path": "apps/ezs_lab/python/worker.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/chain-preset.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/expertise-sourcing.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/schemas/expertise-sourcing.v2.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/module-preset.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/phase-preset.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/schemas/profile-documentary.v1.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
