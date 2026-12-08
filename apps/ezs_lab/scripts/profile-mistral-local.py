@@ -191,14 +191,16 @@ def _json_path(data, path: str):
     return cur
 
 
-def run_structured_probes(cfg: dict, title: str, artist: str, timeout: int = 15) -> tuple[list[dict], list[dict]]:
+def run_structured_probes(cfg: dict, title: str, artist: str, timeout: int = 15) -> tuple[list[dict], list[dict], dict]:
     """Exécute les sondes structurées déclaratives (API publiques, sans règle métier
     par chanson). Chaque sonde produit des preuves {item, url, title, snippet, query}
     avec provenance 'probe:<id>' — injectées dans le corpus AVANT qualification.
-    R1I.3 : retourne aussi la liste des erreurs par sonde (l'étape est TOUJOURS tracée,
-    même à 0 preuve, avec le détail des échecs)."""
+    R1I.3 : retourne aussi les erreurs par sonde (étape toujours tracée) et les FAITS
+    extraits (extract : item -> {path, type}) — valeurs machine extraites de l'API,
+    utilisées en pré-remplissage déterministe des items restés null après les gates."""
     out: list[dict] = []
     errors: list[dict] = []
+    facts: dict[str, dict] = {}
     probes = cfg.get("structured_probes") or []
     for probe in probes:
         if not isinstance(probe, dict) or not probe.get("enabled", True):
@@ -238,7 +240,46 @@ def run_structured_probes(cfg: dict, title: str, artist: str, timeout: int = 15)
             for item in target_items:
                 out.append({"item": item, "url": ev["url"], "title": ev["title"], "snippet": ev["snippet"],
                             "query": f"probe:{pid}"})
-    return out, errors
+            # Extraction déterministe d'un fait par item déclaré (ex. durée, artiste).
+            # R1I.3 : fail-closed — on n'extrait un fait que depuis une ligne dont
+            # l'artiste correspond EXACTEMENT (match_key) à l'artiste demandé ; si aucune
+            # ligne ne correspond, AUCUN fait n'est produit (mieux vaut null qu'une
+            # reprise par un autre artiste, ex. « Aline » par Dan Ar Braz).
+            for item, spec in (probe.get("extract") or {}).items():
+                if not isinstance(spec, dict) or item in facts:
+                    continue
+                best = None
+                for r2 in rows[:10]:
+                    if not isinstance(r2, dict):
+                        continue
+                    a = _json_path(r2, "artist.name")
+                    if a is None:
+                        a = r2.get("name")  # sonde artiste : la ligne EST l'artiste
+                    if isinstance(a, str) and match_key(a) == match_key(artist):
+                        best = r2
+                        break
+                if best is None:
+                    continue  # aucun enregistrement de l'artiste demandé : pas de fait
+                row_src = best
+                val = _json_path(row_src, str(spec.get("path", "")))
+                typ = str(spec.get("type", "str"))
+                if val is None:
+                    continue
+                if typ == "int":
+                    try:
+                        val = int(float(val))
+                    except (TypeError, ValueError):
+                        continue
+                elif typ == "float":
+                    try:
+                        val = float(val)
+                    except (TypeError, ValueError):
+                        continue
+                else:
+                    val = str(val)
+                src_url = str(row_src.get(str(fields.get("url", "url")), "")) or ev["url"]
+                facts[str(item)] = {"valeur": val, "sources": [src_url], "probe": pid}
+    return out, errors, facts
 
 
 # --- Politique de sources déclarative (whitelist/blacklist) ------------------
@@ -677,7 +718,7 @@ def main() -> int:
 
     # R1I v2 — sondes structurées déclaratives AVANT la recherche web (preuves avec provenance).
     # R1I.3 : l'étape est TOUJOURS tracée (même 0 preuve) avec les erreurs par sonde.
-    probe_evidence, probe_errors = run_structured_probes(cfg, title, artist)
+    probe_evidence, probe_errors, probe_facts = run_structured_probes(cfg, title, artist)
     probe_detail = f"{len(probe_evidence)} entrées structurées (provenance probe:*)"
     if probe_errors:
         probe_detail += " · erreurs: " + "; ".join(f"{e['probe']}={e['error'][:80]}" for e in probe_errors[:3])
@@ -1030,6 +1071,36 @@ def main() -> int:
                 items[str(o["item_id"])] = o
         except json.JSONDecodeError:
             pass
+    # R1I.3 — pré-remplissage déterministe par les sondes structurées, AVANT la
+    # validation identité (sinon un item 7 injecté par sonde échapperait au contrôle) :
+    # un item resté null après E3/R2D est rempli par le fait extrait de l'API
+    # (provenance probe:*), et un conflit numérique > 5 % est tranché en faveur de la
+    # sonde. Les valeurs mesurées/structurées sont souveraines, jamais le LLM.
+    n_facts = 0
+    for iid in EXPECTED_ITEM_IDS:
+        o = items.get(iid)
+        f = probe_facts.get(iid)
+        if o is None or f is None:
+            continue
+        cur = o.get("valeur")
+        if cur is None:
+            o["valeur"] = f["valeur"]
+            o["sources"] = list(f["sources"])
+            o["commentaire"] = f"Valeur extraite par sonde structurée (probe:{f['probe']}), source API officielle."
+            n_facts += 1
+        elif isinstance(cur, (int, float)) and isinstance(f["valeur"], (int, float)) and float(f["valeur"]) > 0:
+            if abs(float(cur) - float(f["valeur"])) > max(2.0, 0.05 * float(f["valeur"])):
+                o["valeur"] = f["valeur"]
+                o["sources"] = list(f["sources"])
+                o["commentaire"] = (f"Valeur sonde (probe:{f['probe']}) retenue : {f['valeur']} ; "
+                                    f"la valeur LLM {cur} (sources web tierces) divergeait de plus de 5 %.")
+                n_facts += 1
+    if n_facts:
+        raw = "\n".join(json.dumps(items[iid], ensure_ascii=False) for iid in EXPECTED_ITEM_IDS if iid in items)
+        record("Pré-remplissage sondes (R1I.3)", f"{n_facts} item(s) issu(s) des sondes structurées", None, "Terminé", None,
+               " · ".join(f"{iid}={json.dumps(probe_facts[iid]['valeur'], ensure_ascii=False)[:40]}"
+                          for iid in EXPECTED_ITEM_IDS
+                          if iid in probe_facts and items.get(iid, {}).get("valeur") is not None))
     # Alias résolus par MusicBrainz (identification canonique) : l'item 7 doit
     # correspondre à l'artiste demandé OU à un alias documenté, jamais à un homonyme.
     alias_tokens = set()

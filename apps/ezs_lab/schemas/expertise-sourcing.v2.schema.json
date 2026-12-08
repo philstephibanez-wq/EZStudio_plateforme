@@ -339,6 +339,33 @@
                 "description": "Champs JSON mappés vers url/title/snippet de la preuve (ex. 'link', 'title', 'duration')."
               }
             }
+          },
+          "extract": {
+            "type": "object",
+            "description": "Extraction déterministe d'un fait par item (pré-remplissage des items restés null après gates) : item -> {path JSON pointé, type int|float|str}.",
+            "maxProperties": 12,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "type"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "type": {
+                  "enum": [
+                    "int",
+                    "float",
+                    "str"
+                  ]
+                }
+              }
+            }
           }
         }
       }

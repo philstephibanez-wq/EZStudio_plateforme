@@ -276,12 +276,27 @@ final class SourcingConfigValidator
                     $path = "structured_probes.$i";
                     if (!is_array($probe)) { $err($path, 'objet requis'); continue; }
                     foreach (array_keys($probe) as $k) {
-                        if (!in_array($k, ['id', 'provider', 'enabled', 'items', 'url_template', 'response'], true)) {
+                        if (!in_array($k, ['id', 'provider', 'enabled', 'items', 'url_template', 'response', 'extract'], true)) {
                             $err("$path.$k", 'clé inconnue');
                         }
                     }
                     foreach (['id', 'provider', 'enabled', 'items', 'url_template', 'response'] as $k) {
                         if (!array_key_exists($k, $probe)) { $err("$path.$k", 'clé requise manquante'); }
+                    }
+                    if (isset($probe['extract'])) {
+                        $ex = $probe['extract'];
+                        if (!is_array($ex) || count($ex) > 12) { $err("$path.extract", 'objet item->{path,type} requis (max 12)'); }
+                        else {
+                            foreach ($ex as $itemId => $spec) {
+                                $itemId = (string) $itemId; // json_decode: clés numériques -> int
+                                if (!preg_match(self::ITEM_ID, $itemId)) { $err("$path.extract.$itemId", 'item_id invalide'); continue; }
+                                if (!is_array($spec) || !isset($spec['path'], $spec['type'])
+                                    || !is_string($spec['path']) || $spec['path'] === '' || strlen($spec['path']) > 200
+                                    || !in_array($spec['type'], ['int', 'float', 'str'], true)) {
+                                    $err("$path.extract.$itemId", '{path (1..200), type int|float|str} requis');
+                                }
+                            }
+                        }
                     }
                     if (isset($probe['url_template']) && (!is_string($probe['url_template'])
                         || !preg_match('/^https:\/\/(?:[^{}]|\{titre\}|\{artiste\})+$/', $probe['url_template']))) {

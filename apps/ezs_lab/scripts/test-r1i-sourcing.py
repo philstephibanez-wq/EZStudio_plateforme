@@ -239,7 +239,33 @@ cfg_bad = copy.deepcopy(BASE)
 cfg_bad["structured_probes"] = [{"id": "ko", "enabled": True, "items": ["2"],
                                  "url_template": "https://127.0.0.1:1/x?q={titre}",
                                  "response": {"list_path": "data", "fields": {"url": "link", "title": "title", "snippet": "s"}}}]
-out, errs = pml.run_structured_probes(cfg_bad, "Il était", "Gérard Lanvin", timeout=2)
+out, errs, _facts0 = pml.run_structured_probes(cfg_bad, "Il était", "Gérard Lanvin", timeout=2)
 check("r1i3: sonde en erreur -> liste erreurs non vide", out == [] and len(errs) == 1 and errs[0]["probe"] == "ko")
+
+# R1I.3 — extract déterministe : faits extraits de la réponse API (pré-remplissage)
+cfg_ex = copy.deepcopy(BASE)
+cfg_ex["structured_probes"] = [{
+    "id": "fake-api", "provider": "fake", "enabled": True, "items": ["2", "7"],
+    "url_template": "https://api.example.com/search?q={titre}",
+    "response": {"list_path": "data", "fields": {"url": "link", "title": "title", "snippet": "duration"}},
+    "extract": {"2": {"path": "duration", "type": "int"}, "7": {"path": "artist.name", "type": "str"}},
+}]
+real_urlopen = pml.urllib.request.urlopen
+class FakeResp:
+    def __init__(self, payload): self.payload = payload
+    def read(self): return json.dumps(self.payload).encode()
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+def fake_urlopen(req, timeout=15):
+    return FakeResp({"data": [{"link": "https://www.deezer.com/track/3173858431", "title": "Il était",
+                               "duration": 236, "artist": {"name": "Gérard Lanvin"}}]})
+pml.urllib.request.urlopen = fake_urlopen
+try:
+    out2, errs2, facts = pml.run_structured_probes(cfg_ex, "Il était", "Gérard Lanvin")
+finally:
+    pml.urllib.request.urlopen = real_urlopen
+check("r1i3: extract int durée", facts.get("2", {}).get("valeur") == 236 and facts["2"]["sources"] == ["https://www.deezer.com/track/3173858431"])
+check("r1i3: extract str artiste (chemin pointé)", facts.get("7", {}).get("valeur") == "Gérard Lanvin")
+check("r1i3: extract type int", isinstance(facts.get("2", {}).get("valeur"), int))
 
 print(f"R1I_TESTS_OK ({passed} tests)")
