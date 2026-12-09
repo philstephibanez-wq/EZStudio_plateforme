@@ -542,16 +542,29 @@ def infer(prompt: str, corpus: list[dict], title: str, artist: str, identity: di
         "max_tokens": max_tokens,
         "messages": build_messages(prompt, corpus, title, artist, identity),
     }
-    req = urllib.request.Request(
-        LLAMA + "/v1/chat/completions",
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-    )
-    t0 = time.monotonic()
-    with urllib.request.urlopen(req, timeout=300) as r:
-        d = json.loads(r.read().decode("utf-8"))
-    seconds = round(time.monotonic() - t0, 2)
-    return d["choices"][0]["message"]["content"], seconds
+    # R1I.3.3 : résilience — llama-server peut être encore en chargement GPU après un
+    # redémarrage ; on health-check et on réessaie (3x, backoff) avant d'échouer.
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(
+                LLAMA + "/v1/chat/completions",
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            t0 = time.monotonic()
+            with urllib.request.urlopen(req, timeout=300) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            seconds = round(time.monotonic() - t0, 2)
+            return d["choices"][0]["message"]["content"], seconds
+        except Exception as exc:
+            last_exc = exc
+            try:
+                urllib.request.urlopen(LLAMA + "/health", timeout=5).read()
+            except Exception:
+                pass
+            time.sleep(5 * (attempt + 1))
+    raise last_exc if last_exc is not None else RuntimeError("infer: échec après 3 tentatives")
 
 
 def unwrap_jsonl(raw: str) -> str:
