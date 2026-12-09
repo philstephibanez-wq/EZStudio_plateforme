@@ -1151,9 +1151,14 @@ def main() -> int:
         for t in re.split(r"[^\w]+", al.lower(), flags=re.UNICODE):
             if len(t) >= 3 and any(c.isalnum() for c in t):
                 alias_tokens.add(t)
+        # R1I.3.2 : alias complet normalisé aussi (ex. « R.E.M. » -> « r e m »),
+        # sinon un nom ponctué se découpe en tokens de 1 lettre tous filtrés.
+        mk = match_key(al)
+        if mk:
+            alias_tokens.add(mk)
 
     def mentions_artist(text: str) -> bool:
-        t = text.lower()
+        t = match_key(text)  # R1I.3.2 : comparaison normalisée (points, accents, casse)
         return any(tok in t for tok in alias_tokens)
 
     ident_v = val_str(items.get("7", {}).get("valeur"))
