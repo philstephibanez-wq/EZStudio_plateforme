@@ -268,4 +268,13 @@ check("r1i3: extract int durée", facts.get("2", {}).get("valeur") == 236 and fa
 check("r1i3: extract str artiste (chemin pointé)", facts.get("7", {}).get("valeur") == "Gérard Lanvin")
 check("r1i3: extract type int", isinstance(facts.get("2", {}).get("valeur"), int))
 
+# R1I.3.3 — identity_status + verrou de sortie (classify_identity, pur)
+ident = {"mbid": "x", "aliases": ["christophe"], "ambiguous": False, "artist_probed": True}
+check("r1i3.3: resolved", pml.classify_identity(ident, [171], probe_duration=171) == "resolved")
+check("r1i3.3: ambiguous (3 recordings ±5 s)", pml.classify_identity(ident, [166, 164, 171], probe_duration=171) == "ambiguous")
+check("r1i3.3: unresolved (pas de MBID, pas de sonde)", pml.classify_identity({"mbid": None, "aliases": [], "ambiguous": False, "artist_probed": False}, []) == "unresolved")
+check("r1i3.3: identity_mismatch prioritaire", pml.classify_identity(ident, [166, 164, 171], probe_duration=171, item7_mismatch=True) == "identity_mismatch")
+check("r1i3.3: homonymes MB -> ambiguous", pml.classify_identity({"mbid": None, "aliases": [], "ambiguous": True, "artist_probed": True}, []) == "ambiguous")
+check("r1i3.3: 1 seul recording dans tolérance -> resolved", pml.classify_identity(ident, [171, 400], probe_duration=171) == "resolved")
+
 print(f"R1I_TESTS_OK ({passed} tests)")

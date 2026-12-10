@@ -631,6 +631,30 @@ def validate(raw: str) -> list[str]:
     return errors
 
 
+def classify_identity(identity: dict, recording_durations: list, probe_duration=None, item7_mismatch: bool = False) -> str:
+    """R1I.3.3 — statut d'identité de l'enregistrement, 4 valeurs :
+    - identity_mismatch : l'item 7 produit contredit l'artiste demandé
+    - ambiguous : homonymes exacts MB, OU plusieurs recordings candidats dans la
+      tolérance (±5 s) autour de la durée de référence (ex. 166/164/171 s)
+    - unresolved : aucun MBID exact ET aucune sonde artiste (item 7) ne résout l'artiste
+    - resolved : sinon
+    Prédicicat pur (testable offline)."""
+    if item7_mismatch:
+        return "identity_mismatch"
+    if identity.get("ambiguous"):
+        return "ambiguous"
+    ref = probe_duration
+    if ref is None and recording_durations:
+        ref = recording_durations[0]
+    if ref is not None:
+        close = {d for d in recording_durations if abs(d - float(ref)) <= 5}
+        if len(close) > 1:
+            return "ambiguous"
+    if not identity.get("mbid") and not identity.get("artist_probed"):
+        return "unresolved"
+    return "resolved"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--database", required=True)
@@ -855,6 +879,8 @@ def main() -> int:
             return None
 
     mb_evidence: list[dict] = []
+    rec_durs: list[int] = []
+    identity["artist_probed"] = bool(probe_facts.get("7"))
     if identity["mbid"]:
         recs = mb_get("recording", {"query": f'recording:"{title}" AND artist:"{artist}"', "limit": 8, "inc": "releases+isrcs+artist-credits"}, f"rec:{title}|{artist}", con)
         cands = [r for r in (recs or {}).get("recordings", []) if r.get("length")]
@@ -871,6 +897,9 @@ def main() -> int:
             ds = [rel.get("first-release-date", "9999") for rel in r.get("releases", []) if rel.get("first-release-date")]
             return min(ds) if ds else "9999"
         rec = min(cands, key=first_date) if cands else None
+        # R1I.3.3 : durées de TOUS les recordings candidats (pour détecter l'ambiguïté
+        # de version : plusieurs enregistrements dans la tolérance ±5 s)
+        rec_durs = sorted({round(r["length"] / 1000) for r in cands if r.get("length")})
         if rec:
             rmbid = rec["id"]
             dur_s = round(rec["length"] / 1000) if rec.get("length") else None
@@ -1176,17 +1205,30 @@ def main() -> int:
 
     ident_v = val_str(items.get("7", {}).get("valeur"))
     identity_rejected = bool(ident_v) and not mentions_artist(ident_v)
+    # R1I.3.3 — identity_status (resolved|ambiguous|unresolved|identity_mismatch) +
+    # VERROU DE SORTIE : si l'identité de l'enregistrement n'est pas résolue sans
+    # ambiguïté, AUCUN des 11 items ne conserve de valeur (l'expertise documentaire
+    # ne peut pas résoudre artificiellement l'identification de l'enregistrement).
+    identity_status = classify_identity(
+        identity, rec_durs,
+        probe_duration=(probe_facts.get("2") or {}).get("valeur"),
+        item7_mismatch=identity_rejected,
+    )
     final_state = "done"
-    if identity_rejected:
+    lock_states = {"identity_mismatch": "rejected_identity", "ambiguous": "ambiguous_identity", "unresolved": "unresolved_identity"}
+    if identity_status != "resolved":
         for o in items.values():
             o["valeur"] = None
             o["sources"] = []
-            o["commentaire"] = f"Expertise rejetée : identité produite ({ident_v[:60]}) différente de l'interprète demandé ({artist})."
+            o["commentaire"] = (f"Verrou identity_status={identity_status} : aucun item conservé — "
+                                f"l'identité de l'enregistrement n'est pas résolue sans ambiguïté ({artist}).")
         raw = "\n".join(json.dumps(o, ensure_ascii=False) for o in items.values())
-        final_state = "rejected_identity"
-        record("Validation identité", f"artiste demandé : {artist} (MBID {identity['mbid'] or '?'})", None, "Rejeté", None, f"identité produite : {ident_v[:60]}")
+        final_state = lock_states[identity_status]
+        record("Validation identité", f"artiste demandé : {artist} (MBID {identity['mbid'] or '?'})", None, "Rejeté", None,
+               f"identity_status={identity_status}" + (f" · item 7 produit : {ident_v[:60]}" if ident_v else ""))
     else:
-        record("Validation identité", f"artiste demandé : {artist} (MBID {identity['mbid'] or '?'})", None, "Terminé", None, "identité conservée" if ident_v else "item 7 non renseigné")
+        record("Validation identité", f"artiste demandé : {artist} (MBID {identity['mbid'] or '?'})", None, "Terminé", None,
+               f"identity_status=resolved" + (" · identité conservée" if ident_v else " · item 7 non renseigné"))
 
     # R2A — validateur commun (profile_reconciliation), pas de second moteur.
     sys.path.insert(0, str(Path(__file__).resolve().parent / "profile_reconciliation"))
@@ -1198,7 +1240,7 @@ def main() -> int:
             errors = ["contrat non conforme (validateur commun)"]
     except Exception:
         errors = validate(raw)
-    if final_state != "rejected_identity":
+    if final_state == "done":  # R1I.3.3 : ne pas écraser rejected/ambiguous/unresolved_identity
         final_state = "done" if not errors else "invalid"
     record("Validation contrat JSONL", "validateur commun profile_reconciliation", None, "Terminé" if not errors else "Erreur", None, " | ".join(errors[:3]))
     con.execute(
@@ -1215,14 +1257,18 @@ def main() -> int:
         "prompt_revision_id INTEGER, seconds REAL, created_at TEXT NOT NULL, "
         "PRIMARY KEY(song_id, source_run_id, model, attempt))"
     )
+    # R1I.3.3 : identity_status persisté avec chaque tentative
+    if "identity_status" not in {r[1] for r in con.execute("PRAGMA table_info(profile_expertise_attempts)")}:
+        con.execute("ALTER TABLE profile_expertise_attempts ADD COLUMN identity_status TEXT")
+        con.commit()
     att = (con.execute(
         "SELECT COALESCE(MAX(attempt),0)+1 FROM profile_expertise_attempts WHERE song_id=? AND source_run_id=? AND model=?",
         (args.song, args.run, MODEL),
     ).fetchone() or [1])[0]
     con.execute(
-        "INSERT INTO profile_expertise_attempts(song_id, source_run_id, model, attempt, state, jsonl, steps_json, prompt_revision_id, seconds, created_at) "
-        "VALUES(?,?,?,?,?,?,?,?,?,?)",
-        (args.song, args.run, MODEL, att, final_state, raw, json.dumps(steps, ensure_ascii=False), PROMPT_REVISION_ID[0], seconds, now()),
+        "INSERT INTO profile_expertise_attempts(song_id, source_run_id, model, attempt, state, jsonl, steps_json, prompt_revision_id, seconds, created_at, identity_status) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        (args.song, args.run, MODEL, att, final_state, raw, json.dumps(steps, ensure_ascii=False), PROMPT_REVISION_ID[0], seconds, now(), identity_status),
     )
     # R2A — vérifier l'association song/run avant persistance (fail-closed).
     assoc = con.execute(
