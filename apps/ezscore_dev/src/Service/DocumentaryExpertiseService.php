@@ -57,19 +57,19 @@ final class DocumentaryExpertiseService
         }
 
         $parts = $payload['candidates'][0]['content']['parts'] ?? [];
-        $text = null;
+        $responseText = null;
         foreach ($parts as $part) {
             if (is_string($part['text'] ?? null) && trim($part['text']) !== '') {
-                $text = trim($part['text']);
+                $responseText = trim($part['text']);
                 break;
             }
         }
-        if ($text === null) {
+        if ($responseText === null) {
             throw new \RuntimeException('Gemini n’a retourné aucun contenu exploitable.');
         }
 
-        $text = preg_replace('/^\x60{3}(?:json)?\s*|\s*\x60{3}$/i', '', $text) ?? $text;
-        $data = json_decode(trim($text), true, 512, JSON_THROW_ON_ERROR);
+        $responseText = preg_replace('/^\x60{3}(?:json)?\s*|\s*\x60{3}$/i', '', $responseText) ?? $responseText;
+        $data = json_decode(trim($responseText), true, 512, JSON_THROW_ON_ERROR);
         if (!is_array($data)) {
             throw new \RuntimeException('La réponse Gemini ne contient pas un objet JSON.');
         }
@@ -97,9 +97,9 @@ final class DocumentaryExpertiseService
         $groundingSources = [];
         foreach ($grounding as $chunk) {
             $uri = $chunk['web']['uri'] ?? null;
-            $title = $chunk['web']['title'] ?? null;
+            $sourceTitle = $chunk['web']['title'] ?? null;
             if (is_string($uri) && str_starts_with($uri, 'https://')) {
-                $groundingSources[$uri] = ['url' => $uri, 'titre' => is_string($title) ? $title : $uri];
+                $groundingSources[$uri] = ['url' => $uri, 'titre' => is_string($sourceTitle) ? $sourceTitle : $uri];
             }
         }
 
