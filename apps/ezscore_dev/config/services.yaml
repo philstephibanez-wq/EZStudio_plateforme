@@ -9,12 +9,12 @@ services:
         autowire: true
         autoconfigure: true
 
-    App\\:
+    App\:
         resource: '../../../src/'
         exclude:
             - '../../../src/DependencyInjection/'
             - '../../../src/Entity/'
             - '../../../src/Kernel.php'
 
-    EZStudioDev\\:
+    EZStudioDev\:
         resource: '../src/'
