@@ -25,7 +25,7 @@ final class DocumentaryExpertiseController extends AbstractController
             if (!$this->isCsrfTokenValid('documentary_expertise', $request->request->getString('_token'))) {
                 throw $this->createAccessDeniedException('Jeton CSRF invalide.');
             }
-            if ($title === '' || $artist === '' || mb_strlen($title) > 200 || mb_strlen($artist) > 200 || mb_strlen($duration) > 20) {
+            if ($title === '' || $artist === '' || strlen($title) > 800 || strlen($artist) > 800 || strlen($duration) > 80) {
                 $error = 'Titre et interprète sont obligatoires (200 caractères maximum). Durée : 20 caractères maximum.';
             } else {
                 try {
