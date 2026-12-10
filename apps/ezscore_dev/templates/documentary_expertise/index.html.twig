@@ -1,0 +1,95 @@
+{% extends '@shared/base.html.twig' %}
+
+{% block title %}Expertise documentaire musicale — EZStudio Dev{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+            <span class="badge bg-success">EZSTUDIO DEV</span>
+            <h1 class="h2 mt-2">Expertise documentaire musicale</h1>
+            <p class="text-muted mb-0">Recherche Web Gemini — items 1a à 9 — export JSONL.</p>
+        </div>
+        <a class="btn btn-outline-secondary" href="{{ path('ezstudio_dev_home') }}">Retour</a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ path('ezscore_dev_documentary_expertise') }}" class="card card-body shadow-sm mb-4">
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="titre" class="form-label">Titre</label>
+                <input id="titre" name="titre" class="form-control" maxlength="200" required value="{{ titre }}">
+            </div>
+            <div class="col-md-5">
+                <label for="interprete" class="form-label">Interprète</label>
+                <input id="interprete" name="interprete" class="form-control" maxlength="200" required value="{{ interprete }}">
+            </div>
+            <div class="col-md-1">
+                <label for="duree" class="form-label">Durée</label>
+                <input id="duree" name="duree" class="form-control" maxlength="20" placeholder="4:40" value="{{ duree }}">
+            </div>
+            <div class="col-md-1 d-grid">
+                <button class="btn btn-primary" type="submit">GO</button>
+            </div>
+        </div>
+    </form>
+
+    {% if result %}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h2 class="h4 mb-0">{{ result.titre }} — {{ result.interprete }}</h2>
+            <span class="small text-muted">Modèle : {{ result.modele }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped table-bordered align-middle">
+                <thead class="table-dark"><tr><th style="width: 18%">Item</th><th style="width: 24%">Valeur</th><th>État et justification</th></tr></thead>
+                <tbody>
+                {% set labels = {'1a':'Parolier','1b':'Compositeur','1c':'Arrangeur','2':'Durée','3':'Signature rythmique','4':'Tempo et pulsation','5':'Tonalité','6':'Genre / sous-genre','7':'Voix principale','8':'Autres voix','9':'Instruments'} %}
+                {% for id, item in result.items %}
+                    <tr>
+                        <th>{{ id }} — {{ labels[id] }}</th>
+                        <td>{{ item.valeur }}</td>
+                        <td>
+                            <span class="badge {{ item.statut == 'DOCUMENTAIRE' ? 'bg-success' : (item.statut == 'NON DOCUMENTAIRE' ? 'bg-warning text-dark' : 'bg-secondary') }}">{{ item.statut }}</span>
+                            <div class="mt-1">{{ item.detail }}</div>
+                            {% if item.sources %}
+                                <ul class="small mb-0 mt-1">{% for source in item.sources %}<li><a href="{{ source }}" target="_blank" rel="noopener noreferrer">{{ source }}</a></li>{% endfor %}</ul>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if result.sources_recherche %}
+            <details class="mb-3"><summary>Sources remontées par Google Search Grounding ({{ result.sources_recherche|length }})</summary>
+                <ul>{% for source in result.sources_recherche %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.titre }}</a></li>{% endfor %}</ul>
+            </details>
+        {% endif %}
+
+        <div class="card card-body bg-dark text-light">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>JSONL — 1 ligne</strong>
+                <button class="btn btn-sm btn-outline-light" type="button" id="copy-jsonl">Copier</button>
+            </div>
+            <pre id="jsonl-output" class="mb-0 text-break text-info" style="white-space:pre-wrap">{{ jsonl }}</pre>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.getElementById('copy-jsonl')?.addEventListener('click', async () => {
+    const value = document.getElementById('jsonl-output')?.textContent ?? '';
+    await navigator.clipboard.writeText(value);
+    const button = document.getElementById('copy-jsonl');
+    if (button) button.textContent = 'Copié';
+});
+</script>
+{% endblock %}
