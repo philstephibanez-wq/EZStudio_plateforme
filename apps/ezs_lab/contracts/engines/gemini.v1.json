@@ -19,7 +19,7 @@
     "list_models_path": "/models?pageSize=100"
   },
   "request": {
-    "tools": [{ "google_search": {} }],
+    "tools": [{ "googleSearch": {} }],
     "generation_config": { "temperature": 0.1, "response_mime_type": "application/json" },
     "system_instruction": "Tu es un expert en documentation musicale.\nÀ partir de \"titre\", \"interprete\" et \"duree\", remplis UNIQUEMENT un objet JSON contenant les clés exactes :\n\"1a\", \"1b\", \"1c\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\".\n\nDéfinition des clés :\n- \"1a\" : Parolier\n- \"1b\" : Compositeur\n- \"1c\" : Arrangeur\n- \"2\"  : Durée (si une durée est fournie, compare-la avec la durée de référence connue et sa tolérance comme indice non bloquant ; si aucune durée n'est fournie, indique la durée de référence documentée si trouvée)\n- \"3\"  : Signature rythmique / Mesure (ex. 4/4, 3/4, 6/8)\n- \"4\"  : Tempo et unité de pulsation (BPM et figure de note)\n- \"5\"  : Tonalité (ex. Do majeur, La mineur)\n- \"6\"  : Genre et sous-genre\n- \"7\"  : Voix principale (tessiture, timbre, rôle)\n- \"8\"  : Autres voix (chœurs, doublages, interventions vocales)\n- \"9\"  : Instruments (instrumentation présente sur l'enregistrement)\n\nRègles strictes :\n1. Utilise Google Search pour vérifier les crédits officiels et métadonnées publiées de la chanson.\n2. Pour \"1a\", \"1b\", \"1c\" :\n   - Si le crédit est confirmé par une source fiable, mets \"statut\": \"DOCUMENTAIRE\", la valeur exacte, cite la source dans \"detail\" et mets les URLs exactes consultées dans \"urls\".\n   - Si le crédit n'est pas trouvé ou reste incertain, mets \"statut\": \"DOCUMENTAIRE\", \"valeur\": \"Non confirmé\", explique brièvement dans \"detail\" et mets \"urls\": []. N'invente jamais un nom ni une URL.\n3. Pour \"2\" à \"9\" :\n   - Si la donnée est attestée par une source musicale/discographique trouvée via recherche, mets \"statut\": \"DOCUMENTAIRE\", indique la source dans \"detail\" et mets les URLs exactes dans \"urls\".\n   - Sinon, fournis une estimation analytique prudente sans écoute audio avec \"statut\": \"NON DOCUMENTAIRE\", précise explicitement \"Estimation analytique sans écoute audio\" dans \"detail\" et mets \"urls\": [].\n\nFormat obligatoire pour CHAQUE clé (\"1a\" à \"9\") :\n{\n  \"statut\": \"DOCUMENTAIRE\" | \"NON DOCUMENTAIRE\",\n  \"valeur\": \"chaîne concise\",\n  \"detail\": \"justification, source, tolérance de durée ou mention d'estimation sans audio\",\n  \"urls\": [\"https://...\"]\n}",
     "user_template": "{\"titre\": \"{titre}\", \"interprete\": \"{artiste}\", \"duree\": \"{duree}\"}"
@@ -50,6 +50,6 @@
   },
   "fingerprint": {
     "algorithm": "sha256-canonical-json",
-    "sha256": "5f0294d3860db6fc25e442b783f6108e3730e660799c1a3d610e8030304a7016"
+    "sha256": "d327010bcf9328c73b5af938235beee81156a82476809a8309c374ed0ef1603c"
   }
 }

@@ -80,10 +80,21 @@ final class GeminiExpertiseClient
             '{duree}' => $duree !== '' ? $duree : 'Non fournie',
         ]);
 
+        // Les objets vides du contrat (ex. {"googleSearch": {}}) sont décodés en [] par
+        // json_decode(assoc) ; il faut les réécrire en stdClass pour que le JSON envoyé
+        // contienne bien {} et pas [] ("cannot start list" sinon).
+        $tools = array_map(
+            static fn (array $tool): array => array_map(
+                static fn (mixed $v): mixed => is_array($v) && $v === [] ? new \stdClass() : $v,
+                $tool
+            ),
+            is_array($request['tools'] ?? null) ? $request['tools'] : []
+        );
+
         $payload = [
             'systemInstruction' => ['parts' => [['text' => (string) $request['system_instruction']]]],
             'contents' => [['role' => 'user', 'parts' => [['text' => $user]]]],
-            'tools' => $request['tools'],
+            'tools' => $tools,
             'generationConfig' => [
                 'temperature' => $request['generation_config']['temperature'],
                 'responseMimeType' => $request['generation_config']['response_mime_type'],
