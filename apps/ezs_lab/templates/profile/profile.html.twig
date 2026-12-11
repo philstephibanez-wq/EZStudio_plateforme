@@ -25,10 +25,10 @@
 .verdict--non_documente{color:var(--ezs-state-cancelling)}
 .verdict--non_fourni{color:var(--ezs-state-waiting)}
 .verdict--documente{color:var(--ezs-accent,#4da3ff)}
-#profile-mistral-status[data-st="ended_ok"]{color:var(--ezs-state-ok)}
-#profile-mistral-status[data-st="running"]{color:var(--ezs-state-progressing)}
-#profile-mistral-status[data-st="queued"]{color:var(--ezs-state-waiting)}
-#profile-mistral-status[data-st="ended_ko"]{color:var(--ezs-state-ko)}
+#profile-gemini-status[data-st="ended_ok"]{color:var(--ezs-state-ok)}
+#profile-gemini-status[data-st="running"]{color:var(--ezs-state-progressing)}
+#profile-gemini-status[data-st="queued"]{color:var(--ezs-state-waiting)}
+#profile-gemini-status[data-st="ended_ko"]{color:var(--ezs-state-ko)}
 #profile-expertise-table tr[data-expertise-item="1"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1a"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1b"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1c"] td:nth-child(2){color:var(--ezs-item-profile-fg)}
 #profile-gemini-status[data-st="ended_ok"],#profile-step-state[data-st="ended_ok"]{color:var(--ezs-state-ok)}
 #profile-gemini-status[data-st="running"],#profile-step-state[data-st="running"]{color:var(--ezs-state-progressing)}
@@ -257,7 +257,7 @@
             ended_ko: {{ 'state.ended_ko'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
             waiting: {{ 'state.waiting'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }}
           };
-          var m = document.getElementById('profile-mistral');
+          var m = document.getElementById('profile-gemini');
           if (m) { window.__mistralProg = EZSProgress.init(m, { labels: L, onAck: function () { location.reload(); } }); }
           var a = document.getElementById('profile-step');
           if (a) { EZSProgress.init(a, { labels: L }); }
@@ -276,7 +276,7 @@
       <div id="profile-gemini-progress" class="prof-prog-box" aria-label="Progression de l'expertise">
         {% set es = expertise_status ?? null %}
         {% set es_st = es ? (es.state == 'done' ? 'ended_ok' : (es.state in ['invalid','ended_ko','cancelled'] ? 'ended_ko' : (es.state == 'running' ? 'running' : (es.state == 'queued' ? 'queued' : 'ready')))) : 'ready' %}
-        {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', es_st, es ? es.progress : 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], false) }}
+        {{ ezs_run.row('profile-gemini', '/shared/img/ezs-icon-profile.svg', es_st, es ? es.progress : 0, 100, 'Progression de l\'expertise', ['Préparation','Appel API','Enregistrement'], false) }}
       <script>(function(){var s=document.getElementById('profile-gemini-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
