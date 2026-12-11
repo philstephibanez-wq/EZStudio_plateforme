@@ -151,15 +151,22 @@
           }
           form.addEventListener('submit', function () { btn.hidden = true; draw('running', 'Analyse en cours…'); });
           if (step) {
-            var apply = function () {
-              var st = step.dataset.st;
-              if (st === 'ended_ok') draw('ok', 'Analyse terminée');
-              else if (st === 'ended_ko' || st === 'cancelled') draw('ko', 'Analyse en échec ou annulée');
-              else if (st === 'running' || st === 'queued') { btn.hidden = true; draw('running', 'Analyse en cours…'); }
+            var songId = form.querySelector('input[name="song"]').value;
+            var apply = function (st) {
+              step.dataset.st = st;
+              if (st === 'ended_ok' || st === 'done') { btn.hidden = false; draw('ok', 'Analyse terminée'); }
+              else if (st === 'ended_ko' || st === 'cancelled' || st === 'error' || st === 'failed') { btn.hidden = false; draw('ko', 'Analyse en échec ou annulée'); }
+              else if (st === 'running' || st === 'queued' || st === 'waiting') { btn.hidden = true; draw('running', 'Analyse en cours…'); }
               else draw('idle');
             };
-            new MutationObserver(apply).observe(step, {attributes: true, attributeFilter: ['data-st']});
-            apply();
+            apply(step.dataset.st);
+            setInterval(function () {
+              if (document.hidden) return;
+              fetch('/song/' + encodeURIComponent(songId) + '/oneshot-status', {cache: 'no-store'})
+                .then(function (r) { return r.json(); })
+                .then(function (d) { if (d && d.run_state) apply(d.run_state === 'done' ? 'ended_ok' : d.run_state); })
+                .catch(function () {});
+            }, 3000);
           }
         });
         </script>
@@ -170,12 +177,8 @@
         <form method="get" action="{{ path('workbench_profile') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><select name="run" onchange="this.form.submit()" style="font-size:11px">{% for r in profile_runs %}<option value="{{ r.id }}" {{ selected_profile_run and r.id == selected_profile_run.id ? 'selected' : '' }}>{{ r.public_id }} · {{ r.state }}</option>{% else %}<option>Aucun run</option>{% endfor %}</select></form>
       </div>
     </div>
-    <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
-      {% import '@shared/macros/progress.html.twig' as ezs_run %}
-      {# Bloc caché : ne sert plus qu'à piloter l'icône d'état du bouton Analyser (data-st), aucune progressbar visible. #}
-      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run and selected_profile_run.state == 'running' ? 'running' : (selected_profile_run and selected_profile_run.state == 'done' ? 'ended_ok' : 'ready'), 0, 100, 'Analyse', [], true) }}
-      <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
-    </div>
+    {# Plus de progressbar : simple span d'état piloté par polling (profile_oneshot_status) pour l'icône du bouton Analyser. #}
+    <span id="profile-step" data-st="{{ selected_profile_run and selected_profile_run.state == 'running' ? 'running' : (selected_profile_run and selected_profile_run.state == 'done' ? 'ended_ok' : 'ready') }}" hidden></span>
     {% if selected_profile_run %}
       <div id="profile-canonical-results">
         {% if profile_items_view.status in ['ready','historical','pending'] %}
@@ -281,22 +284,6 @@
         {% endif %}
 
         <script src="/js/ezs-profile-gemini.js?v=state-icon-r1" defer></script>
-        <script src="/shared/js/ezs-progress.js?v=r2" defer></script>
-        <script defer>
-        window.addEventListener('DOMContentLoaded', function () {
-          if (!window.EZSProgress) return;
-          var L = {
-            ready: {{ 'state.ready'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            queued: {{ 'state.queued'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            running: {{ 'state.running'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            ended_ok: {{ 'state.ended_ok'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            ended_ko: {{ 'state.ended_ko'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
-            waiting: {{ 'state.waiting'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }}
-          };
-          var a = document.getElementById('profile-step');
-          if (a) { EZSProgress.init(a, { labels: L }); }
-        });
-        </script>
       {% endif %}
 
     </div>
