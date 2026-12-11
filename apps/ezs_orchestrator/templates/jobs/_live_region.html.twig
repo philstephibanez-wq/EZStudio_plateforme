@@ -26,15 +26,15 @@
                                 <td>{{ job.label ?: '—' }}</td>
                                 <td>{{ ezs.state_badge(job.state, job.has_error) }}</td>
                                 <td>
-                                    {% if job.category == 'Expertise' and job.state == 'progressing' and job.progress == 0 %}
-                                    <div class="d-flex align-items-center gap-2"><span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span><span class="small" data-ezs-expertise-job="{{ job.id }}">En cours</span></div>
+                                    {% if job.state in ['waiting', 'progressing', 'cancelling'] %}
+                                    <span class="spinner-border spinner-border-sm text-primary" role="status" aria-label="En cours"></span>
+                                    <span class="small ms-1" {% if job.category == 'Expertise' %}data-ezs-expertise-job="{{ job.id }}"{% endif %}>En cours</span>
+                                    {% elseif job.state == 'ended' and not job.has_error %}
+                                    <span class="text-success fw-bold" title="Terminé OK">✓</span>
+                                    {% elseif job.has_error or job.state in ['ended_ko', 'cancelled'] %}
+                                    <span class="text-danger fw-bold" title="Échec{% if job.error_message %} : {{ job.error_message }}{% endif %}">✗</span>
                                     {% else %}
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="progress flex-grow-1" style="height: 8px;">
-                                            <div class="progress-bar {{ job.has_error ? 'bg-danger' : (job.state == 'ended' ? 'bg-success' : 'bg-primary') }}" style="width: {{ job.progress }}%;"></div>
-                                        </div>
-                                        <span class="small text-nowrap">{{ job.progress }} %</span>
-                                    </div>
+                                    <span class="text-body-secondary">—</span>
                                     {% endif %}
                                 </td>
                                 <td>{{ job.attempts }}</td>

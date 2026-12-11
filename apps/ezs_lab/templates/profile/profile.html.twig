@@ -134,7 +134,35 @@
     <div class="prof-bar">
       <div><span class="badge">2 · Analyse LAB</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Logique</h2></div>
       <div class="prof-actions">
-        <form method="post" action="{{ path('profile_analyze') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><button type="submit">Analyser</button></form>
+        <form method="post" action="{{ path('profile_analyze') }}" style="margin:0" data-analyze-form><input type="hidden" name="song" value="{{ selected_song.id }}"><button type="submit" data-analyze-btn>Analyser</button><span id="profile-analyze-state" class="ezs-state-icon" hidden aria-live="polite"></span></form>
+        <script defer>
+        window.addEventListener('DOMContentLoaded', function () {
+          var form = document.querySelector('[data-analyze-form]');
+          var btn = form && form.querySelector('[data-analyze-btn]');
+          var icon = document.getElementById('profile-analyze-state');
+          var step = document.getElementById('profile-step');
+          if (!form || !btn || !icon) return;
+          function draw(mode, title) {
+            icon.hidden = false;
+            icon.className = 'ezs-state-icon' + (mode === 'ok' ? ' ok' : mode === 'ko' ? ' ko' : '');
+            icon.title = title || '';
+            icon.textContent = mode === 'running' ? '' : mode === 'ok' ? '✓' : mode === 'ko' ? '✗' : '';
+            if (mode === 'running') { var s = document.createElement('span'); s.className = 'spin'; icon.replaceChildren(s); }
+          }
+          form.addEventListener('submit', function () { btn.hidden = true; draw('running', 'Analyse en cours…'); });
+          if (step) {
+            var apply = function () {
+              var st = step.dataset.st;
+              if (st === 'ended_ok') draw('ok', 'Analyse terminée');
+              else if (st === 'ended_ko' || st === 'cancelled') draw('ko', 'Analyse en échec ou annulée');
+              else if (st === 'running' || st === 'queued') { btn.hidden = true; draw('running', 'Analyse en cours…'); }
+              else draw('idle');
+            };
+            new MutationObserver(apply).observe(step, {attributes: true, attributeFilter: ['data-st']});
+            apply();
+          }
+        });
+        </script>
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <form method="post" action="{{ path('profile_rapprocher') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><input type="hidden" name="run" value="{{ selected_profile_run.id }}"><button type="submit" class="secondary" title="Calcule et persiste le rapprochement bon/faux/non documenté en BDD">Rapprocher</button></form>
         {% endif %}
@@ -240,14 +268,13 @@
         <div><span class="badge">3 · Expertise</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Sources</h2></div>
     <div class="prof-actions">
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <button type="button" id="profile-mistral-btn" data-url="{{ path('profile_expertise_mistral') }}" data-status="{{ path('profile_expertise_mistral_status') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Expertiser</button>
         <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Gemini</button>
+        <span id="profile-gemini-state" class="ezs-state-icon" hidden aria-live="polite"></span>
         <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;margin-left:8px;cursor:pointer" title="Ignorer le résultat enregistré et refaire un appel API Gemini">
           <input type="checkbox" id="profile-gemini-nocache" value="1"> Forcer un nouvel appel API
         </label>
 
-        <script src="/js/ezs-profile-gemini.js?v=progress-r14" defer></script>
-        <script src="/js/ezs-profile-mistral.js?v=r2" defer></script>
+        <script src="/js/ezs-profile-gemini.js?v=state-icon-r1" defer></script>
         <script src="/shared/js/ezs-progress.js?v=r2" defer></script>
         <script defer>
         window.addEventListener('DOMContentLoaded', function () {
@@ -260,8 +287,6 @@
             ended_ko: {{ 'state.ended_ko'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }},
             waiting: {{ 'state.waiting'|transx({}, 'ezs_profile', ezs_pipeline_locale)|json_encode|raw }}
           };
-          var m = document.getElementById('profile-gemini');
-          if (m) { window.__mistralProg = EZSProgress.init(m, { labels: L, onAck: function () { location.reload(); } }); }
           var a = document.getElementById('profile-step');
           if (a) { EZSProgress.init(a, { labels: L }); }
         });
@@ -275,14 +300,6 @@
 
     </div>
       </div>
-    {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-      <div id="profile-gemini-progress" class="prof-prog-box" aria-label="Progression de l'expertise">
-        {% set es = expertise_status ?? null %}
-        {% set es_st = es ? (es.state == 'done' ? 'ended_ok' : (es.state in ['invalid','ended_ko','cancelled'] ? 'ended_ko' : (es.state == 'running' ? 'running' : (es.state == 'queued' ? 'queued' : 'ready')))) : 'ready' %}
-        {{ ezs_run.row('profile-gemini', '/shared/img/ezs-icon-profile.svg', es_st, es ? es.progress : 0, 100, 'Progression de l\'expertise', ['Préparation','Appel API','Enregistrement'], false) }}
-      <script>(function(){var s=document.getElementById('profile-gemini-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
-      </div>
-    {% endif %}
       <div data-expertise-spacer aria-hidden="true"></div>
       {% if profile_items_view.status in ['ready','historical','pending'] %}
       <table class="prof-tbl">
@@ -323,32 +340,16 @@
         <ul data-report-sources style="overflow-wrap:anywhere" hidden></ul>
       </section>
     {% endif %}
-    {% if mistral_result %}
-      <section class="card" id="profile-mistral-result">
-        <div class="prof-bar">
-          <label for="profile-mistral-jsonl"><strong>Fiche JSONL mistral (local)</strong>
-            <span class="meta">{{ mistral_result.state }} · preset {{ mistral_result.preset }}{% if mistral_result.seconds %} · {{ mistral_result.seconds|number_format(1) }} s{% endif %}</span></label>
-          <button type="button" class="secondary" id="copy-mistral-jsonl">Copier le JSONL</button>
-        </div>
-        <textarea id="profile-mistral-jsonl" readonly rows="5" wrap="off" style="width:100%;box-sizing:border-box;resize:vertical">{{ mistral_result.jsonl }}</textarea>
-      </section>
-      <script>
-      document.getElementById('copy-mistral-jsonl')?.addEventListener('click', async function () {
-        const txt = document.getElementById('profile-mistral-jsonl')?.value || '';
-        const b = this;
-        try {
-          if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); }
-          else { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
-          b.textContent = 'Copié ✓'; setTimeout(() => { b.textContent = 'Copier le JSONL'; }, 1500);
-        } catch (_) {}
-      });
-      </script>
-    {% endif %}
     {% if selected_song %}<section class="card"><h2>{{ 'history'|trans({},'ezs_quota','fr') }}</h2>
     {% if quota_rows is null %}{{ 'error'|trans({},'ezs_quota','fr') }}{% elseif quota_rows is empty %}{{ 'no_history'|trans({},'ezs_quota','fr') }}{% else %}<div class="table-responsive"><table class="table table-sm"><thead><tr>{% for k in ['date','job','run','revision','status','duration','model','input_tokens','output_tokens','tokens','error_code'] %}<th>{{ k|trans({},'ezs_quota','fr') }}</th>{% endfor %}</tr></thead><tbody>{% for r in quota_rows %}<tr><td>{{ r.started_at|date('d/m/Y H:i:s') }}</td><td>{{ r.job }}</td><td>{{ r.run }}</td><td>{{ r.revision }}</td><td>{{ ('state_' ~ r.status)|trans({},'ezs_quota','fr') }}</td><td>{{ r.duration_ms is null ? '—' : (r.duration_ms / 1000)|number_format(1) ~ ' s' }}</td><td>{{ r.model ?? '—' }}</td><td>{{ r.input_tokens ?? '—' }}</td><td>{{ r.output_tokens ?? '—' }}</td><td>{{ r.total_tokens ?? '—' }}</td><td>{{ r.error ?? '—' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>{% endif %}
     {% include 'profile/_expertise_actions.html.twig' %}
   </div>
   <style>
+.ezs-state-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;font-size:15px;font-weight:700}
+.ezs-state-icon .spin{width:16px;height:16px;border:2px solid rgba(148,163,184,.3);border-top-color:#60a5fa;border-radius:50%;animation:ezs-spin .7s linear infinite}
+.ezs-state-icon.ok{color:#6ee7b7}
+.ezs-state-icon.ko{color:#f87171}
+@keyframes ezs-spin{to{transform:rotate(360deg)}}
 .v-badge-tip{position:relative;display:inline-block;cursor:help}
 .v-badge-tip .v-badge-pop{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:290px;padding:8px 10px;border-radius:6px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;box-shadow:0 8px 20px rgba(0,0,0,.5);font-size:11px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:normal;text-align:left;z-index:60;white-space:normal}
 .v-badge-tip:hover .v-badge-pop,.v-badge-tip:focus .v-badge-pop{display:block}

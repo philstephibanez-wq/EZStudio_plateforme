@@ -1,7 +1,6 @@
 (() => {
     const button = document.querySelector('[data-profile-gemini]');
     if (!button) return;
-    const status = document.getElementById('profile-gemini-status');
     const result = document.getElementById('profile-gemini-result');
     const jsonl = result.querySelector('[data-report-text]');
     const copyJsonl = result.querySelector('[data-copy-jsonl]');
@@ -18,8 +17,20 @@
             else copyStatus.textContent = 'Texte sélectionné. Utilise Ctrl+C.';
         }
     });
-    const panel = document.getElementById('profile-gemini-progress');
-    const bar = panel.querySelector('progress');
+    // Icône d'état à la place de la progressbar : spinner pendant le job, ✓/✗ à la fin.
+    const stateIcon = document.getElementById('profile-gemini-state');
+    function drawState(mode, title = '') {
+        if (!stateIcon) return;
+        stateIcon.hidden = false;
+        stateIcon.className = 'ezs-state-icon' + (mode === 'ok' ? ' ok' : mode === 'ko' ? ' ko' : '');
+        stateIcon.title = title;
+        stateIcon.textContent = mode === 'running' ? '' : mode === 'ok' ? '✓' : mode === 'ko' ? '✗' : '';
+        if (mode === 'running') {
+            const s = document.createElement('span');
+            s.className = 'spin';
+            stateIcon.replaceChildren(s);
+        }
+    }
     const table = document.querySelector('#profile-expertise-table table');
     const canonical = document.getElementById('profile-canonical-results');
     const spacer = document.querySelector('[data-expertise-spacer]');
@@ -44,16 +55,6 @@
     }
     addEventListener('resize', alignTables);
     requestAnimationFrame(alignTables);
-    const steps = Array.from(panel.querySelectorAll('li'));
-    const order = ['identity', 'api', 'result'];
-    const draw = (index, failed = false) => {
-        bar.value = Math.max(0, index);
-        steps.forEach((step, position) => {
-            if (position === index) step.setAttribute('aria-current', 'step');
-            else step.removeAttribute('aria-current');
-            step.dataset.state = position < index ? 'done' : position === index && failed ? 'failed' : '';
-        });
-    };
     const revision = document.getElementById('profile-gemini-revision');
     const key = 'ezs-expertise:' + button.dataset.song + ':' + button.dataset.run;
     const https = url => typeof url === 'string' && url.startsWith('https://') && URL.canParse(url);
@@ -360,14 +361,15 @@
         return view.label + (view.active ? ' · Job #' + state.queue_id + ' · Tentative ' + state.attempts + ' · Prompt #' + state.prompt_revision_id : '');
     }
     function drawQueueProgress(state) {
-        const active = state && queueView(state,true).active;
+        // Plus de progressbar : icône animée pendant le job, ✓/✗ en終, libellé en title.
+        const view = queueView(state, state !== null || currentState !== null);
         const a = state?.status === 'progressing' && telemetry?.key === attemptKey(state) ? telemetry : null;
-        const phase = a ? a.phase : 0;
-        draw(active ? phase : state?.status === 'ended' && state.has_error === false ? order.length : 0);
-        const height = panel.offsetHeight;
-        const label = currentLabel + (a ? ' · ' + a.label + (Number.isFinite(a.started) ? ' · ' + Math.max(0, Math.floor(Date.now()/1000-a.started)) + ' s' : '') : '');
-        if (status.textContent !== label) status.textContent = label;
-        if (panel.offsetHeight !== height) alignTables();
+        const label = currentLabel + (a ? ' · ' + a.label : '');
+        if (state && view.active) drawState('running', label);
+        else if (state?.status === 'ended') drawState(state.has_error === false ? 'ok' : 'ko', label);
+        else if (state?.status === 'cancelled') drawState('ko', label || 'Annulé');
+        else drawState('idle');
+        alignTables();
     }
     function keepReport(report) {
         if (!valid(report) || JSON.stringify(report) === knownReport) return;
@@ -391,6 +393,7 @@
             if (attemptKey(currentState) !== attemptKey(state) || state?.status !== 'progressing') telemetry = null;
             currentState = state;
             button.disabled = view.blocked;
+            button.hidden = view.active; // icône animée tant que le job tourne
             revision.disabled = !reports.length;
             if (view.active) admissionError = '';
             const details = Array.isArray(data.error_details) ? data.error_details.filter(x => typeof x === 'string') : [];
@@ -402,6 +405,8 @@
             if (epoch === generation && !submitting) {
                 currentState = null;
                 button.disabled = true;
+                button.hidden = false;
+                drawState('ko', 'FIFO indisponible');
                 telemetry = null;
                 // A server answer (422 metadata, 5xx) is not an Orchestrator outage: show its message.
                 currentLabel = typeof error?.status === 'number' && error.message ? error.message : queueView(null, false).label;
@@ -419,6 +424,8 @@
         currentState = null;
         admissionError = '';
         button.disabled = true;
+        button.hidden = true; // le bouton est remplacé par l'icône animée
+        drawState('running', 'Admission dans la FIFO');
         telemetry = null;
         currentLabel = 'Admission dans la FIFO';
         drawQueueProgress(null);
