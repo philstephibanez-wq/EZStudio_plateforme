@@ -1,8 +1,8 @@
 (() => {
-    const button = document.querySelector('[data-profile-chatgpt]');
+    const button = document.querySelector('[data-profile-gemini]');
     if (!button) return;
-    const status = document.getElementById('profile-chatgpt-status');
-    const result = document.getElementById('profile-chatgpt-result');
+    const status = document.getElementById('profile-gemini-status');
+    const result = document.getElementById('profile-gemini-result');
     const jsonl = result.querySelector('[data-report-text]');
     const copyJsonl = result.querySelector('[data-copy-jsonl]');
     const copyStatus = result.querySelector('[data-copy-status]');
@@ -18,7 +18,7 @@
             else copyStatus.textContent = 'Texte sélectionné. Utilise Ctrl+C.';
         }
     });
-    const panel = document.getElementById('profile-chatgpt-progress');
+    const panel = document.getElementById('profile-gemini-progress');
     const bar = panel.querySelector('progress');
     const table = document.querySelector('#profile-expertise-table table');
     const canonical = document.getElementById('profile-canonical-results');
@@ -45,7 +45,7 @@
     addEventListener('resize', alignTables);
     requestAnimationFrame(alignTables);
     const steps = Array.from(panel.querySelectorAll('li'));
-    const order = ['export', 'oauth', 'search'];
+    const order = ['identity', 'api', 'result'];
     const draw = (index, failed = false) => {
         bar.value = Math.max(0, index);
         steps.forEach((step, position) => {
@@ -54,7 +54,7 @@
             step.dataset.state = position < index ? 'done' : position === index && failed ? 'failed' : '';
         });
     };
-    const revision = document.getElementById('profile-chatgpt-revision');
+    const revision = document.getElementById('profile-gemini-revision');
     const key = 'ezs-expertise:' + button.dataset.song + ':' + button.dataset.run;
     const https = url => typeof url === 'string' && url.startsWith('https://') && URL.canParse(url);
     const valid = data => data && String(data.run) === button.dataset.run
@@ -68,10 +68,10 @@
         return Array.isArray(saved) ? saved.filter(valid) : [];
     }
     async function queueRequest(fields) {
-        const response = await fetch(button.dataset.profileChatgpt, {
+        const response = await fetch(button.dataset.profileGemini, {
             method: 'POST',
             signal: AbortSignal.timeout(fields.monitor ? 12000 : 25000),
-            headers: {'X-EZS-Expertise': 'chatgpt'},
+            headers: {'X-EZS-Expertise': 'gemini'},
             body: new URLSearchParams({song: button.dataset.song, run: button.dataset.run, ...fields}),
         });
         const data = await response.json();
@@ -318,10 +318,9 @@
         renderReport(reports.at(-1));
     }
     const labels = {
-        export: 'Préparation du run',
-        oauth: 'Connexion OpenAI à confirmer dans le navigateur',
-        search: 'Connexion validée · Recherche de sources',
-        compare: 'Sources reçues · Comparaison avec le run',
+        identity: 'Préparation du run',
+        api: 'Appel API Gemini · Recherche de sources',
+        result: 'Validation · Enregistrement du rapport',
     };
     button.addEventListener('click', async () => {
         if (button.disabled) return;
@@ -444,11 +443,11 @@
             && String(x.revision) === String(state.prompt_revision_id));
         if (matching.length !== 1) return;
         const a = matching[0];
-        const phase = a.stage === 'result' || a.stage === 'search' ? 2 :
-            ['oauth','registration','models','model_select','session_lock'].includes(a.stage) ? 1 : 0;
+        const phase = ['result', 'validate', 'persist', 'reconcile', 'parse'].includes(a.stage) ? 2 :
+            ['api', 'prompt'].includes(a.stage) ? 1 : 0;
         const started = typeof a.started_at === 'number' ? a.started_at : NaN;
         if (telemetry?.key === attemptKey(state) && phase < telemetry.phase) return;
-        telemetry = {key:attemptKey(state), phase, started, label:a.stage === 'result' ? 'Enregistrement' : labels[order[phase]]};
+        telemetry = {key:attemptKey(state), phase, started, label:['result','validate','persist','reconcile'].includes(a.stage) ? 'Enregistrement' : labels[order[phase]]};
         drawQueueProgress(state);
     });
     button.disabled = true;

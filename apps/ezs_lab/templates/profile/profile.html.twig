@@ -30,11 +30,11 @@
 #profile-mistral-status[data-st="queued"]{color:var(--ezs-state-waiting)}
 #profile-mistral-status[data-st="ended_ko"]{color:var(--ezs-state-ko)}
 #profile-expertise-table tr[data-expertise-item="1"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1a"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1b"] td:nth-child(2),#profile-expertise-table tr[data-expertise-item="1c"] td:nth-child(2){color:var(--ezs-item-profile-fg)}
-#profile-chatgpt-status[data-st="ended_ok"],#profile-step-state[data-st="ended_ok"]{color:var(--ezs-state-ok)}
-#profile-chatgpt-status[data-st="running"],#profile-step-state[data-st="running"]{color:var(--ezs-state-progressing)}
-#profile-chatgpt-status[data-st="queued"],#profile-step-state[data-st="queued"]{color:var(--ezs-state-waiting)}
-#profile-chatgpt-status[data-st="ended_ko"],#profile-step-state[data-st="ended_ko"]{color:var(--ezs-state-ko)}
-#profile-chatgpt-status[data-st="cancelled"],#profile-step-state[data-st="cancelled"]{color:var(--ezs-state-cancelled)}
+#profile-gemini-status[data-st="ended_ok"],#profile-step-state[data-st="ended_ok"]{color:var(--ezs-state-ok)}
+#profile-gemini-status[data-st="running"],#profile-step-state[data-st="running"]{color:var(--ezs-state-progressing)}
+#profile-gemini-status[data-st="queued"],#profile-step-state[data-st="queued"]{color:var(--ezs-state-waiting)}
+#profile-gemini-status[data-st="ended_ko"],#profile-step-state[data-st="ended_ko"]{color:var(--ezs-state-ko)}
+#profile-gemini-status[data-st="cancelled"],#profile-step-state[data-st="cancelled"]{color:var(--ezs-state-cancelled)}
 .profile-expertise-steps{display:flex;flex-wrap:wrap;gap:0 .35rem;list-style:none;margin:0;padding:0;font-size:11px}
 .profile-expertise-steps li{color:inherit;opacity:.65}
 .profile-expertise-steps li+li::before{content:"›";margin-right:.35rem;opacity:.65}
@@ -241,9 +241,9 @@
     <div class="prof-actions">
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <button type="button" id="profile-mistral-btn" data-url="{{ path('profile_expertise_mistral') }}" data-status="{{ path('profile_expertise_mistral_status') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Expertiser</button>
-        <button type="button" class="secondary" data-profile-chatgpt="{{ path('profile_expertise_chatgpt') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">ChatGPT</button>
+        <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Gemini</button>
 
-        <script src="/js/ezs-profile-chatgpt.js?v=progress-r14" defer></script>
+        <script src="/js/ezs-profile-gemini.js?v=progress-r14" defer></script>
         <script src="/js/ezs-profile-mistral.js?v=r2" defer></script>
         <script src="/shared/js/ezs-progress.js?v=r2" defer></script>
         <script defer>
@@ -264,9 +264,8 @@
         });
         </script>
       {% endif %}
-      {% if selected_song %}{% include 'profile/_expertise_action.html.twig' with {expertise_export_url: path('profile_expertise_export', {song: selected_song.id, run: selected_profile_run.id ?? null}|filter(v => v is not null)), expertise_label: 'Bridge Brave', expertise_mode: 'individual'} only %}{% endif %}
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <select id="profile-chatgpt-revision" aria-label="Rapport d’expertise" style="font-size:11px" disabled>
+        <select id="profile-gemini-revision" aria-label="Rapport d’expertise" style="font-size:11px" disabled>
           <option value="">Aucune expertise</option>
         </select>
         {% endif %}
@@ -274,11 +273,11 @@
     </div>
       </div>
     {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-      <div id="profile-chatgpt-progress" class="prof-prog-box" aria-label="Progression de l'expertise">
+      <div id="profile-gemini-progress" class="prof-prog-box" aria-label="Progression de l'expertise">
         {% set es = expertise_status ?? null %}
         {% set es_st = es ? (es.state == 'done' ? 'ended_ok' : (es.state in ['invalid','ended_ko','cancelled'] ? 'ended_ko' : (es.state == 'running' ? 'running' : (es.state == 'queued' ? 'queued' : 'ready')))) : 'ready' %}
         {{ ezs_run.row('profile-mistral', '/shared/img/ezs-icon-profile.svg', es_st, es ? es.progress : 0, 100, 'Progression de l\'expertise mistral', ['Préparation','Connexion','Recherche','Inférence'], false) }}
-      <script>(function(){var s=document.getElementById('profile-chatgpt-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
+      <script>(function(){var s=document.getElementById('profile-gemini-status');if(!s)return;var f=function(){var t=s.textContent.trim();s.dataset.st=t.indexOf('Terminé')===0?'done':t.indexOf('Échec')===0?'failed':t.indexOf('Annul')===0?'cancelled':(t.indexOf('En cours')===0||t.indexOf('attente')===0)?'running':'none';};new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});f();})();</script>
       </div>
     {% endif %}
       <div data-expertise-spacer aria-hidden="true"></div>
@@ -309,12 +308,12 @@
         {% endif %}
     </section>
     {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-      <section class="card" id="profile-chatgpt-result">
+      <section class="card" id="profile-gemini-result">
         <div class="prof-bar">
-          <label for="profile-chatgpt-jsonl"><strong>Fiche JSONL</strong> <span class="meta" data-report-label></span></label>
+          <label for="profile-gemini-jsonl"><strong>Fiche JSONL</strong> <span class="meta" data-report-label></span></label>
           <button type="button" class="secondary" data-copy-jsonl disabled>Copier le JSONL</button>
         </div>
-        <textarea id="profile-chatgpt-jsonl" data-report-text readonly rows="5" wrap="off"
+        <textarea id="profile-gemini-jsonl" data-report-text readonly rows="5" wrap="off"
           placeholder="Le JSONL apparaîtra ici après l'expertise."
           style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
         <span class="meta" data-copy-status role="status"></span>

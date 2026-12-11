@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS songs (
     profile_documentary_json TEXT DEFAULT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_songs_sha ON songs(audio_sha256);
-CREATE TABLE IF NOT EXISTS profile_chatgpt_results (
+CREATE TABLE IF NOT EXISTS profile_gemini_results (
     song_id INTEGER NOT NULL,
     source_run_id INTEGER NOT NULL,
     prompt_revision_id INTEGER NOT NULL,

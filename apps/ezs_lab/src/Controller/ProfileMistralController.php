@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Expertise profile par moteur LOCAL (ministral / llama-server).
  * Passe par la FIFO Orchestrator (analysis_jobs owner=orchestrator + dispatch) ;
- * le consommateur orchestrateur exécute le script lab. Ne touche pas au flux ChatGPT.
+ * le consommateur orchestrateur exécute le script lab. Ne touche pas au flux Gemini.
  */
 final class ProfileMistralController
 {

@@ -15,7 +15,7 @@ def merge(current, report, song, prompt):
         if old['state']=='not_applicable': continue
         replaced = old['state']=='known' and set(old['value'])!=set(value)
         provenance=[{'kind':'documentary','ref':u} for u in ref['sources']]
-        provenance.append({'kind':'documentary','ref':f"profile_chatgpt_results:{song}:{report['run_id']}:{prompt}:{report['reference_sha256']}:{report['audio_sha256']}"})
+        provenance.append({'kind':'documentary','ref':f"profile_gemini_results:{song}:{report['run_id']}:{prompt}:{report['reference_sha256']}:{report['audio_sha256']}"})
         # Une nouvelle expertise ÉCRASE l'ancienne valeur documentaire (pas de conflit conservateur).
         new={'state':'known','value':value,'provenance':old['provenance'][:] if old['state']=='known' else []}
         for p in provenance:

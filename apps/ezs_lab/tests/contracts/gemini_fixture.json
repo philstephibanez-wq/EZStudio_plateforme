@@ -1,0 +1,15 @@
+{
+  "items": {
+    "1a": {"statut": "DOCUMENTAIRE", "valeur": "Leonard Cohen", "detail": "Crédité comme unique auteur/parolier sur l'album original 'Various Positions' (1984).", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]},
+    "1b": {"statut": "DOCUMENTAIRE", "valeur": "Leonard Cohen", "detail": "Crédité comme compositeur sur l'album original 'Various Positions' (1984).", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]},
+    "1c": {"statut": "DOCUMENTAIRE", "valeur": "John Lissauer", "detail": "Crédité pour la production et les arrangements.", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]},
+    "2": {"statut": "DOCUMENTAIRE", "valeur": "4:40", "detail": "Durée de référence de la version originale (1984).", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]},
+    "3": {"statut": "DOCUMENTAIRE", "valeur": "4/4", "detail": "Mesure à 4 temps réguliers.", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]},
+    "4": {"statut": "DOCUMENTAIRE", "valeur": "133 BPM (noire)", "detail": "Pulsation mesurée à environ 133 BPM.", "urls": ["https://tunebat.com/Info/x"]},
+    "5": {"statut": "DOCUMENTAIRE", "valeur": "Sol mineur (G mineur)", "detail": "Tonalité de référence.", "urls": ["https://tunebat.com/Info/x"]},
+    "6": {"statut": "DOCUMENTAIRE", "valeur": "Chanson / Folk pop / Klezmer", "detail": "Ballade avec influences klezmer.", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]},
+    "7": {"statut": "DOCUMENTAIRE", "valeur": "Baryton grave", "detail": "Registre de baryton grave, parlé-chanté.", "urls": ["https://www.allmusic.com/artist/leonard-cohen-mn0000071209"]},
+    "8": {"statut": "DOCUMENTAIRE", "valeur": "Voix d'harmonie et chœurs mixtes", "detail": "Contre-chant de Jennifer Warnes, chœurs additionnels.", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]},
+    "9": {"statut": "DOCUMENTAIRE", "valeur": "Claviers/synthétiseur, boîte à rythmes, violon (fiddle), guitares, basse électrique, batterie", "detail": "Instrumentation enregistrée.", "urls": ["https://en.wikipedia.org/wiki/Dance_Me_to_the_End_of_Love"]}
+  }
+}

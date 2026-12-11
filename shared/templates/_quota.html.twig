@@ -1,32 +1,42 @@
 {% set qd = 'ezs_quota' %}
-<div data-ezs-quota data-status="{{ path('ezs_quota_status') }}" data-save="{{ path('ezs_quota_observation') }}" style="display:inline-flex;position:relative">
-<a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer" style="color:inherit">{{ 'title'|trans({},qd,'fr') }}</a>
+<div data-ezs-quota data-status="{{ path('ezs_quota_status') }}" style="display:inline-flex;position:relative">
 <template>
-<link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
-<style>:host{display:inline-flex;position:relative;font:12px Arial,sans-serif;color:#e5edf5}.qpanel{position:absolute;right:0;top:calc(100% + 6px);width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#18232e;z-index:1200;font-size:12px}.qpanel[hidden],form[hidden]{display:none!important}.progress{height:5px}@media(max-width:700px){.qpanel{position:fixed;top:65px;right:10px}}
-:host{font:12px/1.4 Arial,Segoe UI,sans-serif;color:#e5edf5}
-[data-bs-theme]{color:#e5edf5;line-height:1.4;font:inherit}
-[data-toggle]{background:#141e28!important;color:#e5edf5!important;border:1px solid #415164!important;border-radius:5px!important;padding:7px 10px!important;font:12px/1.4 Arial,sans-serif!important;white-space:nowrap;cursor:pointer}
-[data-toggle]:hover,[data-toggle][aria-expanded=true]{background:#263545!important;border-color:#65a5d6!important}
-.qpanel{box-sizing:border-box!important;width:min(410px,calc(100vw - 24px));padding:14px!important;border:1px solid #415164!important;border-radius:6px!important;box-shadow:0 10px 24px #0008!important;color:#e5edf5!important;line-height:1.4!important}
-.qpanel *{box-sizing:border-box}.qpanel [hidden]{display:none!important}.qpanel .d-flex{display:flex!important;align-items:center;gap:8px}.qpanel .justify-content-between{justify-content:space-between!important}
-.qpanel [data-scope]{padding:9px 0!important;border-top:1px solid #415164!important}.qpanel .progress{height:5px!important;background:#344351;border-radius:3px;margin:5px 0!important;overflow:hidden}.qpanel .progress-bar{height:100%}.qpanel .text-body-secondary{color:#a5b7c8!important}
-.qpanel button:not(.btn-close){font:12px/1.4 Arial,sans-serif!important;padding:5px 8px!important;border:1px solid #415164!important;border-radius:4px!important;color:#e5edf5!important;background:#223344!important;cursor:pointer}.qpanel button.btn-primary{background:#17384b!important;border-color:#228bc6!important}.qpanel button:disabled{opacity:.5;cursor:default!important}.qpanel .btn-close{width:24px;height:24px;flex-shrink:0;cursor:pointer}.qpanel a{color:#6ac9ff!important;text-decoration:underline!important}
-.qpanel fieldset{margin:0 0 10px!important;padding:0!important;border:0!important;min-width:0}.qpanel legend{float:none!important;width:auto!important;margin:0 0 5px!important;font:600 12px/1.4 Arial,sans-serif!important}.qfields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}.qfields label{display:block;font:12px/1.4 Arial,sans-serif!important;min-width:0}.qfields input{display:block;width:100%;min-width:0;box-sizing:border-box!important;background:#202a35!important;color:#e5edf5!important;border:1px solid #415164!important;border-radius:4px!important;font:12px/1.4 Arial,sans-serif!important;padding:5px 6px!important;color-scheme:dark;margin-top:3px}.qpanel p{margin:0 0 10px!important}.qpanel [data-message]:not(:empty){margin-top:8px}.qpanel button:focus-visible,.qpanel input:focus-visible,[data-toggle]:focus-visible{outline:2px solid #7ac5ff;outline-offset:2px}
+<style>
+.qpanel{position:absolute;right:0;top:calc(100% + 8px);width:430px;max-width:92vw;background:#1b2430;border:1px solid #415164;border-radius:8px;padding:14px;z-index:1050;box-shadow:0 8px 24px rgba(0,0,0,.45);color:#e5edf5;font:13px/1.5 Arial,sans-serif}
+.qpanel *{box-sizing:border-box}
+.qpanel .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qpanel .qhead strong{font-size:13px}
+.qpanel .btn-close{width:24px;height:24px;cursor:pointer;background:none;border:0;color:#a5b7c8;font-size:16px}
+.qpanel .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.qpanel .kpi{background:#223344;border:1px solid #344351;border-radius:6px;padding:7px 9px}
+.qpanel .kpi b{display:block;font-size:16px;color:#f1f5f9}
+.qpanel .kpi span{font-size:11px;color:#a5b7c8}
+.qpanel .kpi.accent b{color:#6ac9ff}
+.qpanel table{width:100%;border-collapse:collapse;margin:6px 0;font-size:12px}
+.qpanel th,.qpanel td{padding:5px 7px;border-top:1px solid #344351;text-align:left}
+.qpanel th{color:#a5b7c8;font-weight:600}
+.qpanel .qnote{font-size:11px;color:#8fa3b8;margin:6px 0}
+.qpanel .qalert{color:#fbbf24;font-size:12px;min-height:1em;margin-top:6px}
+.qpanel [data-bs-theme]{color-scheme:dark}
+.qpanel button[data-toggle]{font:12px/1.4 Arial,sans-serif;padding:5px 8px;border:1px solid #415164;border-radius:4px;color:#e5edf5;background:#223344;cursor:pointer}
+.qpanel button[data-toggle]:focus-visible{outline:2px solid #7ac5ff;outline-offset:2px}
 </style>
 <div data-bs-theme="dark">
-<button class="btn btn-sm btn-outline-light" type="button" data-toggle aria-expanded="false">{{ 'title'|trans({},qd,'fr') }} <span data-short>—</span></button>
+<button class="btn btn-sm btn-outline-light" type="button" data-toggle aria-expanded="false" style="font:12px/1.4 Arial,sans-serif;padding:5px 8px;border:1px solid #415164;border-radius:4px;color:#e5edf5;background:#223344;cursor:pointer">{{ 'title'|trans({},qd,'fr') }} <span data-short>—</span></button>
 <section class="qpanel border rounded shadow p-3" hidden>
-<div class="d-flex justify-content-between align-items-center mb-2"><strong>{{ 'title'|trans({},qd,'fr') }}</strong><button type="button" data-close class="btn-close" aria-label="{{ 'close'|trans({},qd,'fr') }}"></button></div>
+<div class="qhead"><strong>{{ 'title'|trans({},qd,'fr') }}</strong><button type="button" data-close class="btn-close" aria-label="{{ 'close'|trans({},qd,'fr') }}">✕</button></div>
 <div data-summary>
-{% for scope in ['five_hours','weekly'] %}
-<div data-scope="{{ scope }}" class="border-top py-2"><div class="d-flex justify-content-between"><strong>{{ scope|trans({},qd,'fr') }}</strong><span data-state>—</span></div><div class="d-flex justify-content-between"><span>{{ 'used'|trans({},qd,'fr') }} <b data-used>—</b></span><span>{{ 'remaining'|trans({},qd,'fr') }} <b data-remaining>—</b></span></div><div class="progress my-1"><div class="progress-bar bg-secondary" style="width:0%"></div></div><div>{{ 'reset'|trans({},qd,'fr') }} : <span data-reset>—</span></div><div class="text-body-secondary">Relevé automatique : <span data-observed>—</span></div></div>
-{% endfor %}
+<div class="kpi-grid">
+  <div class="kpi"><b data-kpi="api_calls">—</b><span>{{ 'api_calls'|trans({},qd,'fr') }}</span></div>
+  <div class="kpi"><b data-kpi="cache_hits">—</b><span>{{ 'cache_hits'|trans({},qd,'fr') }}</span></div>
+  <div class="kpi accent"><b data-kpi="total_tokens">—</b><span>{{ 'total_tokens'|trans({},qd,'fr') }}</span></div>
+</div>
+<table><thead><tr><th>{{ 'model'|trans({},qd,'fr') }}</th><th>{{ 'api_calls'|trans({},qd,'fr') }}</th><th>{{ 'cache_hits'|trans({},qd,'fr') }}</th><th>{{ 'total_tokens'|trans({},qd,'fr') }}</th></tr></thead><tbody data-by-model></tbody></table>
+<p class="qnote">{{ 'conso_note'|trans({},qd,'fr') }}</p>
 <div class="small" data-statistics role="status"></div>
-<div class="small text-warning" data-alert role="status"></div>
-<div class="d-flex gap-2 flex-wrap"><button class="btn btn-sm btn-outline-light" data-edit type="button" disabled>Actualiser le relevé</button><a class="link-info" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">{{ 'usage'|trans({},qd,'fr') }}</a></div>
+<div class="qalert" data-alert role="status"></div>
 </div>
 <div data-message role="status"></div>
 </section></div></template>
-<span hidden data-messages {% for k in ['unknown','stale','normal','low','critical','exhausted','error','saved','alert','statistics','saturation','relative','unknown_usage'] %}data-{{ k }}="{{ k|trans({},qd,'fr') }}" {% endfor %}></span>
-</div><script src="/shared/js/ezs-quota.js?v=quota-r2" defer></script>
+<span hidden data-messages {% for k in ['unknown','error','statistics','saturation','unknown_usage'] %}data-{{ k }}="{{ k|trans({},qd,'fr') }}" {% endfor %}></span>
+</div><script src="/shared/js/ezs-quota.js?v=quota-gemini-r1" defer></script>

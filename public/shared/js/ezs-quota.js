@@ -1,1 +1,74 @@
-(function(){'use strict';document.addEventListener('DOMContentLoaded',function(){var $=window.jQuery;if(!$)return;var h=document.querySelector('[data-ezs-quota]');if(!h||!h.attachShadow)return;var m=h.querySelector('[data-messages]').dataset;var t=h.querySelector('template');var s=h.attachShadow({mode:'open'});s.appendChild(t.content.cloneNode(true));var q=$(s.querySelector('[data-bs-theme]')), panel=q.find('.qpanel'),csrf=null,busy=false;var names=['five_hours','weekly'];var nf=new Intl.NumberFormat('fr',{style:'percent',maximumFractionDigits:2});var df=new Intl.DateTimeFormat('fr',{dateStyle:'short',timeStyle:'short'});function pct(v){return typeof v==='number'?nf.format(v/100):'—';}function dt(v){return typeof v==='number'?df.format(new Date(v*1000)):'—';}function render(data){var parts=[],warn=false;names.forEach(function(k){var a=data&&data[k]||{state:'unknown'},c=q.find('[data-scope="'+k+'"]'),st=a.state;var color=st==='normal'?'success':st==='low'?'warning':st==='critical'||st==='exhausted'?'danger':'secondary';c.find('[data-state]').text(m[st]||m.unknown);c.find('[data-used]').text(pct(a.used));c.find('[data-remaining]').text(pct(a.remaining));c.find('[data-reset]').text(dt(a.reset));c.find('[data-observed]').text(dt(a.observed));c.find('.progress-bar').removeClass('bg-success bg-warning bg-danger bg-secondary').addClass('bg-'+color).css('width',(typeof a.remaining==='number'?a.remaining:0)+'%');if(k!=='application')parts.push(st==='unknown'||st==='stale'?'—':pct(a.remaining));if(['low','critical','exhausted'].includes(st))warn=true;});q.find('[data-short]').text(parts.join(' / '));q.find('[data-alert]').text(warn?m.alert:''); $('[data-ezs-quota-alert]').text(warn?m.alert:'').prop('hidden',!warn);}function refresh(){if(busy||document.hidden)return;busy=true;$.ajax({url:h.dataset.status,dataType:'json',cache:false,global:false,timeout:10000}).done(function(v){csrf=v.csrf;render(v.scopes);window.dispatchEvent(new CustomEvent('ezs-expertise-monitor',{detail:Array.isArray(v.active)?v.active:[]}));var labels={export:'Préparation',session_lock:'Verrou de session',registration:'Session',oauth:'Authentification',models:'Modèles',model_select:'Choix du modèle',search:'Recherche documentaire',result:'Enregistrement'};document.querySelectorAll('[data-ezs-expertise-job]').forEach(function(el){var a=(v.active||[]).find(function(x){return String(x.job)===el.dataset.ezsExpertiseJob;});el.textContent=a?(labels[a.stage]||'Démarrage')+' · '+Math.max(0,Math.floor(Date.now()/1000-a.started_at))+' s':'En cours';});var a=v.statistics;var st=q.find('[data-statistics]');st.text(a?m.statistics.replace('%a%',a.attempts).replace('%s%',a.success).replace('%k%',a.measured).replace('%t%',a.total_tokens===null?m.unknown_usage:a.total_tokens):m.error);if(a&&a.latest==='saturated'){q.find('[data-alert]').text(m.saturation);$('[data-ezs-quota-alert]').text(m.saturation).prop('hidden',false);}q.find('[data-edit]').prop('disabled',false);}).fail(function(){csrf=null;render(null);q.find('[data-statistics]').text(m.error);q.find('[data-edit]').prop('disabled',true);q.find('[data-message]').text(m.error);}).always(function(){busy=false;});}function open(v){panel.prop('hidden',!v);q.find('[data-toggle]').attr('aria-expanded',String(v));if(v)refresh();}q.find('[data-toggle]').on('click',function(){open(panel.prop('hidden'));});q.find('[data-close]').on('click',function(){open(false);});q.find('[data-edit]').on('click',refresh);refresh();setInterval(refresh,3000);});})();
+/* Suivi de la consommation du moteur d'expertise Gemini (compteur local du lab).
+   Lit /gemini/quota/status, relaie la télémétrie FIFO (ezs-expertise-monitor)
+   et l'alerte de saturation. Aucune saisie manuelle : plus de sonde externe. */
+(function () {
+    'use strict';
+    document.addEventListener('DOMContentLoaded', function () {
+        var host = document.querySelector('[data-ezs-quota]');
+        if (!host || !host.attachShadow || !window.jQuery) return;
+        var $ = window.jQuery;
+        var messages = host.querySelector('[data-messages]').dataset;
+        var tpl = host.querySelector('template');
+        var shadow = host.attachShadow({ mode: 'open' });
+        shadow.appendChild(tpl.content.cloneNode(true));
+        var root = $(shadow.querySelector('[data-bs-theme]'));
+        var panel = root.find('.qpanel');
+        var toggle = root.find('[data-toggle]');
+        var busy = false;
+
+        var nf = new Intl.NumberFormat('fr', { maximumFractionDigits: 0 });
+        function fmt(v) { return typeof v === 'number' ? nf.format(v) : '—'; }
+
+        function render(data) {
+            var c = (data && data.consumption) || null;
+            var totals = (c && c.totals) || {};
+            root.find('[data-kpi="api_calls"]').text(fmt(totals.api_calls));
+            root.find('[data-kpi="cache_hits"]').text(fmt(totals.cache_hits));
+            root.find('[data-kpi="total_tokens"]').text(fmt(totals.total_tokens));
+            root.find('[data-short]').text(fmt(totals.total_tokens) + ' tok');
+            var rows = '';
+            var byModel = (c && c.by_model) || {};
+            Object.keys(byModel).sort().forEach(function (m) {
+                var b = byModel[m] || {};
+                rows += '<tr><td>' + $('<div>').text(m).html() + '</td><td>' + fmt(b.api_calls) + '</td><td>' + fmt(b.cache_hits) + '</td><td><b>' + fmt(b.total_tokens) + '</b></td></tr>';
+            });
+            root.find('[data-by-model]').html(rows || '<tr><td colspan="4" style="color:#8fa3b8">' + (messages.unknown || '') + '</td></tr>');
+            var warn = false;
+            var st = data.statistics;
+            var statEl = root.find('[data-statistics]');
+            if (st) {
+                statEl.text((messages.statistics || '')
+                    .replace('%a%', st.attempts).replace('%s%', st.success)
+                    .replace('%k%', st.measured).replace('%t%', st.total_tokens === null ? (messages.unknown_usage || '') : nf.format(st.total_tokens)));
+                if (st.latest === 'saturated') warn = true;
+            } else {
+                statEl.text(messages.error || '');
+            }
+            var alert = warn ? (messages.saturation || '') : '';
+            root.find('[data-alert]').text(alert);
+            $('[data-ezs-quota-alert]').text(alert).prop('hidden', !warn);
+        }
+
+        function refresh() {
+            if (busy || document.hidden) return;
+            busy = true;
+            $.ajax({ url: host.dataset.status, dataType: 'json', cache: false, global: false, timeout: 10000 })
+                .done(function (v) {
+                    render(v);
+                    window.dispatchEvent(new CustomEvent('ezs-expertise-monitor', { detail: Array.isArray(v.active) ? v.active : [] }));
+                })
+                .fail(function () { root.find('[data-message]').text(messages.error || ''); })
+                .always(function () { busy = false; });
+        }
+
+        toggle.on('click', function () {
+            var hidden = panel.prop('hidden');
+            panel.prop('hidden', !hidden);
+            toggle.attr('aria-expanded', String(hidden));
+            if (hidden) refresh();
+        });
+        root.find('[data-close]').on('click', function () { panel.prop('hidden', true); });
+        setInterval(refresh, 3000);
+        refresh();
+    });
+})();

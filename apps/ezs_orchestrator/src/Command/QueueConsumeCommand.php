@@ -204,7 +204,7 @@ error>[Job #%d] ended (KO): %s
             throw new \RuntimeException('expertise_locale_suspendue');
         }
 
-        if ($source === 'lab' && $type === 'profile_chatgpt') {
+        if ($source === 'lab' && $type === 'profile_gemini') {
             $this->runSubprocess($id, [$php, $platformRoot.'/bin/console', 'lab:profile:expertise-job',
                 (string) $id, (string) ($payload['song_id'] ?? 0), (string) ($payload['run_id'] ?? 0),
                 (string) ($payload['prompt_revision_id'] ?? 0)], $platformRoot, [

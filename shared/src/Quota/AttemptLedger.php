@@ -42,12 +42,12 @@ final class AttemptLedger {
             $v=json_decode(substr($line,13),true);
             if(!is_array($v)) continue;
             foreach(['input_tokens','output_tokens','total_tokens'] as $k) if(is_int($v[$k]??null)&&$v[$k]>=0) $out[$k]=$v[$k];
-            if(is_string($v['model']??null)&&preg_match('/\A(?:gpt-[a-zA-Z0-9.-]{1,60}|o[1-9](?:-[a-zA-Z0-9.-]{1,60})?)\z/D',$v['model'])) $out['model']=$v['model'];
+            if(is_string($v['model']??null)&&preg_match('/\A(?:gpt-[a-zA-Z0-9.-]{1,60}|o[1-9](?:-[a-zA-Z0-9.-]{1,60})?|gemini-[a-zA-Z0-9.-]{1,60})\z/D',$v['model'])) $out['model']=$v['model'];
         }
         return $out;
     }
     public static function progress(?array $ctx,string $stage): void {
-        if($ctx===null || !in_array($stage,['export','session_lock','registration','oauth','models','model_select','search','result'],true)) return;
+        if($ctx===null || !in_array($stage,['identity','prompt','api','parse','validate','persist','result','export','search'],true)) return;
         try {
             $row=$ctx['row'];
             $row['stage']=$stage;

@@ -13,6 +13,7 @@ services:
         autoconfigure: true
         bind:
             $databasePath: '%app.database_path%'
+            $labRoot: '%ezs_lab.app_dir%'
 
     App\Service\OrchestratorQueueClient:
         arguments:

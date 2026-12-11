@@ -12,14 +12,14 @@ SCHEMA='''CREATE TABLE IF NOT EXISTS profile_reconciliations_v2 (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(song_id,source_run_id,prompt_revision_id,reference_sha256,result_sha256))'''
 SCHEMA_R4=SCHEMA.replace('profile_reconciliations_v2','profile_reconciliations_v4').replace(' created_at TEXT', ' qualification_revision TEXT NOT NULL, created_at TEXT').replace('reference_sha256,result_sha256))','reference_sha256,result_sha256,qualification_revision))')
-QUERY='''SELECT e.song_id,e.source_run_id,e.prompt_revision_id,e.jsonl,s.audio_sha256,o.audio_sha256 FROM profile_chatgpt_results e JOIN songs s ON s.id=e.song_id JOIN scientific_runs r ON r.id=e.source_run_id AND r.item='profile' AND r.state='done' JOIN songs o ON o.id=r.song_id ORDER BY e.song_id,e.source_run_id,e.prompt_revision_id'''
+QUERY='''SELECT e.song_id,e.source_run_id,e.prompt_revision_id,e.jsonl,s.audio_sha256,o.audio_sha256 FROM profile_gemini_results e JOIN songs s ON s.id=e.song_id JOIN scientific_runs r ON r.id=e.source_run_id AND r.item='profile' AND r.state='done' JOIN songs o ON o.id=r.song_id ORDER BY e.song_id,e.source_run_id,e.prompt_revision_id'''
 def encode(x): return json.dumps(x,ensure_ascii=False,sort_keys=True,allow_nan=False)
 def run(db,reader,apply=False,documentary_schema=None, only=None):
     with closing(sqlite3.connect(db.as_uri()+('?mode=rw' if apply else '?mode=ro'),uri=True)) as c, c:
         if not apply: c.execute('PRAGMA query_only=ON')
         c.execute('BEGIN IMMEDIATE' if apply else 'BEGIN')
         records=c.execute(QUERY).fetchall()
-        if len(records)!=c.execute('SELECT count(*) FROM profile_chatgpt_results').fetchone()[0]: raise ValueError('expertise_orphan')
+        if len(records)!=c.execute('SELECT count(*) FROM profile_gemini_results').fetchone()[0]: raise ValueError('expertise_orphan')
         if only is not None: records=[x for x in records if tuple(x[:3])==only]
         if only is not None and len(records)!=1: raise ValueError("expertise_not_found")
         if apply: c.execute(SCHEMA_R4)

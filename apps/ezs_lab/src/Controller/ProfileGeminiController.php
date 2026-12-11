@@ -9,15 +9,20 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class ProfileChatGptController
+/**
+ * Expertise PROFILE via le moteur déclaratif « gemini » (contrat
+ * contracts/engines/gemini.v1.json). Même flux FIFO que l'ancien moteur :
+ * admission, statut, lecture du rapport persisté — seul le moteur change.
+ */
+final class ProfileGeminiController
 {
-    #[Route('/profile/expertise-chatgpt', name: 'profile_expertise_chatgpt', methods: ['POST'])]
+    #[Route('/profile/expertise-gemini', name: 'profile_expertise_gemini', methods: ['POST'])]
     public function __invoke(Request $request, ProfileExpertiseJob $jobs): JsonResponse
     {
         if (!in_array($request->server->get('REMOTE_ADDR'), ['127.0.0.1', '::1'], true)
             || $request->headers->get('Origin') !== $request->getSchemeAndHttpHost()
-            || $request->headers->get('X-EZS-Expertise') !== 'chatgpt') {
-            return $this->reply(['error' => 'Expertise ChatGPT réservée au LAB local.'], 403);
+            || $request->headers->get('X-EZS-Expertise') !== 'gemini') {
+            return $this->reply(['error' => 'Expertise Gemini réservée au LAB local.'], 403);
         }
         $all = $request->request->get('all') === '1';
         $song = $request->request->getInt('song');

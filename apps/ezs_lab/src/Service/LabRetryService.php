@@ -16,7 +16,7 @@ final class LabRetryService
         'lab:chords' => ['chords_scientific', 'chords'],
         'lab:lyrics' => ['lyrics_scientific', 'lyrics'],
         'lab:profile_mistral' => ['expertise'],
-        'lab:profile_chatgpt' => ['expertise'],
+        'lab:profile_gemini' => ['expertise'],
     ];
 
     public function __construct(private readonly Database $database) {}
@@ -26,7 +26,7 @@ final class LabRetryService
     {
         // EZS_PROFILE_FIFO_RETRY_R1: documentary expertise has no analysis_jobs row.
         $payload = $request['payload'] ?? null;
-        if (is_array($payload) && ($payload['job'] ?? null) === 'profile_chatgpt') {
+        if (is_array($payload) && ($payload['job'] ?? null) === 'profile_gemini') {
             return $this->prepareDocumentary($request, $payload);
         }
         $identity = $this->validate($request);

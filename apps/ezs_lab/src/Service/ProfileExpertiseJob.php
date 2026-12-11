@@ -12,13 +12,29 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
-#[AsCommand(name: 'lab:profile:expertise-job', description: 'Exécuter une expertise ChatGPT admise par la FIFO')]
+/**
+ * Expertise PROFILE via le moteur déclaratif « gemini » (contrat
+ * contracts/engines/gemini.v1.json), admis par la FIFO Orchestrator.
+ * Le moteur est exécuté in-process via GeminiExpertiseClient ; le JSONL produit
+ * est validé par validate_expertise.py puis persisté et réconcilié localement.
+ */
+#[AsCommand(name: 'lab:profile:expertise-job', description: 'Exécuter une expertise Gemini admise par la FIFO')]
 final class ProfileExpertiseJob extends Command
 {
-    public const KIND = 'profile_chatgpt';
+    public const KIND = 'profile_gemini';
 
-    public function __construct(private readonly Database $db, private readonly OrchestratorQueueClient $queue)
-    {
+    /** Vocabulaire fini des diagnostics (EZS_PROFILE_FIFO_R2_DIAG). */
+    private const STAGES = ['unknown', 'identity', 'prompt', 'api', 'parse', 'validate', 'persist', 'reconcile'];
+    private const CODES = ['run_unavailable', 'song_unavailable', 'revision_mismatch', 'prompt_hash_mismatch',
+        'api_key_missing', 'http_400', 'http_401', 'http_403', 'http_404', 'http_429', 'http_500', 'http_502',
+        'http_503', 'http_504', 'api_error', 'curl_error', 'empty_text', 'json_decode', 'timeout',
+        'invalid_jsonl', 'persistence_failed', 'python_missing', 'python_exit'];
+
+    public function __construct(
+        private readonly Database $db,
+        private readonly OrchestratorQueueClient $queue,
+        private readonly GeminiExpertiseClient $gemini,
+    ) {
         parent::__construct();
     }
 
@@ -97,7 +113,7 @@ final class ProfileExpertiseJob extends Command
     public function result(int $song, int $run, int $revision): ?array
     {
         $stmt = $this->db->pdo()->prepare(
-            'SELECT jsonl FROM profile_chatgpt_results WHERE song_id=? AND source_run_id=? AND prompt_revision_id=?'
+            'SELECT jsonl FROM profile_gemini_results WHERE song_id=? AND source_run_id=? AND prompt_revision_id=?'
         );
         $stmt->execute([$song, $run, $revision]);
         $jsonl = $stmt->fetchColumn();
@@ -117,10 +133,20 @@ final class ProfileExpertiseJob extends Command
         return $data;
     }
 
-    private function validateExpertise(string $python, string $root, string $raw): array
+    private function python(): string
+    {
+        $p = getenv('EZS_LAB_PYTHON') ?: ($_SERVER['EZS_LAB_PYTHON'] ?? $_ENV['EZS_LAB_PYTHON'] ?? '');
+        if ($p !== '' && is_file($p)) return $p;
+        $win = 'H:/Python/pythoncore-3.14-64/python.exe';
+        if (is_file($win)) return $win;
+        return 'python';
+    }
+
+    private function validateExpertise(string $raw): array
     {
         try {
-            $validation = new Process([$python, '-X', 'utf8', '-B', $root.'/scripts/profile_reconciliation/validate_expertise.py'], $root, ['PYTHONIOENCODING'=>'utf-8']);
+            $root = dirname(__DIR__, 2);
+            $validation = new Process([$this->python(), '-X', 'utf8', '-B', $root.'/scripts/profile_reconciliation/validate_expertise.py'], $root, ['PYTHONIOENCODING'=>'utf-8']);
             $validation->setInput($raw);
             $validation->setTimeout(30);
             $validation->run();
@@ -136,7 +162,7 @@ final class ProfileExpertiseJob extends Command
     private function persistExpertise(int $song, int $run, int $revision, string $raw): void
     {
         $stmt = $this->db->pdo()->prepare(
-            'INSERT INTO profile_chatgpt_results (song_id, source_run_id, prompt_revision_id, jsonl) VALUES (?, ?, ?, ?)
+            'INSERT INTO profile_gemini_results (song_id, source_run_id, prompt_revision_id, jsonl) VALUES (?, ?, ?, ?)
              ON CONFLICT(song_id, source_run_id, prompt_revision_id) DO NOTHING'
         );
         $stmt->execute([$song, $run, $revision, $raw]);
@@ -193,7 +219,7 @@ final class ProfileExpertiseJob extends Command
     {
         $active = $this->result($song, $run, $activeRevision);
         if (self::acceptedReport($active)) return $active;
-        $stmt = $this->db->pdo()->prepare('SELECT prompt_revision_id FROM profile_chatgpt_results WHERE song_id=? AND source_run_id=? AND prompt_revision_id<>? ORDER BY prompt_revision_id DESC');
+        $stmt = $this->db->pdo()->prepare('SELECT prompt_revision_id FROM profile_gemini_results WHERE song_id=? AND source_run_id=? AND prompt_revision_id<>? ORDER BY prompt_revision_id DESC');
         $stmt->execute([$song, $run, $activeRevision]);
         foreach ($stmt->fetchAll(\PDO::FETCH_COLUMN) as $revision) {
             $data = $this->result($song, $run, (int) $revision);
@@ -208,8 +234,7 @@ final class ProfileExpertiseJob extends Command
 
     private function reconcileLocal(int $song, int $run, int $revision, OutputInterface $output): int
     {
-        $python = getenv('EZS_CHATGPT_PYTHON') ?: ($_SERVER['EZS_CHATGPT_PYTHON'] ?? $_ENV['EZS_CHATGPT_PYTHON'] ?? '');
-        if (!$python || !is_file($python)) return Command::FAILURE;
+        $python = $this->python();
         $root = dirname(__DIR__, 4);
         $process = new Process([$python, '-X', 'utf8', '-B', $root.'/apps/ezs_lab/scripts/profile_reconciliation/reconcile_profile.py', '--root', $root, '--apply', '--only', (string) $song, (string) $run, (string) $revision], $root);
         $process->setTimeout(120);
@@ -240,101 +265,128 @@ final class ProfileExpertiseJob extends Command
             return $this->reconcileLocal($song, $run, $revision, $output);
         }
 
-        // An automatic retry of this job must reuse its rejected raw response.
-        $rejected = $this->readRejection($id, $song, $run, $revision);
-        if ($rejected !== null) {
-            $python = getenv('EZS_CHATGPT_PYTHON') ?: ($_SERVER['EZS_CHATGPT_PYTHON'] ?? $_ENV['EZS_CHATGPT_PYTHON'] ?? '');
-            $root = dirname(__DIR__, 2);
-            $validation = $python && is_file($python) ? $this->validateExpertise($python, $root, $rejected) : ['ok'=>false];
-            if (!$validation['ok']) {
-                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
-                return Command::FAILURE;
-            }
-            $this->persistExpertise($song, $run, $revision, $rejected);
-            return $this->reconcileLocal($song, $run, $revision, $output);
-        }
-
         $platform = dirname(__DIR__, 4);
         require_once $platform.'/shared/src/Quota/AttemptLedger.php';
         $ctx = \Shared\Quota\AttemptLedger::begin($platform, \Shared\Quota\AttemptLedger::isTest(), $id, $song, $run, $revision);
         $outcome = 'failed'; $reason = 'worker_exception'; $stderr = '';
+        $stage = 'unknown'; $code = 'unexpected';
         try {
-        $python = getenv('EZS_CHATGPT_PYTHON') ?: ($_SERVER['EZS_CHATGPT_PYTHON'] ?? $_ENV['EZS_CHATGPT_PYTHON'] ?? '');
-        if (!$python || !is_file($python)) {
-            $reason = 'python_missing';
-            $output->writeln('EZS_CHATGPT_PYTHON_MISSING');
-            return Command::FAILURE;
-        }
-        $root = dirname(__DIR__, 2);
-        $process = new Process([$python, '-X', 'utf8', '-B', $root.'/scripts/profile-chatgpt.py',
-            $this->db->path(), (string) $song, (string) $run, (string) $revision], $root);
-        $process->setTimeout(590);
-        $timedOut = false;
-        try {
-            $stageBuffer = '';
-            $process->run(static function (string $type, string $chunk) use ($ctx, &$stageBuffer): void {
-                if ($type !== Process::ERR) return;
-                $lines = explode("\n", $stageBuffer . $chunk);
-                $stageBuffer = (string) array_pop($lines);
-                if (strlen($stageBuffer) > 2048) $stageBuffer = '';
-                foreach ($lines as $line) {
-                    if (preg_match('/\AEZS_STAGE ([a-z_]+)\z/D', rtrim($line,"\r"), $m)) {
-                        \Shared\Quota\AttemptLedger::progress($ctx,$m[1]);
-                    }
-                }
-            });
-        } catch (\Symfony\Component\Process\Exception\ProcessTimedOutException $error) {
-            $timedOut = true;
-        }
-        $stderr = $process->getErrorOutput();
-        $data = json_decode($process->getOutput(), true);
-        if ($timedOut || !$process->isSuccessful() || ($data['run'] ?? null) !== $run
-            || ($data['prompt_revision'] ?? null) !== $revision || !is_string($data['jsonl'] ?? null)
-            || trim($data['jsonl']) === '') {
-            // EZS_PROFILE_FIFO_R2_DIAG: only exact finite diagnostic markers cross the boundary.
-            $stage = 'unknown';
-            $code = 'python_exit';
-            $stages = ['unknown', 'export', 'session_lock', 'registration', 'oauth', 'models', 'model_select', 'search', 'result'];
-            $codes = ['subscription_sharing_usage_limit_exceeded', 'run_unavailable', 'revision_mismatch', 'template_invalid', 'lock_busy', 'model_unavailable', 'event_error', 'event_failed', 'event_incomplete', 'terminal_not_completed', 'stream_incomplete', 'empty_text', 'rate_limit_exceeded', 'insufficient_quota', 'usage_limit_reached', 'quota_exceeded', 'authentication_error', 'invalid_api_key', 'invalid_token', 'token_expired', 'permission_denied', 'access_denied', 'forbidden', 'model_not_found', 'server_error', 'internal_error', 'invalid_request_error', 'context_length_exceeded', 'content_filter', 'max_output_tokens', 'json_decode', 'timeout', 'export_subprocess', 'os_error', 'key_error', 'value_error', 'oauth_failure', 'unexpected', 'php_timeout', 'python_exit', 'invalid_stdout', 'invalid_run', 'invalid_revision', 'invalid_jsonl'];
-            foreach (preg_split('/\r?\n/', $process->getErrorOutput()) as $line) {
-                if (preg_match('/\AEZS_STAGE ([a-z_]+)\z/D', $line, $m) && in_array($m[1], $stages, true)) {
-                    $stage = $m[1];
-                }
-                if (preg_match('/\AEZS_DIAG ([a-z_]+) ([a-z0-9_]+)\z/D', $line, $m)
-                    && in_array($m[1], $stages, true)
-                    && (in_array($m[2], $codes, true) || preg_match('/\Ahttp_[45][0-9]{2}\z/D', $m[2]))) {
-                    $stage = $m[1];
-                    $code = $m[2];
-                }
+            \Shared\Quota\AttemptLedger::progress($ctx, 'identity');
+            $stage = 'identity';
+            $songRow = $this->db->pdo()->prepare('SELECT title, artist FROM songs WHERE id=?');
+            $songRow->execute([$song]);
+            $s = $songRow->fetch(\PDO::FETCH_ASSOC);
+            if (!$s || trim((string) $s['title']) === '' || trim((string) $s['artist']) === '') {
+                $code = 'song_unavailable';
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
+                return Command::FAILURE;
             }
-            if ($timedOut) {
-                $code = 'php_timeout';
-            } elseif ($process->isSuccessful()) {
-                $code = !is_array($data) ? 'invalid_stdout'
-                    : (($data['run'] ?? null) !== $run ? 'invalid_run'
-                    : (($data['prompt_revision'] ?? null) !== $revision ? 'invalid_revision' : 'invalid_jsonl'));
+            $runRow = $this->db->pdo()->prepare("SELECT 1 FROM scientific_runs WHERE id=? AND item='profile' AND state='done'");
+            $runRow->execute([$run]);
+            if (!$runRow->fetchColumn()) {
+                $code = 'run_unavailable';
+                $stage = 'identity';
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
+                return Command::FAILURE;
             }
-            $output->writeln(sprintf('EZS_PROFILE_DIAG job=%d song=%d run=%d revision=%d exit=%d stage=%s code=%s',
-                $id, $song, $run, $revision, (int) ($process->getExitCode() ?? -1), $stage, $code));
-            $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
-            $reason = $code;
-            $outcome = $code === 'subscription_sharing_usage_limit_exceeded' ? 'saturated' : 'failed';
-            $output->writeln('EZS_CHATGPT_EXPERTISE_FAILED');
-            return Command::FAILURE;
-        }
-        $validation = $this->validateExpertise($python, $root, $data['jsonl']);
-        if (!$validation['ok']) {
-            $reason = 'invalid_jsonl';
-            $this->rejectExpertise($id, $song, $run, $revision, $data['jsonl'], $validation['errors']);
-            $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
-            return Command::FAILURE;
-        }
-        $reason = 'persistence_failed';
-        $this->persistExpertise($song, $run, $revision, $data['jsonl']);
-        $outcome = 'success'; $reason = null;
-        return $this->reconcileLocal($song, $run, $revision, $output);
+
+            \Shared\Quota\AttemptLedger::progress($ctx, 'prompt');
+            $stage = 'prompt';
+            $promptRow = $this->db->pdo()->prepare('SELECT content, sha256 FROM profile_expertise_prompt_revision WHERE id=?');
+            $promptRow->execute([$revision]);
+            $prompt = $promptRow->fetch(\PDO::FETCH_ASSOC);
+            if (!$prompt || !hash_equals((string) $prompt['sha256'], hash('sha256', (string) $prompt['content']))) {
+                $code = $prompt ? 'prompt_hash_mismatch' : 'revision_mismatch';
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
+                return Command::FAILURE;
+            }
+
+            // An automatic retry of this job must reuse its rejected raw response.
+            $rejected = $this->readRejection($id, $song, $run, $revision);
+            if ($rejected !== null) {
+                $validation = $this->validateExpertise($rejected);
+                if (!$validation['ok']) {
+                    $code = 'invalid_jsonl';
+                    $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
+                    return Command::FAILURE;
+                }
+                $this->persistExpertise($song, $run, $revision, $rejected);
+                return $this->reconcileLocal($song, $run, $revision, $output);
+            }
+
+            \Shared\Quota\AttemptLedger::progress($ctx, 'api');
+            $stage = 'api';
+            if ($this->gemini->apiKey() === '') {
+                $code = 'api_key_missing';
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
+                $reason = $code;
+                return Command::FAILURE;
+            }
+            try {
+                $bundle = $this->gemini->document((string) $s['title'], (string) $s['artist'], '');
+            } catch (\RuntimeException $e) {
+                $msg = $e->getMessage();
+                if (preg_match('/HTTP (\d{3})/', $msg, $m) && in_array('http_'.$m[1], self::CODES, true)) {
+                    $code = 'http_'.$m[1];
+                } elseif (str_contains($msg, 'cURL')) {
+                    $code = 'curl_error';
+                } else {
+                    $code = 'api_error';
+                }
+                $stderr = $msg;
+                $reason = $code;
+                $outcome = $code === 'http_429' ? 'saturated' : 'failed';
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
+                $output->writeln('EZS_GEMINI_EXPERTISE_FAILED');
+                return Command::FAILURE;
+            }
+            $this->gemini->recordConsumption($bundle['model'], (string) $s['title'], (string) $s['artist'], $bundle['usage']);
+            // Télémétrie AttemptLedger : usage Gemini (input/output/total + modèle).
+            $stderr = 'EZS_USAGE_R2 ' . json_encode([
+                'model' => $bundle['model'],
+                'input_tokens' => $bundle['usage']['prompt_tokens'],
+                'output_tokens' => $bundle['usage']['candidates_tokens'] + $bundle['usage']['thoughts_tokens'],
+                'total_tokens' => $bundle['usage']['total_tokens'],
+            ], JSON_UNESCAPED_UNICODE) . "\n";
+
+            \Shared\Quota\AttemptLedger::progress($ctx, 'parse');
+            $stage = 'parse';
+            $jsonl = $this->gemini->gridToJsonl($bundle['items'], [
+                'titre' => (string) $s['title'],
+                'interprete' => (string) $s['artist'],
+                'duree' => null,
+            ]);
+            if (trim($jsonl) === '') {
+                $code = 'empty_text';
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
+                return Command::FAILURE;
+            }
+
+            $stage = 'validate';
+            \Shared\Quota\AttemptLedger::progress($ctx, 'validate');
+            $validation = $this->validateExpertise($jsonl);
+            if (!$validation['ok']) {
+                $code = 'invalid_jsonl';
+                $reason = $code;
+                $this->rejectExpertise($id, $song, $run, $revision, $jsonl, $validation['errors']);
+                $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
+                return Command::FAILURE;
+            }
+
+            $stage = 'persist';
+            \Shared\Quota\AttemptLedger::progress($ctx, 'result');
+            $reason = 'persistence_failed';
+            $this->persistExpertise($song, $run, $revision, $jsonl);
+            $outcome = 'success'; $reason = null;
+            return $this->reconcileLocal($song, $run, $revision, $output);
         } finally {
-            \Shared\Quota\AttemptLedger::finish($ctx, $outcome, $reason, $stderr);
+            \Shared\Quota\AttemptLedger::finish($ctx, $outcome, $reason ?? 'worker_exception', $stderr);
         }
     }
 }

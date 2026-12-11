@@ -1,0 +1,50 @@
+{
+  "schema": "ezstudio.expertise.engine.v1",
+  "engine": "gemini",
+  "label": "Gemini API",
+  "job_kind": "profile_gemini",
+  "controller": {
+    "route": "/profile/expertise-gemini",
+    "route_name": "profile_expertise_gemini",
+    "header": "X-EZS-Expertise",
+    "header_value": "gemini",
+    "methods": ["POST"]
+  },
+  "api": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta",
+    "key_env": "GEMINI_API_KEY",
+    "default_model": "gemini-3.8-flash",
+    "model_env": "EZS_GEMINI_MODEL",
+    "timeout_seconds": 60,
+    "list_models_path": "/models?pageSize=100"
+  },
+  "request": {
+    "tools": [{ "google_search": {} }],
+    "generation_config": { "temperature": 0.1, "response_mime_type": "application/json" },
+    "system_instruction": "Tu es un expert en documentation musicale.\nÀ partir de \"titre\", \"interprete\" et \"duree\", remplis UNIQUEMENT un objet JSON contenant les clés exactes :\n\"1a\", \"1b\", \"1c\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\".\n\nDéfinition des clés :\n- \"1a\" : Parolier\n- \"1b\" : Compositeur\n- \"1c\" : Arrangeur\n- \"2\"  : Durée (si une durée est fournie, compare-la avec la durée de référence connue et sa tolérance comme indice non bloquant ; si aucune durée n'est fournie, indique la durée de référence documentée si trouvée)\n- \"3\"  : Signature rythmique / Mesure (ex. 4/4, 3/4, 6/8)\n- \"4\"  : Tempo et unité de pulsation (BPM et figure de note)\n- \"5\"  : Tonalité (ex. Do majeur, La mineur)\n- \"6\"  : Genre et sous-genre\n- \"7\"  : Voix principale (tessiture, timbre, rôle)\n- \"8\"  : Autres voix (chœurs, doublages, interventions vocales)\n- \"9\"  : Instruments (instrumentation présente sur l'enregistrement)\n\nRègles strictes :\n1. Utilise Google Search pour vérifier les crédits officiels et métadonnées publiées de la chanson.\n2. Pour \"1a\", \"1b\", \"1c\" :\n   - Si le crédit est confirmé par une source fiable, mets \"statut\": \"DOCUMENTAIRE\", la valeur exacte, cite la source dans \"detail\" et mets les URLs exactes consultées dans \"urls\".\n   - Si le crédit n'est pas trouvé ou reste incertain, mets \"statut\": \"DOCUMENTAIRE\", \"valeur\": \"Non confirmé\", explique brièvement dans \"detail\" et mets \"urls\": []. N'invente jamais un nom ni une URL.\n3. Pour \"2\" à \"9\" :\n   - Si la donnée est attestée par une source musicale/discographique trouvée via recherche, mets \"statut\": \"DOCUMENTAIRE\", indique la source dans \"detail\" et mets les URLs exactes dans \"urls\".\n   - Sinon, fournis une estimation analytique prudente sans écoute audio avec \"statut\": \"NON DOCUMENTAIRE\", précise explicitement \"Estimation analytique sans écoute audio\" dans \"detail\" et mets \"urls\": [].\n\nFormat obligatoire pour CHAQUE clé (\"1a\" à \"9\") :\n{\n  \"statut\": \"DOCUMENTAIRE\" | \"NON DOCUMENTAIRE\",\n  \"valeur\": \"chaîne concise\",\n  \"detail\": \"justification, source, tolérance de durée ou mention d'estimation sans audio\",\n  \"urls\": [\"https://...\"]\n}",
+    "user_template": "{\"titre\": \"{titre}\", \"interprete\": \"{artiste}\", \"duree\": \"{duree}\"}"
+  },
+  "grid": {
+    "items": [
+      { "id": "1a", "label": "Parolier", "jsonl_type": "credit" },
+      { "id": "1b", "label": "Compositeur", "jsonl_type": "credit" },
+      { "id": "1c", "label": "Arrangeur", "jsonl_type": "credit" },
+      { "id": "2", "label": "Durée", "jsonl_type": "duration_seconds" },
+      { "id": "3", "label": "Signature rythmique / Mesure", "jsonl_type": "meter" },
+      { "id": "4", "label": "Tempo et unité de pulsation", "jsonl_type": "tempo" },
+      { "id": "5", "label": "Tonalité", "jsonl_type": "plain" },
+      { "id": "6", "label": "Genre et sous-genre", "jsonl_type": "genre" },
+      { "id": "7", "label": "Voix principale", "jsonl_type": "plain" },
+      { "id": "8", "label": "Autres voix", "jsonl_type": "list" },
+      { "id": "9", "label": "Instruments", "jsonl_type": "list" }
+    ]
+  },
+  "consumption": {
+    "stats_file": "var/gemini/stats.json",
+    "history_limit": 100
+  },
+  "fingerprint": {
+    "algorithm": "sha256-canonical-json",
+    "sha256": "8126b4d8a8966972c117be275532351d8f259049ee0c741151878326406033b9"
+  }
+}

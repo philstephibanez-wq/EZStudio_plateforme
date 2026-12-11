@@ -24,7 +24,7 @@ final class ProfileController extends AbstractController
 
     /**
      * L'expertise unique du song/run : la plus récente produite, quel que soit le moteur
-     * (mistral/ministral local ou ChatGPT). Aucune priorité entre moteurs — on teste
+     * (mistral/ministral local ou Gemini). Aucune priorité entre moteurs — on teste
      * un moteur à la fois, le rapprochement compare CETTE expertise à l'analyse.
      * @return array{model: string, jsonl: string}|null
      */
@@ -47,14 +47,14 @@ final class ProfileController extends AbstractController
             $candidates[] = ['model' => (string) $row['model'], 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
         }
         $st = $db->pdo()->prepare(
-            "SELECT 'chatgpt' AS model, c.jsonl, r.created_at FROM profile_chatgpt_results c
+            "SELECT 'gemini' AS model, c.jsonl, r.created_at FROM profile_gemini_results c
              JOIN profile_expertise_prompt_revision r ON r.id = c.prompt_revision_id
              WHERE c.song_id IN ($placeholders) AND c.source_run_id=? AND c.jsonl<>''
              ORDER BY r.created_at DESC LIMIT 1"
         );
         $st->execute([$runId]);
         if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
-            $candidates[] = ['model' => 'chatgpt', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
+            $candidates[] = ['model' => 'gemini', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
         }
         if (!$candidates) {
             return null;
@@ -112,7 +112,7 @@ final class ProfileController extends AbstractController
         return null;
     }
 
-    /** Bouton « Rapprocher » : calcule en PHP (analyse canonique vs expertise mistral/ChatGPT) et persiste en BDD. */
+    /** Bouton « Rapprocher » : calcule en PHP (analyse canonique vs expertise mistral/Gemini) et persiste en BDD. */
     private function computeAndPersistComparison(\EZSLab\Service\Database $db, \EZSLab\Service\ProfileComparisonService $comparison, int $songId, int $runId): void
     {
         $items = $this->canonicalItems($runId);
