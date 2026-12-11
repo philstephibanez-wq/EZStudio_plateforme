@@ -40,7 +40,7 @@ final class QuotaController
             return $this->answer([
                 'consumption' => GeminiConsumptionProvider::read($this->root),
                 'active' => array_values(array_map(
-                    static fn ($v) => array_intersect_key($v, array_flip(['job', 'song', 'run', 'revision', 'stage', 'stage_at', 'started_at'])),
+                    static fn ($v) => array_intersect_key($v, array_flip(['job', 'song', 'run', 'revision', 'started_at'])),
                     array_filter($rows ?? [], static fn ($v) => ($v['status'] ?? null) === 'open')
                 )),
                 'statistics' => AttemptLedger::stats($rows),

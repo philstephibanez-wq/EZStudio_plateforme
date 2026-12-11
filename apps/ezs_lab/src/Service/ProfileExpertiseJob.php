@@ -276,7 +276,6 @@ final class ProfileExpertiseJob extends Command
         $outcome = 'failed'; $reason = 'worker_exception'; $stderr = '';
         $stage = 'unknown'; $code = 'unexpected';
         try {
-            \Shared\Quota\AttemptLedger::progress($ctx, 'identity');
             $stage = 'identity';
             $songRow = $this->db->pdo()->prepare('SELECT title, artist FROM songs WHERE id=?');
             $songRow->execute([$song]);
@@ -297,7 +296,6 @@ final class ProfileExpertiseJob extends Command
                 return Command::FAILURE;
             }
 
-            \Shared\Quota\AttemptLedger::progress($ctx, 'prompt');
             $stage = 'prompt';
             $promptRow = $this->db->pdo()->prepare('SELECT content, sha256 FROM profile_expertise_prompt_revision WHERE id=?');
             $promptRow->execute([$revision]);
@@ -322,7 +320,6 @@ final class ProfileExpertiseJob extends Command
                 return $this->reconcileLocal($song, $run, $revision, $output);
             }
 
-            \Shared\Quota\AttemptLedger::progress($ctx, 'api');
             $stage = 'api';
             $keyLen = strlen($this->gemini->apiKey());
             @file_put_contents(dirname(__DIR__, 4) . '/var/log/ezs_lab/expertise_gemini_trace.jsonl',
@@ -363,7 +360,6 @@ final class ProfileExpertiseJob extends Command
                 'total_tokens' => $bundle['usage']['total_tokens'],
             ], JSON_UNESCAPED_UNICODE) . "\n";
 
-            \Shared\Quota\AttemptLedger::progress($ctx, 'parse');
             $stage = 'parse';
             $jsonl = $this->gemini->gridToJsonl($bundle['items'], [
                 'titre' => (string) $s['title'],
@@ -378,7 +374,6 @@ final class ProfileExpertiseJob extends Command
             }
 
             $stage = 'validate';
-            \Shared\Quota\AttemptLedger::progress($ctx, 'validate');
             $validation = $this->validateExpertise($jsonl);
             if (!$validation['ok']) {
                 $code = 'invalid_jsonl';
@@ -389,7 +384,6 @@ final class ProfileExpertiseJob extends Command
             }
 
             $stage = 'persist';
-            \Shared\Quota\AttemptLedger::progress($ctx, 'result');
             $reason = 'persistence_failed';
             $this->persistExpertise($song, $run, $revision, $jsonl, $force);
             $outcome = 'success'; $reason = null;

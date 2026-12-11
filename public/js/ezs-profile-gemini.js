@@ -318,11 +318,6 @@
     if (reports.length) {
         renderReport(reports.at(-1));
     }
-    const labels = {
-        identity: 'Préparation du run',
-        api: 'Appel API Gemini · Recherche de sources',
-        result: 'Validation · Enregistrement du rapport',
-    };
     button.addEventListener('click', async () => {
         if (button.disabled) return;
         // R2B: metadata guard before disabling controls or dispatching a job.
@@ -343,7 +338,7 @@
     // BEGIN EZS_FIFO_STATE_R1 (covered by tests/contracts/fifo_profile_state.test.cjs)
     let reading = false, submitting = false, pendingRefresh = false;
     let generation = 0, knownReport = null, currentState = null, admissionError = '';
-    let telemetry = null, currentLabel = 'Prêt';
+    let currentLabel = 'Prêt';
     const attemptKey = state => state ? [state.queue_id,state.attempts,state.prompt_revision_id].join(':') : '';
     function queueView(state, available) {
         if (!available) return {blocked:true, label:'État FIFO indisponible', active:false};
@@ -361,10 +356,9 @@
         return view.label + (view.active ? ' · Job #' + state.queue_id + ' · Tentative ' + state.attempts + ' · Prompt #' + state.prompt_revision_id : '');
     }
     function drawQueueProgress(state) {
-        // Plus de progressbar : icône animée pendant le job, ✓/✗ en終, libellé en title.
+        // Flux simplifié : 4 états seulement (waiting / running / OK / KO) — icône animée puis ✓/✗.
         const view = queueView(state, state !== null || currentState !== null);
-        const a = state?.status === 'progressing' && telemetry?.key === attemptKey(state) ? telemetry : null;
-        const label = currentLabel + (a ? ' · ' + a.label : '');
+        const label = currentLabel;
         if (state && view.active) drawState('running', label);
         else if (state?.status === 'ended') drawState(state.has_error === false ? 'ok' : 'ko', label);
         else if (state?.status === 'cancelled') drawState('ko', label || 'Annulé');
@@ -390,7 +384,7 @@
             keepReport(data.report);
             const state = data.queue_available ? data.queue_state : null;
             const view = queueView(state, data.queue_available);
-            if (attemptKey(currentState) !== attemptKey(state) || state?.status !== 'progressing') telemetry = null;
+            if (attemptKey(currentState) !== attemptKey(state) || state?.status !== 'progressing') { /* état terminal ou nouveau job */ }
             currentState = state;
             button.disabled = view.blocked;
             button.hidden = view.active; // icône animée tant que le job tourne
@@ -407,7 +401,6 @@
                 button.disabled = true;
                 button.hidden = false;
                 drawState('ko', 'FIFO indisponible');
-                telemetry = null;
                 // A server answer (422 metadata, 5xx) is not an Orchestrator outage: show its message.
                 currentLabel = typeof error?.status === 'number' && error.message ? error.message : queueView(null, false).label;
                 drawQueueProgress(null);
@@ -426,7 +419,6 @@
         button.disabled = true;
         button.hidden = true; // le bouton est remplacé par l'icône animée
         drawState('running', 'Admission dans la FIFO');
-        telemetry = null;
         currentLabel = 'Admission dans la FIFO';
         drawQueueProgress(null);
         const nocacheBox = document.getElementById('profile-gemini-nocache');
@@ -442,22 +434,7 @@
             await readPersisted();
         }
     }
-    window.addEventListener('ezs-expertise-monitor', event => {
-        // AttemptLedger is telemetry only. It never sets admission or terminal state.
-        const state = currentState;
-        if (submitting || state?.status !== 'progressing' || !Array.isArray(event.detail)) return;
-        const matching = event.detail.filter(x => String(x.job) === String(state.queue_id)
-            && String(x.song) === button.dataset.song && String(x.run) === button.dataset.run
-            && String(x.revision) === String(state.prompt_revision_id));
-        if (matching.length !== 1) return;
-        const a = matching[0];
-        const phase = ['result', 'validate', 'persist', 'reconcile', 'parse'].includes(a.stage) ? 2 :
-            ['api', 'prompt'].includes(a.stage) ? 1 : 0;
-        const started = typeof a.started_at === 'number' ? a.started_at : NaN;
-        if (telemetry?.key === attemptKey(state) && phase < telemetry.phase) return;
-        telemetry = {key:attemptKey(state), phase, started, label:['result','validate','persist','reconcile'].includes(a.stage) ? 'Enregistrement' : labels[order[phase]]};
-        drawQueueProgress(state);
-    });
+    // Plus de télémétrie de stage : le flux FIFO n'expose que waiting / running / OK / KO.
     button.disabled = true;
     setInterval(() => { if (!document.hidden) void readPersisted(); }, 5000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) void readPersisted(); });

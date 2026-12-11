@@ -55,7 +55,6 @@
             $.ajax({ url: host.dataset.status, dataType: 'json', cache: false, global: false, timeout: 10000 })
                 .done(function (v) {
                     render(v);
-                    window.dispatchEvent(new CustomEvent('ezs-expertise-monitor', { detail: Array.isArray(v.active) ? v.active : [] }));
                 })
                 .fail(function () { root.find('[data-message]').text(messages.error || ''); })
                 .always(function () { busy = false; });

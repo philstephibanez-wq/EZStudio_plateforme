@@ -22,17 +22,17 @@
 {% endmacro %}
 {% macro state_badge(state, has_error) %}
     {% if state == 'ended' and not has_error %}
-        <span class="ezs-badge ezs-badge--state-ok">Terminé (OK)</span>
+        <span class="ezs-badge ezs-badge--state-ok"><span class="text-success fw-bold me-1">✓</span>Terminé (OK)</span>
     {% elseif state == 'ended' and has_error %}
-        <span class="ezs-badge ezs-badge--state-ko">Terminé (KO)</span>
+        <span class="ezs-badge ezs-badge--state-ko"><span class="text-danger fw-bold me-1">✗</span>Terminé (KO)</span>
     {% elseif state == 'progressing' %}
-        <span class="ezs-badge ezs-badge--state-progressing">En progression</span>
+        <span class="ezs-badge ezs-badge--state-progressing"><span class="spinner-border spinner-border-sm me-1" role="status" aria-label="En cours"></span>En cours</span>
     {% elseif state == 'cancelling' %}
-        <span class="ezs-badge ezs-badge--state-cancelling">Annulation en cours</span>
+        <span class="ezs-badge ezs-badge--state-cancelling"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Annulation en cours</span>
     {% elseif state == 'cancelled' %}
         <span class="ezs-badge ezs-badge--state-cancelled">Annulé</span>
     {% else %}
-        <span class="ezs-badge ezs-badge--state-waiting">Enregistré (en attente)</span>
+        <span class="ezs-badge ezs-badge--state-waiting">En attente</span>
     {% endif %}
 {% endmacro %}
 
