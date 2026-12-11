@@ -10,7 +10,7 @@
         try {
             const response = await fetch(button.dataset.profileExpertiseAll, {
                 method: 'POST',
-                headers: {'X-EZS-Expertise': 'mistral'},
+                headers: {'X-EZS-Expertise': 'gemini'},
                 body: new URLSearchParams({all: '1'}),
             });
             const data = await response.json();

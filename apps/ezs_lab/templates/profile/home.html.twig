@@ -27,9 +27,9 @@
 </style>
 
 <div class="catalog-batch-toolbar">
-  <button type="button" class="secondary" data-profile-expertise-all="{{ path('profile_expertise_mistral') }}"{% if not expertise_available %} disabled{% endif %}>Expertiser TOUT PROFILE</button>
+  <button type="button" class="secondary" data-profile-expertise-all="{{ path('profile_expertise_gemini') }}"{% if not expertise_available %} disabled{% endif %}>Expertiser TOUT PROFILE</button>
   <span id="profile-expertise-all-status" class="meta" role="status"></span>
-  <script src="/js/ezs-profile-expertise-all.js?v=2" defer></script>
+  <script src="/js/ezs-profile-expertise-all.js?v=3" defer></script>
   <form method="post"
         action="{{ path('profile_analyze_all') }}"
         class="catalog-profile-all-form"
