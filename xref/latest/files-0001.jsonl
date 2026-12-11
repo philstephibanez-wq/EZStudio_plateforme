@@ -57,12 +57,6 @@
 {"path": "apps/ezs_lab/contracts/profile-result.v1.example.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/stems.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/timeline.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/extensions/ezs_bridge/README.md", "language": ".md", "status": "missing", "scope": "documentation"}
-{"path": "apps/ezs_lab/extensions/ezs_bridge/bridge.js", "language": ".js", "status": "missing", "scope": "production"}
-{"path": "apps/ezs_lab/extensions/ezs_bridge/contract.js", "language": ".js", "status": "missing", "scope": "production"}
-{"path": "apps/ezs_lab/extensions/ezs_bridge/manifest.json", "language": ".json", "status": "missing", "scope": "production"}
-{"path": "apps/ezs_lab/extensions/ezs_bridge/popup.html", "language": ".html", "status": "missing", "scope": "production"}
-{"path": "apps/ezs_lab/extensions/ezs_bridge/popup.js", "language": ".js", "status": "missing", "scope": "production"}
 {"path": "apps/ezs_lab/migrations/Version20261126170000.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/migrations/Version20261130110000.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/migrations/Version20261201090000.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -202,11 +196,7 @@
 {"path": "apps/ezs_lab/scripts/export-presets.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-expertise.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-results.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/scripts/ezs_chatgpt_oauth.py", "language": ".py", "status": "missing", "scope": "production"}
-{"path": "apps/ezs_lab/scripts/ezs_chatgpt_session.py", "language": ".py", "status": "missing", "scope": "production"}
-{"path": "apps/ezs_lab/scripts/profile-chatgpt.py", "language": ".py", "status": "missing", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/profile-mistral-local.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/scripts/profile-retry-probe.py", "language": ".py", "status": "missing", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/profile_forensic_archive.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/profile_module_inventory_r1.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/profile_reconciliation/documentary.py", "language": ".py", "status": "indexed", "scope": "production"}
@@ -246,7 +236,6 @@
 {"path": "apps/ezs_lab/src/Controller/LabRetryController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/PresetExportController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ProfileAiRequestController.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/src/Controller/ProfileChatGptController.php", "language": ".php", "status": "missing", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ProfileController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ProfileExpertiseExportController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ProfileExpertisePromptController.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -315,7 +304,6 @@
 {"path": "apps/ezs_lab/templates/chords/stems.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/forensic/profile_trace.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/templates/profile/_expertise_action.html.twig", "language": ".twig", "status": "missing", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_actions.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_pipeline_table.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
@@ -700,9 +688,7 @@
 {"path": "public/index.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "public/js/benchmark-player.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/benchmark-volume-v8.js", "language": ".js", "status": "indexed", "scope": "production"}
-{"path": "public/js/ezs-profile-chatgpt.js", "language": ".js", "status": "missing", "scope": "production"}
 {"path": "public/js/ezs-profile-expertise-all.js", "language": ".js", "status": "indexed", "scope": "production"}
-{"path": "public/js/ezs-profile-expertise.js", "language": ".js", "status": "missing", "scope": "production"}
 {"path": "public/js/ezs-profile-gemini.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/ezs-profile-mistral.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/ezstudio-lab.js", "language": ".js", "status": "indexed", "scope": "production"}
@@ -775,11 +761,9 @@
 {"path": "shared/src/IO/JsonFile.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/IO/RemoveTree.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/AttemptLedger.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "shared/src/Quota/CodexQuotaProvider.php", "language": ".php", "status": "missing", "scope": "production"}
 {"path": "shared/src/Quota/GeminiConsumptionProvider.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/QuotaController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Quota/QuotaReading.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "shared/src/Quota/codex-quota-probe.py", "language": ".py", "status": "missing", "scope": "production"}
 {"path": "shared/src/Runtime/Environment.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Runtime/PhpCgi.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "shared/src/Runtime/PhpCli.php", "language": ".php", "status": "indexed", "scope": "production"}

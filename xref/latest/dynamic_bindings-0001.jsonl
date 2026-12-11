@@ -110,8 +110,8 @@
 {"path": "public/js/ezs-profile-gemini.js", "line": 45, "kind": "event_candidate", "target": "resize"}
 {"path": "public/js/ezs-profile-gemini.js", "line": 310, "kind": "event_candidate", "target": "change"}
 {"path": "public/js/ezs-profile-gemini.js", "line": 325, "kind": "event_candidate", "target": "click"}
-{"path": "public/js/ezs-profile-gemini.js", "line": 437, "kind": "event_candidate", "target": "ezs-expertise-monitor"}
-{"path": "public/js/ezs-profile-gemini.js", "line": 455, "kind": "event_candidate", "target": "visibilitychange"}
+{"path": "public/js/ezs-profile-gemini.js", "line": 438, "kind": "event_candidate", "target": "ezs-expertise-monitor"}
+{"path": "public/js/ezs-profile-gemini.js", "line": 456, "kind": "event_candidate", "target": "visibilitychange"}
 {"path": "public/js/ezs-profile-mistral.js", "line": 7, "kind": "event_candidate", "target": "click"}
 {"path": "public/js/ezstudio-lab.js", "line": 17, "kind": "selector_candidate", "target": "ezs-performance-panel"}
 {"path": "public/js/ezstudio-lab.js", "line": 72, "kind": "event_candidate", "target": "visibilitychange.ezs"}
