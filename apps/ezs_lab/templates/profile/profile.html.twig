@@ -134,29 +134,30 @@
     <div class="prof-bar">
       <div><span class="badge">2 · Analyse LAB</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Logique</h2></div>
       <div class="prof-actions">
-        <form method="post" action="{{ path('profile_analyze') }}" style="margin:0" data-analyze-form><input type="hidden" name="song" value="{{ selected_song.id }}"><button type="submit" data-analyze-btn>Analyser</button><span id="profile-analyze-state" class="ezs-state-icon" hidden aria-live="polite"></span></form>
+        <form method="post" action="{{ path('profile_analyze') }}" style="margin:0" data-analyze-form><input type="hidden" name="song" value="{{ selected_song.id }}"><button type="submit" data-analyze-btn data-label="Analyser">Analyser</button></form>
         <script defer>
         window.addEventListener('DOMContentLoaded', function () {
           var form = document.querySelector('[data-analyze-form]');
           var btn = form && form.querySelector('[data-analyze-btn]');
-          var icon = document.getElementById('profile-analyze-state');
           var step = document.getElementById('profile-step');
-          if (!form || !btn || !icon) return;
+          if (!form || !btn) return;
+          var LABEL = btn.dataset.label || 'Analyser';
           function draw(mode, title) {
-            icon.hidden = false;
-            icon.className = 'ezs-state-icon' + (mode === 'ok' ? ' ok' : mode === 'ko' ? ' ko' : '');
-            icon.title = title || '';
-            icon.textContent = mode === 'running' ? '' : mode === 'ok' ? '✓' : mode === 'ko' ? '✗' : '';
-            if (mode === 'running') { var s = document.createElement('img'); s.src = '/shared/img/ezs-icon-profile.svg'; s.className = 'spin-img'; s.alt = 'En cours'; icon.replaceChildren(s); }
+            btn.title = title || LABEL;
+            btn.classList.toggle('ok', mode === 'ok');
+            btn.classList.toggle('ko', mode === 'ko');
+            if (mode === 'running') { var s = document.createElement('img'); s.src = '/shared/img/ezs-icon-profile.svg'; s.className = 'spin-img'; s.alt = 'En cours'; s.style.cssText = 'width:16px;height:16px;vertical-align:-3px'; btn.replaceChildren(s); }
+            else if (mode === 'ok' || mode === 'ko') btn.textContent = mode === 'ok' ? '✓' : '✗';
+            else btn.textContent = LABEL;
           }
-          form.addEventListener('submit', function () { btn.hidden = true; draw('running', 'Analyse en cours…'); });
+          form.addEventListener('submit', function () { draw('running', 'Analyse en cours…'); });
           if (step) {
             var songId = form.querySelector('input[name="song"]').value;
             var apply = function (st) {
               step.dataset.st = st;
-              if (st === 'ended_ok' || st === 'done') { btn.hidden = false; draw('ok', 'Analyse terminée'); }
-              else if (st === 'ended_ko' || st === 'cancelled' || st === 'error' || st === 'failed') { btn.hidden = false; draw('ko', 'Analyse en échec ou annulée'); }
-              else if (st === 'running' || st === 'queued' || st === 'waiting') { btn.hidden = true; draw('running', 'Analyse en cours…'); }
+              if (st === 'ended_ok' || st === 'done') draw('ok', 'Analyse terminée');
+              else if (st === 'ended_ko' || st === 'cancelled' || st === 'error' || st === 'failed') draw('ko', 'Analyse en échec ou annulée');
+              else if (st === 'running' || st === 'queued' || st === 'waiting') draw('running', 'Analyse en cours…');
               else draw('idle');
             };
             apply(step.dataset.st);
@@ -272,8 +273,7 @@
         <div><span class="badge">3 · Expertise</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Sources</h2></div>
     <div class="prof-actions">
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Gemini</button>
-        <span id="profile-gemini-state" class="ezs-state-icon" hidden aria-live="polite"></span>
+        <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" data-label="Gemini">Gemini</button>
         <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;margin-left:8px;cursor:pointer" title="Ignorer le résultat enregistré et refaire un appel API Gemini">
           <input type="checkbox" id="profile-gemini-nocache" value="1"> Forcer un nouvel appel API
         </label>
@@ -283,7 +283,7 @@
         </select>
         {% endif %}
 
-        <script src="/js/ezs-profile-gemini.js?v=state-icon-r1" defer></script>
+        <script src="/js/ezs-profile-gemini.js?v=src-listbox-r1" defer></script>
       {% endif %}
 
     </div>
@@ -291,14 +291,13 @@
       <div data-expertise-spacer aria-hidden="true"></div>
       {% if profile_items_view.status in ['ready','historical','pending'] %}
       <table class="prof-tbl">
-        <thead><tr><th>Dimension</th><th>Références documentaires / justification</th><th>Sources</th></tr></thead>
+        <thead><tr><th>Dimension</th><th>Références documentaires / justification · Sources</th></tr></thead>
         <tbody>
         {% set dimensions = profile_items_view.rows ? profile_items_view.rows|map(row => row.label) : ['item_1','item_1a','item_1b','item_1c','item_2','item_3','item_4','item_5','item_6','item_7','item_8','item_9'] %}
         {% for dimension in dimensions %}
           <tr data-expertise-item="{{ dimension|slice(5) }}">
             <td><strong>{{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td>
-            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei and ei.commentaire is defined and ei.commentaire %} title="{{ ei.commentaire }}"{% endif %}{% if ei %}<span class="val">{% if dimension == 'item_2' and ei.valeur matches '/^-?\\d+(\\.\\d+)?$/' %}{{ (ei.valeur / 60)|round(0, 'floor') }}:{{ '%02d'|format((ei.valeur % 60)|round(0, 'floor') // 1) }} ({{ ei.valeur|number_format(0) }} s){% elseif dimension == 'item_4' and ei.valeur is iterable and ei.valeur.bpm is defined %}{{ ei.valeur.bpm|number_format(0) }} BPM{% if ei.valeur.unite is defined %} ({{ ei.valeur.unite }}){% endif %}{% elseif dimension == 'item_5' and ei.valeur is not iterable and ei.valeur is not null and ei.valeur != '' %}{{ ei.valeur|key_symbol }}{% elseif ei.valeur is iterable %}{{ ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}{% else %}{{ ei.valeur }}{% endif %}</span>{% if ei.commentaire is defined and ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}</td>
-            <td data-sources class="meta">{% if ei and ei.sources %}<ul class="src">{% for s in ei.sources %}<li><a href="{{ s.u }}">{{ s.h }}</a></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei and ei.commentaire is defined and ei.commentaire %} title="{{ ei.commentaire }}"{% endif %}{% if ei %}<span class="val">{% if dimension == 'item_2' and ei.valeur matches '/^-?\\d+(\\.\\d+)?$/' %}{{ (ei.valeur / 60)|round(0, 'floor') }}:{{ '%02d'|format((ei.valeur % 60)|round(0, 'floor') // 1) }} ({{ ei.valeur|number_format(0) }} s){% elseif dimension == 'item_4' and ei.valeur is iterable and ei.valeur.bpm is defined %}{{ ei.valeur.bpm|number_format(0) }} BPM{% if ei.valeur.unite is defined %} ({{ ei.valeur.unite }}){% endif %}{% elseif dimension == 'item_5' and ei.valeur is not iterable and ei.valeur is not null and ei.valeur != '' %}{{ ei.valeur|key_symbol }}{% elseif ei.valeur is iterable %}{{ ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}{% else %}{{ ei.valeur }}{% endif %}</span>{% if ei.commentaire is defined and ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}<div data-source-select class="src-list" hidden aria-label="Sources de {{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">{% if ei and ei.sources %}{% for s in ei.sources %}{% if not loop.first %}, {% endif %}<a href="{{ s.u }}" target="_blank" rel="noopener noreferrer">{{ s.h }}</a>{% endfor %}{% endif %}</div></td>
           </tr>
         {% endfor %}
 
@@ -335,6 +334,12 @@
   <style>
 .ezs-state-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;font-size:15px;font-weight:700}
 .ezs-state-icon .spin-img{width:18px;height:18px;animation:ezs-spin .8s linear infinite}
+button .spin-img{width:16px;height:16px;vertical-align:-3px;animation:ezs-spin .8s linear infinite}
+button.ok{color:#6ee7b7}
+button.ko{color:#f87171}
+.src-list{display:block;margin-top:2px;font-size:11px;line-height:1.5;white-space:normal}
+.src-list a{color:#7cc4ff;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
 .ezs-state-icon.ok{color:#6ee7b7}
 .ezs-state-icon.ko{color:#f87171}
 @keyframes ezs-spin{to{transform:rotate(360deg)}}
@@ -358,7 +363,6 @@
 :is(#profile-canonical-results,#profile-expertise-table) .prof-tbl :is(th,td):nth-child(3) {width:25%}
 #profile-expertise-table .prof-tbl td[data-verdict] {font:inherit; color:inherit}
 #profile-expertise-table .prof-tbl td[data-verdict] > span {color:var(--muted)}
-#profile-expertise-table .prof-tbl td[data-sources] {font-size:inherit}
 
 </style>
 

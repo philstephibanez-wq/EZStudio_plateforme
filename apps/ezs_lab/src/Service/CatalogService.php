@@ -709,7 +709,13 @@ final class CatalogService
         $files = [];
         foreach ($songs as $song) {
             // Delete only the canonical resource referenced by this content identity.
-            $path = (new AudioSourceResolver())->findBySha256((string)$song['audio_sha256']);
+            // Un sha256 malformé (ex. entrée de test) ne référence aucun fichier physique :
+            // on ignore au lieu de faire échouer toute la suppression.
+            try {
+                $path = (new AudioSourceResolver())->findBySha256((string)$song['audio_sha256']);
+            } catch (\InvalidArgumentException) {
+                $path = null;
+            }
             if ($path !== null) $files[$path] = true;
         }
 

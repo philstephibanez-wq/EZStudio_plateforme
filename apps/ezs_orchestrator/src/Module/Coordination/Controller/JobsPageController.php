@@ -46,6 +46,10 @@ final class JobsPageController
         if ($flashError !== '') {
             $session->remove('_ezs_jobs_flash_error');
         }
+        $flashOk = $session->get('_ezs_jobs_flash_ok', '');
+        if ($flashOk !== '') {
+            $session->remove('_ezs_jobs_flash_ok');
+        }
         return new Response($twig->render('jobs/index.html.twig', [
             'orchestrator_version' => $version,
             'active_page' => 'jobs',
@@ -63,7 +67,9 @@ final class JobsPageController
             'lab_queue' => \App\Service\QueueBarrierPaths::isTest() ? ['connected'=>false,'reason'=>'test_isolation','jobs'=>[],'source'=>'lab_queue_live'] : $labQueue->status(),
             'retry_tokens' => $retryTokens,
             'delete_tokens' => $deleteTokens,
+            'bulk_delete_token' => $csrf->generate($request, 'delete_jobs_bulk'),
             'flash_error' => $flashError,
+            'flash_ok' => $flashOk,
         ]), 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'private, no-store',
@@ -109,6 +115,7 @@ final class JobsPageController
             'queue_blocked_job_id' => $blockedId,
             'retry_tokens' => $retryTokens,
             'delete_tokens' => $deleteTokens,
+            'bulk_delete_token' => $csrf->generate($request, 'delete_jobs_bulk'),
         ]);
         $available = (bool) ($globalQueue['available'] ?? false);
         $badge = '<span id="queue-availability-badge" class="badge ' . ($available ? 'text-bg-success' : 'text-bg-secondary') . '">'
@@ -170,6 +177,63 @@ final class JobsPageController
             $request->getSession()->set('_ezs_jobs_flash_error', 'Suppression refusée : annulation non acquittée ou état actif.');
         }
         return $this->redirectBack($request);
+    }
+
+    #[Route('/jobs/delete-bulk', name: 'ezs_v2_jobs_delete_bulk', methods: ['POST'])]
+    public function deleteBulk(Request $request, QueueManager $queueManager, QueueActionCsrfManager $csrf): Response
+    {
+
+        // Local workstation-only workflow; authenticated remote HTTP is not sufficient.
+        // Retain the POST route and the session-bound CSRF check below.
+        if (!in_array($request->getClientIp(), ['127.0.0.1', '::1'], true)) {
+
+            return new Response('Action locale uniquement.', 403);
+
+        }
+        $provided = (string) $request->request->get('_token', '');
+        if (!$csrf->isValid($request, 'delete_jobs_bulk', $provided)) {
+
+            return new Response('Jeton CSRF invalide ou manquant.', 403);
+
+        }
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $request->request->all('ids')), static fn(int $v): bool => $v > 0)));
+        $deleted = 0;
+        $refused = 0;
+        foreach ($ids as $id) {
+
+            $job = $queueManager->findForStoppedCancellation($id);
+            if ($job !== null && $job->getStatus() === 'waiting') {
+
+                if (!$queueManager->reserveWaitingCancellation($id)) {
+
+                    $refused++;
+                    continue;
+
+                }
+
+            }
+            if ($queueManager->delete($id)) {
+
+                $deleted++;
+
+            } else {
+
+                $refused++;
+
+            }
+
+        }
+        if ($deleted > 0) {
+
+            $request->getSession()->set('_ezs_jobs_flash_ok', $deleted . ' job(s) supprimé(s)' . ($refused > 0 ? ', ' . $refused . ' refusé(s).' : '.'));
+
+        } elseif ($refused > 0) {
+
+            $request->getSession()->set('_ezs_jobs_flash_error', 'Suppression refusée pour les ' . $refused . ' job(s) sélectionné(s) : état actif ou annulation non acquittée.');
+
+        }
+        return $this->redirectBack($request);
+
     }
 
     private function redirectBack(Request $request): RedirectResponse

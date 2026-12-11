@@ -17,7 +17,7 @@ if ($h -or ($Action -in @("-h", "--help", "help", "/?"))) {
     Write-Host "  ezs <commande>"
     Write-Host ""
     Write-Host "Commandes disponibles :" -ForegroundColor Yellow
-    Write-Host "  start     Demarre FrankenPHP (port 8000), le consommateur Orchestrator et llama-server (mistral, port 18976)"
+    Write-Host "  start     Demarre FrankenPHP (port 8000) et le consommateur Orchestrator (llama-server désactivé, EZS_LLAMA_AUTOSTART=1 pour réactiver)"
     Write-Host "  start -Profiler   Idem avec APP_DEBUG=1 + profiler (lent, pour debuguer)"
     Write-Host "  stop      Arrete proprement FrankenPHP, Orchestrator et llama-server"
     Write-Host "  restart   Redemarre l ensemble de la plateforme"
@@ -97,8 +97,12 @@ switch ($Action.ToLower()) {
             Remove-Item Env:EZS_CACHE_SUFFIX -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 1
         }
-        Write-Host "[EZS] Demarrage llama-server (mistral, port 18976)..." -ForegroundColor Cyan
-        & "$PlatformRoot\bin\ezs_llama.ps1" start
+        # llama-server ne sert plus : autostart désactivé (rien n'est supprimé, le binaire
+        # reste pilotable via bin/ezs_llama.ps1 ; remettre EZS_LLAMA_AUTOSTART=1 pour réactiver).
+        if ($env:EZS_LLAMA_AUTOSTART -eq '1') {
+            Write-Host "[EZS] Demarrage llama-server (mistral, port 18976)..." -ForegroundColor Cyan
+            & "$PlatformRoot\bin\ezs_llama.ps1" start
+        }
         Show-Status
         } finally {
             if ($null -eq $prevDebug) { Remove-Item Env:APP_DEBUG -ErrorAction SilentlyContinue } else { $env:APP_DEBUG = $prevDebug }

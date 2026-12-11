@@ -3,12 +3,16 @@
 {% block title %}EZS Orchestrator — Ordonnanceur{% endblock %}
 {% block content %}
 <main class="container-fluid py-4 ezs-main">
+    <style>
+        #queue-live-region table tbody tr.ezs-row-selected td { background: rgba(220, 53, 69, .14); }
+    </style>
     <div class="ezs-statusline mb-3 d-flex justify-content-between align-items-center">
         <span><strong>Ordonnanceur</strong> — ordonnancement agnostique (waiting / progressing % / ended)</span>
         <span class="text-body-secondary">Actualisation toutes les 4 s (onglet visible)</span>
     </div>
     <div class="alert alert-warning py-2 mb-3" data-ezs-quota-alert hidden role="status"></div>
     {% if flash_error is defined and flash_error is not empty %}<div class="alert alert-danger py-2 mb-3" role="alert">{{ flash_error }}</div>{% endif %}
+    {% if flash_ok is defined and flash_ok is not empty %}<div class="alert alert-success py-2 mb-3" role="alert">{{ flash_ok }}</div>{% endif %}
     {% if queue_paused_on_error|default(false) %}
     <div class="alert alert-danger" role="alert"><strong>FILE SUSPENDUE APRÈS UN JOB KO</strong> — aucun nouveau GO ne sera attribué, y compris après redémarrage EZS. Les jobs en attente sont conservés. {# EZS_FIFO_ACTIVE_RETRY_R1B #}Corrigez la cause, puis cliquez sur « Relancer » sur le seul job KO bloquant ; il repart en priorité et débloque la FIFO après succès.</div>
     {% endif %}
@@ -126,6 +130,7 @@
                 const tpl = document.createElement('template');
                 tpl.innerHTML = data.region;
                 currentRegion.replaceWith(tpl.content.firstElementChild);
+                if (window.__ezsRestoreJobSelection) window.__ezsRestoreJobSelection();
             }
             const currentBadge = document.getElementById('queue-availability-badge');
             if (currentBadge && data.badge) {
@@ -148,6 +153,66 @@
             }
         } catch (_) {}
     }, 4000);
+}());
+</script>
+<script>
+// Sélection groupée des jobs : case par ligne + tout sélectionner/désélectionner.
+// La sélection est persistée (sessionStorage) et restaurée après chaque
+// remplacement de la région live par le polling.
+(function () {
+    const KEY = 'ezs.jobs.selected.v1';
+    const readSel = function () {
+        try {
+            const v = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+            return Array.isArray(v) ? v.map(String) : [];
+        } catch (_) { return []; }
+    };
+    const writeSel = function () {
+        const sel = Array.from(document.querySelectorAll('[data-ezs-row-check]:checked')).map(c => c.value);
+        try { sessionStorage.setItem(KEY, JSON.stringify(sel)); } catch (_) {}
+    };
+    const sync = function () {
+        const rows = Array.from(document.querySelectorAll('[data-ezs-row-check]'));
+        const checked = rows.filter(c => c.checked).length;
+        const all = document.querySelector('[data-ezs-select-all]');
+        if (all) {
+            all.checked = rows.length > 0 && checked === rows.length;
+            all.indeterminate = checked > 0 && checked < rows.length;
+        }
+        const count = document.querySelector('[data-ezs-bulk-count]');
+        if (count) count.textContent = String(checked);
+        const btn = document.querySelector('[data-ezs-bulk-submit]');
+        if (btn) {
+            btn.disabled = checked === 0;
+            btn.classList.toggle('btn-danger', checked > 0);
+            btn.classList.toggle('btn-outline-danger', checked === 0);
+        }
+    };
+    const syncRows = function () {
+        document.querySelectorAll('[data-ezs-row-check]').forEach(c => {
+            const row = c.closest('tr');
+            if (row) row.classList.toggle('ezs-row-selected', c.checked);
+        });
+    };
+    window.__ezsRestoreJobSelection = function () {
+        const sel = readSel();
+        document.querySelectorAll('[data-ezs-row-check]').forEach(c => { c.checked = sel.includes(c.value); });
+        syncRows();
+        sync();
+    };
+    document.addEventListener('change', function (e) {
+        if (e.target.matches('[data-ezs-select-all]')) {
+            document.querySelectorAll('[data-ezs-row-check]').forEach(c => { c.checked = e.target.checked; });
+            writeSel();
+            syncRows();
+            sync();
+        } else if (e.target.matches('[data-ezs-row-check]')) {
+            writeSel();
+            syncRows();
+            sync();
+        }
+    });
+    window.__ezsRestoreJobSelection();
 }());
 </script>
 {% endblock %}

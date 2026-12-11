@@ -17,20 +17,22 @@
             else copyStatus.textContent = 'Texte sélectionné. Utilise Ctrl+C.';
         }
     });
-    // Icône d'état à la place de la progressbar : spinner pendant le job, ✓/✗ à la fin.
-    const stateIcon = document.getElementById('profile-gemini-state');
+    // Icône DANS le bouton (même dimension que le libellé) : spinner pendant le job, ✓/✗ à la fin.
+    const BUTTON_LABEL = button.dataset.label || 'Gemini';
     function drawState(mode, title = '') {
-        if (!stateIcon) return;
-        stateIcon.hidden = false;
-        stateIcon.className = 'ezs-state-icon' + (mode === 'ok' ? ' ok' : mode === 'ko' ? ' ko' : '');
-        stateIcon.title = title;
-        stateIcon.textContent = mode === 'running' ? '' : mode === 'ok' ? '✓' : mode === 'ko' ? '✗' : '';
+        button.title = title || BUTTON_LABEL;
+        button.classList.toggle('ok', mode === 'ok');
+        button.classList.toggle('ko', mode === 'ko');
         if (mode === 'running') {
             const s = document.createElement('img');
             s.src = '/shared/img/ezs-icon-profile.svg';
             s.className = 'spin-img';
             s.alt = 'En cours';
-            stateIcon.replaceChildren(s);
+            button.replaceChildren(s);
+        } else if (mode === 'ok' || mode === 'ko') {
+            button.textContent = mode === 'ok' ? '✓' : '✗';
+        } else {
+            button.textContent = BUTTON_LABEL;
         }
     }
     const table = document.querySelector('#profile-expertise-table table');
@@ -60,6 +62,26 @@
     const revision = document.getElementById('profile-gemini-revision');
     const key = 'ezs-expertise:' + button.dataset.song + ':' + button.dataset.run;
     const https = url => typeof url === 'string' && url.startsWith('https://') && URL.canParse(url);
+    // Colonne Sources remplacée par une listbox compacte dans la colonne Référence :
+    // tous les hostnames de l'item sur une seule ligne, chaque lien ouvre l'URL.
+    function fillSourceSelect(row, urls) {
+        const box = row.querySelector('[data-source-select]');
+        if (!box) return;
+        const uniq = [...new Set((urls || []).filter(https))];
+        box.replaceChildren();
+        if (!uniq.length) { box.hidden = true; return; }
+        box.append('Sources : ');
+        uniq.forEach((url, i) => {
+            if (i) box.append(', ');
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = new URL(url).hostname;
+            box.append(a);
+        });
+        box.hidden = false;
+    }
     const valid = data => data && String(data.run) === button.dataset.run
         && (typeof data.jsonl === 'string' && data.jsonl.trim().length > 0 ||
         Array.isArray(data.items) && data.items.length > 0 && data.items.every(item => item &&
@@ -93,16 +115,7 @@
             const value = Array.isArray(item.valeur) && item.valeur.length === 0 ? 'Aucun élément confirmé' :
                 typeof item.valeur === 'string' ? item.valeur : JSON.stringify(item.valeur);
             row.querySelector('[data-verdict]').textContent = 'Référence : ' + value;
-            const cell = row.querySelector('[data-sources]');
-            cell.replaceChildren();
-            for (const url of item.sources.filter(https)) {
-                const link = document.createElement('a');
-                link.href = url;
-                link.textContent = new URL(url).hostname;
-                link.rel = 'noopener noreferrer';
-                link.target = '_blank';
-                cell.append(link, document.createElement('br'));
-            }
+            fillSourceSelect(row, item.sources);
         }
         alignTables();
     }
@@ -173,24 +186,16 @@
             const id = row.dataset.expertiseItem;
             const item = decoded.items.get(id);
             const cell = row.querySelector('[data-verdict]');
-            const sources = row.querySelector('[data-sources]');
             cell.style.whiteSpace = 'normal'; cell.style.overflowWrap = 'anywhere';
-            sources.style.whiteSpace = 'normal'; sources.style.overflowWrap = 'anywhere';
             cell.textContent = decoded.duplicates.has(id) ? 'Références multiples : conflit' : decoded.invalid?.has(id) ? 'Référence invalide' : item ? referenceValue(id,item.valeur) : 'Non fourni dans la fiche';
             if (item && typeof item.commentaire === 'string' && item.commentaire.trim()) {
                 const comment = document.createElement('span');
                 comment.textContent = item.commentaire;
                 cell.append(document.createElement('br'),comment);
             }
-            sources.replaceChildren();
-            for (const url of new Set(item?.sources ?? [])) {
-                if (!https(url)) continue;
-                const link = document.createElement('a');
-                link.href = url; link.textContent = new URL(url).hostname;
-                link.title = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-                sources.append(link,document.createElement('br')); allSources.add(url);
-            }
-            if (!sources.childNodes.length) sources.textContent = '—';
+            const urls = [...new Set(item?.sources ?? [])].filter(https);
+            fillSourceSelect(row, urls);
+            urls.forEach(u => allSources.add(u));
         }
         if (decoded.errors) result.querySelector('[data-report-label]').textContent += ' · ' + decoded.errors + ' ligne(s) invalide(s) ou en conflit';
         if (report && Array.isArray(report.errors) && report.errors.length) {
@@ -272,17 +277,7 @@
             const item = items.get(row.dataset.expertiseItem);
             if (!item) continue;
             row.querySelector('[data-verdict]').textContent = [item.verdict, item.justification].filter(Boolean).join(' · ');
-            const cell = row.querySelector('[data-sources]');
-            cell.replaceChildren();
-            for (const url of item.sources) {
-                const link = document.createElement('a');
-                link.href = url;
-                link.textContent = new URL(url).hostname;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                cell.append(link, document.createElement('br'));
-            }
-            if (!item.sources.length) cell.textContent = '—';
+            fillSourceSelect(row, item.sources);
         }
         if (data.kind === 'fiche_reference') {
             showReferences(data);
@@ -389,7 +384,6 @@
             if (attemptKey(currentState) !== attemptKey(state) || state?.status !== 'progressing') { /* état terminal ou nouveau job */ }
             currentState = state;
             button.disabled = view.blocked;
-            button.hidden = view.active; // icône animée tant que le job tourne
             revision.disabled = !reports.length;
             if (view.active) admissionError = '';
             const details = Array.isArray(data.error_details) ? data.error_details.filter(x => typeof x === 'string') : [];
@@ -401,7 +395,6 @@
             if (epoch === generation && !submitting) {
                 currentState = null;
                 button.disabled = true;
-                button.hidden = false;
                 drawState('ko', 'FIFO indisponible');
                 // A server answer (422 metadata, 5xx) is not an Orchestrator outage: show its message.
                 currentLabel = typeof error?.status === 'number' && error.message ? error.message : queueView(null, false).label;
@@ -419,7 +412,6 @@
         currentState = null;
         admissionError = '';
         button.disabled = true;
-        button.hidden = true; // le bouton est remplacé par l'icône animée
         drawState('running', 'Admission dans la FIFO');
         currentLabel = 'Admission dans la FIFO';
         drawQueueProgress(null);
