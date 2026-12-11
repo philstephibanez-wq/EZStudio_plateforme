@@ -325,6 +325,9 @@ final class ProfileExpertiseJob extends Command
             \Shared\Quota\AttemptLedger::progress($ctx, 'api');
             $stage = 'api';
             $keyLen = strlen($this->gemini->apiKey());
+            @file_put_contents(dirname(__DIR__, 4) . '/var/log/ezs_lab/expertise_gemini_trace.jsonl',
+                json_encode(['ts' => gmdate('c'), 'job' => $id, 'song' => $song, 'run' => $run, 'stage' => $stage, 'keylen' => $keyLen], JSON_UNESCAPED_UNICODE) . "\n",
+                FILE_APPEND);
             if ($keyLen === 0) {
                 $code = 'api_key_missing';
                 $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code keylen=0");
