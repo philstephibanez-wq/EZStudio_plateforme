@@ -242,6 +242,9 @@
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <button type="button" id="profile-mistral-btn" data-url="{{ path('profile_expertise_mistral') }}" data-status="{{ path('profile_expertise_mistral_status') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Expertiser</button>
         <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}">Gemini</button>
+        <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;margin-left:8px;cursor:pointer" title="Ignorer le résultat enregistré et refaire un appel API Gemini">
+          <input type="checkbox" id="profile-gemini-nocache" value="1"> Forcer un nouvel appel API
+        </label>
 
         <script src="/js/ezs-profile-gemini.js?v=progress-r14" defer></script>
         <script src="/js/ezs-profile-mistral.js?v=r2" defer></script>

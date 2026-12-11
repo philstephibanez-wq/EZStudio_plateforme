@@ -43,8 +43,13 @@
     "stats_file": "var/gemini/stats.json",
     "history_limit": 100
   },
+  "cache": {
+    "store": "result_table",
+    "force_param": "nocache",
+    "force_label": "Forcer un nouvel appel API (ignorer le résultat enregistré)"
+  },
   "fingerprint": {
     "algorithm": "sha256-canonical-json",
-    "sha256": "8126b4d8a8966972c117be275532351d8f259049ee0c741151878326406033b9"
+    "sha256": "5f0294d3860db6fc25e442b783f6108e3730e660799c1a3d610e8030304a7016"
   }
 }

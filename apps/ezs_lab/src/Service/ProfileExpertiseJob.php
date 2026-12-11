@@ -38,14 +38,15 @@ final class ProfileExpertiseJob extends Command
         parent::__construct();
     }
 
-    public function enqueue(int $song, int $run, int $revision): array
+    public function enqueue(int $song, int $run, int $revision, bool $force = false): array
     {
-        if ($this->result($song, $run, $revision) !== null) {
+        if (!$force && $this->result($song, $run, $revision) !== null) {
             return ['queue_id' => null, 'status' => 'done'];
         }
         return $this->queue->dispatch('lab', [
             'job' => self::KIND, 'category' => 'Expertise',
             'song_id' => $song, 'run_id' => $run, 'prompt_revision_id' => $revision,
+            'force' => $force,
         ]);
     }
 
@@ -55,7 +56,7 @@ final class ProfileExpertiseJob extends Command
         // missing metadata must not block FIFO state or stored reports. Admission keeps both.
         $metadataFilter = $requireMetadata ? "AND trim(s.title) <> '' AND trim(s.artist) <> ''" : '';
         $stmt = $this->db->pdo()->prepare(<<<SQL
-            SELECT s.id AS song, s.title, MAX(r.id) AS run, p.revision_id AS revision
+            SELECT s.id AS song, s.title, s.artist, MAX(r.id) AS run, p.revision_id AS revision
             FROM songs s
             JOIN songs origin ON origin.audio_sha256 = s.audio_sha256
             JOIN scientific_runs r ON r.song_id = origin.id AND r.item = 'profile' AND r.state = 'done'
@@ -159,11 +160,13 @@ final class ProfileExpertiseJob extends Command
         return ['ok'=>false, 'errors'=>['Validateur JSONL indisponible.']];
     }
 
-    private function persistExpertise(int $song, int $run, int $revision, string $raw): void
+    private function persistExpertise(int $song, int $run, int $revision, string $raw, bool $force = false): void
     {
+        // force=1 (case « nouvel appel API ») : le nouveau rapport remplace l'ancien.
+        $conflict = $force ? 'DO UPDATE SET jsonl = excluded.jsonl' : 'DO NOTHING';
         $stmt = $this->db->pdo()->prepare(
-            'INSERT INTO profile_gemini_results (song_id, source_run_id, prompt_revision_id, jsonl) VALUES (?, ?, ?, ?)
-             ON CONFLICT(song_id, source_run_id, prompt_revision_id) DO NOTHING'
+            "INSERT INTO profile_gemini_results (song_id, source_run_id, prompt_revision_id, jsonl) VALUES (?, ?, ?, ?)
+             ON CONFLICT(song_id, source_run_id, prompt_revision_id) $conflict"
         );
         $stmt->execute([$song, $run, $revision, $raw]);
     }
@@ -249,6 +252,7 @@ final class ProfileExpertiseJob extends Command
         foreach (['queue', 'song', 'run', 'revision'] as $argument) {
             $this->addArgument($argument, InputArgument::REQUIRED);
         }
+        $this->addArgument('force', InputArgument::OPTIONAL, 'Forcer un nouvel appel API (écrase le résultat)', '0');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -257,6 +261,7 @@ final class ProfileExpertiseJob extends Command
             static fn (string $key): int => (int) $input->getArgument($key),
             ['queue', 'song', 'run', 'revision'],
         );
+        $force = (int) $input->getArgument('force') === 1;
         if (min($id, $song, $run, $revision) < 1 || (int) getenv('ORCHESTRATOR_JOB_ID') !== $id
             || $this->status($id, $song, $run, $revision)['status'] !== 'progressing') {
             return Command::FAILURE;
@@ -313,7 +318,7 @@ final class ProfileExpertiseJob extends Command
                     $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
                     return Command::FAILURE;
                 }
-                $this->persistExpertise($song, $run, $revision, $rejected);
+                $this->persistExpertise($song, $run, $revision, $rejected, $force);
                 return $this->reconcileLocal($song, $run, $revision, $output);
             }
 
@@ -382,7 +387,7 @@ final class ProfileExpertiseJob extends Command
             $stage = 'persist';
             \Shared\Quota\AttemptLedger::progress($ctx, 'result');
             $reason = 'persistence_failed';
-            $this->persistExpertise($song, $run, $revision, $jsonl);
+            $this->persistExpertise($song, $run, $revision, $jsonl, $force);
             $outcome = 'success'; $reason = null;
             return $this->reconcileLocal($song, $run, $revision, $output);
         } finally {

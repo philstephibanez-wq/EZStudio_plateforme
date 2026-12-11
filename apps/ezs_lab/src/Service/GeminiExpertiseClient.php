@@ -32,17 +32,25 @@ final class GeminiExpertiseClient
         return $this->registry->get('gemini');
     }
 
+    /** Lit une variable d'environnement : $_ENV (Dotenv) puis getenv (process). */
+    private static function env(string $name): string
+    {
+        $v = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
+
+        return is_string($v) ? $v : '';
+    }
+
     public function defaultModel(): string
     {
         $api = $this->contract()['api'];
-        $env = (string) (getenv($api['model_env']) ?: '');
+        $env = self::env($api['model_env']);
 
         return $env !== '' ? $env : (string) $api['default_model'];
     }
 
     public function apiKey(): string
     {
-        return (string) (getenv($this->contract()['api']['key_env']) ?: '');
+        return self::env($this->contract()['api']['key_env']);
     }
 
     /**

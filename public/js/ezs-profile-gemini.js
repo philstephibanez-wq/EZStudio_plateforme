@@ -422,8 +422,9 @@
         telemetry = null;
         currentLabel = 'Admission dans la FIFO';
         drawQueueProgress(null);
+        const nocacheBox = document.getElementById('profile-gemini-nocache');
         try {
-            await queueRequest({});
+            await queueRequest(nocacheBox && nocacheBox.checked ? {nocache: '1'} : {});
         } catch (error) {
             admissionError = error.message || 'Admission non confirmée';
             currentLabel = admissionError;

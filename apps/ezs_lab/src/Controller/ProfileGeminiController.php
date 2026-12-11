@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EZSLab\Controller;
 
+use EZSLab\Service\GeminiExpertiseClient;
 use EZSLab\Service\ProfileExpertiseJob;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ProfileGeminiController
 {
     #[Route('/profile/expertise-gemini', name: 'profile_expertise_gemini', methods: ['POST'])]
-    public function __invoke(Request $request, ProfileExpertiseJob $jobs): JsonResponse
+    public function __invoke(Request $request, ProfileExpertiseJob $jobs, GeminiExpertiseClient $gemini): JsonResponse
     {
         if (!in_array($request->server->get('REMOTE_ADDR'), ['127.0.0.1', '::1'], true)
             || $request->headers->get('Origin') !== $request->getSchemeAndHttpHost()
@@ -30,6 +31,9 @@ final class ProfileGeminiController
         $revision = $request->request->getInt('revision');
         $queue = $request->request->getInt('queue');
         $read = $request->request->get('read') === '1';
+        // Case « forcer un nouvel appel API » (contrat cache.force_param) : ignore le
+        // résultat enregistré et upsert un nouveau rapport.
+        $force = $request->request->get($gemini->contract()['cache']['force_param'] ?? 'nocache') === '1';
 
         try {
             if (!$all && min($song, $run) < 1) {
@@ -65,10 +69,14 @@ final class ProfileGeminiController
                     return $this->reply(['queue_available'=>true,'queue_state'=>$state,'report'=>$report,'error_details'=>$details]);
                 }
                 if ($read) return $this->reply($jobs->latestValidResult($song, $run, $revision) ?? []);
-                if ($result = $jobs->result($song, $run, $revision)) {
+                if (!$force && ($result = $jobs->result($song, $run, $revision))) {
+                    // Résultat enregistré = lecture cache : 0 appel API, 0 token.
+                    $gemini->recordConsumption($gemini->defaultModel(), (string) ($rows[0]['title'] ?? ''), (string) ($rows[0]['artist'] ?? ''), [
+                        'prompt_tokens' => 0, 'candidates_tokens' => 0, 'thoughts_tokens' => 0, 'total_tokens' => 0,
+                    ], true);
                     return $this->reply($result);
                 }
-                return $this->reply($jobs->enqueue($song, $run, $revision) + ['revision' => $revision]);
+                return $this->reply($jobs->enqueue($song, $run, $revision, $force) + ['revision' => $revision]);
             }
 
             $queued = $done = 0;

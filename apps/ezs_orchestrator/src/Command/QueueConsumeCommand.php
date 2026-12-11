@@ -207,7 +207,7 @@ error>[Job #%d] ended (KO): %s
         if ($source === 'lab' && $type === 'profile_gemini') {
             $this->runSubprocess($id, [$php, $platformRoot.'/bin/console', 'lab:profile:expertise-job',
                 (string) $id, (string) ($payload['song_id'] ?? 0), (string) ($payload['run_id'] ?? 0),
-                (string) ($payload['prompt_revision_id'] ?? 0)], $platformRoot, [
+                (string) ($payload['prompt_revision_id'] ?? 0), !empty($payload['force']) ? '1' : '0'], $platformRoot, [
                     'APP_ID' => 'ezs_lab', 'ORCHESTRATOR_JOB_ID' => (string) $id,
                     'ORCHESTRATOR_BASE_URL' => $baseUrl, 'EZS_QUEUE_INTERNAL_TOKEN' => $internalToken,
                 ], 620, $output);
