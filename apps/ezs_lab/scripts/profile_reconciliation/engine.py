@@ -33,7 +33,8 @@ def parse_detailed(raw):
             if not isinstance(i,str) or i not in (*IDS,'1'): raise ValueError('unknown_item')
             if i in seen: raise ValueError('duplicate_item')
             seen.add(i)
-            if not isinstance(s,list) or not all(url(u) for u in s) or (v is not None and not s): raise ValueError('sources')
+            # item 1 = identification fournie par l'utilisateur (titre/artiste) : pas de source documentaire requise.
+            if not isinstance(s,list) or not all(url(u) for u in s) or (v is not None and not s and i != '1'): raise ValueError('sources')
             if 'commentaire' in x and not isinstance(x['commentaire'],str): raise ValueError('commentaire')
             if v is not None:
                 if i=='2' and not number(v): raise ValueError('duration')

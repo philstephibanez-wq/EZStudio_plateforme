@@ -274,6 +274,7 @@
     <div class="prof-actions">
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" data-label="Gemini">Gemini</button>
+        <button type="button" class="secondary" id="profile-gemini-cancel" data-cancel-url="{{ path('profile_expertise_gemini_cancel') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" hidden style="margin-left:8px;color:#f87171" title="Annuler l’expertise en attente/en cours (via l’Orchestrator)">Annuler</button>
         <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;margin-left:8px;cursor:pointer" title="Ignorer le résultat enregistré et refaire un appel API Gemini">
           <input type="checkbox" id="profile-gemini-nocache" value="1"> Forcer un nouvel appel API
         </label>
@@ -283,7 +284,7 @@
         </select>
         {% endif %}
 
-        <script src="/js/ezs-profile-gemini.js?v=src-select-r4" defer></script>
+        <script src="/js/ezs-profile-gemini.js?v=src-select-r5" defer></script>
       {% endif %}
 
     </div>

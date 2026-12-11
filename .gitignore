@@ -47,3 +47,6 @@ __pycache__/
 
 # Artifact généré à chaque recompilation du conteneur (JsonSchemaConfigDumpPass, Symfony 8.2)
 config/schema.json
+
+# BDD runtime orchestrator (ne pas tracker)
+apps/ezs_orchestrator/data/queue/*.sqlite*

@@ -100,6 +100,62 @@ final class ProfileExpertiseJob extends Command
         return $this->queue->profileExpertiseState($song, $run, $revision);
     }
 
+    /**
+     * Annulation d'une expertise en attente/en cours : passe par l'API cancel de
+     * l'Orchestrator (seule autorité pour les jobs orchestrator-owned, fence SQLite).
+     */
+    public function cancel(int $song, int $run, int $revision): array
+    {
+        // Le lien song/run -> queue_id se lit via l'état FIFO (le job global est l'autorité).
+        $state = $this->queue->profileExpertiseState($song, $run, $revision);
+        $status = (string) ($state["status"] ?? "");
+        if ($state === null || !in_array($status, ["waiting", "progressing", "cancelling"], true)) {
+            throw new \DomainException("expertise_job_not_active");
+        }
+        $queueId = (int) ($state["queue_id"] ?? 0);
+        if ($queueId <= 0) {
+            throw new \RuntimeException("profile_cancel_global_queue_id_unresolved");
+        }
+        $this->queue->cancel($queueId);
+        return ["queue_id" => $queueId, "status" => $status];
+    }
+
+    /**
+     * Réconciliation : le job global a disparu de l'Orchestrator (supprimé) alors que
+     * le job local est encore actif — on le termine localement pour ne pas rester
+     * bloqué « en cours ». Le fence global est retiré le temps de la transaction.
+     */
+    public function reconcileVanishedGlobalJob(int $song, int $run): bool
+    {
+        $stmt = $this->db->pdo()->prepare(
+            "SELECT id FROM analysis_jobs
+             WHERE song_id=? AND dispatch_owner='orchestrator'
+               AND status IN ('queued','running','cancelling') ORDER BY id DESC LIMIT 1"
+        );
+        $stmt->execute([$song]);
+        $id = (int) $stmt->fetchColumn();
+        if ($id <= 0) {
+            return false;
+        }
+        $pdo = $this->db->pdo();
+        $now = gmdate('c');
+        $pdo->beginTransaction();
+        try {
+            $this->db->dropGlobalQueueFenceTriggers();
+            $n = $pdo->prepare(
+                "UPDATE analysis_jobs
+                 SET status='cancelled', progress=0, error='global_job_vanished', updated_at=?
+                 WHERE id=? AND status IN ('queued','running','cancelling')"
+            );
+            $n->execute([$now, $id]);
+            $pdo->commit();
+        } catch (\Throwable) {
+            $pdo->rollBack();
+            return false;
+        }
+        return true;
+    }
+
     public function status(int $id, int $song, int $run, int $revision): array
     {
         $proof = $this->queue->executionProof($id);

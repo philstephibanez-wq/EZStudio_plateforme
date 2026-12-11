@@ -168,12 +168,13 @@ final class JobsPageController
         if (!$csrf->isValid($request, 'delete_job_' . $id, $provided)) {
             return new Response('Jeton CSRF invalide ou manquant.', 403);
         }
+        // Un job en attente ou en cours n'est PAS supprimable ici : annulation LAB requise d'abord (bouton Annuler).
         $job = $queueManager->findForStoppedCancellation($id);
-        if ($job !== null && $job->getStatus() === 'waiting') {
-            if (!$queueManager->reserveWaitingCancellation($id)) {
-                $request->getSession()->set('_ezs_jobs_flash_error', 'Annulation refusée : identité ou état modifié.');
-            }
-        } elseif (!$queueManager->delete($id)) {
+        if ($job !== null && in_array($job->getStatus(), ['waiting', 'progressing', 'cancelling'], true)) {
+            $request->getSession()->set('_ezs_jobs_flash_error', 'Suppression refusée pour le job #' . $id . ' (' . $job->getStatus() . ') : annulez-le d abord depuis le LAB.');
+            return $this->redirectBack($request);
+        }
+        if (!$queueManager->delete($id)) {
             $request->getSession()->set('_ezs_jobs_flash_error', 'Suppression refusée : annulation non acquittée ou état actif.');
         }
         return $this->redirectBack($request);
@@ -201,15 +202,12 @@ final class JobsPageController
         $refused = 0;
         foreach ($ids as $id) {
 
+            // Job en attente ou en cours : suppression refusée, annulation LAB requise d'abord.
             $job = $queueManager->findForStoppedCancellation($id);
-            if ($job !== null && $job->getStatus() === 'waiting') {
+            if ($job !== null && in_array($job->getStatus(), ['waiting', 'progressing', 'cancelling'], true)) {
 
-                if (!$queueManager->reserveWaitingCancellation($id)) {
-
-                    $refused++;
-                    continue;
-
-                }
+                $refused++;
+                continue;
 
             }
             if ($queueManager->delete($id)) {

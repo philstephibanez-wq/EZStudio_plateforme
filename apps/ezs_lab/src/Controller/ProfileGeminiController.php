@@ -64,6 +64,11 @@ final class ProfileGeminiController
                     } catch (\Throwable) {
                         return $this->reply(['queue_available'=>false,'queue_state'=>null,'report'=>$report]);
                     }
+                    if ($state === null) {
+                        // Job global disparu (ex. supprimé côté Orchestrator) : on ne reste
+                        // pas bloqué « en cours » côté LAB.
+                        $jobs->reconcileVanishedGlobalJob($song, $run);
+                    }
                     $details = $state !== null && $state['status'] === 'ended' && $state['has_error']
                         ? $jobs->rejectionDetails($state['queue_id'], $song, $run, $state['prompt_revision_id']) : [];
                     return $this->reply(['queue_available'=>true,'queue_state'=>$state,'report'=>$report,'error_details'=>$details]);
@@ -96,6 +101,35 @@ final class ProfileGeminiController
             return $this->reply(['queued' => $queued, 'done' => $done]);
         } catch (\Throwable) {
             return $this->reply(['error' => 'FIFO Orchestrator ou expertise indisponible.'], 503);
+        }
+    }
+
+    /** Annulation d'une expertise en attente/en cours : passe par l'API cancel de l'Orchestrator. */
+    #[Route('/profile/expertise-gemini/cancel', name: 'profile_expertise_gemini_cancel', methods: ['POST'])]
+    public function cancel(Request $request, ProfileExpertiseJob $jobs): JsonResponse
+    {
+        if (!in_array($request->server->get('REMOTE_ADDR'), ['127.0.0.1', '::1'], true)
+            || $request->headers->get('Origin') !== $request->getSchemeAndHttpHost()
+            || $request->headers->get('X-EZS-Expertise') !== 'gemini') {
+            return $this->reply(['error' => 'Expertise Gemini réservée au LAB local.'], 403);
+        }
+        $song = $request->request->getInt('song');
+        $run = $request->request->getInt('run');
+        if (min($song, $run) < 1) {
+            return $this->reply(['error' => 'Sélection invalide.'], 422);
+        }
+        $rows = $jobs->candidates($song, $run, requireMetadata: false);
+        $revision = (int) ($rows[0]['revision'] ?? 0);
+        if ($revision < 1) {
+            return $this->reply(['error' => 'Aucune analyse PROFILE terminée pour cette sélection.'], 422);
+        }
+        try {
+            $outcome = $jobs->cancel($song, $run, $revision);
+            return $this->reply(['ok' => true] + $outcome);
+        } catch (\DomainException $e) {
+            return $this->reply(['error' => $e->getMessage()], 409);
+        } catch (\Throwable) {
+            return $this->reply(['error' => 'Annulation indisponible.'], 503);
         }
     }
 

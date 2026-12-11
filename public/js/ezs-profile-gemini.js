@@ -61,6 +61,20 @@
     addEventListener('resize', alignTables);
     requestAnimationFrame(alignTables);
     const revision = document.getElementById('profile-gemini-revision');
+    const cancelBtn = document.getElementById('profile-gemini-cancel');
+    cancelBtn?.addEventListener('click', async () => {
+        if (cancelBtn.disabled) return;
+        cancelBtn.disabled = true;
+        try {
+            await fetch(cancelBtn.dataset.cancelUrl, {
+                method: 'POST',
+                headers: {'X-EZS-Expertise': 'gemini'},
+                body: new URLSearchParams({song: cancelBtn.dataset.song, run: cancelBtn.dataset.run}),
+            });
+        } catch (_) {}
+        cancelBtn.disabled = false;
+        await readPersisted();
+    });
     const key = 'ezs-expertise:' + button.dataset.song + ':' + button.dataset.run;
     const https = url => typeof url === 'string' && url.startsWith('https://') && URL.canParse(url);
     // Met à jour le texte du verdict SANS écraser le div listbox [data-source-select]
@@ -397,6 +411,7 @@
             if (attemptKey(currentState) !== attemptKey(state) || state?.status !== 'progressing') { /* état terminal ou nouveau job */ }
             currentState = state;
             button.disabled = view.blocked;
+            if (cancelBtn) cancelBtn.hidden = !view.active;
             revision.disabled = !reports.length;
             if (view.active) admissionError = '';
             const details = Array.isArray(data.error_details) ? data.error_details.filter(x => typeof x === 'string') : [];
