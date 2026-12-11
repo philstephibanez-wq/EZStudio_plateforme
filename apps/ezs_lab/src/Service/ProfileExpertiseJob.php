@@ -324,9 +324,10 @@ final class ProfileExpertiseJob extends Command
 
             \Shared\Quota\AttemptLedger::progress($ctx, 'api');
             $stage = 'api';
-            if ($this->gemini->apiKey() === '') {
+            $keyLen = strlen($this->gemini->apiKey());
+            if ($keyLen === 0) {
                 $code = 'api_key_missing';
-                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code keylen=0");
                 $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
                 $reason = $code;
                 return Command::FAILURE;
@@ -345,7 +346,7 @@ final class ProfileExpertiseJob extends Command
                 $stderr = $msg;
                 $reason = $code;
                 $outcome = $code === 'http_429' ? 'saturated' : 'failed';
-                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+                $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code keylen=$keyLen");
                 $output->writeln('QUEUE_ERROR ProfileExpertise: profile_'.$stage.'_'.$code);
                 $output->writeln('EZS_GEMINI_EXPERTISE_FAILED');
                 return Command::FAILURE;
