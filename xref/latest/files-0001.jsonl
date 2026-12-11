@@ -738,7 +738,6 @@
 {"path": "shared/assets/img/icons-preview.html", "language": ".html", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-dialog.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-editor-modal.js", "language": ".js", "status": "indexed", "scope": "production"}
-{"path": "shared/assets/js/ezs-progress.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-quota.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezstudio-shared.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/tests/progressbar.html", "language": ".html", "status": "indexed", "scope": "test"}
@@ -776,7 +775,6 @@
 {"path": "shared/templates/base.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/base_embed.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/templates/macros/ezs_ui.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
-{"path": "shared/templates/macros/progress.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "shared/translations/ezs_quota.fr.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "src/Controller/.gitignore", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "src/Controller/SharedGpuController.php", "language": ".php", "status": "indexed", "scope": "production"}

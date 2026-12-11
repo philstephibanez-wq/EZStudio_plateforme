@@ -1,21 +1,21 @@
 {
   "schema": "ezs.xref.r1",
   "version": "1.0.3-R1",
-  "head": "fd900c7eea9ee84d030c65b38bea2962859f614c",
-  "source_fingerprint": "4231042a1fc20dc311014e04015d060f122069e02e622d31b912316f790e8bbc",
-  "at_utc": "2026-12-11T07:31:45.976074+00:00",
-  "files": 835,
-  "indexed": 699,
+  "head": "9a5b6c1c321a89037dd9adaabeedec32b195c6e5",
+  "source_fingerprint": "4c1e9683e500dd817bf38f5dae0c62f00c75f5974986ede5d268db5e9745b380",
+  "at_utc": "2026-12-11T09:37:24.807436+00:00",
+  "files": 833,
+  "indexed": 697,
   "inventory_status": {
     "unsupported_inventory_only": 29,
     "sensitive_excluded": 3,
-    "indexed": 699,
+    "indexed": 697,
     "generated_excluded": 4,
     "third_party_or_runtime_excluded": 91,
     "installed_copy_excluded": 9
   },
-  "symbols": 4329,
-  "candidate_refs": 519462,
+  "symbols": 4307,
+  "candidate_refs": 513824,
   "zero_reference_candidates": 288,
   "duplicate_candidates": 46,
   "analysis_errors": [],
@@ -23,8 +23,8 @@
     "kind": "php",
     "exit_code": 0,
     "passed": true,
-    "before_fingerprint": "4231042a1fc20dc311014e04015d060f122069e02e622d31b912316f790e8bbc",
-    "finished_at_utc": "2026-12-11T07:31:32.409965+00:00",
+    "before_fingerprint": "4c1e9683e500dd817bf38f5dae0c62f00c75f5974986ede5d268db5e9745b380",
+    "finished_at_utc": "2026-12-11T09:36:21.234229+00:00",
     "source_unchanged": true
   },
   "test_results": {
@@ -32,13 +32,13 @@
       "kind": "php",
       "exit_code": 0,
       "passed": true,
-      "before_fingerprint": "4231042a1fc20dc311014e04015d060f122069e02e622d31b912316f790e8bbc",
-      "finished_at_utc": "2026-12-11T07:31:32.409965+00:00",
+      "before_fingerprint": "4c1e9683e500dd817bf38f5dae0c62f00c75f5974986ede5d268db5e9745b380",
+      "finished_at_utc": "2026-12-11T09:36:21.234229+00:00",
       "source_unchanged": true
     }
   },
-  "javascript_ast_files": 25,
+  "javascript_ast_files": 24,
   "javascript_warning": null,
-  "dynamic_bindings": 175,
+  "dynamic_bindings": 169,
   "resolution": "candidate_only; zero does not establish dead code"
 }

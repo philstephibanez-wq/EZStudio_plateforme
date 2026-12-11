@@ -1,23 +1,23 @@
 {
   "symbols": {
-    "rows": 4329,
+    "rows": 4307,
     "pages": [
       {
         "file": "symbols-0001.jsonl",
         "first": "$",
         "last": "json",
-        "rows": 2376
+        "rows": 2375
       },
       {
         "file": "symbols-0002.jsonl",
         "first": "json",
         "last": "zipfile",
-        "rows": 1953
+        "rows": 1932
       }
     ]
   },
   "references": {
-    "rows": 519462,
+    "rows": 513824,
     "pages": [
       {
         "file": "references-0001.jsonl",
@@ -47,7 +47,7 @@
         "file": "references-0005.jsonl",
         "first": 166,
         "last": 181,
-        "rows": 3107
+        "rows": 3108
       },
       {
         "file": "references-0006.jsonl",
@@ -59,37 +59,37 @@
         "file": "references-0007.jsonl",
         "first": 200,
         "last": 245,
-        "rows": 3068
+        "rows": 3067
       },
       {
         "file": "references-0008.jsonl",
         "first": 245,
         "last": 261,
-        "rows": 3060
+        "rows": 3062
       },
       {
         "file": "references-0009.jsonl",
         "first": 261,
         "last": 269,
-        "rows": 3094
+        "rows": 3093
       },
       {
         "file": "references-0010.jsonl",
         "first": 269,
         "last": 279,
-        "rows": 3122
+        "rows": 3121
       },
       {
         "file": "references-0011.jsonl",
         "first": 279,
         "last": 288,
-        "rows": 3088
+        "rows": 3090
       },
       {
         "file": "references-0012.jsonl",
         "first": 288,
         "last": 299,
-        "rows": 3106
+        "rows": 3104
       },
       {
         "file": "references-0013.jsonl",
@@ -101,31 +101,31 @@
         "file": "references-0014.jsonl",
         "first": 314,
         "last": 335,
-        "rows": 3014
+        "rows": 3016
       },
       {
         "file": "references-0015.jsonl",
         "first": 335,
         "last": 355,
-        "rows": 3091
+        "rows": 3089
       },
       {
         "file": "references-0016.jsonl",
         "first": 355,
         "last": 376,
-        "rows": 3081
+        "rows": 3082
       },
       {
         "file": "references-0017.jsonl",
         "first": 376,
         "last": 402,
-        "rows": 3095
+        "rows": 3096
       },
       {
         "file": "references-0018.jsonl",
         "first": 402,
         "last": 432,
-        "rows": 3077
+        "rows": 3078
       },
       {
         "file": "references-0019.jsonl",
@@ -137,85 +137,85 @@
         "file": "references-0020.jsonl",
         "first": 445,
         "last": 462,
-        "rows": 3135
+        "rows": 3134
       },
       {
         "file": "references-0021.jsonl",
         "first": 462,
         "last": 503,
-        "rows": 3071
+        "rows": 3069
       },
       {
         "file": "references-0022.jsonl",
         "first": 503,
         "last": 520,
-        "rows": 3106
+        "rows": 3108
       },
       {
         "file": "references-0023.jsonl",
         "first": 520,
         "last": 538,
-        "rows": 3092
+        "rows": 3088
       },
       {
         "file": "references-0024.jsonl",
         "first": 538,
         "last": 575,
-        "rows": 3101
+        "rows": 3104
       },
       {
         "file": "references-0025.jsonl",
         "first": 575,
         "last": 609,
-        "rows": 3087
+        "rows": 3083
       },
       {
         "file": "references-0026.jsonl",
         "first": 609,
         "last": 626,
-        "rows": 3120
+        "rows": 3125
       },
       {
         "file": "references-0027.jsonl",
         "first": 626,
-        "last": 650,
-        "rows": 3147
+        "last": 649,
+        "rows": 3141
       },
       {
         "file": "references-0028.jsonl",
-        "first": 650,
+        "first": 649,
         "last": 668,
-        "rows": 3140
+        "rows": 3144
       },
       {
         "file": "references-0029.jsonl",
         "first": 668,
         "last": 688,
-        "rows": 3111
+        "rows": 3108
       },
       {
         "file": "references-0030.jsonl",
         "first": 688,
         "last": 704,
-        "rows": 3109
+        "rows": 3116
       },
       {
         "file": "references-0031.jsonl",
         "first": 704,
         "last": 767,
-        "rows": 3151
+        "rows": 3146
       },
       {
         "file": "references-0032.jsonl",
         "first": 767,
         "last": 794,
-        "rows": 3126
+        "rows": 3128
       },
       {
         "file": "references-0033.jsonl",
         "first": 794,
         "last": 804,
-        "rows": 3108
+        "rows": 3106
       },
       {
         "file": "references-0034.jsonl",
@@ -227,31 +227,31 @@
         "file": "references-0035.jsonl",
         "first": 838,
         "last": 862,
-        "rows": 3100
+        "rows": 3105
       },
       {
         "file": "references-0036.jsonl",
         "first": 862,
-        "last": 892,
-        "rows": 3131
+        "last": 891,
+        "rows": 3125
       },
       {
         "file": "references-0037.jsonl",
-        "first": 892,
+        "first": 891,
         "last": 900,
-        "rows": 3151
+        "rows": 3149
       },
       {
         "file": "references-0038.jsonl",
         "first": 900,
         "last": 915,
-        "rows": 3138
+        "rows": 3146
       },
       {
         "file": "references-0039.jsonl",
         "first": 915,
         "last": 945,
-        "rows": 3167
+        "rows": 3162
       },
       {
         "file": "references-0040.jsonl",
@@ -263,73 +263,73 @@
         "file": "references-0041.jsonl",
         "first": 966,
         "last": 984,
-        "rows": 3103
+        "rows": 3100
       },
       {
         "file": "references-0042.jsonl",
         "first": 984,
         "last": 1008,
-        "rows": 3143
+        "rows": 3149
       },
       {
         "file": "references-0043.jsonl",
         "first": 1008,
         "last": 1031,
-        "rows": 3121
+        "rows": 3118
       },
       {
         "file": "references-0044.jsonl",
         "first": 1031,
         "last": 1051,
-        "rows": 3110
+        "rows": 3111
       },
       {
         "file": "references-0045.jsonl",
         "first": 1051,
         "last": 1086,
-        "rows": 3112
+        "rows": 3113
       },
       {
         "file": "references-0046.jsonl",
         "first": 1086,
-        "last": 1126,
-        "rows": 3120
+        "last": 1124,
+        "rows": 3117
       },
       {
         "file": "references-0047.jsonl",
-        "first": 1126,
+        "first": 1124,
         "last": 1149,
-        "rows": 3115
+        "rows": 3117
       },
       {
         "file": "references-0048.jsonl",
         "first": 1149,
-        "last": 1177,
-        "rows": 3099
+        "last": 1172,
+        "rows": 3098
       },
       {
         "file": "references-0049.jsonl",
-        "first": 1177,
-        "last": 1193,
-        "rows": 3118
+        "first": 1172,
+        "last": 1189,
+        "rows": 3119
       },
       {
         "file": "references-0050.jsonl",
-        "first": 1193,
-        "last": 1206,
-        "rows": 3130
+        "first": 1189,
+        "last": 1204,
+        "rows": 3126
       },
       {
         "file": "references-0051.jsonl",
-        "first": 1206,
+        "first": 1204,
         "last": 1238,
-        "rows": 3117
+        "rows": 3121
       },
       {
         "file": "references-0052.jsonl",
         "first": 1238,
         "last": 1264,
-        "rows": 3121
+        "rows": 3118
       },
       {
         "file": "references-0053.jsonl",
@@ -341,25 +341,25 @@
         "file": "references-0054.jsonl",
         "first": 1302,
         "last": 1311,
-        "rows": 3086
+        "rows": 3087
       },
       {
         "file": "references-0055.jsonl",
         "first": 1311,
         "last": 1332,
-        "rows": 3118
+        "rows": 3115
       },
       {
         "file": "references-0056.jsonl",
         "first": 1332,
         "last": 1377,
-        "rows": 3133
+        "rows": 3135
       },
       {
         "file": "references-0057.jsonl",
         "first": 1377,
         "last": 1409,
-        "rows": 3132
+        "rows": 3131
       },
       {
         "file": "references-0058.jsonl",
@@ -371,335 +371,335 @@
         "file": "references-0059.jsonl",
         "first": 1454,
         "last": 1479,
-        "rows": 3013
+        "rows": 3011
       },
       {
         "file": "references-0060.jsonl",
         "first": 1479,
         "last": 1528,
-        "rows": 3135
+        "rows": 3129
       },
       {
         "file": "references-0061.jsonl",
         "first": 1528,
         "last": 1536,
-        "rows": 3074
+        "rows": 3072
       },
       {
         "file": "references-0062.jsonl",
         "first": 1536,
         "last": 1567,
-        "rows": 3056
+        "rows": 3071
       },
       {
         "file": "references-0063.jsonl",
         "first": 1567,
         "last": 1621,
-        "rows": 3065
+        "rows": 3056
       },
       {
         "file": "references-0064.jsonl",
         "first": 1621,
         "last": 1645,
-        "rows": 3112
+        "rows": 3110
       },
       {
         "file": "references-0065.jsonl",
         "first": 1645,
-        "last": 1719,
-        "rows": 3126
+        "last": 1713,
+        "rows": 3127
       },
       {
         "file": "references-0066.jsonl",
-        "first": 1719,
+        "first": 1713,
         "last": 1774,
-        "rows": 3167
+        "rows": 3164
       },
       {
         "file": "references-0067.jsonl",
         "first": 1774,
-        "last": 1795,
+        "last": 1793,
         "rows": 3159
       },
       {
         "file": "references-0068.jsonl",
-        "first": 1795,
+        "first": 1794,
         "last": 1810,
-        "rows": 3092
+        "rows": 3087
       },
       {
         "file": "references-0069.jsonl",
         "first": 1810,
         "last": 1823,
-        "rows": 3175
+        "rows": 3177
       },
       {
         "file": "references-0070.jsonl",
         "first": 1823,
-        "last": 1875,
+        "last": 1873,
         "rows": 3117
       },
       {
         "file": "references-0071.jsonl",
-        "first": 1875,
-        "last": 1897,
-        "rows": 3211
+        "first": 1873,
+        "last": 1895,
+        "rows": 3206
       },
       {
         "file": "references-0072.jsonl",
-        "first": 1897,
-        "last": 1908,
-        "rows": 3039
+        "first": 1895,
+        "last": 1906,
+        "rows": 3040
       },
       {
         "file": "references-0073.jsonl",
-        "first": 1908,
-        "last": 1942,
-        "rows": 3150
+        "first": 1906,
+        "last": 1940,
+        "rows": 3148
       },
       {
         "file": "references-0074.jsonl",
-        "first": 1942,
-        "last": 1980,
-        "rows": 3092
+        "first": 1940,
+        "last": 1978,
+        "rows": 3090
       },
       {
         "file": "references-0075.jsonl",
-        "first": 1980,
-        "last": 2023,
-        "rows": 3129
+        "first": 1978,
+        "last": 2021,
+        "rows": 3133
       },
       {
         "file": "references-0076.jsonl",
-        "first": 2023,
-        "last": 2063,
-        "rows": 3064
+        "first": 2021,
+        "last": 2061,
+        "rows": 3063
       },
       {
         "file": "references-0077.jsonl",
-        "first": 2063,
-        "last": 2101,
-        "rows": 3060
+        "first": 2061,
+        "last": 2099,
+        "rows": 3058
       },
       {
         "file": "references-0078.jsonl",
-        "first": 2101,
-        "last": 2164,
+        "first": 2099,
+        "last": 2163,
         "rows": 3094
       },
       {
         "file": "references-0079.jsonl",
-        "first": 2164,
-        "last": 2187,
-        "rows": 3091
+        "first": 2163,
+        "last": 2186,
+        "rows": 3090
       },
       {
         "file": "references-0080.jsonl",
-        "first": 2187,
-        "last": 2196,
-        "rows": 3120
+        "first": 2186,
+        "last": 2194,
+        "rows": 3121
       },
       {
         "file": "references-0081.jsonl",
-        "first": 2196,
-        "last": 2230,
-        "rows": 3111
+        "first": 2194,
+        "last": 2229,
+        "rows": 3113
       },
       {
         "file": "references-0082.jsonl",
-        "first": 2230,
-        "last": 2266,
-        "rows": 3031
+        "first": 2229,
+        "last": 2265,
+        "rows": 3023
       },
       {
         "file": "references-0083.jsonl",
-        "first": 2266,
-        "last": 2297,
-        "rows": 3116
+        "first": 2265,
+        "last": 2292,
+        "rows": 3112
       },
       {
         "file": "references-0084.jsonl",
-        "first": 2297,
-        "last": 2330,
-        "rows": 3122
+        "first": 2292,
+        "last": 2326,
+        "rows": 3123
       },
       {
         "file": "references-0085.jsonl",
-        "first": 2330,
-        "last": 2338,
-        "rows": 3067
+        "first": 2326,
+        "last": 2337,
+        "rows": 3076
       },
       {
         "file": "references-0086.jsonl",
-        "first": 2338,
-        "last": 2353,
-        "rows": 3130
+        "first": 2337,
+        "last": 2352,
+        "rows": 3125
       },
       {
         "file": "references-0087.jsonl",
-        "first": 2353,
-        "last": 2383,
-        "rows": 3040
+        "first": 2352,
+        "last": 2382,
+        "rows": 3032
       },
       {
         "file": "references-0088.jsonl",
-        "first": 2383,
-        "last": 2401,
-        "rows": 3072
+        "first": 2382,
+        "last": 2400,
+        "rows": 3076
       },
       {
         "file": "references-0089.jsonl",
-        "first": 2401,
-        "last": 2424,
-        "rows": 3040
+        "first": 2400,
+        "last": 2423,
+        "rows": 3045
       },
       {
         "file": "references-0090.jsonl",
-        "first": 2424,
-        "last": 2437,
-        "rows": 3038
+        "first": 2423,
+        "last": 2436,
+        "rows": 3025
       },
       {
         "file": "references-0091.jsonl",
-        "first": 2437,
-        "last": 2477,
-        "rows": 3101
+        "first": 2436,
+        "last": 2476,
+        "rows": 3105
       },
       {
         "file": "references-0092.jsonl",
-        "first": 2477,
-        "last": 2493,
-        "rows": 3048
+        "first": 2476,
+        "last": 2489,
+        "rows": 3050
       },
       {
         "file": "references-0093.jsonl",
-        "first": 2493,
-        "last": 2517,
-        "rows": 3024
+        "first": 2489,
+        "last": 2516,
+        "rows": 3028
       },
       {
         "file": "references-0094.jsonl",
-        "first": 2517,
-        "last": 2542,
-        "rows": 3062
+        "first": 2516,
+        "last": 2541,
+        "rows": 3044
       },
       {
         "file": "references-0095.jsonl",
-        "first": 2542,
-        "last": 2559,
-        "rows": 3036
+        "first": 2541,
+        "last": 2558,
+        "rows": 3039
       },
       {
         "file": "references-0096.jsonl",
-        "first": 2559,
+        "first": 2558,
         "last": 2631,
-        "rows": 3154
+        "rows": 3153
       },
       {
         "file": "references-0097.jsonl",
         "first": 2631,
-        "last": 2647,
-        "rows": 3143
+        "last": 2646,
+        "rows": 3139
       },
       {
         "file": "references-0098.jsonl",
-        "first": 2647,
+        "first": 2646,
         "last": 2680,
-        "rows": 3135
+        "rows": 3139
       },
       {
         "file": "references-0099.jsonl",
         "first": 2680,
         "last": 2717,
-        "rows": 3132
+        "rows": 3149
       },
       {
         "file": "references-0100.jsonl",
         "first": 2717,
         "last": 2761,
-        "rows": 3186
+        "rows": 3169
       },
       {
         "file": "references-0101.jsonl",
         "first": 2761,
         "last": 2809,
-        "rows": 3147
+        "rows": 3148
       },
       {
         "file": "references-0102.jsonl",
         "first": 2809,
         "last": 2907,
-        "rows": 3149
+        "rows": 3158
       },
       {
         "file": "references-0103.jsonl",
         "first": 2907,
-        "last": 2944,
-        "rows": 3142
+        "last": 2943,
+        "rows": 3128
       },
       {
         "file": "references-0104.jsonl",
-        "first": 2944,
-        "last": 3025,
-        "rows": 3156
+        "first": 2943,
+        "last": 3023,
+        "rows": 3151
       },
       {
         "file": "references-0105.jsonl",
-        "first": 3025,
+        "first": 3023,
         "last": 3056,
-        "rows": 3093
+        "rows": 3105
       },
       {
         "file": "references-0106.jsonl",
         "first": 3056,
         "last": 3092,
-        "rows": 3136
+        "rows": 3134
       },
       {
         "file": "references-0107.jsonl",
         "first": 3092,
         "last": 3113,
-        "rows": 3116
+        "rows": 3112
       },
       {
         "file": "references-0108.jsonl",
         "first": 3113,
         "last": 3161,
-        "rows": 3221
+        "rows": 3232
       },
       {
         "file": "references-0109.jsonl",
         "first": 3161,
         "last": 3203,
-        "rows": 3118
+        "rows": 3115
       },
       {
         "file": "references-0110.jsonl",
         "first": 3203,
-        "last": 3219,
-        "rows": 3129
+        "last": 3216,
+        "rows": 3126
       },
       {
         "file": "references-0111.jsonl",
-        "first": 3219,
+        "first": 3216,
         "last": 3247,
-        "rows": 3148
+        "rows": 3150
       },
       {
         "file": "references-0112.jsonl",
         "first": 3247,
         "last": 3276,
-        "rows": 3157
+        "rows": 3151
       },
       {
         "file": "references-0113.jsonl",
         "first": 3276,
-        "last": 3285,
-        "rows": 3076
+        "last": 3284,
+        "rows": 3080
       },
       {
         "file": "references-0114.jsonl",
-        "first": 3285,
+        "first": 3284,
         "last": 3289,
         "rows": 3054
       },
@@ -707,319 +707,307 @@
         "file": "references-0115.jsonl",
         "first": 3289,
         "last": 3296,
-        "rows": 3072
+        "rows": 3069
       },
       {
         "file": "references-0116.jsonl",
         "first": 3296,
         "last": 3304,
-        "rows": 3160
+        "rows": 3158
       },
       {
         "file": "references-0117.jsonl",
         "first": 3304,
-        "last": 3313,
-        "rows": 3137
+        "last": 3312,
+        "rows": 3127
       },
       {
         "file": "references-0118.jsonl",
-        "first": 3313,
+        "first": 3312,
         "last": 3325,
-        "rows": 3066
+        "rows": 3078
       },
       {
         "file": "references-0119.jsonl",
         "first": 3325,
-        "last": 3336,
-        "rows": 3090
+        "last": 3337,
+        "rows": 3161
       },
       {
         "file": "references-0120.jsonl",
-        "first": 3336,
-        "last": 3340,
-        "rows": 3112
+        "first": 3337,
+        "last": 3341,
+        "rows": 3052
       },
       {
         "file": "references-0121.jsonl",
-        "first": 3340,
-        "last": 3355,
-        "rows": 3129
+        "first": 3341,
+        "last": 3350,
+        "rows": 3094
       },
       {
         "file": "references-0122.jsonl",
-        "first": 3355,
+        "first": 3350,
         "last": 3362,
-        "rows": 3049
+        "rows": 3079
       },
       {
         "file": "references-0123.jsonl",
         "first": 3362,
-        "last": 3367,
-        "rows": 3098
+        "last": 3363,
+        "rows": 3100
       },
       {
         "file": "references-0124.jsonl",
-        "first": 3367,
-        "last": 3368,
-        "rows": 3107
+        "first": 3363,
+        "last": 3369,
+        "rows": 3077
       },
       {
         "file": "references-0125.jsonl",
-        "first": 3368,
-        "last": 3376,
-        "rows": 3156
-      },
-      {
-        "file": "references-0126.jsonl",
-        "first": 3376,
-        "last": 3385,
+        "first": 3369,
+        "last": 3375,
         "rows": 3157
       },
       {
+        "file": "references-0126.jsonl",
+        "first": 3375,
+        "last": 3384,
+        "rows": 3141
+      },
+      {
         "file": "references-0127.jsonl",
-        "first": 3385,
-        "last": 3390,
-        "rows": 3136
+        "first": 3384,
+        "last": 3388,
+        "rows": 3133
       },
       {
         "file": "references-0128.jsonl",
-        "first": 3390,
-        "last": 3395,
-        "rows": 3094
+        "first": 3388,
+        "last": 3393,
+        "rows": 3097
       },
       {
         "file": "references-0129.jsonl",
-        "first": 3395,
-        "last": 3396,
-        "rows": 3143
+        "first": 3393,
+        "last": 3395,
+        "rows": 3132
       },
       {
         "file": "references-0130.jsonl",
-        "first": 3396,
-        "last": 3403,
-        "rows": 3055
+        "first": 3395,
+        "last": 3402,
+        "rows": 3061
       },
       {
         "file": "references-0131.jsonl",
-        "first": 3403,
-        "last": 3415,
-        "rows": 3168
+        "first": 3402,
+        "last": 3411,
+        "rows": 3148
       },
       {
         "file": "references-0132.jsonl",
-        "first": 3415,
-        "last": 3437,
-        "rows": 3140
+        "first": 3411,
+        "last": 3433,
+        "rows": 3138
       },
       {
         "file": "references-0133.jsonl",
-        "first": 3437,
-        "last": 3448,
-        "rows": 3041
+        "first": 3433,
+        "last": 3444,
+        "rows": 3035
       },
       {
         "file": "references-0134.jsonl",
-        "first": 3448,
-        "last": 3458,
-        "rows": 3206
+        "first": 3444,
+        "last": 3454,
+        "rows": 3213
       },
       {
         "file": "references-0135.jsonl",
-        "first": 3458,
-        "last": 3467,
-        "rows": 3201
+        "first": 3454,
+        "last": 3465,
+        "rows": 3203
       },
       {
         "file": "references-0136.jsonl",
-        "first": 3467,
-        "last": 3482,
-        "rows": 3190
+        "first": 3465,
+        "last": 3478,
+        "rows": 3186
       },
       {
         "file": "references-0137.jsonl",
-        "first": 3482,
-        "last": 3495,
+        "first": 3478,
+        "last": 3491,
         "rows": 3149
       },
       {
         "file": "references-0138.jsonl",
-        "first": 3495,
-        "last": 3530,
-        "rows": 3222
+        "first": 3491,
+        "last": 3527,
+        "rows": 3235
       },
       {
         "file": "references-0139.jsonl",
-        "first": 3530,
-        "last": 3550,
-        "rows": 3212
+        "first": 3527,
+        "last": 3546,
+        "rows": 3195
       },
       {
         "file": "references-0140.jsonl",
-        "first": 3550,
-        "last": 3567,
-        "rows": 3147
+        "first": 3546,
+        "last": 3565,
+        "rows": 3171
       },
       {
         "file": "references-0141.jsonl",
-        "first": 3567,
-        "last": 3590,
-        "rows": 3234
+        "first": 3565,
+        "last": 3586,
+        "rows": 3210
       },
       {
         "file": "references-0142.jsonl",
-        "first": 3590,
-        "last": 3606,
-        "rows": 3146
+        "first": 3586,
+        "last": 3602,
+        "rows": 3131
       },
       {
         "file": "references-0143.jsonl",
-        "first": 3606,
-        "last": 3697,
-        "rows": 3146
+        "first": 3602,
+        "last": 3700,
+        "rows": 3171
       },
       {
         "file": "references-0144.jsonl",
-        "first": 3697,
-        "last": 3726,
-        "rows": 3127
-      },
-      {
-        "file": "references-0145.jsonl",
-        "first": 3726,
-        "last": 3738,
+        "first": 3700,
+        "last": 3721,
         "rows": 3110
       },
       {
+        "file": "references-0145.jsonl",
+        "first": 3721,
+        "last": 3752,
+        "rows": 3202
+      },
+      {
         "file": "references-0146.jsonl",
-        "first": 3738,
-        "last": 3759,
-        "rows": 3169
+        "first": 3752,
+        "last": 3779,
+        "rows": 3128
       },
       {
         "file": "references-0147.jsonl",
-        "first": 3759,
-        "last": 3786,
-        "rows": 3169
+        "first": 3779,
+        "last": 3814,
+        "rows": 3141
       },
       {
         "file": "references-0148.jsonl",
-        "first": 3786,
-        "last": 3827,
-        "rows": 3114
+        "first": 3814,
+        "last": 3848,
+        "rows": 3165
       },
       {
         "file": "references-0149.jsonl",
-        "first": 3827,
-        "last": 3857,
-        "rows": 3159
+        "first": 3848,
+        "last": 3917,
+        "rows": 3073
       },
       {
         "file": "references-0150.jsonl",
-        "first": 3857,
-        "last": 3899,
-        "rows": 3107
+        "first": 3917,
+        "last": 3968,
+        "rows": 3148
       },
       {
         "file": "references-0151.jsonl",
-        "first": 3899,
-        "last": 3955,
-        "rows": 3075
+        "first": 3968,
+        "last": 4028,
+        "rows": 3141
       },
       {
         "file": "references-0152.jsonl",
-        "first": 3955,
-        "last": 4046,
-        "rows": 3162
-      },
-      {
-        "file": "references-0153.jsonl",
-        "first": 4046,
-        "last": 4056,
-        "rows": 3127
-      },
-      {
-        "file": "references-0154.jsonl",
-        "first": 4056,
-        "last": 4065,
-        "rows": 3129
-      },
-      {
-        "file": "references-0155.jsonl",
-        "first": 4065,
-        "last": 4087,
-        "rows": 3211
-      },
-      {
-        "file": "references-0156.jsonl",
-        "first": 4087,
-        "last": 4097,
-        "rows": 3216
-      },
-      {
-        "file": "references-0157.jsonl",
-        "first": 4097,
-        "last": 4106,
+        "first": 4028,
+        "last": 4043,
         "rows": 3126
       },
       {
+        "file": "references-0153.jsonl",
+        "first": 4043,
+        "last": 4054,
+        "rows": 3181
+      },
+      {
+        "file": "references-0154.jsonl",
+        "first": 4054,
+        "last": 4072,
+        "rows": 3232
+      },
+      {
+        "file": "references-0155.jsonl",
+        "first": 4072,
+        "last": 4084,
+        "rows": 3186
+      },
+      {
+        "file": "references-0156.jsonl",
+        "first": 4084,
+        "last": 4104,
+        "rows": 3132
+      },
+      {
+        "file": "references-0157.jsonl",
+        "first": 4104,
+        "last": 4129,
+        "rows": 3277
+      },
+      {
         "file": "references-0158.jsonl",
-        "first": 4106,
-        "last": 4130,
-        "rows": 3215
+        "first": 4129,
+        "last": 4147,
+        "rows": 3138
       },
       {
         "file": "references-0159.jsonl",
-        "first": 4130,
-        "last": 4152,
-        "rows": 3237
+        "first": 4147,
+        "last": 4183,
+        "rows": 3165
       },
       {
         "file": "references-0160.jsonl",
-        "first": 4152,
-        "last": 4170,
-        "rows": 3115
+        "first": 4183,
+        "last": 4195,
+        "rows": 3065
       },
       {
         "file": "references-0161.jsonl",
-        "first": 4170,
-        "last": 4205,
-        "rows": 3182
+        "first": 4195,
+        "last": 4222,
+        "rows": 3154
       },
       {
         "file": "references-0162.jsonl",
-        "first": 4205,
-        "last": 4232,
-        "rows": 3084
+        "first": 4222,
+        "last": 4239,
+        "rows": 3163
       },
       {
         "file": "references-0163.jsonl",
-        "first": 4232,
-        "last": 4244,
-        "rows": 3137
+        "first": 4239,
+        "last": 4252,
+        "rows": 3063
       },
       {
         "file": "references-0164.jsonl",
-        "first": 4244,
+        "first": 4252,
         "last": 4268,
-        "rows": 3187
+        "rows": 3101
       },
       {
         "file": "references-0165.jsonl",
         "first": 4268,
-        "last": 4275,
-        "rows": 3054
-      },
-      {
-        "file": "references-0166.jsonl",
-        "first": 4275,
-        "last": 4296,
-        "rows": 3104
-      },
-      {
-        "file": "references-0167.jsonl",
-        "first": 4296,
-        "last": 4329,
-        "rows": 1899
+        "last": 4307,
+        "rows": 2591
       }
     ]
   },
@@ -1035,13 +1023,13 @@
     ]
   },
   "files": {
-    "rows": 832,
+    "rows": 830,
     "pages": [
       {
         "file": "files-0001.jsonl",
         "first": ".editorconfig",
         "last": "translations/ezs_profile_items.fr.json",
-        "rows": 832
+        "rows": 830
       }
     ]
   },
@@ -1057,13 +1045,13 @@
     ]
   },
   "dynamic_bindings": {
-    "rows": 175,
+    "rows": 169,
     "pages": [
       {
         "file": "dynamic_bindings-0001.jsonl",
         "first": "public/assets/ezs-dev-web-mode.js",
         "last": "shared/assets/tests/progressbar.js",
-        "rows": 175
+        "rows": 169
       }
     ]
   }
