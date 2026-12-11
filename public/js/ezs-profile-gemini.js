@@ -26,8 +26,10 @@
         stateIcon.title = title;
         stateIcon.textContent = mode === 'running' ? '' : mode === 'ok' ? '✓' : mode === 'ko' ? '✗' : '';
         if (mode === 'running') {
-            const s = document.createElement('span');
-            s.className = 'spin';
+            const s = document.createElement('img');
+            s.src = '/shared/img/ezs-icon-profile.svg';
+            s.className = 'spin-img';
+            s.alt = 'En cours';
             stateIcon.replaceChildren(s);
         }
     }

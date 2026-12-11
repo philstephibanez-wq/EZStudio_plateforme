@@ -147,7 +147,7 @@
             icon.className = 'ezs-state-icon' + (mode === 'ok' ? ' ok' : mode === 'ko' ? ' ko' : '');
             icon.title = title || '';
             icon.textContent = mode === 'running' ? '' : mode === 'ok' ? '✓' : mode === 'ko' ? '✗' : '';
-            if (mode === 'running') { var s = document.createElement('span'); s.className = 'spin'; icon.replaceChildren(s); }
+            if (mode === 'running') { var s = document.createElement('img'); s.src = '/shared/img/ezs-icon-profile.svg'; s.className = 'spin-img'; s.alt = 'En cours'; icon.replaceChildren(s); }
           }
           form.addEventListener('submit', function () { btn.hidden = true; draw('running', 'Analyse en cours…'); });
           if (step) {
@@ -163,16 +163,17 @@
           }
         });
         </script>
+        <button type="button" class="secondary" id="profile-live-cancel" disabled>Annuler</button>
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <form method="post" action="{{ path('profile_rapprocher') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><input type="hidden" name="run" value="{{ selected_profile_run.id }}"><button type="submit" class="secondary" title="Calcule et persiste le rapprochement bon/faux/non documenté en BDD">Rapprocher</button></form>
         {% endif %}
-        <button type="button" class="secondary" id="profile-live-cancel" disabled>Annuler</button>
         <form method="get" action="{{ path('workbench_profile') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><select name="run" onchange="this.form.submit()" style="font-size:11px">{% for r in profile_runs %}<option value="{{ r.id }}" {{ selected_profile_run and r.id == selected_profile_run.id ? 'selected' : '' }}>{{ r.public_id }} · {{ r.state }}</option>{% else %}<option>Aucun run</option>{% endfor %}</select></form>
       </div>
     </div>
     <div id="profile-step-observer" class="prof-prog-box" data-ezs-observability="r1">
       {% import '@shared/macros/progress.html.twig' as ezs_run %}
-      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run and selected_profile_run.state == 'running' ? 'running' : 'ready', selected_profile_run and selected_profile_run.state == 'running' ? 50 : 0, 100, 'Progression de l\'analyse', ['Préparation','Connexion','Recherche','Inférence'], false) }}
+      {# Bloc caché : ne sert plus qu'à piloter l'icône d'état du bouton Analyser (data-st), aucune progressbar visible. #}
+      {{ ezs_run.row('profile-step', '/shared/img/ezs-icon-profile.svg', selected_profile_run and selected_profile_run.state == 'running' ? 'running' : (selected_profile_run and selected_profile_run.state == 'done' ? 'ended_ok' : 'ready'), 0, 100, 'Analyse', [], true) }}
       <script>(function(){var p=document.getElementById('profile-step-progress');if(!p)return;var row=p.closest('.prof-run-row');setInterval(function(){if(p.value>=100&&row){row.hidden=true;row.dataset.st='done';}},2000);})();</script>
     </div>
     {% if selected_profile_run %}
@@ -273,6 +274,11 @@
         <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;margin-left:8px;cursor:pointer" title="Ignorer le résultat enregistré et refaire un appel API Gemini">
           <input type="checkbox" id="profile-gemini-nocache" value="1"> Forcer un nouvel appel API
         </label>
+        {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
+        <select id="profile-gemini-revision" aria-label="Rapport d’expertise" style="font-size:11px;margin-left:8px" disabled>
+          <option value="">Aucune expertise</option>
+        </select>
+        {% endif %}
 
         <script src="/js/ezs-profile-gemini.js?v=state-icon-r1" defer></script>
         <script src="/shared/js/ezs-progress.js?v=r2" defer></script>
@@ -292,11 +298,6 @@
         });
         </script>
       {% endif %}
-        {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <select id="profile-gemini-revision" aria-label="Rapport d’expertise" style="font-size:11px" disabled>
-          <option value="">Aucune expertise</option>
-        </select>
-        {% endif %}
 
     </div>
       </div>
@@ -346,7 +347,7 @@
   </div>
   <style>
 .ezs-state-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;font-size:15px;font-weight:700}
-.ezs-state-icon .spin{width:16px;height:16px;border:2px solid rgba(148,163,184,.3);border-top-color:#60a5fa;border-radius:50%;animation:ezs-spin .7s linear infinite}
+.ezs-state-icon .spin-img{width:18px;height:18px;animation:ezs-spin .8s linear infinite}
 .ezs-state-icon.ok{color:#6ee7b7}
 .ezs-state-icon.ko{color:#f87171}
 @keyframes ezs-spin{to{transform:rotate(360deg)}}
