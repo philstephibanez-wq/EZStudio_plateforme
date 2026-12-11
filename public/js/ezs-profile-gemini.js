@@ -62,6 +62,17 @@
     const revision = document.getElementById('profile-gemini-revision');
     const key = 'ezs-expertise:' + button.dataset.song + ':' + button.dataset.run;
     const https = url => typeof url === 'string' && url.startsWith('https://') && URL.canParse(url);
+    // Met à jour le texte du verdict SANS écraser le div listbox [data-source-select]
+    // (la listbox vit dans la même cellule td[data-verdict]).
+    function setVerdictText(cell, text) {
+        let val = cell.querySelector(':scope > .val');
+        if (!val) {
+            val = document.createElement('span');
+            val.className = 'val';
+            cell.prepend(val);
+        }
+        val.textContent = text;
+    }
     // Colonne Sources remplacée par une listbox compacte dans la colonne Référence :
     // tous les hostnames de l'item sur une seule ligne, chaque lien ouvre l'URL.
     function fillSourceSelect(row, urls) {
@@ -114,7 +125,7 @@
             if (!item || item.valeur == null) continue;
             const value = Array.isArray(item.valeur) && item.valeur.length === 0 ? 'Aucun élément confirmé' :
                 typeof item.valeur === 'string' ? item.valeur : JSON.stringify(item.valeur);
-            row.querySelector('[data-verdict]').textContent = 'Référence : ' + value;
+            setVerdictText(row.querySelector('[data-verdict]'), 'Référence : ' + value);
             fillSourceSelect(row, item.sources);
         }
         alignTables();
@@ -187,11 +198,14 @@
             const item = decoded.items.get(id);
             const cell = row.querySelector('[data-verdict]');
             cell.style.whiteSpace = 'normal'; cell.style.overflowWrap = 'anywhere';
-            cell.textContent = decoded.duplicates.has(id) ? 'Références multiples : conflit' : decoded.invalid?.has(id) ? 'Référence invalide' : item ? referenceValue(id,item.valeur) : 'Non fourni dans la fiche';
+            setVerdictText(cell, decoded.duplicates.has(id) ? 'Références multiples : conflit' : decoded.invalid?.has(id) ? 'Référence invalide' : item ? referenceValue(id,item.valeur) : 'Non fourni dans la fiche');
             if (item && typeof item.commentaire === 'string' && item.commentaire.trim()) {
                 const comment = document.createElement('span');
                 comment.textContent = item.commentaire;
-                cell.append(document.createElement('br'),comment);
+                const box = cell.querySelector('[data-source-select]');
+                const frag = document.createDocumentFragment();
+                frag.append(document.createElement('br'), comment);
+                if (box) cell.insertBefore(frag, box); else cell.append(frag);
             }
             const urls = [...new Set(item?.sources ?? [])].filter(https);
             fillSourceSelect(row, urls);
@@ -276,7 +290,7 @@
         for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
             const item = items.get(row.dataset.expertiseItem);
             if (!item) continue;
-            row.querySelector('[data-verdict]').textContent = [item.verdict, item.justification].filter(Boolean).join(' · ');
+            setVerdictText(row.querySelector('[data-verdict]'), [item.verdict, item.justification].filter(Boolean).join(' · '));
             fillSourceSelect(row, item.sources);
         }
         if (data.kind === 'fiche_reference') {
