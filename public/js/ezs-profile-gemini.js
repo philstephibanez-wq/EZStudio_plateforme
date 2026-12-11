@@ -30,7 +30,8 @@
             s.alt = 'En cours';
             button.replaceChildren(s);
         } else if (mode === 'ok' || mode === 'ko') {
-            button.textContent = mode === 'ok' ? '✓' : '✗';
+            // Bouton toujours reconnaissable et cliquable pour relancer (avec/sans cache).
+            button.textContent = BUTTON_LABEL + (mode === 'ok' ? ' ✓' : ' ✗');
         } else {
             button.textContent = BUTTON_LABEL;
         }
@@ -192,6 +193,8 @@
     }
     function renderDocumentaryJsonl(raw, report) {
         const decoded = report ? projectDocumentaryReport(report) : decodeDocumentaryJsonl(raw);
+        // Les rows de réconciliation v2 n'ont pas de sources : on retombe sur le JSONL.
+        const jsonlItems = decodeDocumentaryJsonl(raw).items;
         const allSources = new Set();
         for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
             const id = row.dataset.expertiseItem;
@@ -207,7 +210,7 @@
                 frag.append(document.createElement('br'), comment);
                 if (box) cell.insertBefore(frag, box); else cell.append(frag);
             }
-            const urls = [...new Set(item?.sources ?? [])].filter(https);
+            const urls = [...new Set([...(jsonlItems.get(id)?.sources ?? []), ...(item?.sources ?? [])])].filter(https);
             fillSourceSelect(row, urls);
             urls.forEach(u => allSources.add(u));
         }
