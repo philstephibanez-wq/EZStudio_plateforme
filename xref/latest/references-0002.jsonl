@@ -906,8 +906,8 @@
 {"symbol_id": 49, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 84, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 49, "path": "shared/src/Quota/AttemptLedger.php", "line": 18, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 49, "path": "shared/src/Quota/AttemptLedger.php", "line": 34, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
-{"symbol_id": 49, "path": "shared/src/Quota/AttemptLedger.php", "line": 71, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
-{"symbol_id": 49, "path": "shared/src/Quota/AttemptLedger.php", "line": 76, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 49, "path": "shared/src/Quota/AttemptLedger.php", "line": 62, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 49, "path": "shared/src/Quota/AttemptLedger.php", "line": 67, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 49, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 10, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 49, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 24, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 49, "path": "src/Entity/JobQueue.php", "line": 46, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}

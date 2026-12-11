@@ -109,9 +109,8 @@
 {"path": "public/js/ezs-profile-gemini.js", "line": 34, "kind": "selector_candidate", "target": "profile-expertise-table"}
 {"path": "public/js/ezs-profile-gemini.js", "line": 56, "kind": "event_candidate", "target": "resize"}
 {"path": "public/js/ezs-profile-gemini.js", "line": 311, "kind": "event_candidate", "target": "change"}
-{"path": "public/js/ezs-profile-gemini.js", "line": 326, "kind": "event_candidate", "target": "click"}
-{"path": "public/js/ezs-profile-gemini.js", "line": 445, "kind": "event_candidate", "target": "ezs-expertise-monitor"}
-{"path": "public/js/ezs-profile-gemini.js", "line": 463, "kind": "event_candidate", "target": "visibilitychange"}
+{"path": "public/js/ezs-profile-gemini.js", "line": 321, "kind": "event_candidate", "target": "click"}
+{"path": "public/js/ezs-profile-gemini.js", "line": 440, "kind": "event_candidate", "target": "visibilitychange"}
 {"path": "public/js/ezs-profile-mistral.js", "line": 7, "kind": "event_candidate", "target": "click"}
 {"path": "public/js/ezstudio-lab.js", "line": 17, "kind": "selector_candidate", "target": "ezs-performance-panel"}
 {"path": "public/js/ezstudio-lab.js", "line": 72, "kind": "event_candidate", "target": "visibilitychange.ezs"}
@@ -156,8 +155,8 @@
 {"path": "shared/assets/js/ezs-progress.js", "line": 51, "kind": "event_candidate", "target": "click"}
 {"path": "shared/assets/js/ezs-quota.js", "line": 6, "kind": "event_candidate", "target": "DOMContentLoaded"}
 {"path": "shared/assets/js/ezs-quota.js", "line": 15, "kind": "selector_candidate", "target": "qpanel"}
-{"path": "shared/assets/js/ezs-quota.js", "line": 64, "kind": "event_candidate", "target": "click"}
-{"path": "shared/assets/js/ezs-quota.js", "line": 70, "kind": "event_candidate", "target": "click"}
+{"path": "shared/assets/js/ezs-quota.js", "line": 63, "kind": "event_candidate", "target": "click"}
+{"path": "shared/assets/js/ezs-quota.js", "line": 69, "kind": "event_candidate", "target": "click"}
 {"path": "shared/assets/js/ezstudio-shared.js", "line": 3, "kind": "selector_candidate", "target": "ezstudio-active-host"}
 {"path": "shared/assets/js/ezstudio-shared.js", "line": 6, "kind": "selector_candidate", "target": "ezstudioNavbar"}
 {"path": "shared/assets/js/ezstudio-shared.js", "line": 6, "kind": "selector_candidate", "target": "nav-link"}
