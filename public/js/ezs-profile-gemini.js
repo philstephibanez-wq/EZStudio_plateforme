@@ -74,25 +74,21 @@
         }
         val.textContent = text;
     }
-    // Colonne Sources remplacée par une listbox compacte dans la colonne Référence :
-    // tous les hostnames de l'item sur une seule ligne, chaque lien ouvre l'URL.
+    // Colonne Sources remplacée par une listbox (<select>) dans la colonne Référence :
+    // une seule ligne par item, chaque option = une URL de référence (ouvre dans un onglet).
     function fillSourceSelect(row, urls) {
-        const box = row.querySelector('[data-source-select]');
-        if (!box) return;
+        const sel = row.querySelector('[data-source-select]');
+        if (!sel) return;
         const uniq = [...new Set((urls || []).filter(https))];
-        box.replaceChildren();
-        if (!uniq.length) { box.hidden = true; return; }
-        box.append('Sources : ');
-        uniq.forEach((url, i) => {
-            if (i) box.append(', ');
-            const a = document.createElement('a');
-            a.href = url;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.textContent = new URL(url).hostname;
-            box.append(a);
-        });
-        box.hidden = false;
+        sel.replaceChildren();
+        if (!uniq.length) { sel.hidden = true; return; }
+        sel.append(new Option('Sources (' + uniq.length + ')…', ''));
+        for (const url of uniq) sel.append(new Option(url, url));
+        sel.hidden = false;
+        sel.onchange = () => {
+            if (sel.value) window.open(sel.value, '_blank', 'noopener,noreferrer');
+            sel.selectedIndex = 0;
+        };
     }
     const valid = data => data && String(data.run) === button.dataset.run
         && (typeof data.jsonl === 'string' && data.jsonl.trim().length > 0 ||

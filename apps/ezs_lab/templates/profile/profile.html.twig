@@ -283,7 +283,7 @@
         </select>
         {% endif %}
 
-        <script src="/js/ezs-profile-gemini.js?v=src-listbox-r3" defer></script>
+        <script src="/js/ezs-profile-gemini.js?v=src-select-r4" defer></script>
       {% endif %}
 
     </div>
@@ -297,7 +297,7 @@
         {% for dimension in dimensions %}
           <tr data-expertise-item="{{ dimension|slice(5) }}">
             <td><strong>{{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td>
-            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei and ei.commentaire is defined and ei.commentaire %} title="{{ ei.commentaire }}"{% endif %}{% if ei %}<span class="val">{% if dimension == 'item_2' and ei.valeur matches '/^-?\\d+(\\.\\d+)?$/' %}{{ (ei.valeur / 60)|round(0, 'floor') }}:{{ '%02d'|format((ei.valeur % 60)|round(0, 'floor') // 1) }} ({{ ei.valeur|number_format(0) }} s){% elseif dimension == 'item_4' and ei.valeur is iterable and ei.valeur.bpm is defined %}{{ ei.valeur.bpm|number_format(0) }} BPM{% if ei.valeur.unite is defined %} ({{ ei.valeur.unite }}){% endif %}{% elseif dimension == 'item_5' and ei.valeur is not iterable and ei.valeur is not null and ei.valeur != '' %}{{ ei.valeur|key_symbol }}{% elseif ei.valeur is iterable %}{{ ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}{% else %}{{ ei.valeur }}{% endif %}</span>{% if ei.commentaire is defined and ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}<div data-source-select class="src-list"{% if not (ei and ei.sources) %} hidden{% endif %} aria-label="Sources de {{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">{% if ei and ei.sources %}{% for s in ei.sources %}{% if not loop.first %}, {% endif %}<a href="{{ s.u }}" target="_blank" rel="noopener noreferrer">{{ s.h }}</a>{% endfor %}{% endif %}</div></td>
+            <td data-verdict class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei and ei.commentaire is defined and ei.commentaire %} title="{{ ei.commentaire }}"{% endif %}{% if ei %}<span class="val">{% if dimension == 'item_2' and ei.valeur matches '/^-?\\d+(\\.\\d+)?$/' %}{{ (ei.valeur / 60)|round(0, 'floor') }}:{{ '%02d'|format((ei.valeur % 60)|round(0, 'floor') // 1) }} ({{ ei.valeur|number_format(0) }} s){% elseif dimension == 'item_4' and ei.valeur is iterable and ei.valeur.bpm is defined %}{{ ei.valeur.bpm|number_format(0) }} BPM{% if ei.valeur.unite is defined %} ({{ ei.valeur.unite }}){% endif %}{% elseif dimension == 'item_5' and ei.valeur is not iterable and ei.valeur is not null and ei.valeur != '' %}{{ ei.valeur|key_symbol }}{% elseif ei.valeur is iterable %}{{ ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}{% else %}{{ ei.valeur }}{% endif %}</span>{% if ei.commentaire is defined and ei.commentaire %}<div class="com">{{ ei.commentaire }}</div>{% endif %}{% else %}En attente{% endif %}<select data-source-select class="src-select"{% if not (ei and ei.sources) %} hidden{% endif %} aria-label="Sources de {{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">{% if ei and ei.sources %}{% for s in ei.sources %}<option value="{{ s.u }}">{{ s.u }}</option>{% endfor %}{% endif %}</select></td>
           </tr>
         {% endfor %}
 
@@ -337,9 +337,7 @@
 button .spin-img{width:16px;height:16px;vertical-align:-3px;animation:ezs-spin .8s linear infinite}
 button.ok{color:#6ee7b7}
 button.ko{color:#f87171}
-.src-list{display:block;margin-top:2px;font-size:11px;line-height:1.5;white-space:normal}
-.src-list a{color:#7cc4ff;text-decoration:none}
-.src-list a:hover{text-decoration:underline}
+.src-select{display:block;margin-top:4px;font-size:11px;width:100%;max-width:100%;background:#0f1216;color:#e6e8ec;border:1px solid #333946;border-radius:6px;padding:2px 6px}
 .ezs-state-icon.ok{color:#6ee7b7}
 .ezs-state-icon.ko{color:#f87171}
 @keyframes ezs-spin{to{transform:rotate(360deg)}}
