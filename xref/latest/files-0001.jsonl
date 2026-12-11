@@ -438,6 +438,7 @@
 {"path": "apps/ezs_orchestrator/config/routes/ezs_quota.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/runtime.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/services.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_orchestrator/data/queue/global.sqlite", "language": ".sqlite", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Command/TestQueueCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "language": ".php", "status": "indexed", "scope": "production"}
