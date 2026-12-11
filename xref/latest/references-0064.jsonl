@@ -2738,7 +2738,6 @@
 {"symbol_id": 1636, "path": "apps/ezs_lab/src/Service/SourcingConfigRegistry.php", "line": 200, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1636, "path": "apps/ezs_lab/templates/profile/profile.html.twig", "line": 344, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1636, "path": "apps/ezs_lab/templates/sourcing_config/index.html.twig", "line": 114, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1636, "path": "apps/ezs_lab/var/gemini/stats.json", "line": 20, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1636, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 26, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1636, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 26, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1636, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 52, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
@@ -3123,3 +3122,4 @@
 {"symbol_id": 1644, "path": "apps/ezs_lab/src/Service/Database.php", "line": 875, "method": "lexical_candidate", "ambiguity": 15, "scope": "production"}
 {"symbol_id": 1644, "path": "apps/ezs_lab/src/Service/Database.php", "line": 907, "method": "lexical_candidate", "ambiguity": 15, "scope": "production"}
 {"symbol_id": 1644, "path": "apps/ezs_lab/src/Service/Database.php", "line": 908, "method": "lexical_candidate", "ambiguity": 15, "scope": "production"}
+{"symbol_id": 1644, "path": "apps/ezs_lab/src/Service/Database.php", "line": 919, "method": "lexical_candidate", "ambiguity": 15, "scope": "production"}

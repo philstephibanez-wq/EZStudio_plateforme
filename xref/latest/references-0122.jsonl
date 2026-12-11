@@ -1,3 +1,11 @@
+{"symbol_id": 3353, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 103, "method": "python_ast_candidate", "ambiguity": 9, "scope": "production"}
+{"symbol_id": 3353, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 104, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
+{"symbol_id": 3353, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 104, "method": "python_ast_candidate", "ambiguity": 9, "scope": "production"}
+{"symbol_id": 3353, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 106, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
+{"symbol_id": 3353, "path": "scripts/ezs_expertise_receipt_guard_r1i.py", "line": 106, "method": "python_ast_candidate", "ambiguity": 9, "scope": "production"}
+{"symbol_id": 3353, "path": "shared/src/IO/RemoveTree.php", "line": 20, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
+{"symbol_id": 3353, "path": "shared/src/IO/RemoveTree.php", "line": 20, "method": "php_token_candidate", "ambiguity": 9, "scope": "production"}
+{"symbol_id": 3353, "path": "shared/src/IO/RemoveTree.php", "line": 21, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
 {"symbol_id": 3353, "path": "shared/src/IO/RemoveTree.php", "line": 21, "method": "php_token_candidate", "ambiguity": 9, "scope": "production"}
 {"symbol_id": 3353, "path": "shared/src/IO/RemoveTree.php", "line": 24, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
 {"symbol_id": 3353, "path": "shared/src/IO/RemoveTree.php", "line": 24, "method": "php_token_candidate", "ambiguity": 9, "scope": "production"}
@@ -3027,10 +3035,3 @@
 {"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/ServiceStateLedger.php", "line": 30, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/ServiceStateLedger.php", "line": 30, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsPortOwnership.php", "line": 39, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsPortOwnership.php", "line": 39, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsPortOwnership.php", "line": 40, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsPortOwnership.php", "line": 40, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsPortOwnership.php", "line": 41, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsPortOwnership.php", "line": 41, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsProcessInventory.php", "line": 30, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 3365, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsProcessInventory.php", "line": 30, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}

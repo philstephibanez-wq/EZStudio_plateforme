@@ -1,3 +1,6 @@
+{"symbol_id": 3277, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 158, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
+{"symbol_id": 3277, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 158, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}
+{"symbol_id": 3277, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 190, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 3277, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 190, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 3277, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 191, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 3277, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 191, "method": "php_token_candidate", "ambiguity": 18, "scope": "production"}
@@ -3074,6 +3077,3 @@
 {"symbol_id": 3286, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 337, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 3286, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 339, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 3286, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 339, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3286, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 346, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3286, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 346, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3286, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 366, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}

@@ -340,7 +340,6 @@
 {"path": "apps/ezs_lab/tests/test_profile_meter_threshold_r3b.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_producers_e04_r3.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_result_e04_r2.py", "language": ".py", "status": "indexed", "scope": "test"}
-{"path": "apps/ezs_lab/var/gemini/stats.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/var/logs/jobs/job-00000232-profile.log", "language": ".log", "status": "third_party_or_runtime_excluded", "scope": "production"}
 {"path": "apps/ezs_lab/var/logs/jobs/job-00000233-profile.log", "language": ".log", "status": "third_party_or_runtime_excluded", "scope": "production"}
 {"path": "apps/ezs_lab/var/logs/jobs/job-00000234-profile.log", "language": ".log", "status": "third_party_or_runtime_excluded", "scope": "production"}

@@ -32,7 +32,7 @@
 {"id": 4219, "path": "tests/contracts/test_profile_retry_probe.py", "line": 4, "name": "json", "kind": "import", "method": "python_ast", "scope": "test", "incoming": 690, "production_incoming": 591}
 {"id": 4302, "path": "tools/ezs_xref/xref.py", "line": 3, "name": "json", "kind": "import", "method": "python_ast", "scope": "tooling", "incoming": 690, "production_incoming": 591}
 {"id": 1701, "path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "line": 77, "name": "jsonScalar", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
-{"id": 3309, "path": "public/js/ezs-profile-gemini.js", "line": 6, "name": "jsonl", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 95, "production_incoming": 82}
+{"id": 3309, "path": "public/js/ezs-profile-gemini.js", "line": 6, "name": "jsonl", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 99, "production_incoming": 86}
 {"id": 1500, "path": "apps/ezs_lab/src/Service/GeminiExpertiseClient.php", "line": 334, "name": "jsonlLine", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 2847, "path": "data/schemas/EZS_Lab.sql", "line": 124, "name": "judgements", "kind": "sql", "method": "lexical_candidate", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 3441, "path": "public/js/ezs-profile-gemini.js", "line": 372, "name": "keepReport", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
@@ -743,8 +743,8 @@
 {"id": 1425, "path": "apps/ezs_lab/src/Service/Database.php", "line": 663, "name": "queueScientificStemsJob", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 3433, "path": "public/js/ezs-profile-gemini.js", "line": 347, "name": "queueView", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 1468, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 399, "name": "queuedRows", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
-{"id": 3461, "path": "public/js/ezs-profile-mistral.js", "line": 17, "name": "r", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 884, "production_incoming": 732}
-{"id": 3471, "path": "public/js/ezs-profile-mistral.js", "line": 43, "name": "r", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 884, "production_incoming": 732}
+{"id": 3461, "path": "public/js/ezs-profile-mistral.js", "line": 17, "name": "r", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 885, "production_incoming": 733}
+{"id": 3471, "path": "public/js/ezs-profile-mistral.js", "line": 43, "name": "r", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 885, "production_incoming": 733}
 {"id": 760, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 1032, "name": "r2d_title_scoped", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 3282, "path": "public/js/benchmark-player.js", "line": 454, "name": "radio", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 5, "production_incoming": 5}
 {"id": 3178, "path": "public/js/benchmark-player.js", "line": 29, "name": "raf", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
@@ -1064,8 +1064,8 @@
 {"id": 1455, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1802, "name": "runsForSong", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 1368, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 495, "name": "runsForSongItem", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 1369, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 501, "name": "runsForSongsItem", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
-{"id": 3563, "path": "public/js/stems-mixer-r3b7.js", "line": 41, "name": "s", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 753, "production_incoming": 609}
-{"id": 4251, "path": "tests/contracts/test_profile_retry_sql.py", "line": 8, "name": "s", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 753, "production_incoming": 609}
+{"id": 3563, "path": "public/js/stems-mixer-r3b7.js", "line": 41, "name": "s", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 755, "production_incoming": 611}
+{"id": 4251, "path": "tests/contracts/test_profile_retry_sql.py", "line": 8, "name": "s", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 755, "production_incoming": 611}
 {"id": 658, "path": "apps/ezs_lab/scripts/export-presets.py", "line": 19, "name": "safe", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 25, "production_incoming": 25}
 {"id": 693, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 25, "name": "safe", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 25, "production_incoming": 25}
 {"id": 2126, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 392, "name": "safeQueueErrorDiagnostic", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
@@ -1454,7 +1454,7 @@
 {"id": 4308, "path": "tools/ezs_xref/xref.py", "line": 3, "name": "sys", "kind": "import", "method": "python_ast", "scope": "tooling", "incoming": 97, "production_incoming": 86}
 {"id": 3818, "path": "shared/src/Hardware/Inventory.php", "line": 222, "name": "systemGpus", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 3592, "path": "public/js/stems-mixer-r3b7.js", "line": 139, "name": "t", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 188, "production_incoming": 143}
-{"id": 3314, "path": "public/js/ezs-profile-gemini.js", "line": 23, "name": "table", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 148, "production_incoming": 143}
+{"id": 3314, "path": "public/js/ezs-profile-gemini.js", "line": 23, "name": "table", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 149, "production_incoming": 144}
 {"id": 1298, "path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "line": 152, "name": "tableExists", "kind": "function", "method": "php_token", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 1392, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 1061, "name": "tableExists", "kind": "function", "method": "php_token", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 1451, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1740, "name": "tableExistsForMutex", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
@@ -1768,7 +1768,7 @@
 {"id": 1648, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 86, "name": "topLabels", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 58, "path": "apps/ezs_lab/python/engine.py", "line": 16, "name": "torch", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 71, "production_incoming": 71}
 {"id": 3483, "path": "public/js/ezs-profile-mistral.js", "line": 84, "name": "total", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 31, "production_incoming": 31}
-{"id": 3763, "path": "shared/assets/js/ezs-quota.js", "line": 24, "name": "totals", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 26, "production_incoming": 26}
+{"id": 3763, "path": "shared/assets/js/ezs-quota.js", "line": 24, "name": "totals", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 25, "production_incoming": 25}
 {"id": 1125, "path": "apps/ezs_lab/scripts/test-r1i-sourcing.py", "line": 188, "name": "tpl", "kind": "binding", "method": "python_ast", "scope": "production", "incoming": 12, "production_incoming": 12}
 {"id": 3753, "path": "shared/assets/js/ezs-quota.js", "line": 11, "name": "tpl", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 12, "production_incoming": 12}
 {"id": 3478, "path": "public/js/ezs-profile-mistral.js", "line": 68, "name": "tr", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 147, "production_incoming": 147}
@@ -1822,7 +1822,7 @@
 {"id": 31, "path": "apps/ezs_lab/migrations/Version20261126170000.php", "line": 11, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
 {"id": 35, "path": "apps/ezs_lab/migrations/Version20261130110000.php", "line": 11, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
 {"id": 39, "path": "apps/ezs_lab/migrations/Version20261201090000.php", "line": 21, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
-{"id": 43, "path": "apps/ezs_lab/migrations/Version20261210220000.php", "line": 21, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
+{"id": 43, "path": "apps/ezs_lab/migrations/Version20261210220000.php", "line": 23, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
 {"id": 2892, "path": "migrations/Version20261112234357.php", "line": 17, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
 {"id": 2896, "path": "migrations/Version20261113004118.php", "line": 20, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
 {"id": 2900, "path": "migrations/Version20261130170000.php", "line": 15, "name": "up", "kind": "function", "method": "php_token", "scope": "production", "incoming": 20, "production_incoming": 15}
