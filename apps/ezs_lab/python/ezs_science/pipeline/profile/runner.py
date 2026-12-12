@@ -159,6 +159,8 @@ def _legacy_projection(
         "unanimous": tonal_consensus.get("unanimous"),
         "sources": tonal_consensus.get("sources") or [],
         "dissent": tonal_consensus.get("dissent") or [],
+        "key_changes": tonal_consensus.get("key_changes") or [],
+        "timeline": tonal_consensus.get("timeline") or [],
     }
 
     characteristics = {

@@ -75,7 +75,15 @@ def project_scientific_items(characteristics, view, consensus, policy):
     value = {"tracker_bpm": tracker, "primary_bpm": bpm, "beat_unit": unit if bpm is not None else None} if tracker is not None or bpm is not None else None
     result["4"] = entry(value, "characteristics.tempo", observed=bool(tempo), uncalibrated=tempo.get("confidence") is not None or metric.get("calibrated") is False)
     key = obj(c.get("key")); tonic, mode = txt(key.get("tonic")), txt(key.get("mode"))
-    result["5"] = entry({"tonic": tonic, "mode": mode} if tonic and mode else None, "characteristics.key", observed=bool(key), uncalibrated=key.get("calibrated") is False or key.get("confidence") is not None)
+    key_value = {"tonic": tonic, "mode": mode} if tonic and mode else None
+    if key_value is not None:
+        changes = key.get("key_changes")
+        timeline = key.get("timeline")
+        if isinstance(changes, list) and changes:
+            key_value["changes"] = changes
+        if isinstance(timeline, list) and timeline:
+            key_value["timeline"] = timeline
+    result["5"] = entry(key_value, "characteristics.key", observed=bool(key), uncalibrated=key.get("calibrated") is False or key.get("confidence") is not None)
     genre = obj(v.get("genre_hierarchy")); genres = []
     for row in rows(genre.get("candidates")):
         family = txt(row.get("genre_family"))

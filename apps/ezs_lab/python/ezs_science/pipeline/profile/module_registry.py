@@ -772,6 +772,78 @@ def _build_tempo_metric_consensus(
         "source": metric.get("source"),
     }
 
+def _key_changes_from_records(
+    tonal_records: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Agrège les fenêtres temporelles des modules tonals en segments stables.
+
+    Déclaratif : les seuils viennent du preset de chaque module
+    (thresholds.key_change_min_confidence, thresholds.key_change_min_segment_seconds).
+    """
+    windows: list[dict[str, Any]] = []
+    min_conf = 0.5
+    min_seg = 20.0
+    for rec in tonal_records:
+        th = rec.get("thresholds") if isinstance(rec.get("thresholds"), dict) else {}
+        try:
+            if th.get("key_change_min_confidence") is not None:
+                min_conf = float(th["key_change_min_confidence"])
+            if th.get("key_change_min_segment_seconds") is not None:
+                min_seg = float(th["key_change_min_segment_seconds"])
+        except (TypeError, ValueError):
+            pass
+        raw = rec.get("raw") if isinstance(rec.get("raw"), dict) else {}
+        temporal = raw.get("temporal") if isinstance(raw.get("temporal"), dict) else {}
+        rows = temporal.get("windows")
+        if isinstance(rows, list):
+            for w in rows:
+                if isinstance(w, dict) and isinstance(w.get("label"), str):
+                    windows.append(w)
+    if not windows:
+        return [], []
+    windows.sort(key=lambda w: float(w.get("start_seconds") or 0.0))
+    # ne retenir que les fenêtres au-dessus du seuil de confiance
+    kept = [
+        w for w in windows
+        if isinstance(w.get("confidence"), (int, float)) and float(w["confidence"]) >= min_conf
+    ]
+    if not kept:
+        return [], []
+    # regrouper les fenêtres consécutives de même label en segments
+    segments: list[dict[str, Any]] = []
+    for w in kept:
+        start = float(w.get("start_seconds") or 0.0)
+        end = float(w.get("end_seconds") or start)
+        label = str(w["label"])
+        conf = float(w.get("confidence") or 0.0)
+        if segments and segments[-1]["label"] == label:
+            segments[-1]["end_seconds"] = end
+            segments[-1]["confidence"] = max(segments[-1]["confidence"], conf)
+        else:
+            segments.append({"start_seconds": start, "end_seconds": end, "label": label, "confidence": conf})
+    # ne garder que les segments assez longs
+    timeline = [
+        {
+            "start_seconds": round(s["start_seconds"], 3),
+            "end_seconds": round(s["end_seconds"], 3),
+            "label": s["label"],
+            "confidence": round(s["confidence"], 6),
+        }
+        for s in segments
+        if (s["end_seconds"] - s["start_seconds"]) >= min_seg
+    ]
+    changes = []
+    for prev, cur in zip(timeline, timeline[1:]):
+        if prev["label"] != cur["label"]:
+            changes.append({
+                "from": prev["label"],
+                "to": cur["label"],
+                "at_seconds": round(cur["start_seconds"], 3),
+                "confidence": round(cur["confidence"], 6),
+            })
+    return changes, timeline
+
+
 def build_consensus(records: list[dict[str, Any]], producer_policy=None) -> dict[str, Any]:
     semantic_records = [
         record
@@ -1027,17 +1099,31 @@ def build_consensus(records: list[dict[str, Any]], producer_policy=None) -> dict
 
     tonal: dict[str, Any] = {}
     if labels:
-        counts: dict[str, int] = defaultdict(int)
+        # Vote pondéré : le poids de chaque module est déclaré dans le preset
+        # (weights / thresholds.weight). Sans poids déclaré -> vote au count (comportement historique).
+        def _module_weight(item: dict[str, Any]) -> float:
+            rec = next((r for r in tonal_records if r.get("id") == item.get("module")), None)
+            if isinstance(rec, dict):
+                w = rec.get("weights")
+                if isinstance(w, list) and w and isinstance(w[0], (int, float)):
+                    return float(w[0])
+                th = rec.get("thresholds")
+                if isinstance(th, dict) and isinstance(th.get("weight"), (int, float)):
+                    return float(th["weight"])
+            return 1.0
+
+        scores: dict[str, float] = defaultdict(float)
         for item in labels:
-            counts[str(item["label"])] += 1
+            scores[str(item["label"])] += _module_weight(item)
 
         ranked = sorted(
-            counts.items(),
+            scores.items(),
             key=lambda pair: (-pair[1], pair[0].casefold()),
         )
         candidate_label, support = ranked[0]
         total_sources = len(labels)
-        accepted = support >= 2
+        total_weight = sum(scores.values()) or float(total_sources)
+        accepted = support >= 2.0 or (len(labels) == 1 and support > 0)
         dissent = [
             item
             for item in labels
@@ -1045,19 +1131,19 @@ def build_consensus(records: list[dict[str, Any]], producer_policy=None) -> dict
         ]
 
         tonal = {
-            "method": "majority-vote-preserving-source-evidence-v1",
+            "method": "weighted-vote-preserving-source-evidence-v2",
             "decision": "accepted" if accepted else "ambiguous",
             "label": candidate_label if accepted else None,
             "candidate_label": candidate_label,
             "support": support,
             "total_sources": total_sources,
             "agreement_ratio": round(
-                support / float(total_sources),
+                support / float(total_weight),
                 6,
             ),
             "sources": labels,
             "dissent": dissent,
-            "unanimous": support == total_sources,
+            "unanimous": support == total_weight,
             "calibrated": False,
             "confidence": None,
             "confidence_note": (
@@ -1065,6 +1151,14 @@ def build_consensus(records: list[dict[str, Any]], producer_policy=None) -> dict
                 "source confidences/margins and dissent are preserved."
             ),
         }
+        # Changements de tonalité (modulations) : agrégés depuis les fenêtres
+        # temporelles des modules, seuils déclarés dans le preset du module
+        # (thresholds.key_change_min_confidence / key_change_min_segment_seconds).
+        changes, timeline = _key_changes_from_records(tonal_records)
+        if timeline:
+            tonal["timeline"] = timeline
+        if changes:
+            tonal["key_changes"] = changes
 
     embedding_records = [
         record

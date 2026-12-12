@@ -32,3 +32,15 @@ La projection `profile-result.v1` est une vue contractuelle, pas une seconde cop
 ## Stockage des payloads `profile_json` — source unique BDD (01/12/2026, issue #32)
 
 Depuis `L0a30`/`L0a31`, le contenu des analyses PROFILE n'est plus stocké sur le système de fichiers : la table `scientific_artifact_payloads` (BLOB, `artifact_id` référencé, SHA-256 vérifié à l'écriture et à la lecture) est la seule source de vérité. Le run écrit son JSON dans un fichier **temporaire** (`var/tmp`, `EZSTUDIO_TMP_ROOT`), ingéré en BDD par `ProfileExecutionService::completeFromJob` puis immédiatement supprimé. Les artefacts `profile_json` ne passent plus par `LabResourceResolver::artifact()` (réservée aux stems WAV, qui restent sur disque) ; `AnalysisRunRegistry::decorateArtifact` expose `storage=database` et `resource_available` selon la présence du payload. L'export scientifique lit le payload en BDD (`hash_equals`). Les 166 payloads historiques ont été ingérés et les fichiers supprimés par `lab:scientific:ingest-payloads` (110 références mortes purgées, idempotent, `--dry-run` disponible). Migration Doctrine `Version20261201090000` ; `down` interdit, restauration par backup vérifié uniquement.
+
+## Timeline de tonalité (12/12/2026, L0a117+)
+
+La tonalité n'est plus seulement un label global : le consensus tonal (`module_registry.py`, vote pondéré par les `weights` du preset) agrège les fenêtres temporelles des modules en **segments stables** et produit `key.timeline` + `key.key_changes` (`{from,to,at_seconds,confidence}`). Seuils déclaratifs dans le preset du module (`thresholds.key_change_min_confidence`, `key_change_min_segment_seconds`) — aucune valeur en dur dans le moteur.
+
+Persistance BDD (modèle legacy ezscore `song_timeline_events`, même schéma côté Lab) : à la finalisation de chaque run PROFILE, `ProfileExecutionService::persistKeyTimeline()` écrit un événement par segment — `event_type='key'`, `start_ms`/`end_ms` en **millisecondes**, `original_value`=label, `payload` JSON `{label,confidence,run_id,source:'profile'}` (idempotent par `run_id`). Les steps du workflow (stems, chords, lyrics) lisent directement cette table : la timeline est l'axe temporel commun, comme une portée où l'on accroche notes, paroles et tonalité. La résolution temporelle dépend de la fenêtre du module (preset `chunk_seconds`, 10 s par défaut).
+
+Unités standard communes analyse/expertise (convention métronome) : tempo en BPM **à la noire**, durée en secondes, mesure en fraction réduite. Le rapprochement (`ProfileComparisonService`) ramène les deux côtés à la noire avant comparaison (item 4 : `primary_bpm × beatFactor(beat_unit)`).
+
+## UI workbench profile (12/12/2026, L0a117)
+
+Au lancement d'une analyse, les tableaux « Résultats & Logique », rapprochement (verdicts) et expertise sont vidés (l'expertise affichée devient obsolète) ; au lancement d'une expertise Gemini, le tableau d'expertise est vidé. Orchestrator : la suppression du job bloquant lève la pause-on-error (`QueueManager::releasePauseIfBlockedBy`), sinon la FIFO restait gelée sans bouton Relancer.

@@ -115,6 +115,38 @@ final class ProfileExecutionService
         $this->runRegistry->setLabel($runId, 'progress', '100');
         $this->runRegistry->setLabel($runId, 'automatic_next_stage', 'false');
         $this->runRegistry->setState($runId, 'done', $metrics, $diagnostics, $environment, gmdate('c'));
+        $this->persistKeyTimeline((int)($job['song_id'] ?? 0), $runId, is_array($metrics['key'] ?? null) ? $metrics['key'] : []);
+    }
+
+    /**
+     * Persiste la timeline de tonalité en BDD (song_timeline_events, event_type='key'),
+     * modèle legacy ezscore : start_ms/end_ms en millisecondes + payload JSON.
+     * Les steps du workflow (stems, chords, ...) lisent directement cette table.
+     */
+    private function persistKeyTimeline(int $songId, int $runId, array $key): void
+    {
+        if ($songId <= 0 || $runId <= 0) return;
+        $timeline = $key['timeline'] ?? [];
+        if (!is_array($timeline) || !$timeline) return;
+        $pdo = $this->db->pdo();
+        $pdo->prepare("DELETE FROM song_timeline_events WHERE song_id=? AND event_type='key' AND json_extract(payload,'$.run_id')=?")
+            ->execute([$songId, $runId]);
+        $ins = $pdo->prepare('INSERT INTO song_timeline_events (song_id,event_type,start_ms,end_ms,original_value,payload,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)');
+        $now = gmdate('c');
+        foreach ($timeline as $seg) {
+            if (!is_array($seg)) continue;
+            $label = (string)($seg['label'] ?? '');
+            if ($label === '') continue;
+            $startMs = (int)round(((float)($seg['start_seconds'] ?? 0)) * 1000);
+            $endMs = (int)round(((float)($seg['end_seconds'] ?? 0)) * 1000);
+            $payload = json_encode([
+                'label' => $label,
+                'confidence' => $seg['confidence'] ?? null,
+                'run_id' => $runId,
+                'source' => 'profile',
+            ], JSON_UNESCAPED_SLASHES);
+            $ins->execute([$songId, 'key', $startMs, $endMs, $label, $payload, $now, $now]);
+        }
     }
 
     public function failFromJob(int $jobId, string $error): void

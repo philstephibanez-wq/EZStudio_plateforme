@@ -75,6 +75,23 @@ CREATE TABLE IF NOT EXISTS profile_comparisons (
     created_at TEXT NOT NULL,
     PRIMARY KEY(song_id, source_run_id, model)
 );
+CREATE TABLE IF NOT EXISTS song_timeline_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    song_id INTEGER NOT NULL,
+    event_type VARCHAR(24) NOT NULL,
+    start_ms INTEGER NOT NULL,
+    end_ms INTEGER,
+    measure_index INTEGER,
+    beat_index INTEGER,
+    subdivision_index INTEGER,
+    original_value VARCHAR(64),
+    override_value VARCHAR(64),
+    payload CLOB,
+    created_at DATETIME,
+    updated_at DATETIME
+);
+CREATE INDEX IF NOT EXISTS idx_ste_song_type ON song_timeline_events(song_id, event_type);
+
 CREATE TABLE IF NOT EXISTS profile_local_results (
     song_id INTEGER NOT NULL,
     source_run_id INTEGER NOT NULL,
