@@ -389,7 +389,14 @@ final class ProfileExpertiseJob extends Command
                 return Command::FAILURE;
             }
             try {
-                $bundle = $this->gemini->document((string) $s['title'], (string) $s['artist'], '');
+                // Source déclarée dans le contrat (request.system_instruction_source) : le systemInstruction
+            // envoyé à l API est le contenu de la révision de prompt active (#16 = prompt original).
+            $sys = null;
+            $src = $this->gemini->contract()['request']['system_instruction_source'] ?? null;
+            if (is_array($src) && ($src['type'] ?? '') === 'prompt_revision' && $prompt) {
+                $sys = (string) ($prompt[($src['field'] ?? 'content')] ?? '');
+            }
+            $bundle = $this->gemini->document((string) $s['title'], (string) $s['artist'], '', null, $sys !== '' ? $sys : null);
             } catch (\RuntimeException $e) {
                 $msg = $e->getMessage();
                 if (preg_match('/HTTP (\d{3})/', $msg, $m) && in_array('http_'.$m[1], self::CODES, true)) {
