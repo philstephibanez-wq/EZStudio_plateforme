@@ -147,7 +147,7 @@
             btn.classList.toggle('ok', mode === 'ok');
             btn.classList.toggle('ko', mode === 'ko');
             if (mode === 'running') { var s = document.createElement('img'); s.src = '/shared/img/ezs-icon-profile.svg'; s.className = 'spin-img'; s.alt = 'En cours'; s.style.cssText = 'width:16px;height:16px;vertical-align:-3px'; btn.replaceChildren(s); }
-            else if (mode === 'ok' || mode === 'ko') btn.textContent = mode === 'ok' ? '✓' : '✗';
+            else if (mode === 'ok' || mode === 'ko') btn.textContent = LABEL + (mode === 'ok' ? ' ✓' : ' ✗');
             else btn.textContent = LABEL;
           }
           form.addEventListener('submit', function () { draw('running', 'Analyse en cours…'); });
