@@ -251,7 +251,7 @@
 {"symbol_id": 1031, "path": "apps/ezs_lab/contracts/PROFILE_PRODUCERS_E04_R3.md", "line": 3, "method": "lexical_candidate", "ambiguity": 60, "scope": "documentation"}
 {"symbol_id": 1031, "path": "apps/ezs_lab/contracts/PROFILE_PROJECTION_E04.md", "line": 5, "method": "lexical_candidate", "ambiguity": 60, "scope": "documentation"}
 {"symbol_id": 1031, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 31, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
-{"symbol_id": 1031, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 96, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 1031, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 100, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 1031, "path": "apps/ezs_lab/presets/chain/ezstudio-lab-compat.v2a.json", "line": 9, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 1031, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 3, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 1031, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 4, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}

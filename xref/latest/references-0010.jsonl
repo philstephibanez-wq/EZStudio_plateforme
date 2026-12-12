@@ -1,3 +1,4 @@
+{"symbol_id": 269, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 75, "method": "php_token_candidate", "ambiguity": 20, "scope": "production"}
 {"symbol_id": 269, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 76, "method": "lexical_candidate", "ambiguity": 20, "scope": "production"}
 {"symbol_id": 269, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 76, "method": "php_token_candidate", "ambiguity": 20, "scope": "production"}
 {"symbol_id": 269, "path": "apps/ezs_lab/src/Service/LabRetryService.php", "line": 79, "method": "lexical_candidate", "ambiguity": 20, "scope": "production"}
@@ -3126,4 +3127,3 @@
 {"symbol_id": 279, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 50, "method": "lexical_candidate", "ambiguity": 57, "scope": "production"}
 {"symbol_id": 279, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 50, "method": "python_ast_candidate", "ambiguity": 57, "scope": "production"}
 {"symbol_id": 279, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/profile_forensic_probe.py", "line": 13, "method": "lexical_candidate", "ambiguity": 57, "scope": "production"}
-{"symbol_id": 279, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/profile_forensic_probe.py", "line": 13, "method": "python_ast_candidate", "ambiguity": 57, "scope": "production"}

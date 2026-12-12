@@ -1,3 +1,9 @@
+{"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 101, "method": "python_ast_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 104, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 104, "method": "python_ast_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 138, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 139, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 139, "method": "python_ast_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 140, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 140, "method": "python_ast_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3752, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 141, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3151,8 +3157,3 @@
 {"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 54, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 54, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 64, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 64, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 65, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 65, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 61, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 63, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

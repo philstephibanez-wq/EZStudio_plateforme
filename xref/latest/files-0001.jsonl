@@ -1,6 +1,7 @@
 {"path": ".editorconfig", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": ".github/workflows/architecture-contracts.yml", "language": ".yml", "status": "indexed", "scope": "production"}
 {"path": ".gitignore", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
+{"path": ".vscode/settings.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "AGENTS.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "README.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "VERSION", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
@@ -438,7 +439,6 @@
 {"path": "apps/ezs_orchestrator/config/routes/ezs_quota.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/runtime.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/config/services.yaml", "language": ".yaml", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_orchestrator/data/queue/global.sqlite", "language": ".sqlite", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Command/TestQueueCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "language": ".php", "status": "indexed", "scope": "production"}

@@ -1,3 +1,4 @@
+{"symbol_id": 703, "path": "architecture_contracts/tests/test_release_tags.py", "line": 61, "method": "python_ast_candidate", "ambiguity": 38, "scope": "test"}
 {"symbol_id": 703, "path": "architecture_contracts/validate.py", "line": 317, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 703, "path": "architecture_contracts/validate.py", "line": 317, "method": "python_ast_candidate", "ambiguity": 38, "scope": "production"}
 {"symbol_id": 703, "path": "architecture_contracts/validate.py", "line": 322, "method": "lexical_candidate", "ambiguity": 38, "scope": "production"}
@@ -3129,4 +3130,3 @@
 {"symbol_id": 754, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 101, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 754, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 101, "method": "php_token_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 754, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 142, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 754, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 142, "method": "php_token_candidate", "ambiguity": 1, "scope": "test"}

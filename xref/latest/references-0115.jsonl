@@ -1,3 +1,10 @@
+{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevGroupOperationsController.php", "line": 134, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 8, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 8, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 12, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 12, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 15, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 15, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 24, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 24, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 35, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3050,10 +3057,3 @@
 {"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 533, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 533, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 535, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 535, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 536, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 536, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 537, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 537, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 539, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
-{"symbol_id": 3296, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 539, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}

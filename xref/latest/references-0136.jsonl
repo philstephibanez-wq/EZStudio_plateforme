@@ -1,3 +1,8 @@
+{"symbol_id": 3469, "path": "apps/ezs_orchestrator/bin/supervision/prod_maintenance_r6b.ps1", "line": 153, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 3469, "path": "apps/ezs_orchestrator/bin/supervision/prod_maintenance_r6b.ps1", "line": 154, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 3469, "path": "apps/ezs_orchestrator/bin/supervision/prod_maintenance_r6b.ps1", "line": 280, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 3469, "path": "apps/ezs_orchestrator/bin/supervision/prod_maintenance_r6b.ps1", "line": 282, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 3469, "path": "apps/ezs_orchestrator/bin/supervision/prod_maintenance_r6b.ps1", "line": 292, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3469, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 304, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3469, "path": "apps/ezs_orchestrator/src/Module/Coordination/Messenger/GlobalQueueJobHandler.php", "line": 45, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3469, "path": "apps/ezs_orchestrator/src/Module/Coordination/Messenger/GlobalQueueJobHandler.php", "line": 49, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -2322,7 +2327,7 @@
 {"symbol_id": 3488, "path": "apps/ezs_lab/config/packages/debug.yaml", "line": 4, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3488, "path": "apps/ezs_lab/contracts/PROFILE_ITEMS.json", "line": 25, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3488, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 33, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3488, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 39, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 3488, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 43, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3488, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.bad-domain.json", "line": 23, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3488, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.bad-domain.json", "line": 99, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3488, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.blacklist-mode-invalid.json", "line": 23, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
@@ -3167,8 +3172,3 @@
 {"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevWebModeController.php", "line": 35, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/RestSupervisionController.php", "line": 12, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/RestSupervisionController.php", "line": 60, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/RestSupervisionController.php", "line": 76, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/RootHealthController.php", "line": 23, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/DevLifecycle.php", "line": 23, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/DevLifecycle.php", "line": 48, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3488, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/DevOwnershipAssessment.php", "line": 7, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}

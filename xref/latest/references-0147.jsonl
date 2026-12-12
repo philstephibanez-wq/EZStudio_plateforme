@@ -1,3 +1,8 @@
+{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 64, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 65, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayMonitorCommand.php", "line": 65, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 61, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 63, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 71, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevGroupDebugController.php", "line": 53, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3784, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/ProdModeService.php", "line": 28, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3110,9 +3115,3 @@
 {"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 63, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 63, "method": "php_token_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 69, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 69, "method": "php_token_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 71, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 71, "method": "php_token_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 74, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 74, "method": "php_token_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3817, "path": "shared/src/Quota/AttemptLedger.php", "line": 75, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}

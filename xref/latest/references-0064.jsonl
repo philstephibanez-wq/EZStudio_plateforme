@@ -2198,6 +2198,7 @@
 {"symbol_id": 1626, "path": ".github/workflows/architecture-contracts.yml", "line": 21, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1626, "path": ".github/workflows/architecture-contracts.yml", "line": 24, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1626, "path": ".github/workflows/architecture-contracts.yml", "line": 29, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 1626, "path": ".vscode/settings.json", "line": 2, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1626, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 297, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1626, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 319, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1626, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 367, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

@@ -1,3 +1,10 @@
+{"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 132, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 132, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 147, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 147, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 148, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 148, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
+{"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 153, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 153, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 155, "method": "lexical_candidate", "ambiguity": 16, "scope": "production"}
 {"symbol_id": 3286, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 155, "method": "php_token_candidate", "ambiguity": 16, "scope": "production"}
@@ -3050,10 +3057,3 @@
 {"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 85, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 86, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 86, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevGroupOperationsController.php", "line": 134, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 8, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 8, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 12, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 12, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 15, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3292, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/IncidentRegisterR6.php", "line": 15, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}

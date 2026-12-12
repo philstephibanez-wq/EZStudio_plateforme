@@ -1,3 +1,9 @@
+{"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 241, "method": "php_token_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 243, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 243, "method": "php_token_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 257, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 257, "method": "php_token_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 267, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 267, "method": "php_token_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 273, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 4277, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 273, "method": "php_token_candidate", "ambiguity": 60, "scope": "production"}
@@ -2959,7 +2965,7 @@
 {"symbol_id": 4309, "path": "tools/ezs_xref/xref.py", "line": 420, "method": "lexical_candidate", "ambiguity": 1, "scope": "tooling"}
 {"symbol_id": 4309, "path": "tools/ezs_xref/xref.py", "line": 420, "method": "python_ast_candidate", "ambiguity": 1, "scope": "tooling"}
 {"symbol_id": 4310, "path": "apps/ezs_lab/contracts/PROFILE_PRODUCERS_E04_R3.md", "line": 13, "method": "lexical_candidate", "ambiguity": 2, "scope": "documentation"}
-{"symbol_id": 4310, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 104, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 4310, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 108, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 4310, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.bad-domain.json", "line": 4, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 4310, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.blacklist-mode-invalid.json", "line": 4, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 4310, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.fingerprint-mismatch.json", "line": 4, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
@@ -3130,9 +3136,3 @@
 {"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/rest_supervision_worker.php", "line": 17, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/rest_supervision_worker.php", "line": 17, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/rest_supervision_worker.php", "line": 50, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/rest_supervision_worker.php", "line": 50, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/supervision/desired_reconcile.php", "line": 27, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/supervision/desired_reconcile.php", "line": 28, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/supervision/desired_reconcile.php", "line": 28, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/supervision/desired_reconcile.php", "line": 29, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/bin/supervision/desired_reconcile.php", "line": 29, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}

@@ -1,3 +1,4 @@
+{"symbol_id": 354, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 555, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 354, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 555, "method": "python_ast_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 354, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 558, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 354, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 558, "method": "python_ast_candidate", "ambiguity": 13, "scope": "production"}
@@ -1055,7 +1056,7 @@
 {"symbol_id": 365, "path": "apps/ezs_lab/contracts/PROFILE_PRODUCERS_E04_R3.md", "line": 3, "method": "lexical_candidate", "ambiguity": 60, "scope": "documentation"}
 {"symbol_id": 365, "path": "apps/ezs_lab/contracts/PROFILE_PROJECTION_E04.md", "line": 5, "method": "lexical_candidate", "ambiguity": 60, "scope": "documentation"}
 {"symbol_id": 365, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 31, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
-{"symbol_id": 365, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 96, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
+{"symbol_id": 365, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 100, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 365, "path": "apps/ezs_lab/presets/chain/ezstudio-lab-compat.v2a.json", "line": 9, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 365, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 3, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
 {"symbol_id": 365, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 4, "method": "lexical_candidate", "ambiguity": 60, "scope": "production"}
@@ -3072,4 +3073,3 @@
 {"symbol_id": 370, "path": "apps/ezs_lab/scripts/test-r1i-sourcing.py", "line": 19, "method": "python_ast_candidate", "ambiguity": 57, "scope": "production"}
 {"symbol_id": 370, "path": "apps/ezs_lab/scripts/validate-profile-contracts.py", "line": 34, "method": "lexical_candidate", "ambiguity": 57, "scope": "production"}
 {"symbol_id": 370, "path": "apps/ezs_lab/scripts/validate-profile-contracts.py", "line": 34, "method": "python_ast_candidate", "ambiguity": 57, "scope": "production"}
-{"symbol_id": 370, "path": "apps/ezs_lab/scripts/validate-profile-contracts.py", "line": 35, "method": "lexical_candidate", "ambiguity": 57, "scope": "production"}
