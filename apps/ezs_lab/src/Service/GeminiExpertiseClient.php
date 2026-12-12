@@ -63,7 +63,7 @@ final class GeminiExpertiseClient
      *   model: string
      * }
      */
-    public function document(string $titre, string $interprete, string $duree = '', ?string $model = null): array
+    public function document(string $titre, string $interprete, string $duree = '', ?string $model = null, ?string $systemInstruction = null): array
     {
         $contract = $this->contract();
         $api = $contract['api'];
@@ -92,7 +92,7 @@ final class GeminiExpertiseClient
         );
 
         $payload = [
-            'systemInstruction' => ['parts' => [['text' => (string) $request['system_instruction']]]],
+            'systemInstruction' => ['parts' => [['text' => $systemInstruction ?? (string) $request['system_instruction']]]],
             'contents' => [['role' => 'user', 'parts' => [['text' => $user]]]],
             'tools' => $tools,
             'generationConfig' => [

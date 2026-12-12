@@ -363,6 +363,7 @@
     let reading = false, submitting = false, pendingRefresh = false;
     let generation = 0, knownReport = null, currentState = null, admissionError = '';
     let currentLabel = 'Prêt';
+    let lastDrawnKey = ''; // anti-redraw : ne redessine le DOM que si l'état a changé
     const attemptKey = state => state ? [state.queue_id,state.attempts,state.prompt_revision_id].join(':') : '';
     function queueView(state, available) {
         if (!available) return {blocked:true, label:'État FIFO indisponible', active:false};
@@ -387,7 +388,8 @@
         else if (state?.status === 'ended') drawState(state.has_error === false ? 'ok' : 'ko', label);
         else if (state?.status === 'cancelled') drawState('ko', label || 'Annulé');
         else drawState('idle');
-        alignTables();
+        // PAS d'alignTables() ici : le poll d'état ne touche qu'au bouton/label,
+        // les tableaux ne sont réalignés que quand leur contenu change (renderReport).
     }
     function keepReport(report) {
         if (!valid(report) || JSON.stringify(report) === knownReport) return;
@@ -396,7 +398,7 @@
         renderReport(report); choices();
         knownReport = JSON.stringify(report);
     }
-    async function readPersisted() {
+    async function readPersistedRaw() {
         if (submitting) return;
         if (reading) { pendingRefresh = true; return; }
         reading = true;
@@ -418,15 +420,18 @@
             currentLabel = stateLabel(state, view) + (details.length ? ' · ' + details.join(' | ') : '')
                 + (admissionError && !view.active && data.queue_available ? ' · ' + admissionError : '');
             if (state?.status === 'ended' && state.has_error === false && (!valid(data.report) || String(data.report.prompt_revision) !== String(state.prompt_revision_id))) currentLabel += ' · Rapport indisponible';
-            drawQueueProgress(state);
+            const dk = attemptKey(state) + '|' + currentLabel;
+            if (dk !== lastDrawnKey) { lastDrawnKey = dk; drawQueueProgress(state); }
         } catch (error) {
             if (epoch === generation && !submitting) {
                 currentState = null;
                 button.disabled = true;
                 drawState('ko', 'FIFO indisponible');
+                lastDrawnKey = '';
                 // A server answer (422 metadata, 5xx) is not an Orchestrator outage: show its message.
                 currentLabel = typeof error?.status === 'number' && error.message ? error.message : queueView(null, false).label;
-                drawQueueProgress(null);
+                const dk0 = 'err|' + currentLabel;
+                if (dk0 !== lastDrawnKey) { lastDrawnKey = dk0; drawQueueProgress(null); }
             }
         } finally {
             reading = false;
@@ -456,7 +461,17 @@
             await readPersisted();
         }
     }
-    // Plus de télémétrie de stage : le flux FIFO n'expose que waiting / running / OK / KO.
+    // Le polling ne doit jamais faire sauter la position de lecture : on fige le scroll
+    // pendant les mises à jour DOM du poll.
+    async function readPersisted() {
+        const sx = window.scrollX, sy = window.scrollY;
+        try {
+            await readPersistedRaw();
+        } finally {
+            if (window.scrollX !== sx || window.scrollY !== sy) window.scrollTo(sx, sy);
+        }
+    }
+        // Plus de télémétrie de stage : le flux FIFO n'expose que waiting / running / OK / KO.
     button.disabled = true;
     setInterval(() => { if (!document.hidden) void readPersisted(); }, 5000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) void readPersisted(); });
