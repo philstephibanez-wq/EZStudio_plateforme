@@ -68,9 +68,9 @@ final class ProfileComparisonService
                 $ab *= $this->beatFactor(is_array($a) ? ($a['beat_unit'] ?? '') : '');
                 $eb *= $this->beatFactor(is_array($e) ? ($e['unite'] ?? '') : '');
                 return abs($ab - $eb) <= (self::TOLERANCE['4'] ?? 2.0);
-            case '3': // mesure "4/4"
+            case '3': // mesure "4/4" — équivalences de notation : 12/8 == 6/8 (même organisation ternaire), fractions réduites
                 $na = is_array($a) ? (($a['numerator'] ?? '?') . '/' . ($a['denominator'] ?? '?')) : $this->norm($a);
-                return $this->norm($na) === $this->norm($e);
+                return $this->meterKey($na) === $this->meterKey($e);
             case '5': // tonalité : équivalences FR/EN (Do majeur == C major == C)
                 $na = is_array($a) ? trim(($a['tonic'] ?? '') . ' ' . ($a['mode'] ?? '')) : $this->norm($a);
                 $ne = is_array($e) ? trim(($e['tonic'] ?? '') . ' ' . ($e['mode'] ?? '')) : $this->norm($e);
@@ -113,7 +113,22 @@ final class ProfileComparisonService
         };
     }
 
-    private function norm(mixed $v): string
+    /** Clé d équivalence métrique : fraction réduite + 12/8 ramené à 6/8 (même nombre de temps ternaires). */
+    private function meterKey(mixed $v): string
+    {
+        $v = $this->norm($v);
+        if (preg_match('/^(\d+)\s*\/\s*(\d+)$/', $v, $m) === 1) {
+            $n = (int) $m[1]; $d = (int) $m[2];
+            if ($d === 8 && $n === 12) $n = 6; // 12/8 et 6/8 décrivent la même battue ternaire
+            $g = 1;
+            if ($n > 0 && $d > 0) { $x = $n; $y = $d; while ($y !== 0) { $t = $y; $y = $x % $y; $x = $t; } $g = $x; }
+            if ($g > 1) { $n /= $g; $d /= $g; }
+            return $n . '/' . $d;
+        }
+        return $v;
+    }
+
+        private function norm(mixed $v): string
     {
         return mb_strtolower(trim((string) (is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : $v)));
     }
