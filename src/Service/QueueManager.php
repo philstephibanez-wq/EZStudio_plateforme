@@ -305,7 +305,28 @@ class QueueManager
             ['id' => $id]
         );
         $this->entityManager->clear();
+        if ($deleted === 1) {
+            $this->releasePauseIfBlockedBy($id);
+        }
         return $deleted === 1;
+    }
+
+    /**
+     * EZS_QUEUE_STOP_ON_KO_R1: the persistent pause is only released by a successful
+     * retry of the blocking job. If that job is deleted from the bin (operator
+     * acknowledgement of the KO cause), the barrier must not outlive it and freeze
+     * the FIFO forever with no retry button left.
+     */
+    private function releasePauseIfBlockedBy(int $id): void
+    {
+        $pausePath = QueueBarrierPaths::pause(dirname(__DIR__, 2));
+        if (!is_file($pausePath)) return;
+        $raw = @file_get_contents($pausePath);
+        $pause = is_string($raw) ? json_decode($raw, true) : null;
+        if (is_array($pause) && ($pause['schema'] ?? null) === 'ezs.queue.pause_on_ko.v1'
+            && ($pause['global_job_id'] ?? null) === $id) {
+            @unlink($pausePath);
+        }
     }
 
     /** Exact identity read; the consumer owns the recovery procedure. */

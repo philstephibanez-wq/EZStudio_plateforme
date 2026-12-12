@@ -438,6 +438,22 @@
             if (pendingRefresh && !submitting) { pendingRefresh = false; void readPersisted(); }
         }
     }
+    // Vide les valeurs affichées du tableau d'expertise au moment du lancement :
+    // plus aucune ancienne valeur pendant que le nouveau job tourne.
+    function clearExpertiseTable() {
+        for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
+            const cell = row.querySelector('[data-verdict]');
+            if (!cell) continue;
+            for (const node of Array.from(cell.childNodes)) {
+                if (node.nodeType === Node.ELEMENT_NODE && node.matches('[data-source-select]')) continue;
+                cell.removeChild(node);
+            }
+            setVerdictText(cell, '');
+            const sel = cell.querySelector('[data-source-select]');
+            if (sel) { sel.replaceChildren(); sel.hidden = true; sel.selectedIndex = -1; }
+        }
+        alignTables();
+    }
     async function submitExpertise() {
         if (submitting || button.disabled) return;
         submitting = true;
@@ -448,6 +464,7 @@
         drawState('running', 'Admission dans la FIFO');
         currentLabel = 'Admission dans la FIFO';
         drawQueueProgress(null);
+        clearExpertiseTable();
         const nocacheBox = document.getElementById('profile-gemini-nocache');
         try {
             await queueRequest(nocacheBox && nocacheBox.checked ? {nocache: '1'} : {});

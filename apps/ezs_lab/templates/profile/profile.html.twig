@@ -150,7 +150,39 @@
             else if (mode === 'ok' || mode === 'ko') btn.textContent = LABEL + (mode === 'ok' ? ' ✓' : ' ✗');
             else btn.textContent = LABEL;
           }
-          form.addEventListener('submit', function () { draw('running', 'Analyse en cours…'); });
+          // Vide les valeurs d'un tableau de résultats (analyse ou expertise) :
+          // cellules de valeur vidées, listbox sources vidée et masquée.
+          function clearResultTable(root) {
+            if (!root) return;
+            root.querySelectorAll('table tbody tr').forEach(function (tr) {
+              Array.prototype.forEach.call(tr.children, function (td, i) {
+                if (i === 0) return; // colonne libellé conservée
+                if (td.hasAttribute('data-verdict')) {
+                  // cellule valeur+verdict de l'expertise : on garde la listbox, on la vide
+                  Array.prototype.forEach.call(td.childNodes, function (node) {
+                    if (node.nodeType === 1 && node.matches('[data-source-select]')) return;
+                    td.removeChild(node);
+                  });
+                  var sel = td.querySelector('[data-source-select]');
+                  if (sel) { sel.replaceChildren(); sel.hidden = true; sel.selectedIndex = -1; }
+                  var val = td.querySelector(':scope > .val');
+                  if (val) val.textContent = '';
+                } else {
+                  td.textContent = '';
+                }
+              });
+            });
+          }
+          form.addEventListener('submit', function () {
+            draw('running', 'Analyse en cours…');
+            // Vide les valeurs affichées des tableaux d'analyse au lancement :
+            // plus aucun résultat de l'ancien run pendant le nouveau.
+            clearResultTable(document.getElementById('part-2-analysis'));
+            // Le rapprochement (verdicts) et l'expertise affichés deviennent
+            // obsolètes dès qu'on relance une analyse.
+            clearResultTable(document.getElementById('profile-canonical-results'));
+            clearResultTable(document.getElementById('profile-expertise-table'));
+          });
           if (step) {
             var songId = form.querySelector('input[name="song"]').value;
             var apply = function (st) {
@@ -165,7 +197,7 @@
               if (document.hidden) return;
               fetch('/song/' + encodeURIComponent(songId) + '/oneshot-status', {cache: 'no-store'})
                 .then(function (r) { return r.json(); })
-                .then(function (d) { if (d && d.run_state) apply(d.run_state === 'done' ? 'ended_ok' : d.run_state); })
+                .then(function (d) { var st = d && (d.run_state || d.state); if (st) apply(st === 'done' ? 'ended_ok' : st); })
                 .catch(function () {});
             }, 3000);
           }
@@ -180,6 +212,9 @@
     </div>
     {# Plus de progressbar : simple span d'état piloté par polling (profile_oneshot_status) pour l'icône du bouton Analyser. #}
     <span id="profile-step" data-st="{{ selected_profile_run and selected_profile_run.state == 'running' ? 'running' : (selected_profile_run and selected_profile_run.state == 'done' ? 'ended_ok' : 'ready') }}" hidden></span>
+    <span id="profile-step-state" hidden></span>
+    <progress id="profile-step-progress" max="100" value="0" hidden></progress>
+    <span id="profile-step-current" hidden></span>
     {% if selected_profile_run %}
       <div id="profile-canonical-results">
         {% if profile_items_view.status in ['ready','historical','pending'] %}
@@ -284,7 +319,7 @@
         </select>
         {% endif %}
 
-        <script src="/js/ezs-profile-gemini.js?v=scroll-fix-r7" defer></script>
+        <script src="/js/ezs-profile-gemini.js?v=clear-tables-r8" defer></script>
       {% endif %}
 
     </div>

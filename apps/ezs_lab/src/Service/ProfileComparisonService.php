@@ -62,8 +62,10 @@ final class ProfileComparisonService
                 $as = $this->toSeconds($a); $es = $this->toSeconds($e);
                 if ($as === null || $es === null) return $this->loose($a, $e);
                 return abs($as - $es) <= max(self::TOLERANCE['2'] ?? 2.0, 0.05 * $as);
-            case '4': // tempo : comparer en BPM ramené à la noire (unité de pulsation prise en compte)
-                $ab = $this->toBpm($a); $eb = $this->toBpm($e);
+            case '4': // tempo : comparer en BPM ramené à la noire (unité standard commune aux deux côtés)
+                // Côté LAB, le facteur d unité (beat_unit) s applique au primary_bpm, pas au tracker_bpm.
+                $ab = (is_array($a) && isset($a['primary_bpm']) && is_numeric($a['primary_bpm'])) ? (float) $a['primary_bpm'] : $this->toBpm($a);
+                $eb = $this->toBpm($e);
                 if ($ab === null || $eb === null) return $this->loose($a, $e);
                 $ab *= $this->beatFactor(is_array($a) ? ($a['beat_unit'] ?? '') : '');
                 $eb *= $this->beatFactor(is_array($e) ? ($e['unite'] ?? '') : '');

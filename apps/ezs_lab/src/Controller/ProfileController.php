@@ -387,7 +387,7 @@ SELECT j.id AS job_id,j.scientific_run_id AS run_id,j.status AS job_status,
        j.progress AS job_progress,r.state AS run_state
 FROM analysis_jobs j
 JOIN scientific_runs r ON r.id=j.scientific_run_id AND r.item='profile'
-WHERE j.song_id=? AND j.kind='profile' AND j.dispatch_owner='lab'
+WHERE j.song_id=? AND j.kind='profile' AND j.dispatch_owner='lab' AND j.status <> 'cancelled'
 ORDER BY j.id DESC LIMIT 1
 SQL);
         $stmt->execute([$id]);

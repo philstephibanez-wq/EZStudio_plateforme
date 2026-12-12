@@ -604,9 +604,19 @@ def _build_tempo_metric_consensus(
         row for row in (metric.get("candidates") or [])
         if isinstance(row, dict)
     ]
+    # Bonus de score par unité préférée (preset beat_unit_score_bonus) : l unité canonique
+    # de la mesure (noire pointée en ternaire, noire en binaire) gagne quand les scores sont proches.
+    _mth = meter.get("thresholds") if isinstance(meter.get("thresholds"), dict) else {}
+    _bonus = _mth.get("beat_unit_score_bonus", {}) if isinstance(_mth.get("beat_unit_score_bonus"), dict) else {}
+    def _eff_score(row):
+        try:
+            return float(row.get("score") or -1e9) + float(_bonus.get(str(row.get("beat_unit") or ""), 0.0))
+        except (TypeError, ValueError):
+            return float(row.get("score") or -1e9)
+
     candidates.sort(
         key=lambda row: (
-            -float(row.get("score") or -1e9),
+            -_eff_score(row),
             -float(row.get("phase_margin") or -1e9),
             str(row.get("beat_unit") or ""),
         )
@@ -689,8 +699,27 @@ def _build_tempo_metric_consensus(
             "candidates": candidates,
         }
 
-    primary_bpm = tracker_bpm / conversion
-    ratio = tracker_bpm / primary_bpm if primary_bpm else 0.0
+    # Le bpm du tracker (Librosa) est exprimé dans SON propre niveau de beat,
+    # pas forcément dans celui du candidat meter gagnant. Le meter connaît son
+    # tempo dans l'unité de la pulsation détectée (tempo_bpm, niveau du candidat
+    # à events_per_bar maximal) : on rescale par events_per_bar pour obtenir le
+    # bpm réellement dans l'unité détectée, sans mélanger les niveaux.
+    detected_bpm = tracker_bpm
+    try:
+        meter_tempo = float(meter_n.get("tempo_bpm") or 0.0)
+    except (TypeError, ValueError):
+        meter_tempo = 0.0
+    if meter_tempo > 0.0 and candidates:
+        try:
+            max_epb = max(float(c.get("events_per_bar") or 0.0) for c in candidates)
+            epb = float(best.get("events_per_bar") or 0.0)
+            if max_epb > 0.0 and epb > 0.0:
+                detected_bpm = meter_tempo * epb / max_epb
+        except (TypeError, ValueError):
+            detected_bpm = tracker_bpm
+
+    primary_bpm = detected_bpm / conversion
+    ratio = detected_bpm / primary_bpm if primary_bpm else 0.0
 
     if abs(ratio - 2.0) <= 0.03:
         relationship = "double_grid_to_primary"
@@ -705,7 +734,7 @@ def _build_tempo_metric_consensus(
     if detected_unit != primary_unit:
         alternatives.append(
             {
-                "bpm": round(tracker_bpm, 3),
+                "bpm": round(detected_bpm, 3),
                 "beat_unit": detected_unit,
                 "relationship": relationship,
                 "source": "detected_grid",
@@ -717,7 +746,7 @@ def _build_tempo_metric_consensus(
         "signature": signature,
         "tracker_bpm": round(tracker_bpm, 3),
         "detected_grid": {
-            "bpm": round(tracker_bpm, 3),
+            "bpm": round(detected_bpm, 3),
             "beat_unit": detected_unit,
         },
         "primary": {
