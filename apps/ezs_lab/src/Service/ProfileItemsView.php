@@ -17,7 +17,7 @@ final class ProfileItemsView
         // Le résultat canonique d'un run terminé est immuable : cache fichier validé par
         // updated_at du run, pour éviter un sous-processus Python (~1 s) à chaque rendu.
         $cacheFile = dirname(__DIR__, 4) . '/var/cache/ezs_lab/profile_view_' . (int) $run['id'] . '.json';
-        $stamp = (string) ($run['updated_at'] ?? '');
+        $stamp = (string) ($run['finished_at'] ?? $run['created_at'] ?? '');
         $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
         if (is_array($cached) && ($cached['updated_at'] ?? null) === $stamp && is_array($cached['result'] ?? null)) {
             $result = $cached['result'];

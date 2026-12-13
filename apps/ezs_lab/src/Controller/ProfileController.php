@@ -270,7 +270,16 @@ final class ProfileController extends AbstractController
             'selected_profile_run' => $selected,
             'profile_job' => $selected ? $execution->jobForRun((int)$selected['id']) : null,
             'profile_summary' => $selected ? $summary->build($selected) : null,
-            'profile_items_view' => $itemsView->build($selected),
+            // Affichage : toujours le dernier run TERMINÉ (résultats immuables),
+            // même si un run est en cours — la page se rafraîchit en direct via le poll
+            // quand le run sélectionné termine. Le sélecteur garde le run en cours.
+            'profile_items_view' => $itemsView->build((static function () use ($runs, $selected) {
+                if ($selected !== null && ($selected['state'] ?? null) === 'done') return $selected;
+                foreach ($runs as $candidate) {
+                    if (($candidate['state'] ?? null) === 'done') return $candidate;
+                }
+                return $selected;
+            })()),
             'expertise_prompt_active' => $expertisePrompt->active(),
             'expertise_prompt_history' => $expertisePrompt->history(),
             'mistral_result' => $this->latestMistralResult($db, $song, $selected),
