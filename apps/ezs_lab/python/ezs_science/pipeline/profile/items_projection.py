@@ -97,7 +97,7 @@ def project_scientific_items(characteristics, view, consensus, policy):
     vocal = obj(v.get("vocal_profile")); dims = obj(vocal.get("dimensions")); lead = obj(dims.get("lead_vocal"))
     # Generic singing does not establish lead count or even a lead role. Only explicit lead labels support a hypothesis.
     lead_evidence = [r for r in rows(lead.get("evidence")) if r.get("role") == "direct" and (txt(r.get("label")) or "").casefold() in {"male lead vocal", "female lead vocal"}]
-    leads = [vocal_part("lead", "possible")] if lead_evidence and lead.get("decision") in {"present", "possible"} else []
+    leads = [vocal_part("lead", "present" if lead.get("decision") == "present" else "possible")] if lead_evidence and lead.get("decision") in {"present", "possible"} else []
     f0 = obj(c.get("vocal_f0"))
     pitch = None
     if f0 and f0.get("f0_median_hz") is not None:
@@ -125,7 +125,7 @@ def project_scientific_items(characteristics, view, consensus, policy):
                 continue
         if dim.get("decision") in {"present", "possible"}:
             # Existing output cannot establish articulated words/syllables.
-            others.append(vocal_part(role, "possible"))
+            others.append(vocal_part(role, "present" if dim.get("decision") == "present" else "possible"))
     result["8"] = entry({"coverage": "partial", "entries": others} if others else None, "profile_view.vocal_profile.dimensions", observed=bool(dims), uncalibrated=bool(dims))
     # Speech is evidence of speech, not of secondary narration. Keep evidence separately.
     speech = []
@@ -148,7 +148,9 @@ def project_scientific_items(characteristics, view, consensus, policy):
             family, name = generic[label], None
         else:
             family, name = specific.get(label, "unclassified"), label
-        instruments.append({"id": label, "family": family, "instrument": name, "presence": "possible", "intervals": None})
+        # Présence selon la force de l'évidence : support multi-moteurs (>= seuil policy) -> present, sinon possible.
+        presence = "present" if row.get("decision") == "candidate" else "possible"
+        instruments.append({"id": label, "family": family, "instrument": name, "presence": presence, "intervals": None})
     # Keep generic evidence in the original consensus; do not count it as another instrument.
     specific_families = {r["family"] for r in instruments if r["instrument"] is not None}
     instruments = [r for r in instruments if r["instrument"] is not None or r["family"] not in specific_families]

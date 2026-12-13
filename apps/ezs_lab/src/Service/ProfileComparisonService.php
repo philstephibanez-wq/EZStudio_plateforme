@@ -33,15 +33,23 @@ final class ProfileComparisonService
             $e = $exp[$id];
             $aVal = is_array($a) ? ($a['value'] ?? null) : $a;
             $eVal = is_array($e) ? ($e['valeur'] ?? null) : null;
+            $eCom = is_array($e) ? ($e['commentaire'] ?? null) : null;
             $eSrc = is_array($e) ? ($e['sources'] ?? []) : [];
-            $verdict = $this->verdict($id, $aVal, $eVal, $eSrc);
+            // Si la valeur structurée est nulle mais qu'un commentaire existe, la
+            // comparaison s'appuie sur le commentaire (ex. item 7 « baryton/ténor »).
+            $eMatch = ($eVal === null || $eVal === '' || $eVal === []) && is_string($eCom) && $eCom !== '' ? $eCom : $eVal;
+            $verdict = $this->verdict($id, $aVal, $eMatch, $eSrc);
             $out[$id] = ['verdict' => $verdict, 'analyse' => $aVal, 'expertise' => $eVal];
         }
         return $out;
     }
 
     /** Items mesurés : seuls eux peuvent être « faux ». Les items documentaires sont bon / documente / non_documente. */
-    private const MEASURED = ['2', '3', '4', '5'];
+    private const MEASURED = ['2', '3', '4', '5', '6', '7'];
+
+    /** Registres de voix et sexe associé (comparaison générique item 7). */
+    private const MALE_REGISTERS = ['ténor', 'tenor', 'baryton', 'baritone', 'basse', 'bass', 'voix d\'homme', 'male'];
+    private const FEMALE_REGISTERS = ['soprano', 'mezzo', 'alto', 'contralto', 'voix de femme', 'female'];
 
     private function verdict(string $id, mixed $a, mixed $e, array $src): string
     {
@@ -103,6 +111,44 @@ final class ProfileComparisonService
                 // (ou une fin de timeline) doit correspondre à la cible de modulation.
                 if ($this->keyModulationMatch($a, $e)) return true;
                 return false;
+            case '6': // genre : recouvre de tokens significatifs (>= 4 lettres) entre labels LAB et expertise
+                $flatA = [];
+                $flat = function (mixed $x) use (&$flat, &$flatA): void {
+                    if (is_array($x)) { foreach ($x as $v) $flat($v); }
+                    elseif (is_scalar($x)) $flatA[] = $this->norm((string) $x);
+                };
+                $flat($a);
+                $as = implode(' ', $flatA);
+                $es = $this->norm(is_array($e) ? (string) json_encode($e) : (string) $e);
+                $tok = function (string $s): array {
+                    $t = [];
+                    foreach (preg_split('/[^\p{L}\p{N}]+/u', $s) ?: [] as $w) {
+                        if (mb_strlen($w) >= 4) $t[mb_strtolower($w)] = true;
+                    }
+                    return $t;
+                };
+                $ta = $tok($as); $te = $tok($es);
+                foreach (array_keys($ta) as $w) { if (isset($te[$w])) return true; }
+                return false;
+            case '7': // voix principale : comparer le sexe détecté (F0) avec le registre documenté
+                $sex = null;
+                if (is_array($a) && isset($a['pitch']['sex_hypothesis'])) {
+                    $sex = mb_strtolower((string) $a['pitch']['sex_hypothesis']);
+                } elseif (is_array($a) && isset($a['entries'])) {
+                    // pas de lead détecté (pas de pitch) -> voix absente ou indéterminée
+                    $sex = 'none';
+                }
+                $es = mb_strtolower($this->norm(is_array($e) ? (string) json_encode($e) : (string) $e));
+                if (preg_match('/aucune|instrumental|sans voix/i', $es)) {
+                    return $sex === 'none' || $sex === 'unknown';
+                }
+                $expSex = null;
+                foreach (self::MALE_REGISTERS as $r) { if (str_contains($es, $r)) { $expSex = 'male'; break; } }
+                if ($expSex === null) {
+                    foreach (self::FEMALE_REGISTERS as $r) { if (str_contains($es, $r)) { $expSex = 'female'; break; } }
+                }
+                if ($expSex !== null && $sex !== null) return $sex === $expSex;
+                return $this->loose($a, $e);
             default: // documentaires : comparaison souple insensible casse/accents
                 return $this->loose($a, $e);
         }

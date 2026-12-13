@@ -134,8 +134,10 @@
     "decision": {
         "families": {
             "genre": {
-                "mode": "compatibility_top_k",
-                "top_k": 6
+                "mode": "multilabel_with_abstention",
+                "threshold": 0.15,
+                "max_labels": 4,
+                "min_margin": 0.02
             },
             "instrumentation": {
                 "mode": "compatibility_top_k",
