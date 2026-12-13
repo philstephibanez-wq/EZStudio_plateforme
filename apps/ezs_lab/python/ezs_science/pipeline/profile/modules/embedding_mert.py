@@ -50,11 +50,8 @@ def _run(context: ModuleContext, model_dir: Path) -> dict:
         trust_remote_code=True,
     )
     target_sr = int(getattr(extractor, "sampling_rate", 24000) or 24000)
-    audio = librosa.resample(
-        np.asarray(context.y, dtype=np.float32),
-        orig_sr=context.sr,
-        target_sr=target_sr,
-    ).astype(np.float32, copy=False)
+    # Cache partagé : un seul resample par fréquence cible pour tout le pipeline.
+    audio = np.asarray(context.resampled_audio(target_sr), dtype=np.float32)
 
     # MERT_R3B14_AUTOCAST:
     # Keep model parameters in their native float32 form. Static conversion of

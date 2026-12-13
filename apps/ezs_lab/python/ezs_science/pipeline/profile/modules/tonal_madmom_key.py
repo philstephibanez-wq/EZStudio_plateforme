@@ -30,14 +30,13 @@ def _temporary_wav(context: ModuleContext) -> Path:
     os.close(fd)
     path = Path(raw_path)
 
-    audio = np.asarray(context.y, dtype=np.float32)
-    if int(context.sr) != MADMOM_SAMPLE_RATE:
-        import librosa
-        audio = librosa.resample(
-            audio,
-            orig_sr=int(context.sr),
-            target_sr=MADMOM_SAMPLE_RATE,
-        ).astype(np.float32, copy=False)
+    # Cache partagé : un seul resample par fréquence cible pour tout le pipeline.
+    audio = np.asarray(
+        context.resampled_audio(MADMOM_SAMPLE_RATE)
+        if int(context.sr) != MADMOM_SAMPLE_RATE
+        else context.y,
+        dtype=np.float32,
+    )
 
     audio = np.clip(audio, -1.0, 1.0)
     pcm = np.asarray(audio * 32767.0, dtype="<i2")
