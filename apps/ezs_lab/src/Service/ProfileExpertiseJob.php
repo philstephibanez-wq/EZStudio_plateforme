@@ -451,6 +451,14 @@ final class ProfileExpertiseJob extends Command
             $this->persistExpertise($song, $run, $revision, $jsonl, $force);
             $outcome = 'success'; $reason = null;
             return $this->reconcileLocal($song, $run, $revision, $output);
+        } catch (\Throwable $e) {
+            // Fail-closed mais traçable : plus de subprocess_exit_1 aveugle.
+            $code = 'worker_exception';
+            $reason = $code;
+            $stderr = get_class($e) . ': ' . $e->getMessage();
+            $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
+            $output->writeln('QUEUE_ERROR ProfileExpertise: profile_' . $stage . '_' . $code . ' ' . $stderr);
+            return Command::FAILURE;
         } finally {
             \Shared\Quota\AttemptLedger::finish($ctx, $outcome, $reason ?? 'worker_exception', $stderr);
         }

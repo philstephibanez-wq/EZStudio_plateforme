@@ -179,8 +179,8 @@ JOIN scientific_runs r ON r.song_id=origin.id AND r.item='profile' AND r.state='
 JOIN profile_expertise_prompt_revision p ON p.id=?
 WHERE s.id=? AND r.id=? AND trim(s.title)<>'' AND trim(s.artist)<>''
 SQL, [$payload['prompt_revision_id'], $payload['song_id'], $payload['run_id']]);
-        if (!$row || !preg_match('/\A[0-9a-fA-F]{64}\z/D', (string)$row['audio_sha256'])
-            || !str_contains((string)$row['content'], '{titre}') || !str_contains((string)$row['content'], '{artiste}')) {
+        // UID = hash audio de la chanson (titre/interprète = affichage uniquement).
+        if (!$row || !preg_match('/\A[0-9a-fA-F]{64}\z/D', (string)$row['audio_sha256'])) {
             throw new \DomainException('expertise_retry_identity_conflict');
         }
         return ['ok'=>true,'reconciled'=>false,'reason'=>'expertise_retry_readonly_verified'];

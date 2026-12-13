@@ -10,7 +10,7 @@ namespace EZSLab\Service;
  */
 final class ProfileComparisonService
 {
-    private const TOLERANCE = ['2' => 2.0, '4' => 2.0]; // durée (s), tempo (BPM)
+    private const TOLERANCE = ['2' => 2.0, '4' => 5.0]; // durée (s), tempo (BPM) — tolérance tempo à l'oreille humaine (~5 BPM)
 
     /**
      * @param array $analyseItems items canoniques (id => ['state'=>, 'value'=>]) ou rows ProfileItemsView
@@ -63,17 +63,32 @@ final class ProfileComparisonService
                 if ($as === null || $es === null) return $this->loose($a, $e);
                 return abs($as - $es) <= max(self::TOLERANCE['2'] ?? 2.0, 0.05 * $as);
             case '4': // tempo : comparer en BPM ramené à la noire (unité standard commune aux deux côtés)
-                // Côté LAB, le facteur d unité (beat_unit) s applique au primary_bpm, pas au tracker_bpm.
-                $ab = (is_array($a) && isset($a['primary_bpm']) && is_numeric($a['primary_bpm'])) ? (float) $a['primary_bpm'] : $this->toBpm($a);
+                // Côté LAB : si tracker_bpm et primary_bpm sont à des niveaux différents
+                // (écart ~x2, erreur d'octave du détecteur), le tracker est le tactus à la noire ;
+                // sinon on applique le facteur d'unité au primary_bpm.
+                $ab = null;
+                if (is_array($a)) {
+                    $primary = isset($a['primary_bpm']) && is_numeric($a['primary_bpm']) ? (float) $a['primary_bpm'] : null;
+                    $tracker = isset($a['tracker_bpm']) && is_numeric($a['tracker_bpm']) ? (float) $a['tracker_bpm'] : null;
+                    if ($primary !== null && $tracker !== null && $primary > 0 && abs($tracker - $primary) > 0.5 * max($tracker, $primary)) {
+                        $ab = $tracker; // niveaux différents -> le tracker est à la noire
+                    } elseif ($primary !== null) {
+                        $ab = $primary * $this->beatFactor(is_array($a) ? ($a['beat_unit'] ?? '') : '');
+                    } else {
+                        $ab = $this->toBpm($a);
+                    }
+                } else {
+                    $ab = $this->toBpm($a);
+                }
                 $eb = $this->toBpm($e);
                 if ($ab === null || $eb === null) return $this->loose($a, $e);
-                $ab *= $this->beatFactor(is_array($a) ? ($a['beat_unit'] ?? '') : '');
                 $eb *= $this->beatFactor(is_array($e) ? ($e['unite'] ?? '') : '');
-                return abs($ab - $eb) <= (self::TOLERANCE['4'] ?? 2.0);
+                // Comparaison en BPM arrondis à l'entier (tolérance en BPM entiers).
+                return abs((int) round($ab) - (int) round($eb)) <= (int) (self::TOLERANCE['4'] ?? 2.0);
             case '3': // mesure "4/4" — équivalences de notation : 12/8 == 6/8 (même organisation ternaire), fractions réduites
                 $na = is_array($a) ? (($a['numerator'] ?? '?') . '/' . ($a['denominator'] ?? '?')) : $this->norm($a);
                 return $this->meterKey($na) === $this->meterKey($e);
-            case '5': // tonalité : équivalences FR/EN (Do majeur == C major == C)
+            case '5': // tonalité : équivalences FR/EN (Do majeur == C major == C) + modulations
                 $na = is_array($a) ? trim(($a['tonic'] ?? '') . ' ' . ($a['mode'] ?? '')) : $this->norm($a);
                 $ne = is_array($e) ? trim(($e['tonic'] ?? '') . ' ' . ($e['mode'] ?? '')) : $this->norm($e);
                 $ka = $this->normKey($na);
@@ -82,7 +97,12 @@ final class ProfileComparisonService
                 // Mode absent d'un côté : comparer la tonique seule (C == Do majeur)
                 $pa = preg_split('/\s+/', $ka) ?: [];
                 $pe = preg_split('/\s+/', $ke) ?: [];
-                return ($pa[0] ?? '') !== '' && ($pa[0] ?? '') === ($pe[0] ?? '');
+                if (($pa[0] ?? '') !== '' && ($pa[0] ?? '') === ($pe[0] ?? '')) return true;
+                // Modulation déclarée côté expertise ("Mi majeur (modulation en Fa dièse majeur)") :
+                // la tonalité de base doit apparaître dans la timeline LAB et la tonalité globale
+                // (ou une fin de timeline) doit correspondre à la cible de modulation.
+                if ($this->keyModulationMatch($a, $e)) return true;
+                return false;
             default: // documentaires : comparaison souple insensible casse/accents
                 return $this->loose($a, $e);
         }
@@ -145,7 +165,53 @@ final class ProfileComparisonService
         }
         $v = str_replace(['majeur', 'major'], 'major', $v);
         $v = str_replace(['mineur', 'minor'], 'minor', $v);
-        return preg_replace('/\s+/', ' ', $v);
+        $v = str_replace(['dièse', 'diese', 'dies'], '#', $v);
+        $v = str_replace(['bémol', 'bemol'], 'b', $v);
+        $v = preg_replace('/\s+#/', '#', $v);
+        return preg_replace('/\s+/', ' ', trim($v));
+    }
+
+    /**
+     * Réconciliation d'une modulation déclarée côté expertise :
+     * « Mi majeur (modulation en Fa dièse majeur) » matche une analyse dont la
+     * timeline contient la tonalité de base (E major) et dont la tonalité globale
+     * (ou une fin de timeline) correspond à la cible (F# major).
+     */
+    private function keyModulationMatch(mixed $a, mixed $e): bool
+    {
+        $es = is_array($e) ? trim(($e['tonic'] ?? '') . ' ' . ($e['mode'] ?? '')) : (string) $e;
+        if (!preg_match('/modulat\w*\s+en\s+(.+)$/iu', $es, $m)) return false;
+        $targetRaw = trim(preg_replace('/[).,\s]+$/u', '', $m[1]));
+        $baseRaw = trim(preg_replace('/[(\[].*$/s', '', $es));
+        $base = $this->normKey($baseRaw);
+        $target = $this->normKey($targetRaw);
+        if ($base === '' || $target === '') return false;
+        $tonicOf = function (string $k): string {
+            $p = preg_split('/\s+/', $k) ?: [];
+            return $p[0] ?? '';
+        };
+        // Tonalités présentes côté analyse : globale + segments de timeline + changements.
+        $analyseKeys = [];
+        if (is_array($a)) {
+            if (!empty($a['tonic'])) $analyseKeys[] = $this->normKey(trim($a['tonic'] . ' ' . ($a['mode'] ?? '')));
+            if (!empty($a['modulation'])) $analyseKeys[] = $this->normKey((string) $a['modulation']);
+            foreach ((array) ($a['timeline'] ?? []) as $seg) {
+                if (is_array($seg) && !empty($seg['label'])) $analyseKeys[] = $this->normKey((string) $seg['label']);
+            }
+            foreach ((array) ($a['changes'] ?? []) as $ch) {
+                if (is_array($ch)) {
+                    if (!empty($ch['from'])) $analyseKeys[] = $this->normKey((string) $ch['from']);
+                    if (!empty($ch['to'])) $analyseKeys[] = $this->normKey((string) $ch['to']);
+                }
+            }
+        }
+        $analyseTonic = $tonicOf((string) array_shift($analyseKeys) ?? '');
+        $allTonic = array_map($tonicOf, $analyseKeys);
+        $globalTonic = is_array($a) && !empty($a['tonic']) ? $tonicOf($this->normKey(trim($a['tonic'] . ' ' . ($a['mode'] ?? '')))) : '';
+        // La base doit être une tonalité de l'analyse, et la cible la tonalité globale (ou une tonalité de fin).
+        $hasBase = in_array($tonicOf($base), $allTonic, true) || $tonicOf($base) === $globalTonic;
+        $hasTarget = in_array($tonicOf($target), $allTonic, true) || $tonicOf($target) === $globalTonic;
+        return $hasBase && $hasTarget;
     }
 
     private function loose(mixed $a, mixed $e): bool

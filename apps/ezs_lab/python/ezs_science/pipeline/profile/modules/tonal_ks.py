@@ -57,6 +57,14 @@ def estimate_key(chroma: np.ndarray) -> dict:
     }
 
 
+def _canonicalize(tonic: str | None, mode: str | None, canonicalize) -> tuple[str | None, str | None]:
+    # Déclaratif : "relative_major" rapporte une tonalité mineure détectée
+    # comme sa relative majeure (tonique +3 demi-tons, mode major).
+    if canonicalize == "relative_major" and tonic in NAMES and mode == "minor":
+        return NAMES[(NAMES.index(tonic) + 3) % 12], "major"
+    return tonic, mode
+
+
 def _temporal_key_windows(
     chroma: np.ndarray,
     sr: int,
@@ -90,9 +98,21 @@ def _temporal_key_windows(
     return rows
 
 
-def run(context: ModuleContext) -> dict:
+def run(context: ModuleContext, config=None) -> dict:
     import librosa
 
+    # Déclaratif : la fenêtre temporelle vient du preset (parameters.chunk_seconds).
+    chunk_seconds = 10.0
+    canonicalize = None
+    if config is not None:
+        params = getattr(config, "parameters", None)
+        if isinstance(params, dict):
+            if params.get("chunk_seconds") is not None:
+                try:
+                    chunk_seconds = float(params["chunk_seconds"])
+                except (TypeError, ValueError):
+                    chunk_seconds = 10.0
+            canonicalize = params.get("canonicalize")
     hop_length = 512
     chroma = librosa.feature.chroma_cqt(
         y=context.y,
@@ -100,12 +120,26 @@ def run(context: ModuleContext) -> dict:
         hop_length=hop_length,
     )
     result = estimate_key(np.nanmean(chroma, axis=1))
+    if canonicalize == "relative_major":
+        tonic, mode = _canonicalize(result.get("tonic"), result.get("mode"), canonicalize)
+        result = {**result, "tonic": tonic, "mode": mode,
+                  "label": f"{tonic} {mode}" if tonic else None}
     temporal = _temporal_key_windows(
         chroma,
         context.sr,
         hop_length=hop_length,
-        chunk_seconds=10.0,
+        chunk_seconds=chunk_seconds,
     )
+    if canonicalize == "relative_major":
+        for row in temporal:
+            label = row.get("label")
+            if not label:
+                continue
+            parts = str(label).rsplit(" ", 1)
+            if len(parts) == 2:
+                tonic, mode = _canonicalize(parts[0], parts[1], canonicalize)
+                if tonic:
+                    row["label"] = f"{tonic} {mode}"
     global_label = result.get("label")
     labelled = [row for row in temporal if row.get("label")]
     matching = [

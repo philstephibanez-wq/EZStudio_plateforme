@@ -719,6 +719,16 @@ def _build_tempo_metric_consensus(
             detected_bpm = tracker_bpm
 
     primary_bpm = detected_bpm / conversion
+    # Convention commune : tempo exprimé à la NOIRE. En x/4 la noire est le quarter.
+    # Si le tracker (tactus) est à ~x2 du primary quarter, la grille détectée est en
+    # réalité au niveau half : on remonte le primary à la noire via le tracker.
+    if (
+        primary_unit == "quarter"
+        and tracker_bpm > 0.0
+        and primary_bpm > 0.0
+        and abs(tracker_bpm / primary_bpm - 2.0) <= 0.05
+    ):
+        primary_bpm = tracker_bpm
     ratio = detected_bpm / primary_bpm if primary_bpm else 0.0
 
     if abs(ratio - 2.0) <= 0.03:
@@ -1159,6 +1169,13 @@ def build_consensus(records: list[dict[str, Any]], producer_policy=None) -> dict
             tonal["timeline"] = timeline
         if changes:
             tonal["key_changes"] = changes
+            # Consensus global = tonalité de base (segment avant la dernière
+            # modulation) + cible votée par les modules. La timeline reste
+            # l verdad des segments détectés, non bloquante pour le consensus.
+            base = changes[-1].get("from")
+            if accepted and isinstance(base, str) and base and base != candidate_label:
+                tonal["label"] = base
+                tonal["modulation"] = candidate_label
 
     embedding_records = [
         record

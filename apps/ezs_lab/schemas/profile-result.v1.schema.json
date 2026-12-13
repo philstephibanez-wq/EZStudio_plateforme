@@ -1113,7 +1113,36 @@
           "type": "string",
           "minLength": 1,
           "pattern": "\\S"
-        }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start_seconds": { "type": "number" },
+              "end_seconds": { "type": "number" },
+              "label": { "type": "string", "minLength": 1 },
+              "confidence": { "type": "number" }
+            },
+            "required": ["start_seconds", "end_seconds", "label"],
+            "additionalProperties": false
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": { "type": "string", "minLength": 1 },
+              "to": { "type": "string", "minLength": 1 },
+              "at_seconds": { "type": "number" },
+              "confidence": { "type": "number" }
+            },
+            "required": ["from", "to", "at_seconds"],
+            "additionalProperties": false
+          }
+        },
+        "modulation": { "type": "string", "minLength": 1 }
       },
       "required": [
         "tonic",

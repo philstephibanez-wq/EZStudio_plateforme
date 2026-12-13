@@ -238,11 +238,20 @@ final class ProfileController extends AbstractController
         }
 
         if ($selected === null && $runs !== []) {
-            // Prefer the newest completed scientific result, not a cancelled attempt.
-            foreach ($runs as $candidate) {
-                if (($candidate['state'] ?? null) === 'done') {
-                    $selected = $candidate;
-                    break;
+            // Prefer an in-progress run (a freshly launched analysis makes the
+            // displayed expertise/comparison obsolete until it reaches done),
+            // then the newest completed result, never a cancelled attempt.
+            $active = array_values(array_filter($runs, static fn($c) => in_array($c['state'] ?? '', ['created', 'running'], true)));
+            if ($active !== []) {
+                usort($active, static fn($a, $b) => (int)$b['id'] <=> (int)$a['id']);
+                $selected = $active[0]; // run non terminé le plus récent
+            }
+            if ($selected === null) {
+                foreach ($runs as $candidate) {
+                    if (($candidate['state'] ?? null) === 'done') {
+                        $selected = $candidate;
+                        break;
+                    }
                 }
             }
             $selected ??= $runs[0];
@@ -266,6 +275,7 @@ final class ProfileController extends AbstractController
             'expertise_prompt_history' => $expertisePrompt->history(),
             'mistral_result' => $this->latestMistralResult($db, $song, $selected),
             'expertise_items' => $this->expertiseItemsFor($db, $song, $selected),
+            'expertise_jsonl' => ($exp = $this->expertiseFor($db, $song, $selected)) ? (string) $exp['jsonl'] : null,
             'expertise_pipeline' => $this->expertisePipelineFor($db, $song, $selected),
             // Rendu serveur = état local persisté uniquement (jamais d'appel HTTP bloquant
             // à l'orchestrateur au chargement de page) ; l'état live FIFO arrive par le polling JS.
@@ -527,7 +537,7 @@ SQL);
     }
 
     #[Route('/analyze', name: 'profile_analyze', methods: ['GET','POST'])]
-    public function analyze(Request $request, \EZSLab\Service\LocalProfileQueue $queue): Response
+    public function analyze(Request $request, \EZSLab\Service\LocalProfileQueue $queue, \EZSLab\Service\Database $db): Response
     {
         if ($request->isMethod('GET')) return new RedirectResponse($this->generateUrl('workbench_profile'));
         $site = (string)$request->headers->get('Sec-Fetch-Site','');
@@ -556,10 +566,34 @@ SQL);
             }
             return new Response('Admission conservée ou refusée ; vérifier la queue locale et les journaux : '.$error->getMessage(),500);
         }
+        // Nouveau run lancé : les anciennes valeurs de la chanson sont effacées en BDD
+        // (rapprochement + expertises des anciens runs) et s'affichent comme manquantes.
+        $newRunId = (int)($created['run_id'] ?? 0);
+        if ($newRunId > 0) {
+            $pdo = $db->pdo();
+            $songIds = $this->songIdsFor($pdo, (int)$songId);
+            $ph = implode(',', array_map('intval', $songIds));
+            $pdo->prepare("DELETE FROM profile_comparisons WHERE song_id IN ($ph) AND source_run_id <> ?")->execute([$newRunId]);
+            $pdo->prepare("DELETE FROM profile_gemini_results WHERE song_id IN ($ph) AND source_run_id <> ?")->execute([$newRunId]);
+            $pdo->prepare("DELETE FROM profile_local_results WHERE song_id IN ($ph) AND source_run_id <> ?")->execute([$newRunId]);
+        }
         $previousJobId = max(0, $created['job_id'] - 1);
         return new RedirectResponse($this->generateUrl('workbench_profile', [
             'song'=>(int)$songId, 'oneshot'=>'started', 'after_job'=>$previousJobId,
         ]));
+    }
+
+    /** @return int[] */
+    private function songIdsFor(\PDO $pdo, int $songId): array
+    {
+        $row = $pdo->prepare('SELECT audio_sha256 FROM songs WHERE id=?');
+        $row->execute([$songId]);
+        $hash = $row->fetchColumn();
+        if (!is_string($hash) || $hash === '') return [$songId];
+        $st = $pdo->prepare('SELECT id FROM songs WHERE audio_sha256=?');
+        $st->execute([$hash]);
+        $ids = array_map('intval', $st->fetchAll(\PDO::FETCH_COLUMN));
+        return $ids !== [] ? $ids : [$songId];
     }
 
 }

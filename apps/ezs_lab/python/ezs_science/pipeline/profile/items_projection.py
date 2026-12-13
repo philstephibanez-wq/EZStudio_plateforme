@@ -83,6 +83,9 @@ def project_scientific_items(characteristics, view, consensus, policy):
             key_value["changes"] = changes
         if isinstance(timeline, list) and timeline:
             key_value["timeline"] = timeline
+        modulation = txt(key.get("modulation"))
+        if modulation:
+            key_value["modulation"] = modulation
     result["5"] = entry(key_value, "characteristics.key", observed=bool(key), uncalibrated=key.get("calibrated") is False or key.get("confidence") is not None)
     genre = obj(v.get("genre_hierarchy")); genres = []
     for row in rows(genre.get("candidates")):

@@ -161,6 +161,7 @@ def _legacy_projection(
         "dissent": tonal_consensus.get("dissent") or [],
         "key_changes": tonal_consensus.get("key_changes") or [],
         "timeline": tonal_consensus.get("timeline") or [],
+        "modulation": tonal_consensus.get("modulation"),
     }
 
     characteristics = {
@@ -332,7 +333,7 @@ def main() -> int:
 
     preset_loader = PresetLoader(Path(__file__).resolve().parents[4] / "presets")
     loaded_phase_preset = preset_loader.load_phase(
-        "profile/profile-r3b35c-compat.v2c.json"
+        "profile/profile-r3b35c-compat.v2d.json"
     )
     from profile_forensic_probe import event as forensic_event
     forensic_event("preset.loaded", {"id": loaded_phase_preset.value.id,

@@ -37,6 +37,12 @@
         }
     }
     const table = document.querySelector('#profile-expertise-table table');
+    // Règle plateforme : jamais de rendu de données en JS. Si un rapport valide
+    // existe en BDD mais n'est pas encore rendu côté serveur, on recharge la page.
+    function reloadIfServerMissing(data) {
+        const sec = document.getElementById('profile-expertise-table');
+        if (sec && sec.dataset.expertisePresent !== '1' && data && valid(data)) location.reload();
+    }
     const canonical = document.getElementById('profile-canonical-results');
     const spacer = document.querySelector('[data-expertise-spacer]');
     function alignTables() {
@@ -130,6 +136,8 @@
     reports = [];
     function showReferences(data) {
         if (String(data.run) !== button.dataset.run || !Array.isArray(data.references)) return;
+        reloadIfServerMissing(data);
+        return;
         const items = new Map(data.references.map(item => [item.item_id, item]));
         for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
             const item = items.get(row.dataset.expertiseItem);
@@ -283,6 +291,10 @@
         result.querySelector('[data-report-label]').textContent += ' · Rapprochement enregistré';
     }
     function renderReport(data) {
+        // Le contenu des tableaux est rendu UNIQUEMENT côté serveur (BDD + Twig).
+        // Ici on se contente de recharger la page si le rapport n'est pas encore affiché.
+        reloadIfServerMissing(data);
+        return;
         resetVerdicts();
 
         result.querySelector('[data-report-label]').textContent =
@@ -464,7 +476,7 @@
         drawState('running', 'Admission dans la FIFO');
         currentLabel = 'Admission dans la FIFO';
         drawQueueProgress(null);
-        clearExpertiseTable();
+        // Pas de vidage JS : le backend rend les tableaux vides (run en cours / expertise obsolète).
         const nocacheBox = document.getElementById('profile-gemini-nocache');
         try {
             await queueRequest(nocacheBox && nocacheBox.checked ? {nocache: '1'} : {});

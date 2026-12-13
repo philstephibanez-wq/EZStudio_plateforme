@@ -63,7 +63,18 @@ final class ProfileItemsView
                 case '4':
                     if($v['primary_bpm']!==null){$parts[]=$literal(round($v['primary_bpm']).' BPM');$parts[]=$key('unit_'.$v['beat_unit']);} else $parts[]=$key('primary_unknown');
                     if($v['tracker_bpm']!==null){$parts[]=$key('tracker');$parts[]=$literal(round($v['tracker_bpm']).' BPM');} break;
-                case '5': $sym=\EZSLab\Twig\KeyNotationExtension::toSymbol($v['tonic'].' '.$v['mode']); $parts[]=$literal($sym); $lines[]=[['text'=>$sym,'translate'=>false]]; break;
+                case '5':
+                    $sym=\EZSLab\Twig\KeyNotationExtension::toSymbol($v['tonic'].' '.$v['mode']);
+                    if (isset($v['modulation']) && is_string($v['modulation']) && $v['modulation'] !== '') { $sym .= ' → ' . \EZSLab\Twig\KeyNotationExtension::toSymbol($v['modulation']); }
+                    $parts[]=$literal($sym); $lines[]=[['text'=>$sym,'translate'=>false]];
+                    if (isset($v['timeline']) && is_array($v['timeline']) && count($v['timeline'])>1) {
+                        $mmss=static fn($s)=>sprintf('%d:%02d',floor(((float)$s)/60),floor(fmod((float)$s,60)));
+                        $passages=[];
+                        foreach ($v['timeline'] as $seg) { if (!is_array($seg) || !isset($seg['label'])) continue;
+                            $passages[]=\EZSLab\Twig\KeyNotationExtension::toSymbol((string)$seg['label']).' ('.$mmss($seg['start_seconds']??0).'–'.$mmss($seg['end_seconds']??0).')'; }
+                        if ($passages!==[]) { $line=implode(' → ',$passages); $parts[]=$literal($line); $lines[]=[['text'=>$line,'translate'=>false]]; }
+                    }
+                    break;
                 case '6': foreach($v as $genre) {
                     $labels=array_values(array_unique(array_filter([$genre['family'],$genre['genre'],$genre['subgenre']],static fn($x)=>$x!==null)));
                     $parts[]=$literal(implode(' / ',$labels));
