@@ -1211,6 +1211,17 @@
             "$ref": "#/$defs/lead"
           },
           "uniqueItems": true
+        },
+        "pitch": {
+          "type": "object",
+          "properties": {
+            "f0_median_hz": { "type": ["number", "null"] },
+            "f0_p10_hz": { "type": ["number", "null"] },
+            "f0_p90_hz": { "type": ["number", "null"] },
+            "f0_sex_ref_hz": { "type": ["number", "null"] },
+            "sex_hypothesis": { "enum": ["male", "female", "unknown"] }
+          },
+          "additionalProperties": false
         }
       },
       "required": [

@@ -98,7 +98,20 @@ def project_scientific_items(characteristics, view, consensus, policy):
     # Generic singing does not establish lead count or even a lead role. Only explicit lead labels support a hypothesis.
     lead_evidence = [r for r in rows(lead.get("evidence")) if r.get("role") == "direct" and (txt(r.get("label")) or "").casefold() in {"male lead vocal", "female lead vocal"}]
     leads = [vocal_part("lead", "possible")] if lead_evidence and lead.get("decision") in {"present", "possible"} else []
-    result["7"] = entry({"coverage": "partial", "entries": leads} if leads else None, "profile_view.vocal_profile.dimensions.lead_vocal", observed=bool(lead), uncalibrated=bool(lead))
+    f0 = obj(c.get("vocal_f0"))
+    pitch = None
+    if f0 and f0.get("f0_median_hz") is not None:
+        pitch = {
+            "f0_median_hz": f0.get("f0_median_hz"),
+            "f0_p10_hz": f0.get("f0_p10_hz"),
+            "f0_p90_hz": f0.get("f0_p90_hz"),
+            "f0_sex_ref_hz": f0.get("f0_sex_ref_hz"),
+            "sex_hypothesis": txt(f0.get("sex_hypothesis")) or "unknown",
+        }
+    value7 = ({"coverage": "partial", "entries": leads} if leads else None)
+    if pitch is not None:
+        value7 = {**(value7 or {"coverage": "unknown", "entries": []}), "pitch": pitch}
+    result["7"] = entry(value7, "profile_view.vocal_profile.dimensions.lead_vocal", observed=bool(lead) or bool(pitch), uncalibrated=bool(lead))
     others = []
     for name, role in policy["vocal_roles"].items():
         dim = obj(dims.get(name))

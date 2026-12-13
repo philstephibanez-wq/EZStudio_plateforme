@@ -175,6 +175,7 @@ def _legacy_projection(
         "time_signature": meter_n,
         "key": tonal_n,
         "tuning": tuning_n,
+        "vocal_f0": _normalized(_module_by_id(module_registry_result, "vocal.f0-harmonic")),
         "dynamics": descriptors_n.get("dynamics") or {},
         "spectral": descriptors_n.get("spectral") or {},
     }

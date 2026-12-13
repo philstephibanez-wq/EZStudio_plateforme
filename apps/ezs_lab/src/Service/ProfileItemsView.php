@@ -80,7 +80,8 @@ final class ProfileItemsView
                     $parts[]=$literal(implode(' / ',$labels));
                     $lines[]=array_map(static fn($x)=>['text'=>$x,'translate'=>false,'taxonomy'=>true],$labels);
                 } break;
-                case '7': case '8': case '9':
+                case '7': if (isset($v['pitch']) && is_array($v['pitch'])) { $sex = $v['pitch']['sex_hypothesis'] ?? 'unknown'; $f0 = $v['pitch']['f0_sex_ref_hz'] ?? $v['pitch']['f0_median_hz'] ?? null; $parts[] = $literal('voix ' . $sex . ($f0 !== null ? ' (F0 ~' . round((float)$f0) . ' Hz)' : '')); break; } // sinon retombe sur le rendu liste
+                case '8': case '9':
                     $parts[]=$key('coverage_'.$v['coverage']); $lines[]=[$parts[0]];
                     foreach($v['entries'] as $part){ $start=count($parts);
                         if($id==='9') $parts[]=$literal($part['instrument']??$part['family']);

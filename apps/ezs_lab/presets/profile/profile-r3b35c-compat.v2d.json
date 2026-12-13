@@ -288,6 +288,29 @@
             }
         },
         {
+            "id": "vocal.f0-harmonic",
+            "display_name": "Vocal F0 (composante harmonique)",
+            "family": "vocal",
+            "revision": "f0-v1",
+            "phase": "profile",
+            "adapter": "python-callable",
+            "engine": "librosa-piptrack",
+            "order": 41,
+            "parameters": {
+                "f0_min_hz": 65,
+                "f0_max_hz": 500,
+                "male_max_hz": 125,
+                "female_min_hz": 250,
+                "min_voiced_ratio": 0.05,
+                "sex_percentile": 20
+            },
+            "thresholds": [],
+            "weights": [],
+            "implementation": {
+                "callable": "modules.vocal_f0:run"
+            }
+        },
+        {
             "id": "semantic.clap-open-vocabulary",
             "display_name": "CLAP Open Vocabulary",
             "family": "semantic",
