@@ -36,12 +36,36 @@
             button.textContent = BUTTON_LABEL;
         }
     }
-    const table = document.querySelector('#profile-expertise-table table');
-    // Règle plateforme : jamais de rendu de données en JS. Si un rapport valide
-    // existe en BDD mais n'est pas encore rendu côté serveur, on recharge la page.
-    function reloadIfServerMissing(data) {
+    let table = document.querySelector('#profile-expertise-table table');
+    // Règle plateforme : JAMAIS de location.reload() (le scroll saute en haut).
+    // Si un rapport valide existe en BDD mais n'est pas encore rendu côté serveur,
+    // on récupère le fragment HTML rendu par le backend et on le substitue en place.
+    let refreshingTable = false;
+    async function reloadIfServerMissing(data) {
         const sec = document.getElementById('profile-expertise-table');
-        if (sec && sec.dataset.expertisePresent !== '1' && data && valid(data)) location.reload();
+        if (!sec || sec.dataset.expertisePresent === '1' || !data || !valid(data) || refreshingTable) return;
+        refreshingTable = true;
+        const sx = window.scrollX, sy = window.scrollY;
+        try {
+            const url = '/song/' + encodeURIComponent(button.dataset.song) + '/expertise-table';
+            const resp = await fetch(url, {headers: {'X-EZS-Fragment': 'expertise-table'}, signal: AbortSignal.timeout(8000)});
+            if (resp.ok) {
+                const html = await resp.text();
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                const newTbl = tmp.querySelector('table');
+                if (newTbl) {
+                    if (table) table.replaceWith(newTbl); else sec.append(newTbl);
+                    table = newTbl;
+                    sec.dataset.expertisePresent = '1';
+                    if (typeof alignTables === 'function') alignTables();
+                }
+            }
+        } catch { /* le prochain poll retentera */ }
+        finally {
+            refreshingTable = false;
+            if (window.scrollX !== sx || window.scrollY !== sy) window.scrollTo(sx, sy);
+        }
     }
     const canonical = document.getElementById('profile-canonical-results');
     const spacer = document.querySelector('[data-expertise-spacer]');
@@ -136,7 +160,7 @@
     reports = [];
     function showReferences(data) {
         if (String(data.run) !== button.dataset.run || !Array.isArray(data.references)) return;
-        reloadIfServerMissing(data);
+        void reloadIfServerMissing(data);
         return;
         const items = new Map(data.references.map(item => [item.item_id, item]));
         for (const row of table?.querySelectorAll('[data-expertise-item]') ?? []) {
@@ -293,7 +317,7 @@
     function renderReport(data) {
         // Le contenu des tableaux est rendu UNIQUEMENT côté serveur (BDD + Twig).
         // Ici on se contente de recharger la page si le rapport n'est pas encore affiché.
-        reloadIfServerMissing(data);
+        void reloadIfServerMissing(data);
         return;
         resetVerdicts();
 

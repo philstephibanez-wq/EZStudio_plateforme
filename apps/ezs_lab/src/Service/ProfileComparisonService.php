@@ -161,6 +161,8 @@ final class ProfileComparisonService
                     foreach (self::FEMALE_REGISTERS as $r) { if (str_contains($es, $r)) { $expSex = 'female'; break; } }
                 }
                 if ($expSex !== null && $sex !== null) return $sex === $expSex;
+                // « Voix mixte » (préfixe normalisé rev #25) : accepte l'un ou l'autre sexe détecté.
+                if (str_contains($es, 'voix mixte') && $sex !== null) return $sex === 'male' || $sex === 'female';
                 return $this->loose($a, $e);
             default: // documentaires : comparaison souple insensible casse/accents
                 return $this->loose($a, $e);

@@ -487,6 +487,34 @@ final class ProfileController extends AbstractController
         ])->getContent();
         return new Response((string) $html, 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store']);
     }
+    /** Fragment HTML du tableau d'expertise rendu par le backend (le JS ne fait que le substituer, jamais de reload). */
+    #[Route('/song/{id<\d+>}/expertise-table', name: 'profile_expertise_table', methods: ['GET'])]
+    public function expertiseTable(
+        int $id,
+        WorkbenchCatalog $catalog,
+        AnalysisRunRegistry $runRegistry,
+        ProfileItemsView $itemsView,
+        \EZSLab\Service\Database $db,
+        Request $request,
+    ): Response {
+        $song = $catalog->selectedSong($id);
+        if (!$song) {
+            return new Response('', 404, ['Cache-Control' => 'no-store']);
+        }
+        $allSongIds = array_map('intval', $song['song_ids'] ?? [(int)$song['id']]);
+        $run = null;
+        foreach ($runRegistry->runsForSongsItem($allSongIds, 'profile') as $row) {
+            if (($row['state'] ?? null) === 'done') { $run = $row; break; }
+            $run ??= $row;
+        }
+        $view = $itemsView->build($run);
+        $html = $this->render('profile/_expertise_table.html.twig', [
+            'profile_items_view' => $view,
+            'expertise_items' => $this->expertiseItemsFor($db, $song, $run),
+            'ezs_pipeline_locale' => $request->attributes->get('_locale') ?: 'fr',
+        ])->getContent();
+        return new Response((string) $html, 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store']);
+    }
     /** Read-only observation of actual LAB one-shot jobs and runner progress. */
     #[Route('/song/{id<\d+>}/oneshot-status', name: 'profile_oneshot_status', methods: ['GET'])]
     public function oneShotStatus(int $id, \EZSLab\Service\Database $db): Response

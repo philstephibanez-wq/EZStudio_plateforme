@@ -1,0 +1,17 @@
+{# Fragment serveur du tableau d'expertise : substitué tel quel par le polling JS (jamais de rendu de données en JS). #}
+{% if profile_items_view.status in ['ready','historical','pending'] %}
+<table class="prof-tbl">
+  <thead><tr><th>Dimension</th><th>Valeur trouvée</th><th>Référence (justification · sources)</th></tr></thead>
+  <tbody>
+  {% set dimensions = profile_items_view.rows ? profile_items_view.rows|map(row => row.label) : ['item_1','item_1a','item_1b','item_1c','item_2','item_3','item_4','item_5','item_6','item_7','item_8','item_9'] %}
+  {% for dimension in dimensions %}
+    <tr data-expertise-item="{{ dimension|slice(5) }}">
+      <td><strong>{{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong>{% set eix = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if eix and eix.statut_doc is defined %}<div><span class="ezs-badge ezs-badge--state-{{ eix.statut_doc == 'documente' ? 'ok' : 'cancelling' }}" style="font-size:9px">{{ ('verdict.' ~ eix.statut_doc)|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span></div>{% endif %}</td>
+      <td class="meta">{% set ei = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei %}<span class="val">{% if dimension == 'item_1' and ei.valeur is iterable and (ei.valeur.titre is defined or ei.valeur.interprete is defined) %}{{ [ei.valeur.titre|default(''), ei.valeur.interprete|default('')]|filter(v => v)|join(' · ') }}{% elseif dimension == 'item_2' and ei.valeur matches '/^-?\\d+(\\.\\d+)?$/' %}{{ (ei.valeur / 60)|round(0, 'floor') }}:{{ '%02d'|format((ei.valeur % 60)|round(0, 'floor') // 1) }} ({{ ei.valeur|number_format(0) }} s){% elseif dimension == 'item_4' and ei.valeur is iterable and ei.valeur.bpm is defined %}{{ ei.valeur.bpm|number_format(0) }} BPM{% if ei.valeur.unite is defined %} ({{ ei.valeur.unite }}){% endif %}{% elseif dimension == 'item_5' and ei.valeur is not iterable and ei.valeur is not null and ei.valeur != '' %}{{ ei.valeur|key_symbol }}{% elseif ei.valeur is iterable %}{% if ei.valeur|length > 0 and ei.valeur|first is not iterable %}{{ ei.valeur|join(', ') }}{% else %}{{ ei.valeur|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}{% endif %}{% else %}{{ ei.valeur }}{% endif %}</span>{% if ei.valeur is iterable and ei.valeur|length > 0 and ei.valeur|first is not iterable %}<div class="chips">{% for c in ei.valeur %}<span class="chip">{{ c }}</span>{% endfor %}</div>{% endif %}{% else %}En attente{% endif %}</td>
+      <td class="meta">{% set ei2 = expertise_items ? expertise_items[dimension|slice(5)] ?? null : null %}{% if ei2 and ei2.commentaire is defined and ei2.commentaire %}<div class="com">{{ ei2.commentaire }}</div>{% endif %}<select data-source-select class="src-select"{% if not (ei2 and ei2.sources) %} hidden{% endif %} aria-label="Sources de {{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">{% if ei2 and ei2.sources %}{% for s in ei2.sources %}<option value="{{ s.u }}">{{ s.u }}</option>{% endfor %}{% endif %}</select></td>
+    </tr>
+  {% endfor %}
+
+  </tbody>
+</table>
+{% endif %}

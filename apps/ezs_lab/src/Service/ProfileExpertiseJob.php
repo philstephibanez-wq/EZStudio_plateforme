@@ -453,9 +453,11 @@ final class ProfileExpertiseJob extends Command
             return $this->reconcileLocal($song, $run, $revision, $output);
         } catch (\Throwable $e) {
             // Fail-closed mais traçable : plus de subprocess_exit_1 aveugle.
+            // Une exception APRÈS persistance (ex. réconciliation) ne doit pas
+            // écraser le statut success : le résultat est persisté, donc exploitable.
             $code = 'worker_exception';
-            $reason = $code;
-            $stderr = get_class($e) . ': ' . $e->getMessage();
+            if ($outcome !== 'success') $reason = $code;
+            $stderr = get_class($e) . ': ' . $e->getMessage() . ($outcome === 'success' ? ' (après persistance)' : '');
             $output->writeln("EZS_PROFILE_DIAG job=$id song=$song run=$run revision=$revision stage=$stage code=$code");
             $output->writeln('QUEUE_ERROR ProfileExpertise: profile_' . $stage . '_' . $code . ' ' . $stderr);
             return Command::FAILURE;
