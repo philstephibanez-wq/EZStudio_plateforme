@@ -57,6 +57,20 @@ final class ProfileController extends AbstractController
             $candidates[] = ['model' => 'gemini', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
         }
         if (!$candidates) {
+            // Analyse et expertise sont des jobs indépendants : si le run sélectionné
+            // n'a pas d'expertise, on affiche la dernière expertise connue de la chanson.
+            $st = $db->pdo()->prepare(
+                "SELECT 'gemini' AS model, c.jsonl, r.created_at FROM profile_gemini_results c
+                 JOIN profile_expertise_prompt_revision r ON r.id = c.prompt_revision_id
+                 WHERE c.song_id IN ($placeholders) AND c.jsonl<>''
+                 ORDER BY r.created_at DESC LIMIT 1"
+            );
+            $st->execute();
+            if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
+                $candidates[] = ['model' => 'gemini', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
+            }
+        }
+        if (!$candidates) {
             return null;
         }
         usort($candidates, static fn($a, $b) => strcmp($b['at'], $a['at']));
@@ -78,6 +92,12 @@ final class ProfileController extends AbstractController
             if (!str_starts_with($line, '{')) continue;
             $o = json_decode($line, true);
             if (is_array($o) && isset($o['item_id'])) {
+                // Le statut documentaire reste en BDD (logique de verdict) et est exposé
+                // séparément (badge à côté du nom d'item) ; le préfixe est retiré du texte.
+                if (isset($o['commentaire']) && is_string($o['commentaire'])) {
+                    $o['statut_doc'] = str_starts_with(mb_strtoupper($o['commentaire']), 'NON DOCUMENTAIRE') ? 'non_documente' : 'documente';
+                    $o['commentaire'] = (string) preg_replace('/^(?:NON\s+)?DOCUMENTAIRE\s*—\s*/u', '', $o['commentaire']);
+                }
                 if (isset($o['sources']) && is_array($o['sources'])) {
                     $o['sources'] = array_map(static function ($u) {
                         $u = (string) $u;
@@ -163,6 +183,15 @@ final class ProfileController extends AbstractController
         );
         $st->execute([(int) $run['id']]);
         $row = $st->fetch();
+        if (!$row) {
+            $st = $db->pdo()->prepare(
+                "SELECT model, preset, state, seconds, jsonl, created_at FROM profile_local_results
+                 WHERE song_id IN (" . implode(',', array_map('intval', $songIds)) . ") AND model='mistral'
+                 AND state='done' AND jsonl<>'' ORDER BY created_at DESC LIMIT 1"
+            );
+            $st->execute();
+            $row = $st->fetch();
+        }
         return $row ?: null;
     }
 
@@ -180,6 +209,15 @@ final class ProfileController extends AbstractController
         );
         $st->execute([(int) $run['id']]);
         $row = $st->fetch(\PDO::FETCH_ASSOC);
+        if (!$row) {
+            $st = $db->pdo()->prepare(
+                "SELECT model, preset, state, seconds, steps_json, prompt_revision_id, created_at FROM profile_local_results
+                 WHERE song_id IN (" . implode(',', array_map('intval', $songIds)) . ") AND state IN ('done','running','invalid')
+                 ORDER BY created_at DESC LIMIT 1"
+            );
+            $st->execute();
+            $row = $st->fetch(\PDO::FETCH_ASSOC);
+        }
         if (!$row) {
             return null;
         }
@@ -241,11 +279,6 @@ final class ProfileController extends AbstractController
             // Prefer an in-progress run (a freshly launched analysis makes the
             // displayed expertise/comparison obsolete until it reaches done),
             // then the newest completed result, never a cancelled attempt.
-            $active = array_values(array_filter($runs, static fn($c) => in_array($c['state'] ?? '', ['created', 'running'], true)));
-            if ($active !== []) {
-                usort($active, static fn($a, $b) => (int)$b['id'] <=> (int)$a['id']);
-                $selected = $active[0]; // run non terminé le plus récent
-            }
             if ($selected === null) {
                 foreach ($runs as $candidate) {
                     if (($candidate['state'] ?? null) === 'done') {
@@ -257,6 +290,21 @@ final class ProfileController extends AbstractController
             $selected ??= $runs[0];
         }
 
+        $liveModules = [];
+        if ($selected !== null && ($selected['state'] ?? '') !== 'done') {
+            $labels = $selected['labels'] ?? [];
+            if (is_string($labels)) $labels = json_decode($labels, true) ?: [];
+            $jobId = (int) ($labels['analysis_job_id'] ?? 0);
+            if ($jobId > 0) {
+                $livePath = dirname(__DIR__, 2) . '/var/tmp/jobs/' . $jobId . '/modules-live.json';
+                if (is_file($livePath) && filesize($livePath) > 0 && filesize($livePath) <= 16384) {
+                    $raw = json_decode((string) file_get_contents($livePath), true);
+                    if (is_array($raw) && ($raw['schema'] ?? '') === 'ezstudio.profile-modules-live.v1' && is_array($raw['modules'] ?? null)) {
+                        foreach ($raw['modules'] as $m) { if (is_array($m)) $liveModules[] = $m; }
+                    }
+                }
+            }
+        }
         $platform=dirname(__DIR__,4);
         require_once $platform.'/shared/src/Quota/AttemptLedger.php';
         $all=\Shared\Quota\AttemptLedger::rows($platform,\Shared\Quota\AttemptLedger::isTest());
@@ -273,6 +321,7 @@ final class ProfileController extends AbstractController
             // Affichage : toujours le dernier run TERMINÉ (résultats immuables),
             // même si un run est en cours — la page se rafraîchit en direct via le poll
             // quand le run sélectionné termine. Le sélecteur garde le run en cours.
+            'live_modules' => $liveModules,
             'profile_items_view' => $itemsView->build((static function () use ($runs, $selected) {
                 if ($selected !== null && ($selected['state'] ?? null) === 'done') return $selected;
                 foreach ($runs as $candidate) {
@@ -396,6 +445,47 @@ final class ProfileController extends AbstractController
             'state' => $state,
             'progress' => max(0, min(100, $percent)),
         ], 200, ['Cache-Control' => 'no-store']);
+    }
+    /** Fragment HTML du pipeline rendu par le backend pour le polling live (le JS ne fait que le substituer). */
+    #[Route('/song/{id<\d+>}/pipeline-live', name: 'profile_pipeline_live', methods: ['GET'])]
+    public function pipelineLive(int $id, \EZSLab\Service\Database $db, AnalysisRunRegistry $runs): Response
+    {
+        $r = $db->pdo()->prepare("SELECT id FROM songs WHERE id=?");
+        $r->execute([$id]);
+        if (!$r->fetchColumn()) {
+            return new Response('', 404, ['Cache-Control' => 'no-store']);
+        }
+        $run = null;
+        foreach ($runs->runsForSongsItem([$id], 'profile') as $row) {
+            $run = $row; break; // le plus récent
+        }
+        $liveModules = [];
+        $runId = (int) ($run['id'] ?? 0);
+        $runState = (string) ($run['state'] ?? '');
+        if ($runId > 0) {
+            $labels = $run['labels'] ?? [];
+            if (is_string($labels)) $labels = json_decode($labels, true) ?: [];
+            $jobId = (int) ($labels['analysis_job_id'] ?? 0);
+            if ($jobId > 0) {
+                $livePath = dirname(__DIR__, 2) . '/var/tmp/jobs/' . $jobId . '/modules-live.json';
+                if (is_file($livePath) && filesize($livePath) > 0 && filesize($livePath) <= 16384) {
+                    $raw = json_decode((string) file_get_contents($livePath), true);
+                    if (is_array($raw) && ($raw['schema'] ?? '') === 'ezstudio.profile-modules-live.v1' && is_array($raw['modules'] ?? null)) {
+                        foreach ($raw['modules'] as $m) { if (is_array($m)) $liveModules[] = $m; }
+                    }
+                }
+            }
+        }
+        if ($runState === 'done') {
+            $diag = is_array($run['diagnostics'] ?? null) ? $run['diagnostics'] : [];
+            $liveModules = $diag['module_registry']['modules'] ?? $liveModules;
+        }
+        $html = $this->render('profile/_pipeline_live.html.twig', [
+            'live_modules' => $liveModules,
+            'run_id' => $runId,
+            'run_state' => $runState,
+        ])->getContent();
+        return new Response((string) $html, 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store']);
     }
     /** Read-only observation of actual LAB one-shot jobs and runner progress. */
     #[Route('/song/{id<\d+>}/oneshot-status', name: 'profile_oneshot_status', methods: ['GET'])]
@@ -583,7 +673,7 @@ SQL);
             $songIds = $this->songIdsFor($pdo, (int)$songId);
             $ph = implode(',', array_map('intval', $songIds));
             $pdo->prepare("DELETE FROM profile_comparisons WHERE song_id IN ($ph) AND source_run_id <> ?")->execute([$newRunId]);
-            $pdo->prepare("DELETE FROM profile_gemini_results WHERE song_id IN ($ph) AND source_run_id <> ?")->execute([$newRunId]);
+            // Les expertises documentaires sont conservées (source de vérité) ; seules les comparaisons sont purgées.
             $pdo->prepare("DELETE FROM profile_local_results WHERE song_id IN ($ph) AND source_run_id <> ?")->execute([$newRunId]);
         }
         $previousJobId = max(0, $created['job_id'] - 1);

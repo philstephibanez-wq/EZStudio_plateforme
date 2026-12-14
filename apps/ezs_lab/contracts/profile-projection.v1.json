@@ -89,5 +89,49 @@
         "backing_vocals": [
             "background music"
         ]
+    },
+    "genre_aliases": {
+        "chanson": [
+            "chanson française",
+            "chanson",
+            "folk",
+            "folk_roots",
+            "singer-songwriter",
+            "auteur-compositeur"
+        ],
+        "pop": [
+            "pop",
+            "pop ballad",
+            "ballad",
+            "yé-yé",
+            "ye-ye"
+        ],
+        "rock": [
+            "rock",
+            "folk rock",
+            "pop rock",
+            "gospel rock"
+        ],
+        "classique": [
+            "classical",
+            "orchestral",
+            "symphonie"
+        ],
+        "jazz_blues": [
+            "jazz",
+            "blues",
+            "soul"
+        ],
+        "electro": [
+            "electronic",
+            "disco",
+            "funk",
+            "reggae",
+            "latin",
+            "world music"
+        ],
+        "cabaret": [
+            "cabaret"
+        ]
     }
 }

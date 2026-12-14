@@ -107,6 +107,8 @@ def project_scientific_items(characteristics, view, consensus, policy):
             "f0_p90_hz": f0.get("f0_p90_hz"),
             "f0_sex_ref_hz": f0.get("f0_sex_ref_hz"),
             "sex_hypothesis": txt(f0.get("sex_hypothesis")) or "unknown",
+            # Libellé stocké (persistant en BDD) : jamais reconstitué côté affichage.
+            "sex_label": {"male": "voix d'homme", "female": "voix de femme"}.get(txt(f0.get("sex_hypothesis")) or "", None),
         }
     value7 = ({"coverage": "partial", "entries": leads} if leads else None)
     if pitch is not None:

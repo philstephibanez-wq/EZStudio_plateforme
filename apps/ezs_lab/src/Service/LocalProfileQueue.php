@@ -86,7 +86,7 @@ final class LocalProfileQueue
                 $dispatched = $this->orchestratorQueue->dispatch('lab', [
                     'job' => 'profile',
                     'category' => 'Analyse',
-                    'label' => trim((string)($song['title'] ?? '')),
+                    'label' => trim(trim((string)($song['title'] ?? '')) . ' — ' . trim((string)($song['artist'] ?? '')), ' —'),
                     'analysis_job_id' => $jobId,
                     'scientific_run_id' => $runId,
                     'song_id' => (int)$job['song_id'],
@@ -150,7 +150,7 @@ final class LocalProfileQueue
             $dispatched = $this->orchestratorQueue->dispatch('lab', [
                 'job' => 'profile',
                 'category' => 'Analyse',
-                'label' => trim((string)($song['title'] ?? '')),
+                'label' => trim(trim((string)($song['title'] ?? '')) . ' — ' . trim((string)($song['artist'] ?? '')), ' —'),
                 'analysis_job_id' => $jobId,
                 'scientific_run_id' => $runId,
                 'song_id' => (int)$song['id'],

@@ -35,10 +35,10 @@ final class ProfileComparisonService
             $eVal = is_array($e) ? ($e['valeur'] ?? null) : null;
             $eCom = is_array($e) ? ($e['commentaire'] ?? null) : null;
             $eSrc = is_array($e) ? ($e['sources'] ?? []) : [];
-            // Si la valeur structurée est nulle mais qu'un commentaire existe, la
-            // comparaison s'appuie sur le commentaire (ex. item 7 « baryton/ténor »).
-            $eMatch = ($eVal === null || $eVal === '' || $eVal === []) && is_string($eCom) && $eCom !== '' ? $eCom : $eVal;
-            $verdict = $this->verdict($id, $aVal, $eMatch, $eSrc);
+            // Aucun fallback : la comparaison porte UNIQUEMENT sur la valeur stockée en BDD.
+            // Valeur absente -> verdict non_documente (jamais une valeur reconstituée).
+            $nonDoc = is_string($eCom) && str_starts_with(mb_strtoupper(trim($eCom)), 'NON DOCUMENTAIRE');
+            $verdict = $nonDoc ? 'non_documente' : $this->verdict($id, $aVal, $eVal, $eSrc);
             $out[$id] = ['verdict' => $verdict, 'analyse' => $aVal, 'expertise' => $eVal];
         }
         return $out;
@@ -48,8 +48,8 @@ final class ProfileComparisonService
     private const MEASURED = ['2', '3', '4', '5', '6', '7'];
 
     /** Registres de voix et sexe associé (comparaison générique item 7). */
-    private const MALE_REGISTERS = ['ténor', 'tenor', 'baryton', 'baritone', 'basse', 'bass', 'voix d\'homme', 'male'];
-    private const FEMALE_REGISTERS = ['soprano', 'mezzo', 'alto', 'contralto', 'voix de femme', 'female'];
+    private const MALE_REGISTERS = ['ténor', 'tenor', 'baryton', 'baritone', 'basse', 'bass', 'voix d\'homme', 'male', 'masculin'];
+    private const FEMALE_REGISTERS = ['soprano', 'mezzo', 'alto', 'contralto', 'voix de femme', 'female', 'féminin', 'féminine'];
 
     private function verdict(string $id, mixed $a, mixed $e, array $src): string
     {
@@ -111,7 +111,7 @@ final class ProfileComparisonService
                 // (ou une fin de timeline) doit correspondre à la cible de modulation.
                 if ($this->keyModulationMatch($a, $e)) return true;
                 return false;
-            case '6': // genre : recouvre de tokens significatifs (>= 4 lettres) entre labels LAB et expertise
+            case '6': // genre : recouvrement de tokens + familles de genre (alias déclaratifs du contrat)
                 $flatA = [];
                 $flat = function (mixed $x) use (&$flat, &$flatA): void {
                     if (is_array($x)) { foreach ($x as $v) $flat($v); }
@@ -123,12 +123,25 @@ final class ProfileComparisonService
                 $tok = function (string $s): array {
                     $t = [];
                     foreach (preg_split('/[^\p{L}\p{N}]+/u', $s) ?: [] as $w) {
+                        $w = (string) $w;
                         if (mb_strlen($w) >= 4) $t[mb_strtolower($w)] = true;
                     }
                     return $t;
                 };
                 $ta = $tok($as); $te = $tok($es);
                 foreach (array_keys($ta) as $w) { if (isset($te[$w])) return true; }
+                // Familles de genre via les alias du contrat (déclaratif).
+                $aliases = $this->genreAliases();
+                $famOf = function (string $text) use ($aliases): array {
+                    $t = mb_strtolower($text);
+                    $out = [];
+                    foreach ($aliases as $fam => $labels) {
+                        foreach ($labels as $l) { if (str_contains($t, mb_strtolower((string) $l))) { $out[$fam] = true; break 2; } }
+                    }
+                    return $out;
+                };
+                $fa = $famOf($as); $fe = $famOf($es);
+                foreach (array_keys($fa) as $f) { if (isset($fe[$f])) return true; }
                 return false;
             case '7': // voix principale : comparer le sexe détecté (F0) avec le registre documenté
                 $sex = null;
@@ -152,6 +165,18 @@ final class ProfileComparisonService
             default: // documentaires : comparaison souple insensible casse/accents
                 return $this->loose($a, $e);
         }
+    }
+
+    /** Alias de familles de genre lus dans le contrat déclaratif (mise en cache statique). */
+    private function genreAliases(): array
+    {
+        static $cache = null;
+        if ($cache !== null) return $cache;
+        $path = dirname(__DIR__, 2) . '/contracts/profile-projection.v1.json';
+        $raw = is_file($path) ? (string) file_get_contents($path) : '';
+        $j = $raw !== '' ? json_decode($raw, true) : null;
+        $cache = is_array($j) && is_array($j['genre_aliases'] ?? null) ? $j['genre_aliases'] : [];
+        return $cache;
     }
 
     private function toSeconds(mixed $v): ?float
@@ -291,7 +316,7 @@ final class ProfileComparisonService
         // Correspondance par tokens (avec tolérance fuzzy 1 caractère sur les tokens longs).
         $tok = function (array $s): array {
             $t = [];
-            foreach ($s as $x) { foreach (preg_split('/[^\p{L}\p{N}]+/u', $x) ?: [] as $w) { if (mb_strlen($w) >= 3) $t[$w] = true; } }
+            foreach ($s as $x) { foreach (preg_split('/[^\p{L}\p{N}]+/u', (string) $x) ?: [] as $w) { $w = (string) $w; if (mb_strlen($w) >= 3) $t[$w] = true; } }
             return $t;
         };
         $ta = $tok($sa); $te = $tok($se);
@@ -299,7 +324,7 @@ final class ProfileComparisonService
             $inter = 0;
             foreach ($ta as $w => $_) {
                 if (isset($te[$w])) { $inter++; continue; }
-                foreach ($te as $v => $_) { if (mb_strlen($w) >= 5 && levenshtein($w, $v) <= 1) { $inter++; continue 2; } }
+                foreach ($te as $v => $_) { if (mb_strlen((string) $w) >= 5 && levenshtein((string) $w, (string) $v) <= 1) { $inter++; continue 2; } }
             }
             $union = count($ta + $te);
             if ($union > 0 && $inter / $union >= 0.6) return true;

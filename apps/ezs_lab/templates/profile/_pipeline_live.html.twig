@@ -1,0 +1,22 @@
+{# Fragment rendu par le backend pour le polling live du pipeline (JS = remplacement de fragment uniquement). #}
+{% import 'profile/_pipeline_table.html.twig' as ezs_pipeline %}
+{% set ezs_pipeline_locale = app.request.attributes.get('_locale') ?: 'fr' %}
+{% set modules = live_modules|default([]) %}
+<summary id="profile-modules-summary" style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline des {{ modules|length }} moteurs · run #{{ run_id }}{% if run_state %} ({{ run_state }}){% endif %}</summary>
+<table class="prof-tbl" data-ezs-observability="r2" style="margin-top:4px">{{ ezs_pipeline.header(ezs_pipeline_locale) }}<tbody id="profile-module-rows">
+{% for m in modules %}
+  {% set raw = m.display_name ?? m.name ?? m.module_id ?? m.id ?? '' %}
+  {% set code = raw|lower %}
+  {% if 'tonal' in code or 'key' in code %}{% set step = 'Détection de la tonalité' %}
+  {% elseif 'beat' in code or 'rhythm' in code %}{% set step = 'Analyse du rythme' %}
+  {% elseif 'meter' in code %}{% set step = 'Détection de la mesure' %}
+  {% elseif 'tuning' in code %}{% set step = 'Accordage de référence' %}
+  {% elseif 'vocal' in code or 'f0' in code %}{% set step = 'Voix (F0)' %}
+  {% elseif 'clap' in code or 'passt' in code or 'panns' in code %}{% set step = 'Analyse sémantique' %}
+  {% elseif 'mert' in code or 'embedding' in code %}{% set step = 'Empreintes audio' %}
+  {% elseif 'descriptor' in code %}{% set step = 'Caractéristiques bas niveau' %}
+  {% else %}{% set step = 'Traitement scientifique' %}{% endif %}
+  {% set status_key = m.status == 'ok' ? 'ok' : (m.status == 'error' ? 'error' : (m.status == 'running' ? 'running' : 'waiting')) %}
+  {{ ezs_pipeline.row(loop.index, step, raw|replace({'_':' '}), m.device ?? 'Non renseigné', status_key|trans({}, 'ezs_profile', ezs_pipeline_locale), m.timing.elapsed_seconds ?? m.elapsed_seconds ?? null, raw) }}
+{% endfor %}
+</tbody></table>

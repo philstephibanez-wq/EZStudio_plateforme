@@ -532,11 +532,9 @@ def _canonical_metric_unit(signature: str) -> str | None:
     except Exception:
         return None
 
-    if denominator == 4:
-        return "quarter"
-    if denominator == 8 and numerator in {6, 9, 12}:
-        return "dotted_quarter"
-    return None
+    # Convention commune : le tempo est toujours exprimé à la NOIRE (quarter),
+    # quelle que soit la mesure (4/4, 6/8, 12/8...).
+    return "quarter"
 
 
 def _tempo_conversion(

@@ -22,6 +22,26 @@ and legacy aliases `ezstudio`/`ezstudio_dev` map to `ezscore`/`ezscore_dev`.
 - The platform runs through FrankenPHP via `bin/ezs.ps1` (`start`/`stop`/`restart`/`status`),
   not `symfony serve`.
 
+## Règle contractuelle : les données viennent du backend, jamais du JS (toute la plateforme)
+
+Sur **toute** la plateforme (tous les noyaux `apps/*`), les sources de vérité des données sont
+la BDD + PHP/Symfony (Twig) + Python (workers). **Aucun calcul, filtrage, agrégation ou
+rendu de données en JavaScript.** Le JS ne sert qu'à l'UI dynamique (boutons, polling,
+remplacement de fragments HTML **rendus par le serveur**). Concrètement :
+
+- Toute zone affichée (tableaux, pipeline, verdicts, progression) est rendue côté serveur
+  (Twig/PHP). Un polling JS peut appeler un endpoint qui renvoie un **fragment HTML rendu
+  par le backend** et le substituer ; il ne doit jamais reconstruire du HTML métier ou lire
+  des données JSON pour les afficher.
+- **Aucun rechargement/refresh global de page** (pas de `location.reload`, `location.assign`,
+  meta-refresh) : quand un job tourne, seules les parties concernées sont mises à jour par
+  AJAX (fragment rendu serveur) ; le polling ne porte que sur l'état de la file (analyse /
+  expertise) et ralentit quand aucun job n'est actif.
+- Les unités standard communes analyse/expertise quand mesurable : tempo en BPM **à la
+  noire** (quelle que soit la mesure), durée en secondes, mesure en fraction réduite.
+- Le job s'ancre sur le **hash audio (UID)** ; titre/interprète = affichage uniquement.
+- Moteur 100 % **déclaratif** : valeurs/seuils dans les presets/contrats, jamais en dur.
+
 ## Ask before generating
 
 If the task doesn't specify, ask rather than guess:

@@ -80,7 +80,9 @@ final class ProfileItemsView
                     $parts[]=$literal(implode(' / ',$labels));
                     $lines[]=array_map(static fn($x)=>['text'=>$x,'translate'=>false,'taxonomy'=>true],$labels);
                 } break;
-                case '7': if (isset($v['pitch']) && is_array($v['pitch'])) { $sex = $v['pitch']['sex_hypothesis'] ?? 'unknown'; $f0 = $v['pitch']['f0_sex_ref_hz'] ?? $v['pitch']['f0_median_hz'] ?? null; $parts[] = $literal('voix ' . $sex . ($f0 !== null ? ' (F0 ~' . round((float)$f0) . ' Hz)' : '')); break; } // sinon retombe sur le rendu liste
+                // Item 7 : on affiche UNIQUEMENT ce qui est stocké en BDD (sex_label persisté
+                // par le pipeline). Aucune valeur n'est reconstituée ici.
+                case '7': if (isset($v['pitch']) && is_array($v['pitch']) && ($v['pitch']['sex_label'] ?? null) !== null) { $f0 = $v['pitch']['f0_sex_ref_hz'] ?? $v['pitch']['f0_median_hz'] ?? null; $parts[] = $literal((string)$v['pitch']['sex_label'] . ($f0 !== null ? ' (F0 ~' . round((float)$f0) . ' Hz)' : '')); break; } // sinon retombe sur le rendu liste stocké
                 case '8': case '9':
                     $parts[]=$key('coverage_'.$v['coverage']); $lines[]=[$parts[0]];
                     foreach($v['entries'] as $part){ $start=count($parts);
