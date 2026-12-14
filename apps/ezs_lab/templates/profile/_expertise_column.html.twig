@@ -1,0 +1,51 @@
+  <div id="profile-expertise-column">
+    <section class="card" id="profile-expertise-table" data-expertise-present="{{ expertise_items ? "1" : "0" }}">
+      <div class="prof-bar">
+        <div><span class="badge">3 · Expertise</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Sources</h2></div>
+    <div class="prof-actions">
+      {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
+        <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" data-label="Gemini">Gemini</button>
+        <button type="button" class="secondary" id="profile-gemini-cancel" data-cancel-url="{{ path('profile_expertise_gemini_cancel') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" hidden style="margin-left:8px;color:#f87171" title="Annuler l’expertise en attente/en cours (via l’Orchestrator)">Annuler</button>
+        <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;margin-left:8px;cursor:pointer" title="Ignorer le résultat enregistré et refaire un appel API Gemini">
+          <input type="checkbox" id="profile-gemini-nocache" value="1"> Forcer un nouvel appel API
+        </label>
+        {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
+        <select id="profile-gemini-revision" aria-label="Rapport d’expertise" style="font-size:11px;margin-left:8px" disabled>
+          <option value="">Aucune expertise</option>
+        </select>
+        {% endif %}
+
+        <script src="/js/ezs-profile-gemini.js?v=backend-render-r10" defer></script>
+      {% endif %}
+
+    </div>
+      </div>
+      <div data-expertise-spacer aria-hidden="true"></div>
+      {% include 'profile/_expertise_table.html.twig' with {profile_items_view: profile_items_view, expertise_items: expertise_items, ezs_pipeline_locale: ezs_pipeline_locale} only %}
+        {% if expertise_pipeline and expertise_pipeline.steps is not empty and selected_profile_run %}
+          <details class="ezs-tech-pipeline"  style="margin-top:24px"><summary style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline de l'expertise · run #{{ selected_profile_run.id }} · {{ expertise_pipeline.model }} · preset {{ expertise_pipeline.preset }}{% if expertise_pipeline.prompt_revision_id %} · prompt rev #{{ expertise_pipeline.prompt_revision_id }}{% endif %}</summary>
+            <table class="prof-tbl" style="margin-top:4px">{{ ezs_pipeline.header(ezs_pipeline_locale) }}<tbody id="expertise-pipeline-body">
+              {% for s in expertise_pipeline.steps %}
+                {{ ezs_pipeline.row(loop.index, s.step, s.engine, s.device ?: '—', s.status, s.seconds, s.detail) }}
+              {% endfor %}
+            </tbody></table>
+          </details>
+        {% endif %}
+    </section>
+    {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
+      <section class="card" id="profile-gemini-result">
+        <div class="prof-bar">
+          <label for="profile-gemini-jsonl"><strong>Fiche JSONL</strong> <span class="meta" data-report-label></span></label>
+          <button type="button" class="secondary" data-copy-jsonl{% if not expertise_jsonl %} disabled{% endif %}>Copier le JSONL</button>
+        </div>
+        <textarea id="profile-gemini-jsonl" data-report-text readonly rows="5" wrap="off"
+          placeholder="Le JSONL apparaîtra ici après l'expertise."
+          style="width:100%;box-sizing:border-box;resize:vertical">{{ expertise_jsonl|default("") }}</textarea>
+        <span class="meta" data-copy-status role="status"></span>
+        <ul data-report-sources style="overflow-wrap:anywhere" hidden></ul>
+      </section>
+    {% endif %}
+    {% if selected_song %}<section class="card"><h2>{{ 'history'|trans({},'ezs_quota','fr') }}</h2>
+    {% if quota_rows is null %}{{ 'error'|trans({},'ezs_quota','fr') }}{% elseif quota_rows is empty %}{{ 'no_history'|trans({},'ezs_quota','fr') }}{% else %}<div class="table-responsive"><table class="table table-sm"><thead><tr>{% for k in ['date','job','run','revision','status','duration','model','input_tokens','output_tokens','tokens','error_code'] %}<th>{{ k|trans({},'ezs_quota','fr') }}</th>{% endfor %}</tr></thead><tbody>{% for r in quota_rows %}<tr><td>{{ r.started_at|date('d/m/Y H:i:s') }}</td><td>{{ r.job }}</td><td>{{ r.run }}</td><td>{{ r.revision }}</td><td>{{ ('state_' ~ r.status)|trans({},'ezs_quota','fr') }}</td><td>{{ r.duration_ms is null ? '—' : (r.duration_ms / 1000)|number_format(1) ~ ' s' }}</td><td>{{ r.model ?? '—' }}</td><td>{{ r.input_tokens ?? '—' }}</td><td>{{ r.output_tokens ?? '—' }}</td><td>{{ r.total_tokens ?? '—' }}</td><td>{{ r.status == 'success' ? '—' : (r.error ?? '—') }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>{% endif %}
+    {% include 'profile/_expertise_actions.html.twig' %}
+  </div>

@@ -28,11 +28,11 @@ class ProjectionTests(unittest.TestCase):
         x=self.project({'time_signature':{'label':'6/8','confidence':0.68}})['items']['3'];self.assertEqual(x['value'],{'numerator':6,'denominator':8});self.assertEqual(x['confidence'],{'kind':'uncalibrated','value':None})
     def test_tempo(self):
         metric={'decision':'accepted','primary':{'bpm':78.3,'beat_unit':'dotted_quarter'},'calibrated':False}
-        x=self.project({'tempo':{'bpm':117.45,'confidence':None,'metric_level':metric}},{'tempo_metric':metric})['items']['4']; self.assertEqual(x['value'],{'tracker_bpm':117.45,'primary_bpm':78.3,'beat_unit':'dotted_quarter'});self.assertIsNone(x['confidence']['value'])
+        x=self.project({'tempo':{'bpm':117.45,'confidence':None,'metric_level':metric}},{'tempo_metric':metric})['items']['4']; self.assertEqual(x['value'],{'bpm':78.3,'unit':'dotted_quarter','tracker_bpm':117.45});self.assertIsNone(x['confidence']['value'])
     def test_tempo_missing_unit(self):
-        x=self.project({'tempo':{'bpm':117.45,'metric_level':{'decision':'accepted','primary':{'bpm':78.3}}}})['items']['4']['value']; self.assertIsNone(x['primary_bpm']);self.assertEqual(x['tracker_bpm'],117.45)
+        x=self.project({'tempo':{'bpm':117.45,'metric_level':{'decision':'accepted','primary':{'bpm':78.3}}}})['items']['4']['value']; self.assertIsNone(x['bpm']);self.assertEqual(x['tracker_bpm'],117.45)
     def test_tempo_conflict(self):
-        x=self.project({'tempo':{'bpm':100,'metric_level':{'decision':'accepted','primary':{'bpm':50,'beat_unit':'half'}}}},{'tempo_metric':{'decision':'ambiguous'}})['items']['4']['value'];self.assertIsNone(x['primary_bpm'])
+        x=self.project({'tempo':{'bpm':100,'metric_level':{'decision':'accepted','primary':{'bpm':50,'beat_unit':'half'}}}},{'tempo_metric':{'decision':'ambiguous'}})['items']['4']['value'];self.assertIsNone(x['bpm'])
     def test_tonal(self):
         x=self.project({'key':{'tonic':'C','mode':'minor','confidence':None,'calibrated':False}})['items']['5'];self.assertEqual(x['value'],{'tonic':'C','mode':'minor'});self.assertIsNone(x['confidence']['value'])
     def test_genre(self):
@@ -40,13 +40,14 @@ class ProjectionTests(unittest.TestCase):
     def test_lead_generic(self):
         x=self.project(v={'vocal_profile':{'dimensions':{'lead_vocal':{'decision':'present','evidence':[{'label':'singing','role':'direct'}]}}}})['items']['7']; self.assertIsNone(x['value'])
     def test_lead_explicit(self):
-        x=self.project(v={'vocal_profile':{'dimensions':{'lead_vocal':{'decision':'present','evidence':[{'label':'male lead vocal','role':'direct'},{'label':'female lead vocal','role':'direct'}]}}}})['items']['7'];self.assertEqual(len(x['value']['entries']),1); self.assertEqual(x['value']['entries'][0]['presence'],'possible')
+        x=self.project(v={'vocal_profile':{'dimensions':{'lead_vocal':{'decision':'present','evidence':[{'label':'male lead vocal','role':'direct'},{'label':'female lead vocal','role':'direct'}]}}}})['items']['7'];self.assertEqual(x['value'],'voix principale'); self.assertEqual(len(x['detail']['lead']),1); self.assertEqual(x['detail']['lead'][0]['presence'],'present')
     def test_other_voice(self):
-        x=self.project(v={'vocal_profile':{'dimensions':{'choir':{'decision':'present'},'vocal_harmonies':{'decision':'possible'}}}})['items']['8']; self.assertEqual({r['presence'] for r in x['value']['entries']},{'possible'});self.assertEqual(x['value']['coverage'],'partial')
+        x=self.project(v={'vocal_profile':{'dimensions':{'choir':{'decision':'present'},'vocal_harmonies':{'decision':'possible'}}}})['items']['8']; self.assertEqual(set(x['value']),{'harmony (possible)','choir (present)'});self.assertEqual(len(x['detail']['entries']),2)
     def test_speech_not_narration(self):
         x=self.project(consensus={'semantic':{'voice':{'per_engine':{'semantic.clap-open-vocabulary':[{'label':'spoken voice'}]}},'audioset':{'per_engine':{'semantic.panns-cnn14':[{'label':'Speech'}]}}}});self.assertEqual(len(x['speech_evidence']),2);self.assertIsNone(x['items']['8']['value']);self.assertEqual(x['speech_role'],'undetermined')
     def test_instruments(self):
-        x=self.project(v={'instrumentation':{'candidates':[{'label':'piano'},{'label':'keyboard'},{'label':'piano'}],'weak':[{'label':'electric piano'},{'label':'percussion'},{'label':'guitar'},{'label':'electric guitar'}]}})['items']['9']['value']['entries'];self.assertEqual({r['id'] for r in x},{'piano','electric piano','percussion','electric guitar'});self.assertTrue(all(r['presence']=='possible' for r in x))
+        x=self.project(v={'instrumentation':{'candidates':[{'label':'piano'},{'label':'keyboard'},{'label':'piano'}],'weak':[{'label':'electric piano'},{'label':'percussion'},{'label':'guitar'},{'label':'electric guitar'}]}})['items']['9']['value'];self.assertEqual(set(x),{'piano','electric piano','percussion','electric guitar'})
+        det=self.project(v={'instrumentation':{'candidates':[],'weak':[{'label':'piano'}]}})['items']['9']['detail']['entries'];self.assertTrue(all(r['presence']=='possible' for r in det))
     def test_empty_coverage(self): self.assertEqual(self.project(v={'instrumentation':{'candidates':[]}})['items']['9']['state'],'inconclusive')
     def test_runtime_hook_installed(self):
         # On MAIN, inspect the actual runner integration, not a separate demo.

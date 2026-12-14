@@ -38,10 +38,12 @@ def parse_detailed(raw):
             if 'commentaire' in x and not isinstance(x['commentaire'],str): raise ValueError('commentaire')
             if v is not None:
                 if i=='2' and not number(v): raise ValueError('duration')
-                if i=='3' and not (isinstance(v,str) and v.strip()): raise ValueError('meter')
-                if i=='4' and not (isinstance(v,dict) and set(v)=={'bpm','unite'} and number(v['bpm']) and isinstance(v['unite'],str) and v['unite'].strip()): raise ValueError('tempo')
-                if i in {'8','9'} and not isinstance(v,list): raise ValueError('list')
-                if i in {'5','7'} and not (isinstance(v,str) and v.strip()): raise ValueError('label')
+                if i=='3' and not (isinstance(v,dict) and number(v.get('numerator')) and number(v.get('denominator'))): raise ValueError('meter')
+                if i=='4' and not (isinstance(v,dict) and set(v)=={'bpm','unit'} and number(v['bpm']) and isinstance(v['unit'],str) and v['unit'].strip()): raise ValueError('tempo')
+                if i=='5' and not (isinstance(v,dict) and isinstance(v.get('tonic'),str) and isinstance(v.get('mode'),str)): raise ValueError('key')
+                if i=='1' and not (isinstance(v,dict) and isinstance(v.get('title'),str) and isinstance(v.get('artist'),str)): raise ValueError('recording')
+                if i in {'1a','1b','1c','6','8','9'} and not isinstance(v,list): raise ValueError('list')
+                if i=='7' and not (isinstance(v,str) and v.strip()): raise ValueError('label')
             items[i]=x
         except (ValueError,TypeError,OverflowError) as e:
             errors.append(f'ligne {n}: {e}')
@@ -67,10 +69,10 @@ def reconcile(result,raw):
             elif lab['state']!='known': state='lab_unknown'; detail='Résultat LAB non établi'
             else:
                 if i=='2' and number(v): delta=str(Decimal(str(v))-Decimal(str(r)))+' s'
-                elif i=='3' and isinstance(v,dict) and re.fullmatch(r'[1-9]\d*/[1-9]\d*',r): delta=f"{v.get('numerator')}/{v.get('denominator')} ↔ {r}"
-                elif i=='4' and isinstance(v,dict):
-                    a=unit(v.get('beat_unit')); b=unit(r['unite'])
-                    if a and b and number(v.get('primary_bpm')): delta=str(Decimal(str(v['primary_bpm']))*(Decimal(a.numerator)/Decimal(a.denominator))/(Decimal(b.numerator)/Decimal(b.denominator))-Decimal(str(r['bpm'])))+' BPM (unité référence)'
+                elif i=='3' and isinstance(v,dict) and isinstance(r,dict) and number(r.get('numerator')): delta=f"{v.get('numerator')}/{v.get('denominator')} ↔ {r.get('numerator')}/{r.get('denominator')}"
+                elif i=='4' and isinstance(v,dict) and isinstance(r,dict):
+                    a=unit(v.get('unit')); b=unit(r.get('unit'))
+                    if a and b and number(v.get('bpm')): delta=str(Decimal(str(v['bpm']))*(Decimal(a.numerator)/Decimal(a.denominator))/(Decimal(b.numerator)/Decimal(b.denominator))-Decimal(str(r['bpm'])))+' BPM (unité référence)'
                     else: detail='Unité métrique non comparable'
                 elif i in {'7','8','9'}: detail='Taxonomie, couverture et cardinalité à qualifier'
                 state='not_comparable'

@@ -24,7 +24,7 @@ final class ProfileComparisonService
             $line = trim($line);
             if (!str_starts_with($line, '{')) continue;
             $o = json_decode($line, true);
-            if (is_array($o) && isset($o['item_id'])) $exp[(string) $o['item_id']] = $o;
+            if (is_array($o) && isset($o['item_id']) && (is_string($o['item_id']) || is_int($o['item_id']))) $exp[$o['item_id']] = $o;
         }
         $out = [];
         foreach (['1', '1a', '1b', '1c', '2', '3', '4', '5', '6', '7', '8', '9'] as $id) {
@@ -63,110 +63,99 @@ final class ProfileComparisonService
         return 'faux';
     }
 
+    /**
+     * Comparaison strictement typée : les deux côtés ont le MÊME type canonique
+     * (cf. schéma profile-result.v1 + prompt expertise rev #26). Aucun cast.
+     */
     private function equals(string $id, mixed $a, mixed $e): bool
     {
         switch ($id) {
-            case '2': // durée : comparer en secondes, tolérance relative (un écart de qq secondes n'est pas faux)
-                $as = $this->toSeconds($a); $es = $this->toSeconds($e);
-                if ($as === null || $es === null) return $this->loose($a, $e);
-                return abs($as - $es) <= max(self::TOLERANCE['2'] ?? 2.0, 0.05 * $as);
-            case '4': // tempo : comparer en BPM ramené à la noire (unité standard commune aux deux côtés)
-                // Côté LAB : si tracker_bpm et primary_bpm sont à des niveaux différents
-                // (écart ~x2, erreur d'octave du détecteur), le tracker est le tactus à la noire ;
-                // sinon on applique le facteur d'unité au primary_bpm.
-                $ab = null;
-                if (is_array($a)) {
-                    $primary = isset($a['primary_bpm']) && is_numeric($a['primary_bpm']) ? (float) $a['primary_bpm'] : null;
-                    $tracker = isset($a['tracker_bpm']) && is_numeric($a['tracker_bpm']) ? (float) $a['tracker_bpm'] : null;
-                    if ($primary !== null && $tracker !== null && $primary > 0 && abs($tracker - $primary) > 0.5 * max($tracker, $primary)) {
-                        $ab = $tracker; // niveaux différents -> le tracker est à la noire
-                    } elseif ($primary !== null) {
-                        $ab = $primary * $this->beatFactor(is_array($a) ? ($a['beat_unit'] ?? '') : '');
-                    } else {
-                        $ab = $this->toBpm($a);
-                    }
-                } else {
-                    $ab = $this->toBpm($a);
-                }
-                $eb = $this->toBpm($e);
-                if ($ab === null || $eb === null) return $this->loose($a, $e);
-                $eb *= $this->beatFactor(is_array($e) ? ($e['unite'] ?? '') : '');
-                // Comparaison en BPM arrondis à l'entier (tolérance en BPM entiers).
-                return abs((int) round($ab) - (int) round($eb)) <= (int) (self::TOLERANCE['4'] ?? 2.0);
-            case '3': // mesure "4/4" — équivalences de notation : 12/8 == 6/8 (même organisation ternaire), fractions réduites
-                $na = is_array($a) ? (($a['numerator'] ?? '?') . '/' . ($a['denominator'] ?? '?')) : $this->norm($a);
-                return $this->meterKey($na) === $this->meterKey($e);
-            case '5': // tonalité : équivalences FR/EN (Do majeur == C major == C) + modulations
-                $na = is_array($a) ? trim(($a['tonic'] ?? '') . ' ' . ($a['mode'] ?? '')) : $this->norm($a);
-                $ne = is_array($e) ? trim(($e['tonic'] ?? '') . ' ' . ($e['mode'] ?? '')) : $this->norm($e);
-                $ka = $this->normKey($na);
-                $ke = $this->normKey($ne);
+            case '2': // durée : number (secondes) des deux côtés
+                if (!is_int($a) && !is_float($a)) return false;
+                if (!is_int($e) && !is_float($e)) return false;
+                return abs($a - $e) <= max(self::TOLERANCE['2'], 0.05 * $a);
+            case '3': // mesure : object {numerator, denominator} des deux côtés
+                if (!is_array($a) || !is_array($e)) return false;
+                return $this->meterKey(($a['numerator'] ?? 0) . '/' . ($a['denominator'] ?? 0))
+                    === $this->meterKey(($e['numerator'] ?? 0) . '/' . ($e['denominator'] ?? 0));
+            case '4': // tempo : object {bpm, unit, tracker_bpm} des deux côtés, ramené à la noire
+                if (!is_array($a) || !is_array($e)) return false;
+                $ab = $this->toQuarter($a);
+                $eb = $this->toQuarter($e);
+                if ($ab === null || $eb === null) return false;
+                return abs((int) round($ab) - (int) round($eb)) <= (int) self::TOLERANCE['4'];
+            case '5': // tonalité : object {tonic, mode, ...} des deux côtés (équivalences FR/EN + modulations)
+                if (!is_array($a) || !is_array($e)) return false;
+                $ka = $this->normKey(trim($a['tonic'] . ' ' . $a['mode']));
+                $ke = $this->normKey(trim($e['tonic'] . ' ' . $e['mode']));
                 if ($ka === $ke) return true;
                 // Mode absent d'un côté : comparer la tonique seule (C == Do majeur)
                 $pa = preg_split('/\s+/', $ka) ?: [];
                 $pe = preg_split('/\s+/', $ke) ?: [];
                 if (($pa[0] ?? '') !== '' && ($pa[0] ?? '') === ($pe[0] ?? '')) return true;
-                // Modulation déclarée côté expertise ("Mi majeur (modulation en Fa dièse majeur)") :
-                // la tonalité de base doit apparaître dans la timeline LAB et la tonalité globale
-                // (ou une fin de timeline) doit correspondre à la cible de modulation.
                 if ($this->keyModulationMatch($a, $e)) return true;
                 return false;
-            case '6': // genre : recouvrement de tokens + familles de genre (alias déclaratifs du contrat)
-                $flatA = [];
-                $flat = function (mixed $x) use (&$flat, &$flatA): void {
-                    if (is_array($x)) { foreach ($x as $v) $flat($v); }
-                    elseif (is_scalar($x)) $flatA[] = $this->norm((string) $x);
-                };
-                $flat($a);
-                $as = implode(' ', $flatA);
-                $es = $this->norm(is_array($e) ? (string) json_encode($e) : (string) $e);
+            case '6': // genre : array<string> des deux côtés (tokens + familles via alias du contrat)
+                if (!is_array($a) || !is_array($e)) return false;
+                $as = implode(' ', $a);
+                $es = implode(' ', $e);
                 $tok = function (string $s): array {
                     $t = [];
                     foreach (preg_split('/[^\p{L}\p{N}]+/u', $s) ?: [] as $w) {
-                        $w = (string) $w;
                         if (mb_strlen($w) >= 4) $t[mb_strtolower($w)] = true;
                     }
                     return $t;
                 };
                 $ta = $tok($as); $te = $tok($es);
                 foreach (array_keys($ta) as $w) { if (isset($te[$w])) return true; }
-                // Familles de genre via les alias du contrat (déclaratif).
                 $aliases = $this->genreAliases();
                 $famOf = function (string $text) use ($aliases): array {
                     $t = mb_strtolower($text);
                     $out = [];
                     foreach ($aliases as $fam => $labels) {
-                        foreach ($labels as $l) { if (str_contains($t, mb_strtolower((string) $l))) { $out[$fam] = true; break 2; } }
+                        foreach ($labels as $l) { if (str_contains($t, mb_strtolower($l))) { $out[$fam] = true; break 2; } }
                     }
                     return $out;
                 };
                 $fa = $famOf($as); $fe = $famOf($es);
                 foreach (array_keys($fa) as $f) { if (isset($fe[$f])) return true; }
                 return false;
-            case '7': // voix principale : comparer le sexe détecté (F0) avec le registre documenté
-                $sex = null;
-                if (is_array($a) && isset($a['pitch']['sex_hypothesis'])) {
-                    $sex = mb_strtolower((string) $a['pitch']['sex_hypothesis']);
-                } elseif (is_array($a) && isset($a['entries'])) {
-                    // pas de lead détecté (pas de pitch) -> voix absente ou indéterminée
-                    $sex = 'none';
-                }
-                $es = mb_strtolower($this->norm(is_array($e) ? (string) json_encode($e) : (string) $e));
+            case '7': // voix principale : string des deux côtés (préfixe normalisé « Voix d'homme (…) » etc.)
+                if (!is_string($a) || !is_string($e)) return false;
+                $as = $this->norm($a);
+                $es = $this->norm($e);
                 if (preg_match('/aucune|instrumental|sans voix/i', $es)) {
-                    return $sex === 'none' || $sex === 'unknown';
+                    return preg_match('/aucune|instrumental|sans voix/i', $as) === 1;
                 }
-                $expSex = null;
-                foreach (self::MALE_REGISTERS as $r) { if (str_contains($es, $r)) { $expSex = 'male'; break; } }
-                if ($expSex === null) {
-                    foreach (self::FEMALE_REGISTERS as $r) { if (str_contains($es, $r)) { $expSex = 'female'; break; } }
-                }
-                if ($expSex !== null && $sex !== null) return $sex === $expSex;
-                // « Voix mixte » (préfixe normalisé rev #25) : accepte l'un ou l'autre sexe détecté.
-                if (str_contains($es, 'voix mixte') && $sex !== null) return $sex === 'male' || $sex === 'female';
+                $sexOf = static function (string $s): ?string {
+                    if (str_contains($s, 'voix d\'homme') || str_contains($s, 'male') || str_contains($s, 'masculin')) return 'male';
+                    if (str_contains($s, 'voix de femme') || str_contains($s, 'female') || str_contains($s, 'féminin') || str_contains($s, 'féminine')) return 'female';
+                    if (str_contains($s, 'voix mixte')) return 'mixte';
+                    return null;
+                };
+                $sa = $sexOf($as); $se = $sexOf($es);
+                if ($sa === null || $se === null) return $this->loose($a, $e);
+                if ($se === 'mixte') return $sa === 'male' || $sa === 'female' || $sa === 'mixte';
+                return $sa === $se;
+            case '8': case '9': // array<string> des deux côtés
+                if (!is_array($a) || !is_array($e)) return false;
                 return $this->loose($a, $e);
-            default: // documentaires : comparaison souple insensible casse/accents
+            default: // 1, 1a, 1b, 1c : documentaires (objet / array<string> des deux côtés)
                 return $this->loose($a, $e);
         }
+    }
+
+    /** BPM ramené à la noire depuis un objet {bpm, unit, tracker_bpm} (mêmes clés des deux côtés). */
+    private function toQuarter(array $v): ?float
+    {
+        $bpm = isset($v['bpm']) && is_numeric($v['bpm']) ? $v['bpm'] : null;
+        $tracker = isset($v['tracker_bpm']) && is_numeric($v['tracker_bpm']) ? $v['tracker_bpm'] : null;
+        $unit = is_string($v['unit'] ?? null) ? $v['unit'] : '';
+        if ($bpm !== null && $tracker !== null && $bpm > 0 && abs($tracker - $bpm) > 0.5 * max($tracker, $bpm)) {
+            return $tracker; // niveaux différents (erreur d'octave) -> le tracker est à la noire
+        }
+        if ($bpm !== null) return $bpm * $this->beatFactor($unit);
+        return $tracker !== null ? $tracker * $this->beatFactor($unit) : null;
     }
 
     /** Alias de familles de genre lus dans le contrat déclaratif (mise en cache statique). */
@@ -179,21 +168,6 @@ final class ProfileComparisonService
         $j = $raw !== '' ? json_decode($raw, true) : null;
         $cache = is_array($j) && is_array($j['genre_aliases'] ?? null) ? $j['genre_aliases'] : [];
         return $cache;
-    }
-
-    private function toSeconds(mixed $v): ?float
-    {
-        if (is_numeric($v)) return (float) $v;
-        if (is_string($v) && preg_match('/(\d+):(\d{2})/', $v, $m)) return (float) $m[1] * 60 + (float) $m[2];
-        return null;
-    }
-
-    private function toBpm(mixed $v): ?float
-    {
-        if (is_numeric($v)) return (float) $v;
-        if (is_array($v)) { foreach (['bpm','tracker_bpm'] as $k) { if (isset($v[$k]) && is_numeric($v[$k])) return (float) $v[$k]; } }
-        if (is_string($v) && preg_match('/(\d+(?:[.,]\d+)?)\s*BPM/i', $v, $m)) return (float) str_replace(',', '.', $m[1]);
-        return null;
     }
 
     /** Facteur de conversion d'une unité de pulsation vers la noire (1 noire = 1). */
@@ -223,9 +197,9 @@ final class ProfileComparisonService
         return $v;
     }
 
-        private function norm(mixed $v): string
+    private function norm(string $v): string
     {
-        return mb_strtolower(trim((string) (is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : $v)));
+        return mb_strtolower(trim($v));
     }
 
     /** Normalisation tonalité : traduit les notations FR/EN (do/ré/mi… ↔ C/D/E…, majeur/majeur ↔ major, mineur ↔ minor). */
@@ -252,7 +226,8 @@ final class ProfileComparisonService
      */
     private function keyModulationMatch(mixed $a, mixed $e): bool
     {
-        $es = is_array($e) ? trim(($e['tonic'] ?? '') . ' ' . ($e['mode'] ?? '')) : (string) $e;
+        if (!is_array($e) || !is_string($e['tonic'] ?? null)) return false;
+        $es = trim($e['tonic'] . ' ' . ($e['mode'] ?? ''));
         if (!preg_match('/modulat\w*\s+en\s+(.+)$/iu', $es, $m)) return false;
         $targetRaw = trim(preg_replace('/[).,\s]+$/u', '', $m[1]));
         $baseRaw = trim(preg_replace('/[(\[].*$/s', '', $es));
@@ -266,21 +241,21 @@ final class ProfileComparisonService
         // Tonalités présentes côté analyse : globale + segments de timeline + changements.
         $analyseKeys = [];
         if (is_array($a)) {
-            if (!empty($a['tonic'])) $analyseKeys[] = $this->normKey(trim($a['tonic'] . ' ' . ($a['mode'] ?? '')));
-            if (!empty($a['modulation'])) $analyseKeys[] = $this->normKey((string) $a['modulation']);
+            if (is_string($a['tonic'] ?? null) && $a['tonic'] !== '') $analyseKeys[] = $this->normKey(trim($a['tonic'] . ' ' . ($a['mode'] ?? '')));
+            if (is_string($a['modulation'] ?? null) && $a['modulation'] !== '') $analyseKeys[] = $this->normKey($a['modulation']);
             foreach ((array) ($a['timeline'] ?? []) as $seg) {
-                if (is_array($seg) && !empty($seg['label'])) $analyseKeys[] = $this->normKey((string) $seg['label']);
+                if (is_array($seg) && is_string($seg['label'] ?? null) && $seg['label'] !== '') $analyseKeys[] = $this->normKey($seg['label']);
             }
             foreach ((array) ($a['changes'] ?? []) as $ch) {
                 if (is_array($ch)) {
-                    if (!empty($ch['from'])) $analyseKeys[] = $this->normKey((string) $ch['from']);
-                    if (!empty($ch['to'])) $analyseKeys[] = $this->normKey((string) $ch['to']);
+                    if (is_string($ch['from'] ?? null) && $ch['from'] !== '') $analyseKeys[] = $this->normKey($ch['from']);
+                    if (is_string($ch['to'] ?? null) && $ch['to'] !== '') $analyseKeys[] = $this->normKey($ch['to']);
                 }
             }
         }
-        $analyseTonic = $tonicOf((string) array_shift($analyseKeys) ?? '');
+        $analyseTonic = $tonicOf(array_shift($analyseKeys) ?? '');
         $allTonic = array_map($tonicOf, $analyseKeys);
-        $globalTonic = is_array($a) && !empty($a['tonic']) ? $tonicOf($this->normKey(trim($a['tonic'] . ' ' . ($a['mode'] ?? '')))) : '';
+        $globalTonic = is_array($a) && is_string($a['tonic'] ?? null) ? $tonicOf($this->normKey(trim($a['tonic'] . ' ' . ($a['mode'] ?? '')))) : '';
         // La base doit être une tonalité de l'analyse, et la cible la tonalité globale (ou une tonalité de fin).
         $hasBase = in_array($tonicOf($base), $allTonic, true) || $tonicOf($base) === $globalTonic;
         $hasTarget = in_array($tonicOf($target), $allTonic, true) || $tonicOf($target) === $globalTonic;
@@ -297,8 +272,8 @@ final class ProfileComparisonService
             foreach ($x as $v) { foreach ($flat($v) as $s) { if (is_scalar($s)) $out[] = $s; } }
             return $out;
         };
-        $sa = []; foreach ($aa as $x) { foreach ($flat($x) as $s) { $sa[] = $this->norm($s); } }
-        $se = []; foreach ($ee as $y) { foreach ($flat($y) as $s) { $se[] = $this->norm($s); } }
+        $sa = []; foreach ($aa as $x) { foreach ($flat($x) as $s) { if (is_string($s)) $sa[] = $this->norm($s); } }
+        $se = []; foreach ($ee as $y) { foreach ($flat($y) as $s) { if (is_string($s)) $se[] = $this->norm($s); } }
         // Égalité exacte, ou inclusion de tokens (un seul côté) : « Christophe » matche
         // « Daniel Bevilacqua (Christophe) », mais « Christophe Maé » ne matche PAS (homonyme).
         $tokOf = function (string $x): array {
@@ -318,7 +293,7 @@ final class ProfileComparisonService
         // Correspondance par tokens (avec tolérance fuzzy 1 caractère sur les tokens longs).
         $tok = function (array $s): array {
             $t = [];
-            foreach ($s as $x) { foreach (preg_split('/[^\p{L}\p{N}]+/u', (string) $x) ?: [] as $w) { $w = (string) $w; if (mb_strlen($w) >= 3) $t[$w] = true; } }
+            foreach ($s as $x) { foreach (preg_split('/[^\p{L}\p{N}]+/u', $x) ?: [] as $w) { if (mb_strlen($w) >= 3) $t[$w] = true; } }
             return $t;
         };
         $ta = $tok($sa); $te = $tok($se);
@@ -326,7 +301,7 @@ final class ProfileComparisonService
             $inter = 0;
             foreach ($ta as $w => $_) {
                 if (isset($te[$w])) { $inter++; continue; }
-                foreach ($te as $v => $_) { if (mb_strlen((string) $w) >= 5 && levenshtein((string) $w, (string) $v) <= 1) { $inter++; continue 2; } }
+                foreach ($te as $v => $_) { if (mb_strlen($w) >= 5 && levenshtein($w, $v) <= 1) { $inter++; continue 2; } }
             }
             $union = count($ta + $te);
             if ($union > 0 && $inter / $union >= 0.6) return true;

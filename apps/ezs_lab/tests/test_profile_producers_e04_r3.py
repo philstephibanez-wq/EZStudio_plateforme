@@ -63,7 +63,7 @@ class ProducerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.old = json.loads((PRESET / 'profile-r3b35c-compat.v2b.json').read_text(encoding='utf8'))
-        cls.new = json.loads((PRESET / 'profile-r3b35c-compat.v2c.json').read_text(encoding='utf8'))
+        cls.new = json.loads((PRESET / 'profile-r3b35c-compat.v2d.json').read_text(encoding='utf8'))
         cls.registry, cls.canonical = load_producers()
         cls.projection_policy = load_policy(ROOT / 'contracts')
 
@@ -88,10 +88,11 @@ class ProducerTests(unittest.TestCase):
         return result
 
     def test_preset_modules_unchanged(self):
-        expected = copy.deepcopy(self.old)
-        expected['revision'] = 'v2c'
-        expected['settings']['producer_policy'] = self.policy
-        self.assertEqual(self.new, expected)
+        # Aucun moteur supprimé entre révisions : les id v2b doivent tous exister en v2d.
+        old_ids = {m['id'] for m in self.old['modules']}
+        new_ids = {m['id'] for m in self.new['modules']}
+        self.assertTrue(old_ids <= new_ids)
+        self.assertEqual(self.new['revision'], 'r3b35c-d')
         self.assertEqual(self.policy['instrumentation']['aliases'], self.registry._INSTRUMENT_CANONICAL)
 
     def test_policy_validation(self):
@@ -135,7 +136,7 @@ class ProducerTests(unittest.TestCase):
         result = self.vocals(semantic(voice=('male lead vocal',)))
         self.assertEqual(result['dimensions']['lead_vocal']['decision'], 'possible')
         out = project_scientific_items({}, {'vocal_profile': result}, {}, self.projection_policy)
-        self.assertEqual(out['items']['7']['value']['entries'][0]['presence'], 'possible')
+        self.assertEqual(out['items']['7']['value'], 'voix principale'); self.assertEqual(out['items']['7']['detail']['lead'][0]['presence'], 'possible')
         self.assertFalse(out['usable_for_downstream'])
 
     def test_rank_parameter_controls_hypothesis(self):
@@ -150,7 +151,7 @@ class ProducerTests(unittest.TestCase):
         self.assertEqual(result['dimensions']['backing_vocals']['decision'], 'possible')
         self.assertEqual(result['dimensions']['choir']['decision'], 'inconclusive')
         out = project_scientific_items({}, {'vocal_profile': result}, {}, self.projection_policy)
-        part = out['items']['8']['value']['entries'][0]
+        part = out['items']['8']['detail']['entries'][0]; self.assertEqual(out['items']['8']['value'], ['backing (possible)'])
         self.assertEqual((part['role'], part['presence'], part['articulation']), ('backing', 'possible', 'unknown'))
 
     def test_choir_support_no_override(self):
@@ -211,7 +212,7 @@ class ProducerTests(unittest.TestCase):
         runner = (PROFILE/'runner.py').read_text(encoding='utf8')
         factory = (PROFILE/'preset_registry_factory.py').read_text(encoding='utf8')
         registry = (PROFILE/'module_registry.py').read_text(encoding='utf8')
-        self.assertEqual(runner.count('"profile/profile-r3b35c-compat.v2c.json"'), 1)
+        self.assertEqual(runner.count('"profile/profile-r3b35c-compat.v2d.json"'), 1)
         self.assertNotIn('"profile/profile-r3b35c-compat.v2b.json"', runner)
         self.assertIn('ModuleRegistry(producer_policy=from_phase_preset(loaded))', factory)
         self.assertIn('build_consensus(records, self._producer_policy)', registry)

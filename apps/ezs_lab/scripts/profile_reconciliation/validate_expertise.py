@@ -16,7 +16,7 @@ def validate(raw):
     for i,item in items.items():
         v=item['valeur']
         if not all(valid_source(s) for s in item['sources']):errors.append('ITEM '+i+' : URL HTTPS invalide')
-        if v is None:continue
+        if v is None: continue  # valeur null acceptée telle quelle : la FIFO ne bloque jamais sur le contenu
         if i in ('1a','1b','1c') and not (text(v) or labels(v)):
             errors.append('ITEM '+i+' : crédits invalides')
         if i in ('8','9') and not labels(v):errors.append('ITEM '+i+' : libellés invalides')

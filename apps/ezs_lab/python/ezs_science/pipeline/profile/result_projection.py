@@ -83,14 +83,26 @@ def assemble(row, schema_dir):
     validate("profile-result.v1.schema.json", result)
     for ident in "789":
         value = items[ident]["value"]
-        if value is not None:
-            ids = [r["id"] for r in value["entries"]]
-            if len(ids) != len(set(ids)):
-                raise ValueError("duplicate_part_id:" + ident)
-            for r in value["entries"]:
-                for interval in r["intervals"] or []:
-                    if interval["end_seconds"] <= interval["start_seconds"]:
-                        raise ValueError("invalid_interval:" + ident)
+        if value is None:
+            continue
+        # Format canonique : value = tableau de chaînes (8/9) ou chaîne (7), détail dans item["detail"].
+        # Legacy : value = {coverage, entries:[...]}.
+        detail = items[ident].get("detail") if isinstance(items[ident].get("detail"), dict) else {}
+        if isinstance(value, list):
+            entries = detail.get("entries", [])
+        elif isinstance(value, dict):
+            entries = value.get("entries", [])
+        else:
+            continue  # item 7 canonique : chaîne, rien à dédupliquer
+        ids = [r["id"] for r in entries if isinstance(r, dict) and "id" in r] if isinstance(entries, list) else []
+        if len(ids) != len(set(ids)):
+            raise ValueError("duplicate_part_id:" + ident)
+        for r in entries:
+            if not isinstance(r, dict):
+                continue
+            for interval in r.get("intervals") or []:
+                if interval["end_seconds"] <= interval["start_seconds"]:
+                    raise ValueError("invalid_interval:" + ident)
     return result
 
 

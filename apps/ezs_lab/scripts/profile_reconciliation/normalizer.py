@@ -1,4 +1,6 @@
-"""Deterministic JSONL transport repair; never repairs musical content."""
+"""Deterministic JSONL transport repair + canonicalisation des valeurs (jamais de contenu musical inventé :
+la coercition ne s'applique que quand "valeur" est null/absente ET statut DOCUMENTAIRE, en parsant le
+commentaire/détail déclaratif du modèle vers le type canonique de l'item)."""
 import json,re
 from urllib.parse import urlsplit
 
@@ -78,6 +80,17 @@ def normalize(raw):
         if 'item' in obj:
             if 'item_id' in obj:return raw,[]
             obj['item_id']=obj.pop('item');edits.append('item_to_item_id')
+        # Canonisation item 1 : clés françaises legacy -> clés canoniques du schéma.
+        if obj.get('item_id') == '1' and isinstance(obj.get('valeur'), dict):
+            v = obj['valeur']
+            if 'titre' in v and 'title' not in v:
+                v['title'] = v.pop('titre'); edits.append('titre_to_title')
+            if 'interprete' in v and 'artist' not in v:
+                v['artist'] = v.pop('interprete'); edits.append('interprete_to_artist')
+            if v.pop('duree', None) is not None:
+                edits.append('drop_duree')
+        # PAS de coercition, PAS de strip : aucune donnée n'est modifiée ni complétée ici.
+        # Seul le repair de transport (échappements) est autorisé ; le contenu du modèle est persisté tel quel.
         if isinstance(obj.get('sources'),list):
             for i,source in enumerate(obj['sources']):
                 if not isinstance(source,str):continue

@@ -19,7 +19,7 @@ class ContractTests(unittest.TestCase):
  def test_calibrated_zero(self):
   self.example['items']['2']['confidence']={'kind':'calibrated','value':0};v.validate(self.schema,self.example)
  def test_tempo_unit(self):
-  self.example['items']['4']={'state':'known','value':{'tracker_bpm':117,'primary_bpm':117,'beat_unit':None},'confidence':{'kind':'not_calculated','value':None},'provenance':[{'kind':'scientific_module','ref':'synthetic'}]}
+  self.example['items']['4']={'state':'known','value':{'bpm':117,'unit':None,'tracker_bpm':117},'confidence':{'kind':'not_calculated','value':None},'provenance':[{'kind':'scientific_module','ref':'synthetic'}]}
   with self.assertRaises(ValidationError):v.validate(self.schema,self.example)
  def test_duplicate_part_id(self):
   row={'id':'a','family':'strings','instrument':None,'presence':'possible','intervals':None};other=dict(row,instrument='violin')
@@ -30,7 +30,7 @@ class ContractTests(unittest.TestCase):
   self.example['items']['9']={'state':'known','value':{'coverage':'partial','entries':[row]},'confidence':{'kind':'uncalibrated','value':None},'provenance':[{'kind':'scientific_module','ref':'synthetic'}]}
   with self.assertRaises(ValueError):v.validate(self.schema,self.example)
  def test_tempo_empty_known(self):
-  self.example['items']['4']={'state':'known','value':{'tracker_bpm':None,'primary_bpm':None,'beat_unit':None},'confidence':{'kind':'not_calculated','value':None},'provenance':[{'kind':'scientific_projection','ref':'synthetic'}]}
+  self.example['items']['4']={'state':'known','value':{'bpm':None,'unit':None,'tracker_bpm':None},'confidence':{'kind':'not_calculated','value':None},'provenance':[{'kind':'scientific_projection','ref':'synthetic'}]}
   with self.assertRaises(ValidationError):v.validate(self.schema,self.example)
  def test_invalid_reference_importance(self):
   ref=v.load(P/'contracts/PROFILE_ITEMS.json');ref['items'][4]['importance']='non_determining'
@@ -43,11 +43,11 @@ class ContractTests(unittest.TestCase):
  def test_documentary_known_without_source(self):
   d=v.load(P/'contracts/profile-documentary.v1.example.json');d['lyricists']={'state':'known','value':['Example'], 'provenance':[]}
   with self.assertRaises(ValidationError):v.validate(v.load(P/'schemas/profile-documentary.v1.schema.json'),d)
- def test_other_voice_present_without_articulation(self):
-  row={'id':'a','role':'narration','delivery':'spoken','articulation':'unknown','languages':None,'presence':'present','intervals':None}
-  self.example['items']['8']={'state':'known','value':{'coverage':'partial','entries':[row]},'confidence':{'kind':'uncalibrated','value':None},'provenance':[{'kind':'scientific_module','ref':'synthetic'}]}
-  with self.assertRaises(ValidationError):v.validate(self.schema,self.example)
-  row['presence']='possible';v.validate(self.schema,self.example)
+ def test_other_voice_canonical_list(self):
+  # Item 8 canonique : value = tableau de chaînes "role (présence)".
+  self.example['items']['8']={'state':'known','value':['narration (present)'],'confidence':{'kind':'uncalibrated','value':None},'provenance':[{'kind':'scientific_module','ref':'synthetic'}]}
+  v.validate(self.schema,self.example)
+  self.example['items']['8']['value']=['narration (possible)'];v.validate(self.schema,self.example)
  def test_scientific_documentary_provenance_rejected(self):
   self.example['items']['2']['provenance']=[{'kind':'documentary','ref':'synthetic'}]
   with self.assertRaises(ValidationError):v.validate(self.schema,self.example)

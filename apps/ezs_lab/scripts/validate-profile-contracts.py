@@ -22,12 +22,20 @@ def validate(schema, data):
     Draft202012Validator(schema).validate(data)
     if data.get("schema") == "ezstudio.profile.result.v1":
         for ident in ("7", "8", "9"):
-            value = data["items"][ident]["value"]
+            entry = data["items"][ident]
+            value = entry["value"]
             if value is None: continue
-            ids = [row["id"] for row in value["entries"]]
+            # Canonique : value = liste de chaînes (8/9) ou chaîne (7), détail dans entry["detail"].
+            # Legacy : value = {coverage, entries:[...]}.
+            rows = entry.get("detail", {}).get("entries") if isinstance(entry.get("detail"), dict) else None
+            if rows is None and isinstance(value, dict):
+                rows = value.get("entries", [])
+            if not isinstance(rows, list): continue
+            ids = [row["id"] for row in rows if isinstance(row, dict) and "id" in row]
             if len(ids) != len(set(ids)): raise ValueError("duplicate_part_id:" + ident)
-            for row in value["entries"]:
-                for interval in row["intervals"] or []:
+            for row in rows:
+                if not isinstance(row, dict): continue
+                for interval in row.get("intervals") or []:
                     if interval["end_seconds"] <= interval["start_seconds"]: raise ValueError("invalid_interval:" + ident)
 
 def main():

@@ -16,7 +16,7 @@ class ResultTests(unittest.TestCase):
     def test_no_evidence(self):
         self.assertIsNone(self.projection([])['items']['8']['value'])
     def test_explicit_backing(self):
-        p=self.projection([{'role':'direct','label':'background music'},{'role':'direct','label':'backing vocals'}]); self.assertEqual(p['items']['8']['value']['entries'][0]['presence'],'possible')
+        p=self.projection([{'role':'direct','label':'background music'},{'role':'direct','label':'backing vocals'}]); self.assertEqual(p['items']['8']['value'],['backing (present)']); self.assertEqual(p['items']['8']['detail']['entries'][0]['presence'],'present')
     def test_legacy(self):
         r=assemble(self.row(),SCHEMAS);self.assertEqual(len(r['items']),12);self.assertEqual(r['items']['1a']['state'],'unknown');self.assertEqual(r['items']['2']['state'],'not_analyzed')
     def test_scientific(self):
@@ -48,6 +48,6 @@ class ResultTests(unittest.TestCase):
             with self.assertRaises(ValueError):read_result(path,292,SCHEMAS)
             self.assertEqual(path.read_bytes(),before)
     def test_duplicate_parts(self):
-        row=self.row();p=self.projection([{'role':'direct','label':'backing vocals'}]);v=p['items']['8']['value']['entries'];other=copy.deepcopy(v[0]);other['presence']='inconclusive';v.append(other);row['diagnostics_json']=json.dumps({'profile_view':{'scientific_items':p}})
+        row=self.row();p=self.projection([{'role':'direct','label':'backing vocals'}]);v=p['items']['8']['detail']['entries'];other=copy.deepcopy(v[0]);other['presence']='inconclusive';v.append(other);row['diagnostics_json']=json.dumps({'profile_view':{'scientific_items':p}})
         with self.assertRaisesRegex(ValueError,'duplicate_part_id'):assemble(row,SCHEMAS)
 if __name__=='__main__':unittest.main()

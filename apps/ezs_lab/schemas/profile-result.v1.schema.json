@@ -863,6 +863,9 @@
             "$ref": "#/$defs/provenance"
           },
           "uniqueItems": true
+        },
+        "detail": {
+          "type": "object"
         }
       },
       "required": [
@@ -1010,9 +1013,20 @@
       "additionalProperties": false
     },
     "value_4": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "tracker_bpm": { "type": ["number", "null"] },
+            "primary_bpm": { "type": ["number", "null"] },
+            "beat_unit": { "type": ["string", "null"] }
+          },
+          "required": ["tracker_bpm", "primary_bpm", "beat_unit"]
+        },
+        {
       "type": "object",
       "properties": {
-        "tracker_bpm": {
+        "bpm": {
           "anyOf": [
             {
               "type": "number",
@@ -1023,18 +1037,7 @@
             }
           ]
         },
-        "primary_bpm": {
-          "anyOf": [
-            {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "beat_unit": {
+        "unit": {
           "anyOf": [
             {
               "type": "string",
@@ -1045,33 +1048,44 @@
               "type": "null"
             }
           ]
+        },
+        "tracker_bpm": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
-        "tracker_bpm",
-        "primary_bpm",
-        "beat_unit"
+        "bpm",
+        "unit",
+        "tracker_bpm"
       ],
       "additionalProperties": false,
       "allOf": [
         {
           "if": {
             "properties": {
-              "primary_bpm": {
+              "bpm": {
                 "type": "null"
               }
             }
           },
           "then": {
             "properties": {
-              "beat_unit": {
+              "unit": {
                 "type": "null"
               }
             }
           },
           "else": {
             "properties": {
-              "beat_unit": {
+              "unit": {
                 "type": "string",
                 "minLength": 1,
                 "pattern": "\\S"
@@ -1083,7 +1097,7 @@
           "anyOf": [
             {
               "properties": {
-                "tracker_bpm": {
+                "bpm": {
                   "type": "number",
                   "exclusiveMinimum": 0
                 }
@@ -1091,13 +1105,15 @@
             },
             {
               "properties": {
-                "primary_bpm": {
+                "tracker_bpm": {
                   "type": "number",
                   "exclusiveMinimum": 0
                 }
               }
             }
           ]
+        }
+      ]
         }
       ]
     },
@@ -1151,133 +1167,96 @@
       "additionalProperties": false
     },
     "value_6": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "family": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
             "type": "string",
             "minLength": 1,
             "pattern": "\\S"
           },
-          "genre": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "subgenre": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
+          "uniqueItems": true,
+          "minItems": 1
         },
-        "required": [
-          "family",
-          "genre",
-          "subgenre"
-        ],
-        "additionalProperties": false
-      },
-      "uniqueItems": true,
-      "minItems": 1
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "family": { "type": "string", "minLength": 1 },
+              "genre": { "type": ["string", "null"] },
+              "subgenre": { "type": ["string", "null"] }
+            },
+            "required": ["family", "genre", "subgenre"]
+          },
+          "minItems": 1
+        }
+      ]
     },
     "value_7": {
-      "type": "object",
-      "properties": {
-        "coverage": {
-          "enum": [
-            "complete",
-            "partial",
-            "unknown"
-          ]
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
         },
-        "entries": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/lead"
-          },
-          "uniqueItems": true
+        {
+          "type": "null"
         },
-        "pitch": {
+        {
           "type": "object",
           "properties": {
-            "f0_median_hz": { "type": ["number", "null"] },
-            "f0_p10_hz": { "type": ["number", "null"] },
-            "f0_p90_hz": { "type": ["number", "null"] },
-            "f0_sex_ref_hz": { "type": ["number", "null"] },
-            "sex_hypothesis": { "enum": ["male", "female", "unknown"] },
-            "sex_label": { "type": ["string", "null"] }
+            "coverage": { "enum": ["complete", "partial", "unknown"] },
+            "entries": { "type": "array" },
+            "pitch": { "type": "object" }
           },
-          "additionalProperties": false
+          "required": ["coverage", "entries"]
         }
-      },
-      "required": [
-        "coverage",
-        "entries"
-      ],
-      "additionalProperties": false
+      ]
     },
     "value_8": {
-      "type": "object",
-      "properties": {
-        "coverage": {
-          "enum": [
-            "complete",
-            "partial",
-            "unknown"
-          ]
-        },
-        "entries": {
+      "anyOf": [
+        {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/other"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "coverage": { "enum": ["complete", "partial", "unknown"] },
+            "entries": { "type": "array" }
+          },
+          "required": ["coverage", "entries"]
         }
-      },
-      "required": [
-        "coverage",
-        "entries"
-      ],
-      "additionalProperties": false
+      ]
     },
     "value_9": {
-      "type": "object",
-      "properties": {
-        "coverage": {
-          "enum": [
-            "complete",
-            "partial",
-            "unknown"
-          ]
-        },
-        "entries": {
+      "anyOf": [
+        {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/instrument"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "coverage": { "enum": ["complete", "partial", "unknown"] },
+            "entries": { "type": "array" }
+          },
+          "required": ["coverage", "entries"]
         }
-      },
-      "required": [
-        "coverage",
-        "entries"
-      ],
-      "additionalProperties": false
+      ]
     }
   }
 }

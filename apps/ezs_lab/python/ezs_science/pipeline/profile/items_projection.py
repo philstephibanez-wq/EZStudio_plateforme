@@ -23,10 +23,14 @@ def positive(value):
     return value if type(value) in (int, float) and math.isfinite(value) and value > 0 else None
 
 
-def entry(value=None, ref=None, *, observed=False, uncalibrated=False, kind="scientific_projection"):
-    return {"state": "known" if value is not None else ("inconclusive" if observed else "not_analyzed"),
-            "value": value, "confidence": {"kind": "uncalibrated" if uncalibrated else "not_calculated", "value": None},
-            "provenance": [{"kind": kind, "ref": ref}] if ref and (observed or value is not None) else []}
+def entry(value=None, ref=None, *, observed=False, uncalibrated=False, kind="scientific_projection", detail=None):
+    e = {"state": "known" if value is not None else ("inconclusive" if observed else "not_analyzed"),
+         "value": value, "confidence": {"kind": "uncalibrated" if uncalibrated else "not_calculated", "value": None},
+         "provenance": [{"kind": kind, "ref": ref}] if ref and (observed or value is not None) else []}
+    # Détail structurel (hors "value") : value garde le type canonique de l'item.
+    if detail:
+        e["detail"] = detail
+    return e
 
 
 def load_policy(contract_dir):
@@ -72,7 +76,7 @@ def project_scientific_items(characteristics, view, consensus, policy):
     # Preserve tracker; abstain on contradictory metric projections or missing unit.
     if metric.get("decision") != "accepted" or not unit or (alternate and alternate != metric):
         bpm = None
-    value = {"tracker_bpm": tracker, "primary_bpm": bpm, "beat_unit": unit if bpm is not None else None} if tracker is not None or bpm is not None else None
+    value = {"bpm": bpm, "unit": unit if bpm is not None else None, "tracker_bpm": tracker} if tracker is not None or bpm is not None else None
     result["4"] = entry(value, "characteristics.tempo", observed=bool(tempo), uncalibrated=tempo.get("confidence") is not None or metric.get("calibrated") is False)
     key = obj(c.get("key")); tonic, mode = txt(key.get("tonic")), txt(key.get("mode"))
     key_value = {"tonic": tonic, "mode": mode} if tonic and mode else None
@@ -88,12 +92,15 @@ def project_scientific_items(characteristics, view, consensus, policy):
             key_value["modulation"] = modulation
     result["5"] = entry(key_value, "characteristics.key", observed=bool(key), uncalibrated=key.get("calibrated") is False or key.get("confidence") is not None)
     genre = obj(v.get("genre_hierarchy")); genres = []
+    genre_detail = []
     for row in rows(genre.get("candidates")):
         family = txt(row.get("genre_family"))
         if family:
             item = {"family": family, "genre": txt(row.get("genre")), "subgenre": txt(row.get("subgenre"))}
-            if item not in genres: genres.append(item)
-    result["6"] = entry(genres or None, "profile_view.genre_hierarchy.candidates", observed=bool(genre), uncalibrated=bool(genre))
+            genre_detail.append(item)
+            label = " / ".join(x for x in [family, item["genre"], item["subgenre"]] if x)
+            if label not in genres: genres.append(label)
+    result["6"] = entry(genres or None, "profile_view.genre_hierarchy.candidates", observed=bool(genre), uncalibrated=bool(genre), detail={"candidates": genre_detail} if genre_detail else None)
     vocal = obj(v.get("vocal_profile")); dims = obj(vocal.get("dimensions")); lead = obj(dims.get("lead_vocal"))
     # Generic singing does not establish lead count or even a lead role. Only explicit lead labels support a hypothesis.
     lead_evidence = [r for r in rows(lead.get("evidence")) if r.get("role") == "direct" and (txt(r.get("label")) or "").casefold() in {"male lead vocal", "female lead vocal"}]
@@ -110,10 +117,15 @@ def project_scientific_items(characteristics, view, consensus, policy):
             # Libellé stocké (persistant en BDD) : jamais reconstitué côté affichage.
             "sex_label": {"male": "voix d'homme", "female": "voix de femme"}.get(txt(f0.get("sex_hypothesis")) or "", None),
         }
-    value7 = ({"coverage": "partial", "entries": leads} if leads else None)
-    if pitch is not None:
-        value7 = {**(value7 or {"coverage": "unknown", "entries": []}), "pitch": pitch}
-    result["7"] = entry(value7, "profile_view.vocal_profile.dimensions.lead_vocal", observed=bool(lead) or bool(pitch), uncalibrated=bool(lead))
+    # Item 7 : value = CHAÎNE canonique (sex_label + F0), le détail pitch/lead va dans "detail".
+    value7 = None
+    if pitch is not None and pitch.get("sex_label"):
+        f0ref = pitch.get("f0_sex_ref_hz") or pitch.get("f0_median_hz")
+        value7 = pitch["sex_label"] + (f" (F0 ~{round(f0ref)} Hz)" if isinstance(f0ref, (int, float)) else "")
+    elif leads:
+        value7 = "voix principale"
+    detail7 = {k: v for k, v in (("pitch", pitch), ("lead", leads)) if v}
+    result["7"] = entry(value7, "profile_view.vocal_profile.dimensions.lead_vocal", observed=bool(lead) or bool(pitch), uncalibrated=bool(lead), detail=detail7 or None)
     others = []
     for name, role in policy["vocal_roles"].items():
         dim = obj(dims.get(name))
@@ -128,7 +140,9 @@ def project_scientific_items(characteristics, view, consensus, policy):
         if dim.get("decision") in {"present", "possible"}:
             # Existing output cannot establish articulated words/syllables.
             others.append(vocal_part(role, "present" if dim.get("decision") == "present" else "possible"))
-    result["8"] = entry({"coverage": "partial", "entries": others} if others else None, "profile_view.vocal_profile.dimensions", observed=bool(dims), uncalibrated=bool(dims))
+    # Item 8 : value = tableau de chaînes "role (présence)" ; entrées détaillées dans "detail".
+    value8 = [f"{p['role']} ({p['presence']})" for p in others] or None
+    result["8"] = entry(value8, "profile_view.vocal_profile.dimensions", observed=bool(dims), uncalibrated=bool(dims), detail={"entries": others} if others else None)
     # Speech is evidence of speech, not of secondary narration. Keep evidence separately.
     speech = []
     semantic = obj(obj(consensus).get("semantic"))
@@ -156,6 +170,8 @@ def project_scientific_items(characteristics, view, consensus, policy):
     # Keep generic evidence in the original consensus; do not count it as another instrument.
     specific_families = {r["family"] for r in instruments if r["instrument"] is not None}
     instruments = [r for r in instruments if r["instrument"] is not None or r["family"] not in specific_families]
-    result["9"] = entry({"coverage": "partial", "entries": instruments} if instruments else None, "profile_view.instrumentation", observed=bool(inst), uncalibrated=bool(inst))
+    # Item 9 : value = tableau de noms d'instruments ; entrées détaillées dans "detail".
+    value9 = [r["instrument"] or r["family"] for r in instruments] or None
+    result["9"] = entry(value9, "profile_view.instrumentation", observed=bool(inst), uncalibrated=bool(inst), detail={"entries": instruments} if instruments else None)
     return {"schema": "ezstudio.profile.scientific-items.v1", "items": result, "speech_evidence": speech,
             "speech_role": "undetermined", "usable_for_downstream": False, "policy_provenance": dict(policy["provenance"])}

@@ -12,10 +12,53 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Process\Process;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfileController extends AbstractController
 {
+    /** Un job d'analyse est actif s'il est queued/running côté lab (pas les états de runs, qui peuvent être zombie). */
+    private function analysisJobActive(\EZSLab\Service\Database $db, array $songIds): bool
+    {
+        $ids = array_values(array_filter(array_map('intval', $songIds)));
+        if ($ids === []) return false;
+        $stmt = $db->pdo()->prepare(
+            'SELECT COUNT(*) FROM analysis_jobs WHERE song_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ") AND status IN ('queued','running','created','progressing')"
+        );
+        $stmt->execute($ids);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    /** JSONL d'analyse du run terminé (export Python, mis en cache par finished_at comme la vue items). */
+    private function analysisJsonlFor(?array $run): ?string
+    {
+        if (!$run || ($run['state'] ?? null) !== 'done') return null;
+        $root = dirname(__DIR__, 2);
+        $cacheFile = $root . '/var/cache/ezs_lab/profile_jsonl_' . (int) $run['id'] . '.json';
+        $stamp = (string) ($run['finished_at'] ?? $run['created_at'] ?? '');
+        if (is_file($cacheFile)) {
+            $cached = json_decode((string) @file_get_contents($cacheFile), true);
+            if (is_array($cached) && ($cached['updated_at'] ?? null) === $stamp && is_string($cached['jsonl'] ?? null)) {
+                return $cached['jsonl'];
+            }
+        }
+        $python = (string) (getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: 'H:/Python/pythoncore-3.14-64/python.exe');
+        $process = new Process(
+            [$python, '-B', $root . '/scripts/export-profile-analysis-jsonl.py', '--database', dirname(__DIR__, 4) . '/data/databases/EZS_Lab.sqlite', '--run-id', (string) (int) $run['id']],
+            $root,
+            ['PYTHONUTF8' => '1', 'PYTHONIOENCODING' => 'utf-8']
+        );
+        $process->setTimeout(15);
+        try {
+            $process->mustRun();
+            $jsonl = $process->getOutput();
+        } catch (\Throwable) {
+            return null;
+        }
+        @file_put_contents($cacheFile, json_encode(['updated_at' => $stamp, 'jsonl' => $jsonl], JSON_UNESCAPED_UNICODE));
+        return $jsonl;
+    }
+
     private function songId(Request $request): ?int
     {
         $value = filter_var($request->query->get('song'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -92,12 +135,10 @@ final class ProfileController extends AbstractController
             if (!str_starts_with($line, '{')) continue;
             $o = json_decode($line, true);
             if (is_array($o) && isset($o['item_id'])) {
-                // Le statut documentaire reste en BDD (logique de verdict) et est exposé
-                // séparément (badge à côté du nom d'item) ; le préfixe est retiré du texte.
-                if (isset($o['commentaire']) && is_string($o['commentaire'])) {
-                    $o['statut_doc'] = str_starts_with(mb_strtoupper($o['commentaire']), 'NON DOCUMENTAIRE') ? 'non_documente' : 'documente';
-                    $o['commentaire'] = (string) preg_replace('/^(?:NON\s+)?DOCUMENTAIRE\s*—\s*/u', '', $o['commentaire']);
-                }
+                // Agnosticisme : aucun statut documentaire dérivé du texte du modèle.
+                // Le commentaire est conservé tel quel (donnée brute) ; le statut
+                // documentaire relève exclusivement de la validation humaine.
+                // (Le domaine n'intervient que dans le rapprochement, pas dans l'expertise.)
                 if (isset($o['sources']) && is_array($o['sources'])) {
                     $o['sources'] = array_map(static function ($u) {
                         $u = (string) $u;
@@ -334,6 +375,11 @@ final class ProfileController extends AbstractController
             'mistral_result' => $this->latestMistralResult($db, $song, $selected),
             'expertise_items' => $this->expertiseItemsFor($db, $song, $selected),
             'expertise_jsonl' => ($exp = $this->expertiseFor($db, $song, $selected)) ? (string) $exp['jsonl'] : null,
+            // Fiche JSONL d'analyse (mêmes types canoniques que l'expertise) pour le run terminé affiché.
+            'analysis_jsonl' => $this->analysisJsonlFor($selected),
+            // Tant qu'un job d'analyse est réellement actif, aucune fiche JSONL : pas de donnée périmée.
+            // (Ne PAS se fier aux états des runs : des runs zombie 'queued' d'anciens crashs fausseraient le flag.)
+            'analysis_active' => $this->analysisJobActive($db, $allSongIds ?? [(int) ($song['id'] ?? 0)]),
             'expertise_pipeline' => $this->expertisePipelineFor($db, $song, $selected),
             // Rendu serveur = état local persisté uniquement (jamais d'appel HTTP bloquant
             // à l'orchestrateur au chargement de page) ; l'état live FIFO arrive par le polling JS.

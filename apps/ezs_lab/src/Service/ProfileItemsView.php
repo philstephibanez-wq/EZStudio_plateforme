@@ -61,7 +61,7 @@ final class ProfileItemsView
                 case '2': $parts[]=$literal(sprintf('%d:%02d (%.3f s)',floor($v/60),floor(fmod($v,60)),$v)); break;
                 case '3': $parts[]=$literal($v['numerator'].'/'.$v['denominator']); break;
                 case '4':
-                    if($v['primary_bpm']!==null){$parts[]=$literal(round($v['primary_bpm']).' BPM');$parts[]=$key('unit_'.$v['beat_unit']);} else $parts[]=$key('primary_unknown');
+                    if($v['bpm']!==null){$parts[]=$literal(round($v['bpm']).' BPM');$parts[]=$key('unit_'.$v['unit']);} else $parts[]=$key('primary_unknown');
                     if($v['tracker_bpm']!==null){$parts[]=$key('tracker');$parts[]=$literal(round($v['tracker_bpm']).' BPM');} break;
                 case '5':
                     $sym=\EZSLab\Twig\KeyNotationExtension::toSymbol($v['tonic'].' '.$v['mode']);
@@ -75,22 +75,11 @@ final class ProfileItemsView
                         if ($passages!==[]) { $line=implode(' → ',$passages); $parts[]=$literal($line); $lines[]=[['text'=>$line,'translate'=>false]]; }
                     }
                     break;
-                case '6': foreach($v as $genre) {
-                    $labels=array_values(array_unique(array_filter([$genre['family'],$genre['genre'],$genre['subgenre']],static fn($x)=>$x!==null)));
-                    $parts[]=$literal(implode(' / ',$labels));
-                    $lines[]=array_map(static fn($x)=>['text'=>$x,'translate'=>false,'taxonomy'=>true],$labels);
-                } break;
-                // Item 7 : on affiche UNIQUEMENT ce qui est stocké en BDD (sex_label persisté
-                // par le pipeline). Aucune valeur n'est reconstituée ici.
-                case '7': if (isset($v['pitch']) && is_array($v['pitch']) && ($v['pitch']['sex_label'] ?? null) !== null) { $f0 = $v['pitch']['f0_sex_ref_hz'] ?? $v['pitch']['f0_median_hz'] ?? null; $parts[] = $literal((string)$v['pitch']['sex_label'] . ($f0 !== null ? ' (F0 ~' . round((float)$f0) . ' Hz)' : '')); break; } // sinon retombe sur le rendu liste stocké
-                case '8': case '9':
-                    $parts[]=$key('coverage_'.$v['coverage']); $lines[]=[$parts[0]];
-                    foreach($v['entries'] as $part){ $start=count($parts);
-                        if($id==='9') $parts[]=$literal($part['instrument']??$part['family']);
-                        else {$parts[]=$key('role_'.$part['role']);$parts[]=$key('delivery_'.$part['delivery']);$parts[]=$key('articulation_'.$part['articulation']); if($part['languages']!==null) $parts[]=$literal(implode(', ',$part['languages']));}
-                        $parts[]=$key('presence_'.$part['presence']);
-                        $line=array_slice($parts,$start); if($id==='9') $line[0]['taxonomy']=true; $lines[]=$line;
-                    } break;
+                case '6': foreach($v as $genre) { $parts[]=$literal($genre); $lines[]=[['text'=>$genre,'translate'=>false,'taxonomy'=>true]]; } break;
+                // Item 7 : value est une CHAÎNE stockée en BDD (sex_label persisté par le
+                // pipeline). On l'affiche telle quelle, aucune reconstitution.
+                case '7': $parts[]=$literal($v); break;
+                case '8': case '9': foreach($v as $part){ $start=count($parts); $parts[]=$literal($part); $line=array_slice($parts,$start); if($id==='9') $line[0]['taxonomy']=true; $lines[]=$line; } break;
             }
             $confidence=$item['confidence'];
             if($confidence['kind']==='calibrated') { $parts[]=$literal(sprintf('%.1f %%',100*$confidence['value'])); if($lines!==[]) $lines[]=[$parts[count($parts)-1]]; }

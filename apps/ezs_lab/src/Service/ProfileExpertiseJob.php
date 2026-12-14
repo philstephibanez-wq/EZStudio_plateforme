@@ -363,18 +363,8 @@ final class ProfileExpertiseJob extends Command
                 return Command::FAILURE;
             }
 
-            // An automatic retry of this job must reuse its rejected raw response.
-            $rejected = $this->readRejection($id, $song, $run, $revision);
-            if ($rejected !== null) {
-                $validation = $this->validateExpertise($rejected);
-                if (!$validation['ok']) {
-                    $code = 'invalid_jsonl';
-                    $output->writeln('QUEUE_ERROR ProfileExpertise: profile_result_invalid_jsonl');
-                    return Command::FAILURE;
-                }
-                $this->persistExpertise($song, $run, $revision, $rejected, $force);
-                return $this->reconcileLocal($song, $run, $revision, $output);
-            }
+            // Relance = 100 % depuis le début : AUCUN replay de la réponse rejetée,
+            // nouvel appel API systématique (le rejet reste consultable dans profile_expertise_rejections).
 
             $stage = 'api';
             $keyLen = strlen($this->gemini->apiKey());
