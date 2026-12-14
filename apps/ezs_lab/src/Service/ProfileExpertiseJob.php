@@ -322,7 +322,9 @@ final class ProfileExpertiseJob extends Command
             || $this->status($id, $song, $run, $revision)['status'] !== 'progressing') {
             return Command::FAILURE;
         }
-        if ($this->result($song, $run, $revision) !== null) {
+        // force=1 (« nouvel appel API ») = relance à 100 % depuis le début :
+        // aucun replay du résultat persisté, l'appel API est systématique.
+        if (!$force && $this->result($song, $run, $revision) !== null) {
             return $this->reconcileLocal($song, $run, $revision, $output);
         }
 
