@@ -68,35 +68,39 @@ final class GeminiExpertiseEngineTest extends TestCase
             self::assertArrayHasKey($id, $byId, 'item manquant : ' . $id);
         }
 
-        // Types attendus par validate_expertise.py / engine.py
+        // Types canoniques attendus par validate_expertise.py / engine.py,
+        // transmis tels quels (aucun cast côté système).
         self::assertIsArray($byId['1']['valeur']);
-        self::assertSame('Leonard Cohen', $byId['1a']['valeur']);
-        self::assertEquals(280, $byId['2']['valeur'], '4:40 doit être converti en secondes');
-        self::assertSame('4/4', $byId['3']['valeur']);
-        self::assertEquals(['bpm' => 133, 'unite' => 'noire'], $byId['4']['valeur']);
-        self::assertIsString($byId['5']['valeur']);
-        self::assertIsString($byId['6']['valeur']);
-        self::assertIsString($byId['7']['valeur']);
+        self::assertSame(['Leonard Cohen'], $byId['1a']['valeur']);
+        self::assertSame(['Leonard Cohen'], $byId['1b']['valeur']);
+        self::assertSame(['John Lissauer'], $byId['1c']['valeur']);
+        self::assertSame(280, $byId['2']['valeur']);
+        self::assertSame(['numerator' => 4, 'denominator' => 4], $byId['3']['valeur']);
+        self::assertSame(['bpm' => 133, 'unit' => 'noire'], $byId['4']['valeur']);
+        self::assertSame(['tonic' => 'Sol', 'mode' => 'mineur'], $byId['5']['valeur']);
+        self::assertSame(['Chanson', 'Folk pop', 'Klezmer'], $byId['6']['valeur']);
+        self::assertSame("Voix d’homme (baryton grave)", $byId['7']['valeur']);
         self::assertIsArray($byId['8']['valeur']);
         self::assertIsArray($byId['9']['valeur']);
-        self::assertContains('batterie', $byId['9']['valeur']);
+        self::assertContains('Batterie', $byId['9']['valeur']);
 
-        // Toute valeur non nulle doit avoir au moins une source HTTPS valide.
+        // Aucun statut documentaire dans le commentaire : detail seul.
         foreach ($byId as $id => $row) {
-            if ($row['valeur'] !== null) {
-                self::assertNotEmpty($row['sources'], 'item ' . $id . ' sans source');
-            }
+            self::assertStringNotContainsStringIgnoringCase('DOCUMENTAIRE', (string) $row['commentaire'], 'item ' . $id);
             foreach ($row['sources'] as $url) {
                 self::assertStringStartsWith('https://', $url, 'source non HTTPS : ' . $url);
             }
         }
     }
 
-    public function testNonDocumentedValueWithoutSourceBecomesNull(): void
+    public function testNoCastValuePassedThroughVerbatim(): void
     {
         $client = $this->client();
+        // valeur null avec urls vides : AUCUNE coercition (reste null, sources vides)
+        // valeur d'un mauvais type : transmise telle quelle, c'est le validateur qui rejette.
         $items = $client->normalizeGrid([
-            '1a' => ['statut' => 'NON DOCUMENTAIRE', 'valeur' => 'Non confirmé', 'detail' => 'estimation', 'urls' => []],
+            '1a' => ['valeur' => null, 'detail' => 'aucune source', 'urls' => []],
+            '3' => ['valeur' => '12/8', 'detail' => 'chaîne au lieu d\u2019objet', 'urls' => ['https://example.com/x']],
         ]);
         $jsonl = $client->gridToJsonl($items, ['titre' => 'X', 'interprete' => 'Y']);
         $byId = [];
@@ -104,7 +108,8 @@ final class GeminiExpertiseEngineTest extends TestCase
             $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
             $byId[$row['item_id']] = $row;
         }
-        self::assertNull($byId['1a']['valeur'], 'une valeur sans source doit passer à null (contrat JSONL)');
+        self::assertNull($byId['1a']['valeur']);
         self::assertSame([], $byId['1a']['sources']);
+        self::assertSame('12/8', $byId['3']['valeur'], 'aucun cast : la valeur est émise telle quelle');
     }
 }

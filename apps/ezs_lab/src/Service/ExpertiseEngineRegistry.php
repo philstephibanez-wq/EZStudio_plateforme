@@ -16,7 +16,7 @@ final class ExpertiseEngineRegistry
 {
     public const SCHEMA_ID = 'ezstudio.expertise.engine.v1';
 
-    private const JSONL_TYPES = ['credit', 'duration_seconds', 'meter', 'tempo', 'plain', 'genre', 'list'];
+    private const JSONL_TYPES = ['list', 'duration_seconds', 'meter', 'tempo', 'key', 'plain'];
     private const GRID_IDS = ['1a', '1b', '1c', '2', '3', '4', '5', '6', '7', '8', '9'];
     private const ENGINE_ID = '/^[a-z0-9][a-z0-9_-]{0,31}$/';
     private const JOB_KIND = '/^[a-z0-9_]{3,64}$/';

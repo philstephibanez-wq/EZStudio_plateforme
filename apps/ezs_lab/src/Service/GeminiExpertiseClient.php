@@ -57,7 +57,7 @@ final class GeminiExpertiseClient
      * Appelle l'API Gemini et retourne le bundle normalisé.
      *
      * @return array{
-     *   items: array<string, array{statut: string, valeur: string, detail: string, refs: array<int, array{label: string, url: string}>}>,
+     *   items: array<string, array{valeur: mixed, detail: string, urls: list<string>, refs: array<int, array{label: string, url: string}>}>,
      *   sources: array<int, array{title: string, label: string, url: string}>,
      *   usage: array{prompt_tokens: int, candidates_tokens: int, thoughts_tokens: int, total_tokens: int},
      *   model: string
@@ -173,11 +173,14 @@ final class GeminiExpertiseClient
     }
 
     /**
-     * Normalise la grille brute retournée par le modèle en items 1a..9 typés
-     * (statut/valeur/detail/urls). Pur : aucun accès réseau ni disque.
+     * Normalise la grille brute retournée par le modèle en items 1a..9.
+     * AUCUN CAST : « valeur » est conservée telle quelle (type natif JSON du modèle,
+     * y compris null) ; aucun statut documentaire n'est produit ni conservé.
+     * Seules les URLs sont filtrées (validation de format, pas de coercition).
+     * Pur : aucun accès réseau ni disque.
      *
      * @param array<string, mixed> $fiche
-     * @return array<string, array{statut: string, valeur: string, detail: string, urls: list<string>}>
+     * @return array<string, array{valeur: mixed, detail: string, urls: list<string>}>
      */
     public function normalizeGrid(array $fiche): array
     {
@@ -193,9 +196,8 @@ final class GeminiExpertiseClient
                 }
             }
             $items[$key] = [
-                'statut' => is_array($item) && ($item['statut'] ?? null) === 'DOCUMENTAIRE' ? 'DOCUMENTAIRE' : 'NON DOCUMENTAIRE',
-                'valeur' => is_array($item) && isset($item['valeur']) && is_string($item['valeur']) ? $item['valeur'] : 'Non confirmé',
-                'detail' => is_array($item) && isset($item['detail']) && is_string($item['detail']) ? $item['detail'] : 'Clé absente de la réponse.',
+                'valeur' => is_array($item) && array_key_exists('valeur', $item) ? $item['valeur'] : null,
+                'detail' => is_array($item) && isset($item['detail']) && is_string($item['detail']) ? $item['detail'] : '',
                 'urls' => array_values(array_unique($urls)),
             ];
         }
@@ -204,20 +206,17 @@ final class GeminiExpertiseClient
     }
 
     /**
-     * Convertit la grille normalisée en JSONL item-par-ligne (items « 1 » + 1a..9),
-     * en appliquant le mapping jsonl_type déclaré dans le contrat.
-     * Pur : testable hors ligne, c'est le cœur du moteur déclaratif.
+     * Convertit la grille normalisée en JSONL item-par-ligne (items « 1 » + 1a..9).
+     * AUCUN CAST ni fallback : la valeur du modèle est émise telle quelle dans la
+     * ligne JSONL ; c'est le validateur (validate_expertise.py) qui juge sa conformité
+     * aux types déclarés dans le contrat. Le commentaire ne contient que le « detail ».
+     * Pur : testable hors ligne.
      *
-     * @param array<string, array{statut: string, valeur: string, detail: string, refs?: list<array{label: string, url: string}>, urls?: list<string>}> $items
+     * @param array<string, array{valeur: mixed, detail: string, refs?: list<array{label: string, url: string}>, urls?: list<string>}> $items
      * @param array{titre: string, interprete: string, duree?: string} $identity
      */
     public function gridToJsonl(array $items, array $identity): string
     {
-        $types = [];
-        foreach ($this->contract()['grid']['items'] as $decl) {
-            $types[(string) $decl['id']] = (string) $decl['jsonl_type'];
-        }
-
         $globalUrls = [];
         foreach ($items as $item) {
             foreach (($item['refs'] ?? $item['urls'] ?? []) as $ref) {
@@ -238,7 +237,7 @@ final class GeminiExpertiseClient
         ], $identitySources, 'Identification de la version expertisée.');
 
         foreach (self::GRID_KEYS as $key) {
-            $item = $items[$key] ?? ['statut' => 'NON DOCUMENTAIRE', 'valeur' => '', 'detail' => '', 'urls' => []];
+            $item = $items[$key] ?? ['valeur' => null, 'detail' => '', 'urls' => []];
             $urls = [];
             foreach (($item['refs'] ?? $item['urls'] ?? []) as $ref) {
                 $url = is_array($ref) ? (string) ($ref['url'] ?? '') : (string) $ref;
@@ -246,108 +245,10 @@ final class GeminiExpertiseClient
                     $urls[$url] = true;
                 }
             }
-            $urls = array_keys($urls);
-            $statut = $item['statut'] === 'DOCUMENTAIRE' ? 'DOCUMENTAIRE' : 'NON DOCUMENTAIRE';
-            $valeur = $this->convertValue($types[$key] ?? 'plain', (string) ($item['valeur'] ?? ''));
-            // Contrat JSONL : une valeur non nulle exige au moins une source HTTPS.
-            if ($valeur !== null && $urls === []) {
-                $valeur = null;
-            }
-            $commentaire = $statut . ' — ' . (string) ($item['detail'] ?? '');
-            $lines[] = $this->jsonlLine($key, $valeur, $urls, $commentaire);
+            $lines[] = $this->jsonlLine($key, $item['valeur'] ?? null, array_keys($urls), (string) ($item['detail'] ?? ''));
         }
 
         return implode("\n", $lines) . "\n";
-    }
-
-    /** Convertit une valeur texte de la grille selon le type JSONL déclaré. Pur. */
-    private function convertValue(string $type, string $raw): mixed
-    {
-        $raw = trim($raw);
-        if ($raw === '' || mb_strtolower($raw, 'UTF-8') === 'non confirmé') {
-            return null;
-        }
-        switch ($type) {
-            case 'duration_seconds':
-                return $this->parseDurationSeconds($raw);
-            case 'tempo':
-                return $this->parseTempo($raw);
-            case 'list':
-                return $this->parseList($raw);
-            case 'meter':
-            case 'plain':
-            case 'genre':
-            case 'credit':
-            default:
-                return $raw;
-        }
-    }
-
-    /** « 4:40 », « 4 min 40 s », « 280 s », « 4.5 min » → secondes (nombre > 0) ou null. */
-    private function parseDurationSeconds(string $raw): ?float
-    {
-        if (preg_match('/^(\d{1,3})\s*:\s*(\d{1,2})\s*:\s*(\d{1,2})$/', $raw, $m)) {
-            // h:mm:ss
-            $s = (int) $m[1] * 3600 + (int) $m[2] * 60 + (int) $m[3];
-
-            return $s > 0 ? (float) $s : null;
-        }
-        if (preg_match('/^(\d{1,4})\s*:\s*(\d{1,2})$/', $raw, $m)) {
-            // mm:ss (durée musicale usuelle)
-            $s = (int) $m[1] * 60 + (int) $m[2];
-
-            return $s > 0 ? (float) $s : null;
-        }
-        if (preg_match('/^(\d+(?:[.,]\d+)?)\s*(?:s|sec|secondes?)\b/i', $raw, $m)) {
-            $s = (float) str_replace(',', '.', $m[1]);
-
-            return $s > 0 ? $s : null;
-        }
-        if (preg_match('/^(\d+(?:[.,]\d+)?)\s*(?:min|minutes?)\s*(?:(\d{1,2})\s*(?:s|sec|secondes?)?)?/i', $raw, $m)) {
-            $s = (float) str_replace(',', '.', $m[1]) * 60 + (float) ($m[2] ?? 0);
-
-            return $s > 0 ? $s : null;
-        }
-        if (is_numeric($raw)) {
-            $s = (float) $raw;
-
-            return $s > 0 ? $s : null;
-        }
-
-        return null;
-    }
-
-    /** « 133 BPM (noire) » → {bpm: 133, unite: « noire »} ou null. */
-    private function parseTempo(string $raw): ?array
-    {
-        if (!preg_match('/(\d+(?:[.,]\d+)?)\s*(?:bpm|battements)/i', $raw, $m)) {
-            return null;
-        }
-        $bpm = (float) str_replace(',', '.', $m[1]);
-        if ($bpm <= 0) {
-            return null;
-        }
-        $unite = 'noire';
-        if (preg_match('/(noire|croche|blanche|ronde|double.?croche|pointée|pointed|beat|mesure)/iu', $raw, $u)) {
-            $unite = mb_strtolower($u[1], 'UTF-8');
-        }
-
-        return ['bpm' => $bpm, 'unite' => $unite];
-    }
-
-    /** Découpe une énumération texte en liste de libellés. */
-    private function parseList(string $raw): array
-    {
-        $parts = preg_split('/\s*[;,]\s*|\s+\/\s+|\s+et\s+/u', $raw) ?: [];
-        $out = [];
-        foreach ($parts as $p) {
-            $p = trim((string) $p);
-            if ($p !== '') {
-                $out[] = $p;
-            }
-        }
-
-        return $out !== [] ? $out : [$raw];
     }
 
     private function jsonlLine(string $itemId, mixed $valeur, array $sources, string $commentaire): string
@@ -392,7 +293,7 @@ final class GeminiExpertiseClient
     /**
      * Associe les chunks grounding aux items via groundingSupports (segments « "1a": ... »).
      *
-     * @param array<string, array{statut: string, valeur: string, detail: string, urls: list<string>}> $items
+     * @param array<string, array{valeur: mixed, detail: string, urls: list<string>}> $items
      * @return array<string, array{statut: string, valeur: string, detail: string, urls: list<string>, refs: list<array{label: string, url: string}>>>
      */
     private function attachGroundingRefs(array $decoded, array $items): array

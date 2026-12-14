@@ -42,17 +42,17 @@
             {
                 "id": "1a",
                 "label": "Parolier",
-                "jsonl_type": "credit"
+                "jsonl_type": "list"
             },
             {
                 "id": "1b",
                 "label": "Compositeur",
-                "jsonl_type": "credit"
+                "jsonl_type": "list"
             },
             {
                 "id": "1c",
                 "label": "Arrangeur",
-                "jsonl_type": "credit"
+                "jsonl_type": "list"
             },
             {
                 "id": "2",
@@ -72,12 +72,12 @@
             {
                 "id": "5",
                 "label": "Tonalité",
-                "jsonl_type": "plain"
+                "jsonl_type": "key"
             },
             {
                 "id": "6",
                 "label": "Genre et sous-genre",
-                "jsonl_type": "genre"
+                "jsonl_type": "list"
             },
             {
                 "id": "7",
@@ -107,6 +107,6 @@
     },
     "fingerprint": {
         "algorithm": "sha256-canonical-json",
-        "sha256": "16337d07c75cfe5efaa147009dd80ca1a2481bf4d4f71bd12a58e1427913c365"
+        "sha256": "cd21c306685c24acff0856960c1fde3c7be7817bda8d78aa36535b5f6f8dd3f2"
     }
 }
