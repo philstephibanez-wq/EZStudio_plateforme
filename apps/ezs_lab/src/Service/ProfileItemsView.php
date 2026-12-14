@@ -49,8 +49,30 @@ final class ProfileItemsView
         foreach (['1','1a','1b','1c','2','3','4','5','6','7','8','9'] as $id) {
             $item=$result['items'][$id]; $v=$item['value']; $parts=[]; $lines=[];
             $documentary = $item['state'] === 'known' && count(array_filter($item['provenance'], static fn($p) => ($p['kind'] ?? null) === 'documentary')) > 0;
-            $literal=static fn($x, bool $doc=false)=>['text'=>(string)$x,'translate'=>false,'documentary'=>$doc];
+            $literal=static fn($x, bool $doc=false)=>['text'=>is_scalar($x)||$x===null?(string)$x:json_encode($x,JSON_UNESCAPED_UNICODE),'translate'=>false,'documentary'=>$doc];
             $key=static fn($x)=>['text'=>$x,'translate'=>true];
+            // Formes legacy (runs antérieurs aux types canoniques) : rendu textuel de la
+            // donnée stockée, sans jamais la réécrire ni inventer de valeur.
+            $legacyText=static function (mixed $x) use ($id): ?string {
+                if (!is_array($x) || array_is_list($x) === false && !isset($x['entries']) && !isset($x['pitch'])) return null;
+                if (is_array($x) && array_is_list($x)) {
+                    $out=[];
+                    foreach ($x as $e) {
+                        if (is_string($e)) { $out[]=$e; continue; }
+                        if (is_array($e) && isset($e['genre'])) { $out[]=(string)$e['genre']; continue; }
+                        if (is_array($e) && (isset($e['instrument']) || isset($e['id']))) { $out[]=(string)($e['instrument'] ?? $e['id']).(isset($e['presence'])?' ('.$e['presence'].')':''); continue; }
+                        return null;
+                    }
+                    return $out===[]?null:implode(', ',$out);
+                }
+                if ($id==='7' && isset($x['pitch']['sex_hypothesis'])) return 'sexe: '.(string)$x['pitch']['sex_hypothesis'].' (f0 médiane '.round((float)$x['pitch']['f0_median_hz']).' Hz)';
+                if (($id==='8'||$id==='9') && isset($x['coverage'],$x['entries']) && is_array($x['entries'])) {
+                    $out=[];
+                    foreach ($x['entries'] as $e) { if (is_array($e)&&(isset($e['id'])||isset($e['instrument']))) $out[]=(string)($e['instrument']??$e['id']).(isset($e['presence'])?' ('.$e['presence'].')':''); }
+                    return 'couverture '.$x['coverage'].($out===[]?'':' : '.implode(', ',$out));
+                }
+                return null;
+            };
             if ($item['state'] !== 'known') $parts[]=$key('state_'.$item['state']);
             else switch ($id) {
                 case '1':
@@ -61,8 +83,9 @@ final class ProfileItemsView
                 case '2': $parts[]=$literal(sprintf('%d:%02d (%.3f s)',floor($v/60),floor(fmod($v,60)),$v)); break;
                 case '3': $parts[]=$literal($v['numerator'].'/'.$v['denominator']); break;
                 case '4':
-                    if($v['bpm']!==null){$parts[]=$literal(round($v['bpm']).' BPM');$parts[]=$key('unit_'.$v['unit']);} else $parts[]=$key('primary_unknown');
-                    if($v['tracker_bpm']!==null){$parts[]=$key('tracker');$parts[]=$literal(round($v['tracker_bpm']).' BPM');} break;
+                    $bpm=$v['bpm'] ?? $v['primary_bpm'] ?? null; $unit=$v['unit'] ?? $v['beat_unit'] ?? 'quarter';
+                    if($bpm!==null){$parts[]=$literal(round($bpm).' BPM');$parts[]=$key('unit_'.$unit);} else $parts[]=$key('primary_unknown');
+                    if(($v['tracker_bpm'] ?? null)!==null){$parts[]=$key('tracker');$parts[]=$literal(round($v['tracker_bpm']).' BPM');} break;
                 case '5':
                     $sym=\EZSLab\Twig\KeyNotationExtension::toSymbol($v['tonic'].' '.$v['mode']);
                     if (isset($v['modulation']) && is_string($v['modulation']) && $v['modulation'] !== '') { $sym .= ' → ' . \EZSLab\Twig\KeyNotationExtension::toSymbol($v['modulation']); }
@@ -75,11 +98,17 @@ final class ProfileItemsView
                         if ($passages!==[]) { $line=implode(' → ',$passages); $parts[]=$literal($line); $lines[]=[['text'=>$line,'translate'=>false]]; }
                     }
                     break;
-                case '6': foreach($v as $genre) { $parts[]=$literal($genre); $lines[]=[['text'=>$genre,'translate'=>false,'taxonomy'=>true]]; } break;
+                case '6':
+                    if (is_array($v) && !array_is_list($v)) { $t=$legacyText($v); if($t!==null){$parts[]=$literal($t,$documentary);break;} }
+                    foreach($v as $genre) { $g=is_array($genre)?($legacyText([$genre])??json_encode($genre,JSON_UNESCAPED_UNICODE)):$genre; $parts[]=$literal($g); $lines[]=[['text'=>$g,'translate'=>false,'taxonomy'=>true]]; } break;
                 // Item 7 : value est une CHAÎNE stockée en BDD (sex_label persisté par le
                 // pipeline). On l'affiche telle quelle, aucune reconstitution.
-                case '7': $parts[]=$literal($v); break;
-                case '8': case '9': foreach($v as $part){ $start=count($parts); $parts[]=$literal($part); $line=array_slice($parts,$start); if($id==='9') $line[0]['taxonomy']=true; $lines[]=$line; } break;
+                case '7':
+                    if (is_array($v)) { $t=$legacyText($v); $parts[]=$literal($t ?? json_encode($v,JSON_UNESCAPED_UNICODE)); break; }
+                    $parts[]=$literal($v); break;
+                case '8': case '9':
+                    if (is_array($v) && !array_is_list($v)) { $t=$legacyText($v); if($t!==null){foreach(explode(', ',$t) as $g){$parts[]=$literal($g);}break;} }
+                    foreach($v as $part){ $start=count($parts); $parts[]=$literal($part); $line=array_slice($parts,$start); if($id==='9') $line[0]['taxonomy']=true; $lines[]=$line; } break;
             }
             $confidence=$item['confidence'];
             if($confidence['kind']==='calibrated') { $parts[]=$literal(sprintf('%.1f %%',100*$confidence['value'])); if($lines!==[]) $lines[]=[$parts[count($parts)-1]]; }
