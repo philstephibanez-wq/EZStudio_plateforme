@@ -329,6 +329,35 @@ class QueueManager
         }
     }
 
+    /**
+     * Pause-on-KO effective : le fichier de pause ne compte que si le job bloquant
+     * est encore en erreur (ou en cours de relance). Sinon le fichier est périmé,
+     * on le supprime et la FIFO n'est plus suspendue.
+     */
+    public function isPausedOnError(): bool
+    {
+        $pausePath = QueueBarrierPaths::pause(dirname(__DIR__, 2));
+        if (!is_file($pausePath)) return false;
+        $raw = @file_get_contents($pausePath);
+        $pause = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($pause) || ($pause['schema'] ?? null) !== 'ezs.queue.pause_on_ko.v1'
+            || !is_int($pause['global_job_id'] ?? null) || $pause['global_job_id'] <= 0) {
+            @unlink($pausePath);
+            return false;
+        }
+        $id = (int) $pause['global_job_id'];
+        $row = $this->entityManager->getConnection()->fetchAssociative(
+            'SELECT status, has_error FROM job_queue WHERE id = ?',
+            [$id]
+        );
+        if (!is_array($row)) { @unlink($pausePath); return false; }
+        // Pause effective seulement tant que le job bloquant est terminé EN ERREUR.
+        // Dès qu'il est relancé (waiting/progressing) ou terminé OK, la barrière est levée.
+        $stillKo = ($row['status'] === 'ended' && (int) $row['has_error'] === 1);
+        if (!$stillKo) { @unlink($pausePath); return false; }
+        return true;
+    }
+
     /** Exact identity read; the consumer owns the recovery procedure. */
     public function findForStoppedCancellation(int $id): ?JobQueue
     {

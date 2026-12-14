@@ -76,6 +76,10 @@ switch ($Action.ToLower()) {
         "debug=$($env:APP_DEBUG)" | Out-File -FilePath "$PlatformRoot\var\tmp\ezs_mode.txt" -Encoding ascii
         try {
         if (-not (Get-FrankenProcess)) {
+            # Purge des caches si aucun worker ne tourne (ex. crash de FrankenPHP sans
+            # stop propre) : sinon le prochain boot peut planter sur "Cannot rename ...
+            # Acces refuse" ou servir un cache perime en debug=0.
+            Remove-Item -Path "$PlatformRoot\var\cache\*" -Recurse -Force -ErrorAction SilentlyContinue
             # Pre-chauffe les caches en CLI (process unique, opcache off, aucun worker) :
             # sinon plusieurs workers reconstruisent var/cache en parallele au 1er
             # demarrage et le rename() echoue sur Windows ("Acces refuse", code 5).

@@ -18,7 +18,7 @@ use Twig\Environment;
 final class JobsPageController
 {
     #[Route('/jobs', name: 'ezs_v2_jobs_page', methods: ['GET'])]
-    public function index(Request $request, Environment $twig, LabQueueProbe $labQueue, QueueActionCsrfManager $csrf): Response
+    public function index(Request $request, Environment $twig, LabQueueProbe $labQueue, QueueActionCsrfManager $csrf, QueueManager $queueManager): Response
     {
         $root = dirname(__DIR__, 4);
         $versionFile = $root . DIRECTORY_SEPARATOR . 'VERSION';
@@ -56,7 +56,7 @@ final class JobsPageController
             'history' => $history,
             'global_queue' => $globalQueue,
             // EZS_FIFO_ACTIVE_RETRY_R1B: show the only actionable failed job.
-            'queue_paused_on_error' => is_file(\App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 6))),
+            'queue_paused_on_error' => $queueManager->isPausedOnError(),
             'queue_blocked_job_id' => (static function (): int {
                 $file = \App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 6));
                 $raw = is_file($file) ? @file_get_contents($file) : false;
@@ -81,7 +81,7 @@ final class JobsPageController
      * région live, sans l'historique ni les 200 tokens CSRF de la page complète.
      */
     #[Route('/jobs/live', name: 'ezs_v2_jobs_live', methods: ['GET'])]
-    public function live(Request $request, Environment $twig, LabQueueProbe $labQueue, QueueActionCsrfManager $csrf): Response
+    public function live(Request $request, Environment $twig, LabQueueProbe $labQueue, QueueActionCsrfManager $csrf, QueueManager $queueManager): Response
     {
         $filters = [
             'state' => (string) $request->query->get('state', 'all'),
@@ -124,7 +124,7 @@ final class JobsPageController
             'ok' => true,
             'region' => $region,
             'badge' => $badge,
-            'paused' => is_file(\App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 6))),
+            'paused' => $queueManager->isPausedOnError(),
             'blocked_job_id' => $blockedId,
         ], 200, ['Cache-Control' => 'private, no-store']);
     }
