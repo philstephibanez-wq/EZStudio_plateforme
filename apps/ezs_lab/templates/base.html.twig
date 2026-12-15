@@ -111,14 +111,21 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
 %}
 
 {% set ezs_header_nav %}
-{# Sans chanson sélectionnée, seul le Catalogue reste actif : les onglets de workflow
-   (Profile/Stems/Chords/Lyrics/Runs) sont rendus désactivés, non cliquables. #}
+{# Sans chanson sélectionnée, les onglets de workflow (Profile/Stems/Chords/Lyrics/Runs)
+   ne sont PAS affichés : seul le Catalogue est présent dans l'en-tête. #}
 {% set song_ready = current_song_id ? true : false %}
 <nav class="main-nav ezs-app-tabs" aria-label="Pipeline">
   <a href="{{ path('workbench_home') }}"
      class="{{ route_name == 'workbench_home' ? 'active' : '' }}"
      {% if route_name == 'workbench_home' %}aria-current="page"{% endif %}>Catalogue</a>
   {% if song_ready %}
+  {% if selected_song is defined and selected_song %}
+  {% set cover_src = cover_url(selected_song.audio_sha256|default('')) %}
+  <a href="{{ path('workbench_profile', {song:current_song_id}) }}" class="ezs-current-song" title="Chanson courante — changez-la depuis le Catalogue">
+    {% if cover_src %}<img class="ezs-cover ezs-cover--badge" src="{{ cover_src }}" alt="" width="24" height="24">{% endif %}
+    <strong>{{ selected_song.title }}</strong>{% if selected_song.artist %} — {{ selected_song.artist }}{% endif %}
+  </a>
+  {% endif %}
   <a href="{{ path('workbench_profile', {song:current_song_id}) }}"
      class="ezs-tab--profile {{ route_name == 'workbench_profile' ? 'active' : '' }}"
      {% if route_name == 'workbench_profile' %}aria-current="page"{% endif %}>Profile</a>
@@ -134,15 +141,6 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
   <a href="{{ path('workbench_runs', {song:current_song_id}) }}"
      class="{{ route_name in ['workbench_runs','lab_run'] ? 'active' : '' }}"
      {% if route_name in ['workbench_runs','lab_run'] %}aria-current="page"{% endif %}>Runs</a>
-  {% else %}
-  <span class="ezs-tab--disabled" title="Choisissez d’abord une chanson dans le Catalogue" aria-disabled="true">Profile</span>
-  <span class="ezs-tab--disabled" title="Choisissez d’abord une chanson dans le Catalogue" aria-disabled="true">Stems</span>
-  <span class="ezs-tab--disabled" title="Choisissez d’abord une chanson dans le Catalogue" aria-disabled="true">Chords</span>
-  <span class="ezs-tab--disabled" title="Choisissez d’abord une chanson dans le Catalogue" aria-disabled="true">Lyrics</span>
-  <span class="ezs-tab--disabled" title="Choisissez d’abord une chanson dans le Catalogue" aria-disabled="true">Runs</span>
-  {% endif %}
-  {% if song_ready and selected_song is defined and selected_song %}
-  <span class="ezs-current-song" title="Chanson courante — changez-la depuis le Catalogue">Chanson : <strong>{{ selected_song.title }}</strong> — {{ selected_song.artist }}</span>
   {% endif %}
 </nav>
 {% endset %}
