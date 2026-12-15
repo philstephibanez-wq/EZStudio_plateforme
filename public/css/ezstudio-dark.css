@@ -34,6 +34,28 @@ header{background:#0b1015;border-bottom-color:#27313b}
 .main-nav a.active:hover,
 .main-nav a[aria-current="page"]:hover{background:#fff}
 
+/* Onglet de workflow désactivé (aucune chanson sélectionnée) : non cliquable. */
+.main-nav .ezs-tab--disabled{
+  color:#5b6672;
+  background:#10151a;
+  border-color:#232b33;
+  cursor:not-allowed;
+  opacity:.65;
+  padding:inherit;
+  border:1px solid;
+  border-radius:inherit;
+  font:inherit;
+}
+/* Chanson courante affichée dans l'en-tête (indicateur lecture seule). */
+.main-nav .ezs-current-song{
+  margin-left:auto;
+  color:#9ca9b8;
+  font-size:12px;
+  padding:2px 8px;
+  white-space:nowrap;
+}
+.main-nav .ezs-current-song strong{color:#e6edf5}
+
 .card,
 .item-card,
 .diag{
