@@ -7,12 +7,30 @@ namespace EZSLab\Twig;
 use EZSLab\Service\LabProductVersion;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
+use Twig\TwigFunction;
 
 /**
  * Expose the canonical product version, independently from the Git revision.
+ * Fournit aussi asset_v(path) : URL d'asset avec ?v=<mtime du fichier>, pour que toute
+ * modification CSS/JS soit servie sans cache navigateur.
  */
 final class LabVersionExtension extends AbstractExtension implements GlobalsInterface
 {
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction('asset_v', $this->assetV(...)),
+        ];
+    }
+
+    public function assetV(string $path): string
+    {
+        $file = dirname(__DIR__, 3) . '/public/' . ltrim($path, '/');
+        $v = is_file($file) ? (int) @filemtime($file) : 0;
+
+        return '/' . ltrim($path, '/') . '?v=' . $v;
+    }
+
     public function getGlobals(): array
     {
         $path = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'VERSION';

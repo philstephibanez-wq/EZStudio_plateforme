@@ -203,12 +203,11 @@ pre.log{
 /* Badge chanson courante dans l'en-tête (entre Catalogue et les onglets workflow). */
 .main-nav .ezs-current-song{
   display:inline-flex;align-items:center;gap:9px;margin-left:8px;
-  padding:4px 12px 4px 5px;border-radius:999px;
-  background:rgba(59,91,146,.28);
-  border:1px solid rgba(147,197,253,.45);color:#e6edf5;
+  padding:4px 12px 4px 6px;border-radius:8px;
+  background:rgba(22,163,74,.16);
+  border:1px solid rgba(134,239,172,.35);color:#e6edf5;
   font-size:12px;text-decoration:none;white-space:nowrap;
-  box-shadow:0 1px 6px rgba(37,99,235,.18);
 }
-.main-nav .ezs-current-song:hover{background:rgba(59,91,146,.42)}
+.main-nav .ezs-current-song:hover{background:rgba(22,163,74,.28)}
 .main-nav .ezs-current-song strong{font-weight:700}
-.ezs-cover--badge{width:24px;height:24px;flex-basis:24px;border-radius:50%;border-color:rgba(147,197,253,.6)}
+.ezs-cover--badge{width:24px;height:24px;flex-basis:24px;border-radius:50%;border-color:rgba(134,239,172,.6)}
