@@ -93,7 +93,7 @@
 .icon-btn{padding:3px 8px;font-size:13px;line-height:1.2;cursor:pointer}
 </style>
 <div class="prof-ui">
-<section class="card" id="part-1-song-card" {% if selected_song %}data-identity-url="{{ path('profile_song_identity', {id: selected_song.id}) }}" data-cover-url="{{ path('profile_song_cover_upload', {id: selected_song.id}) }}" data-cover-img-base="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: '{ext}'}) }}"{% endif %}>
+<section class="card" id="part-1-song-card" {% if selected_song %}data-identity-url="{{ path('profile_song_identity', {id: selected_song.id}) }}" data-cover-url="{{ path('profile_song_cover_upload', {id: selected_song.id}) }}" data-cover-img-base="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: 'jpg'}) }}"{% endif %}>
   <div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span class="badge">1 · Chanson</span>
@@ -109,6 +109,8 @@
               <span style="display:flex;align-items:center;gap:8px">
                 <img id="song-cover-preview" class="ezs-cover"{% if cover_ext is defined and cover_ext %} src="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: cover_ext}) }}"{% else %} hidden{% endif %} alt="Pochette" width="40" height="40">
                 <input type="file" id="song-cover-input" accept="image/jpeg,image/png,image/webp" style="font-size:11px;max-width:180px">
+                <button type="button" id="song-cover-validate" class="secondary" style="display:none;padding:4px 9px;font-size:12px" title="Envoyer la pochette choisie">Valider</button>
+                <button type="button" id="song-cover-cancel" class="secondary" style="display:none;padding:4px 9px;font-size:12px" title="Annuler la pochette choisie">Annuler</button>
               </span>
             </label>
           </div>
@@ -130,22 +132,41 @@
     const saveEdit=async()=>{const nt=tEl.value.trim(),na=aEl.value.trim();if(!url||!nt||!na){return;}if(nt===origT&&na===origA){setEdit(false);return;}msg.textContent='Enregistrement…';btnSave.disabled=true;try{const fd=new FormData();fd.append('title',nt);fd.append('artist',na);const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'X-EZS-Song-Identity':'save'},body:fd});if(!r.ok)throw new Error(r.status);origT=nt;origA=na;setEdit(false);msg.textContent='Enregistré';setTimeout(()=>msg.textContent='',2000);}catch(_){msg.textContent='Erreur';}finally{btnSave.disabled=false;}};
     pen?.addEventListener('click',()=>setEdit(true)); btnCancel?.addEventListener('click',cancelEdit); btnSave?.addEventListener('click',saveEdit);
     [tEl,aEl].forEach(el=>el.addEventListener('keydown',(e)=>{if(el.readOnly)return;if(e.key==='Enter'){e.preventDefault();saveEdit();}else if(e.key==='Escape'){e.preventDefault();cancelEdit();}}));
-    // Upload de la pochette : POST multipart vers le contrôleur covers (ancre = hash audio).
-    // Après succès, seul l'aperçu <img> est mis à jour (cache-buster) : aucun rechargement de page.
+    // Pochette : à la sélection, aperçu LOCAL immédiat (FileReader) + validation explicite
+    // avant tout envoi. L'upload ne part qu'au clic sur « Valider ».
     const coverUrl=card?.dataset.coverUrl, coverImgBase=card?.dataset.coverImgBase,
-          coverInput=document.getElementById('song-cover-input'), coverPrev=document.getElementById('song-cover-preview');
-    coverInput?.addEventListener('change',async()=>{
-      const f=coverInput.files?.[0]; if(!f||!coverUrl||!coverImgBase)return;
+          coverInput=document.getElementById('song-cover-input'), coverPrev=document.getElementById('song-cover-preview'),
+          coverOk=document.getElementById('song-cover-validate'), coverCancel=document.getElementById('song-cover-cancel');
+    let pendingCover=null, savedCoverSrc=coverPrev?.src||'';
+    coverInput?.addEventListener('change',()=>{
+      const f=coverInput.files?.[0]; if(!f)return;
+      if(f.size>2097152){msg.textContent='Pochette trop lourde (max 2 Mo)';coverInput.value='';return;}
+      pendingCover=f;
+      const rd=new FileReader();
+      rd.onload=()=>{if(coverPrev){coverPrev.hidden=false;coverPrev.src=String(rd.result);}
+        coverOk.style.display='';coverCancel.style.display='';msg.textContent='Pochette choisie — validez pour l’enregistrer.';};
+      rd.readAsDataURL(f);
+    });
+    coverCancel?.addEventListener('click',()=>{
+      coverInput.value='';pendingCover=null;
+      if(coverPrev&&savedCoverSrc){coverPrev.src=savedCoverSrc;}
+      coverOk.style.display='none';coverCancel.style.display='none';msg.textContent='';
+    });
+    coverOk?.addEventListener('click',async()=>{
+      if(!pendingCover||!coverUrl)return;
+      coverOk.disabled=true;
       msg.textContent='Envoi de la pochette…';
       try{
-        const fd=new FormData(); fd.append('cover',f);
+        const fd=new FormData(); fd.append('cover',pendingCover);
         const r=await fetch(coverUrl,{method:'POST',credentials:'same-origin',headers:{'X-EZS-Cover':'upload'},body:fd});
         const d=await r.json().catch(()=>({}));
         if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
-        if(coverPrev){coverPrev.hidden=false;coverPrev.src=coverImgBase.replace('{ext}',d.ext)+'?v='+Date.now();}
+        // Aperçu final = URL serveur (cache-buster), aucun rechargement de page.
+        if(coverPrev){savedCoverSrc=coverImgBase.replace(/\.jpg(\?|$)/,'.'+d.ext+'$1')+'?v='+Date.now();coverPrev.src=savedCoverSrc;}
         msg.textContent='Pochette enregistrée';
         setTimeout(()=>{msg.textContent='';},2500);
       }catch(e){msg.textContent='Erreur pochette : '+(e.message||'');}
+      finally{coverOk.disabled=false;coverOk.style.display='none';coverCancel.style.display='none';pendingCover=null;coverInput.value='';}
     });
   }
 })();
