@@ -186,3 +186,9 @@ pre.log{
 @media(max-width:900px){
   .catalog-batch-toolbar{justify-content:flex-start;flex-wrap:wrap}
 }
+
+/* Pochette (cover) dans le catalogue : miniature carrée, ancrée sur le hash audio. */
+.ezs-cover{
+  width:40px;height:40px;object-fit:cover;border-radius:6px;
+  border:1px solid #37424e;background:#141a20;flex:0 0 40px;
+}

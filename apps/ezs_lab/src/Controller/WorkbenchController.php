@@ -44,6 +44,7 @@ final class WorkbenchController extends AbstractController
         CatalogService $catalog,
         \EZSLab\Service\LocalQueueVisibility $visibility,
         \EZSLab\Service\ProfileExpertiseJob $expertise,
+        \EZSLab\Service\CoverService $coversSvc,
     ): Response {
         $songs = $catalog->songs();
         $queue = $visibility->snapshot($songs);
@@ -57,12 +58,26 @@ final class WorkbenchController extends AbstractController
             $expertiseAvailable = false;
             $expertiseStates = [];
         }
+        // Pochettes (covers) : map song_id => extension, pour les chansons dont le MP3
+        // embarque une pochette (ou déjà extraite en cache).
+        $covers = [];
+        foreach ($songs as $song) {
+            $hash = (string) ($song['audio_sha256'] ?? '');
+            if ($hash === '') {
+                continue;
+            }
+            $ext = $coversSvc->coverExt($hash);
+            if ($ext !== null) {
+                $covers[(int) $song['id']] = $ext;
+            }
+        }
         return $this->render('profile/home.html.twig', [
             'songs' => $songs,
             'queue_active' => $queue['active'],
             'expertise_available' => $expertiseAvailable,
             'expertise_states' => $expertiseStates,
             'expertise_blocked' => $expertiseBlocked,
+            'covers' => $covers,
         ]);
     }
 

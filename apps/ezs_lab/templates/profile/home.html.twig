@@ -64,9 +64,16 @@
 {% for song in songs %}
 <tr>
   <td>
-    <strong>{{ song.title }}</strong>
-    {% if song.artist %}<div class="meta">{{ song.artist }}</div>{% endif %}
-    <div class="meta">{{ song.source_filename }}</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      {% if covers is defined and covers[song.id]|default(false) and song.audio_sha256 %}
+      <img class="ezs-cover" src="{{ path('lab_cover', {hash: song.audio_sha256, ext: covers[song.id]}) }}" alt="Pochette — {{ song.title }}" width="40" height="40" loading="lazy">
+      {% endif %}
+      <div>
+        <strong>{{ song.title }}</strong>
+        {% if song.artist %}<div class="meta">{{ song.artist }}</div>{% endif %}
+        <div class="meta">{{ song.source_filename }}</div>
+      </div>
+    </div>
   </td>
 
   {% for key in ['profile','stems','chords','lyrics'] %}
