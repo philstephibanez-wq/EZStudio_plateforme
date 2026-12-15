@@ -31,9 +31,10 @@ final class ProfileGeminiController
         $revision = $request->request->getInt('revision');
         $queue = $request->request->getInt('queue');
         $read = $request->request->get('read') === '1';
-        // Case « forcer un nouvel appel API » (contrat cache.force_param) : ignore le
-        // résultat enregistré et upsert un nouveau rapport.
-        $force = $request->request->get($gemini->contract()['cache']['force_param'] ?? 'nocache') === '1';
+        // Toute expertise demandée déclenche un appel API réel et complet, persisté en BDD :
+        // aucun mode « cache » à l'admission (la lecture du résultat persisté reste possible
+        // en consultation via read/monitor, sans dispatch).
+        $force = true;
 
         try {
             if (!$all && min($song, $run) < 1) {
@@ -74,20 +75,15 @@ final class ProfileGeminiController
                     return $this->reply(['queue_available'=>true,'queue_state'=>$state,'report'=>$report,'error_details'=>$details]);
                 }
                 if ($read) return $this->reply($jobs->latestValidResult($song, $run, $revision) ?? []);
-                if (!$force && ($result = $jobs->result($song, $run, $revision))) {
-                    // Résultat enregistré = lecture cache : 0 appel API, 0 token.
-                    $gemini->recordConsumption($gemini->defaultModel(), (string) ($rows[0]['title'] ?? ''), (string) ($rows[0]['artist'] ?? ''), [
-                        'prompt_tokens' => 0, 'candidates_tokens' => 0, 'thoughts_tokens' => 0, 'total_tokens' => 0,
-                    ], true);
-                    return $this->reply($result);
-                }
+                // $force est toujours true ici : admission = nouvel appel API systématique.
                 return $this->reply($jobs->enqueue($song, $run, $revision, $force) + ['revision' => $revision]);
             }
 
             $queued = $done = 0;
             try {
                 foreach ($rows as $row) {
-                    $job = $jobs->enqueue((int) $row['song'], (int) $row['run'], (int) $row['revision']);
+                    // Campagne : chaque expertise demandée = appel API réel (force), jamais de lecture cache.
+                    $job = $jobs->enqueue((int) $row['song'], (int) $row['run'], (int) $row['revision'], true);
                     if ($job['queue_id'] === null) {
                         ++$done;
                     } else {

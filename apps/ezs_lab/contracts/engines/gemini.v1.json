@@ -102,11 +102,11 @@
     },
     "cache": {
         "store": "result_table",
-        "force_param": "nocache",
-        "force_label": "Forcer un nouvel appel API (ignorer le résultat enregistré)"
+        "admission": "always_fresh_call",
+        "note": "Toute expertise demandée déclenche un appel API réel et complet, persisté en BDD (upsert). La lecture du résultat persisté n'est possible qu'en consultation (read/monitor), jamais à l'admission."
     },
     "fingerprint": {
         "algorithm": "sha256-canonical-json",
-        "sha256": "cd21c306685c24acff0856960c1fde3c7be7817bda8d78aa36535b5f6f8dd3f2"
+        "sha256": "a0b6a1b4e448a999fe8a50bf1286c0637ec73ae0ca070cf80d35c3ef67983d5d"
     }
 }
