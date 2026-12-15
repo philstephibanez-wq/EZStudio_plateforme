@@ -15,3 +15,14 @@ Identifier l'enregistrement exact ; rechercher des références indépendantes e
 
 ## Jalons et recette
 E00 audit ; E01 modèle conceptuel ; E02 contrats et modèle physique ; E03 adaptation BDD seulement si justifiée ; E04 moteurs déclaratifs ; E05 UI ; E05A campagne intégrale déclenchée par l'utilisateur, comparaison baseline A/B ; E06 export ; E07 prompt et qualification ChatGPT ; E08 feedback ; E09 presets candidats et validation indépendante ; E10 contrats inter-phases ; E11 qualification globale. Préserver historiques, données scientifiques, UI, sharing, sécurité fail-closed et isolation applicative. Aucun fallback silencieux. Aucune réanalyse ou phase suivante déclenchée automatiquement. La qualification technique n'est pas la qualification scientifique.
+
+## État constaté au 14/12/2026 (v1.8.0.L0a128–L0a130, commits 67f3ad69 / bba9c2ee / 04f1362e)
+
+Expertise externe Gemini opérationnelle en moteur déclaratif (issue #25, sous-issue STEMS #55) :
+
+- **Prompt actif rev #33** (sha `0c444094…`, `profile_expertise_prompt_active`) : expertise 100 % agnostique — seul titre/interprète/durée partent à l'API ; aucun champ « documenté / non documenté » produit par le modèle ni dérivé par le système (préfixe statut supprimé de `gridToJsonl`).
+- **Aucun cast ni fallback** (`GeminiExpertiseClient`) : la `valeur` du modèle est émise telle quelle dans le JSONL (types canoniques natifs : 1=objet, 1a–1c/6/8/9=tableaux, 2=entier, 3={numerator,denominator}, 4={bpm,unit}, 5={tonic,mode}, 7=chaîne). Fonctions de conversion supprimées. Contrat `contracts/engines/gemini.v1.json` : `jsonl_type` = types canoniques, empreinte sha256 recalculée.
+- **Relance = 100 % frais** : `force=1` (« nouvel appel API ») ignore le résultat persisté (`ProfileExpertiseJob`) — preuve : jobs #978 (59 s) et #980 (66 s, appel API tracé, résultat neuf différent), validateur `validate_expertise.py` OK 12/12, zéro rejet.
+- **Rapprochements** (run analyse × expertise rev #33, persistés dans `profile_comparisons`) : Aline (run #558) et My Sweet Lord (run #559, job #983) → 12/12 items en « bon » ou « documenté », aucun « faux ».
+- **Affichage** : runs legacy (ex. #537) rendus tels que stockés en BDD, plus de « Array ».
+- Tests : Python 76/76 OK ; PHPUnit 38 tests (2 échecs préexistants `QueueDispatchControllerTest`, dépendants de la FIFO live).
