@@ -25,7 +25,7 @@ final class LabVersionExtension extends AbstractExtension implements GlobalsInte
 
     public function assetV(string $path): string
     {
-        $file = dirname(__DIR__, 3) . '/public/' . ltrim($path, '/');
+        $file = dirname(__DIR__, 4) . '/public/' . ltrim($path, '/');
         $v = is_file($file) ? (int) @filemtime($file) : 0;
 
         return '/' . ltrim($path, '/') . '?v=' . $v;
