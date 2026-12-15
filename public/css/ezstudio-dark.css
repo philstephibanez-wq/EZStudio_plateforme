@@ -195,3 +195,7 @@ pre.log{
 
 /* Aperçu pochette en attente de validation : plus grand que la miniature catalogue. */
 .ezs-cover--preview{width:96px;height:96px;flex-basis:96px;border-color:#93c5fd}
+
+/* Pochette dans le formulaire (page profile) : grande en permanence. */
+.ezs-cover--form{width:96px;height:96px;flex-basis:96px}
+.ezs-cover--form.ezs-cover--preview{width:128px;height:128px;flex-basis:128px}
