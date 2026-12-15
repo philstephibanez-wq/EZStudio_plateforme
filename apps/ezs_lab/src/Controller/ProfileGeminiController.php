@@ -79,6 +79,16 @@ final class ProfileGeminiController
                 return $this->reply($jobs->enqueue($song, $run, $revision, $force) + ['revision' => $revision]);
             }
 
+            // Blocage métadonnées : si AU MOINS une chanson a un run PROFILE terminé mais un
+            // titre/interprète vide, la campagne entière est refusée (aucun job admis).
+            $blocked = $jobs->blockedCandidates();
+            if ($blocked !== []) {
+                return $this->reply([
+                    'error' => 'Expertise bloquée : certaines chansons n’ont pas de titre/interprète renseigné.',
+                    'blocked' => $blocked,
+                    'queued' => 0,
+                ], 422);
+            }
             $queued = $done = 0;
             try {
                 foreach ($rows as $row) {

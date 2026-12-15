@@ -27,7 +27,15 @@
 </style>
 
 <div class="catalog-batch-toolbar">
-  <button type="button" class="secondary" data-profile-expertise-all="{{ path('profile_expertise_gemini') }}"{% if not expertise_available %} disabled{% endif %}>Expertiser TOUT PROFILE</button>
+  {% if expertise_blocked is defined and expertise_blocked %}
+  <div class="ezs-alert ezs-alert--ko" role="alert" style="margin:6px 0;padding:8px 12px;border:1px solid rgba(220,38,38,.55);border-radius:6px;background:rgba(220,38,38,.12);color:#fca5a5">
+    <strong>Expertise bloquée :</strong> {{ expertise_blocked|length }} chanson(s) ont une analyse PROFILE terminée mais pas de titre/interprète renseigné — renseignez-les avant de lancer « Expertiser TOUT PROFILE » :
+    <ul style="margin:6px 0 0 18px">
+      {% for b in expertise_blocked %}<li>#{{ b.song }} — « {{ b.title }} » / « {{ b.artist }} »</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <button type="button" class="secondary" data-profile-expertise-all="{{ path('profile_expertise_gemini') }}"{% if not expertise_available or (expertise_blocked is defined and expertise_blocked) %} disabled title="Bloqué : au moins une chanson n’a pas de titre/interprète renseigné"{% endif %}>Expertiser TOUT PROFILE</button>
   <span id="profile-expertise-all-status" class="meta" role="status"></span>
   <script src="/js/ezs-profile-expertise-all.js?v=3" defer></script>
   <form method="post"
@@ -93,18 +101,21 @@
           {% if not expertise_available %}Expertise : état FIFO indisponible
           {% elseif expertise_states[song.id] is defined %}
             {% set e = expertise_states[song.id].state %}
-            {% if e is null %}Expertise : aucun job pour la sélection
+            {% if e is null %}<span class="ezs-badge ezs-badge--state-neutral">Expertise : aucune expertise lancée</span>
             {% else %}
               {% if e.status == 'waiting' %}<span class="ezs-badge ezs-badge--state-waiting">Expertise : en attente</span>
               {% elseif e.status == 'progressing' %}<span class="ezs-badge ezs-badge--state-progressing">Expertise : en cours</span>
               {% elseif e.status == 'cancelling' %}<span class="ezs-badge ezs-badge--state-cancelling">Expertise : annulation en cours</span>
               {% elseif e.status == 'cancelled' %}<span class="ezs-badge ezs-badge--state-cancelled">Expertise : annulée</span>
               {% elseif e.status == 'ended' and e.has_error %}<span class="ezs-badge ezs-badge--state-ko">Expertise : échec</span>
+              {% elseif e.status == 'ended' and e.persisted|default(false) %}<span class="ezs-badge ezs-badge--state-ok">Expertise : persistée</span>
               {% elseif e.status == 'ended' %}<span class="ezs-badge ezs-badge--state-ok">Expertise : job terminé</span>
               {% endif %}
-              <span> · #{{ e.queue_id }} · {{ e.progress }} % · tentative {{ e.attempts }} · prompt #{{ e.prompt_revision_id }}</span>
+              {% if e.persisted|default(false) %}<span> · analyse run #{{ expertise_states[song.id].identity.run }} · prompt #{{ e.prompt_revision_id }}</span>
+              {% else %}<span> · job #{{ e.queue_id }} · {{ e.progress }} % · tentative {{ e.attempts }} · prompt #{{ e.prompt_revision_id }}</span>
+              {% endif %}
             {% endif %}
-          {% else %}Expertise : non admissible
+          {% else %}<span class="ezs-badge ezs-badge--state-ko" title="Admission refusée : renseignez le titre et l’interprète de la chanson">Expertise : bloquée — métadonnées manquantes</span>
           {% endif %}
         </div>
       {% endif %}

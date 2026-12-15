@@ -14,8 +14,17 @@
                 body: new URLSearchParams({all: '1'}),
             });
             const data = await response.json();
-            status.textContent = (data.error ? data.error + ' ' : '') +
-                (data.queued ?? 0) + ' dans la file · ' + (data.done ?? 0) + ' déjà terminées';
+            if (response.status === 422 && Array.isArray(data.blocked) && data.blocked.length) {
+                // Blocage métadonnées : alerte lisible listant les chansons concernées.
+                status.textContent = data.error || 'Expertise bloquée.';
+                status.textContent += ' Chansons à renseigner : ' +
+                    data.blocked.map(b => `#${b.song} « ${b.title} » / « ${b.artist} »`).join(', ');
+                status.style.color = '#fca5a5';
+            } else {
+                status.style.color = '';
+                status.textContent = (data.error ? data.error + ' ' : '') +
+                    (data.queued ?? 0) + ' dans la file · ' + (data.done ?? 0) + ' déjà terminées';
+            }
         } catch {
             status.textContent = 'Admission interrompue. Relance pour reprendre.';
         } finally {

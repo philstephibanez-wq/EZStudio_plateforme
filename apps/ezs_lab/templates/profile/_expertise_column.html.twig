@@ -4,7 +4,13 @@
         <div><span class="badge">3 · Expertise</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Sources</h2></div>
     <div class="prof-actions">
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" data-label="Gemini" title="Lancer une expertise : appel API Gemini réel et complet à chaque clic, persisté en BDD">Gemini</button>
+        {% set meta_ok = selected_song.title|trim != '' and selected_song.artist|trim != '' %}
+        {% if not meta_ok %}
+        <div class="ezs-alert ezs-alert--ko" role="alert" style="margin:6px 0;padding:8px 12px;border:1px solid rgba(220,38,38,.55);border-radius:6px;background:rgba(220,38,38,.12);color:#fca5a5">
+          <strong>Expertise bloquée :</strong> renseignez le <strong>titre</strong> et l’<strong>interprète</strong> de cette chanson (métadonnées requises à l’admission).
+        </div>
+        {% endif %}
+        <button type="button" class="secondary" data-profile-gemini="{{ path('profile_expertise_gemini') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" data-label="Gemini"{% if not meta_ok %} disabled title="Bloqué : titre/interprète manquants"{% else %} title="Lancer une expertise : appel API Gemini réel et complet à chaque clic, persisté en BDD"{% endif %}>Gemini</button>
         <button type="button" class="secondary" id="profile-gemini-cancel" data-cancel-url="{{ path('profile_expertise_gemini_cancel') }}" data-song="{{ selected_song.id }}" data-run="{{ selected_profile_run.id }}" hidden style="margin-left:8px;color:#f87171" title="Annuler l’expertise en attente/en cours (via l’Orchestrator)">Annuler</button>
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
         <select id="profile-gemini-revision" aria-label="Rapport d’expertise" style="font-size:11px;margin-left:8px" disabled>

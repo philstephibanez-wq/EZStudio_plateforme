@@ -48,8 +48,11 @@ final class WorkbenchController extends AbstractController
         $songs = $catalog->songs();
         $queue = $visibility->snapshot($songs);
         $expertiseAvailable = true;
+        $expertiseBlocked = [];
         try {
             $expertiseStates = $expertise->catalogueQueueStates();
+            // Blocage métadonnées : chansons avec run PROFILE terminé mais titre/interprète vide.
+            $expertiseBlocked = $expertise->blockedCandidates();
         } catch (\Throwable) {
             $expertiseAvailable = false;
             $expertiseStates = [];
@@ -59,6 +62,7 @@ final class WorkbenchController extends AbstractController
             'queue_active' => $queue['active'],
             'expertise_available' => $expertiseAvailable,
             'expertise_states' => $expertiseStates,
+            'expertise_blocked' => $expertiseBlocked,
         ]);
     }
 

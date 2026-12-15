@@ -72,6 +72,33 @@ final class ProfileExpertiseJob extends Command
         return $stmt->fetchAll();
     }
 
+    /**
+     * Chansons ayant un run PROFILE terminé mais des métadonnées incomplètes (titre ou
+     * interprète vide) : l'expertise est BLOQUÉE pour celles-ci (règle utilisateur).
+     * Utilisé pour refuser la campagne « tout expertiser » si au moins une est bloquée.
+     *
+     * @return list<array{song: int, title: string, artist: string}>
+     */
+    public function blockedCandidates(): array
+    {
+        $stmt = $this->db->pdo()->prepare(<<<'SQL'
+            SELECT s.id AS song, s.title, s.artist
+            FROM songs s
+            JOIN songs origin ON origin.audio_sha256 = s.audio_sha256
+            JOIN scientific_runs r ON r.song_id = origin.id AND r.item = 'profile' AND r.state = 'done'
+            WHERE s.id = (SELECT MAX(id) FROM songs WHERE audio_sha256 = s.audio_sha256)
+              AND (trim(s.title) = '' OR trim(s.artist) = '')
+            GROUP BY s.id
+            ORDER BY s.title COLLATE NOCASE, s.artist COLLATE NOCASE, s.id
+            SQL);
+        $stmt->execute();
+
+        return array_map(
+            static fn (array $r): array => ['song' => (int) $r['song'], 'title' => (string) $r['title'], 'artist' => (string) $r['artist']],
+            $stmt->fetchAll(\PDO::FETCH_ASSOC)
+        );
+    }
+
     /** Only current catalogue candidates; job state and documentary availability remain separate. */
     public function catalogueQueueStates(): array
     {
@@ -89,8 +116,22 @@ final class ProfileExpertiseJob extends Command
         }
         $states = $this->queue->profileExpertiseStates($identities);
         $out = [];
+        $persist = $this->db->pdo()->prepare(
+            'SELECT prompt_revision_id, source_run_id FROM profile_gemini_results WHERE song_id=? AND source_run_id=? AND prompt_revision_id=? AND jsonl<>\'\' ORDER BY rowid DESC LIMIT 1'
+        );
         foreach ($identities as $index => $identity) {
-            $out[$identity['song']] = ['identity'=>$identity, 'state'=>$states[$index]];
+            $state = $states[$index];
+            // Comme pour l'analyse (run persisté) : sans job FIFO actif, l'état affiché
+            // tombe sur la dernière expertise persistée en BDD pour ce run + cette révision.
+            if (($state === null || ($state['status'] ?? '') === '') && $persist !== false) {
+                $persist->execute([$identity['song'], $identity['run'], $identity['revision']]);
+                if ($persist->fetchColumn() !== false) {
+                    $state = ['status' => 'ended', 'has_error' => false, 'queue_id' => null,
+                        'progress' => 100, 'attempts' => null,
+                        'prompt_revision_id' => $identity['revision'], 'persisted' => true];
+                }
+            }
+            $out[$identity['song']] = ['identity'=>$identity, 'state'=>$state];
         }
         @file_put_contents($cacheFile, json_encode(['at' => $now, 'states' => $out], JSON_UNESCAPED_UNICODE));
         return $out;
