@@ -116,12 +116,12 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
 {% set song_ready = current_song_id ? true : false %}
 <nav class="main-nav ezs-app-tabs" aria-label="Pipeline">
   <a href="{{ path('workbench_home') }}"
-     class="{{ route_name == 'workbench_home' ? 'active' : '' }}"
+     class="ezs-tab--catalog {{ route_name == 'workbench_home' ? 'active' : '' }}"
      {% if route_name == 'workbench_home' %}aria-current="page"{% endif %}>Catalogue</a>
   {% if song_ready %}
   {% if selected_song is defined and selected_song %}
   {% set cover_src = cover_url(selected_song.audio_sha256|default('')) %}
-  <a href="{{ path('workbench_profile', {song:current_song_id}) }}" class="ezs-current-song" title="Chanson courante — changez-la depuis le Catalogue">
+  <a href="{{ path('workbench_profile', {song:current_song_id}) }}" class="ezs-current-song ezs-tab--current" title="Chanson courante — changez-la depuis le Catalogue">
     {% if cover_src %}<img class="ezs-cover ezs-cover--badge" src="{{ cover_src }}" alt="" width="24" height="24">{% endif %}
     <strong>{{ selected_song.title }}</strong>{% if selected_song.artist %} — {{ selected_song.artist }}{% endif %}
   </a>
@@ -139,7 +139,7 @@ pre.log{background:#111820;color:#d9e0e7;padding:12px;overflow:auto;max-height:4
      class="ezs-tab--lyrics {{ route_name == 'workbench_lyrics' ? 'active' : '' }}"
      {% if route_name == 'workbench_lyrics' %}aria-current="page"{% endif %}>Lyrics</a>
   <a href="{{ path('workbench_runs', {song:current_song_id}) }}"
-     class="{{ route_name in ['workbench_runs','lab_run'] ? 'active' : '' }}"
+     class="ezs-tab--runs {{ route_name in ['workbench_runs','lab_run'] ? 'active' : '' }}"
      {% if route_name in ['workbench_runs','lab_run'] %}aria-current="page"{% endif %}>Runs</a>
   {% endif %}
 </nav>
