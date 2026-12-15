@@ -41,6 +41,12 @@ final class ExpertiseEngineRegistry
         }
         $engines = [];
         foreach (glob($this->contractsDir . '/*.json') ?: [] as $file) {
+            // Un dossier engines/ peut contenir des contrats d'autres schémas
+            // (ex. stems.v1.json) : seuls les contrats d'expertise sont chargés ici.
+            $head = json_decode((string) file_get_contents($file), true);
+            if (!is_array($head) || ($head['schema'] ?? null) !== self::SCHEMA_ID) {
+                continue;
+            }
             $engine = $this->load($file);
             $engines[(string) $engine['engine']] = $engine;
         }

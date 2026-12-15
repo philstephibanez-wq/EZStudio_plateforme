@@ -99,20 +99,9 @@ final class ProfileController extends AbstractController
         if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
             $candidates[] = ['model' => 'gemini', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
         }
-        if (!$candidates) {
-            // Analyse et expertise sont des jobs indépendants : si le run sélectionné
-            // n'a pas d'expertise, on affiche la dernière expertise connue de la chanson.
-            $st = $db->pdo()->prepare(
-                "SELECT 'gemini' AS model, c.jsonl, r.created_at FROM profile_gemini_results c
-                 JOIN profile_expertise_prompt_revision r ON r.id = c.prompt_revision_id
-                 WHERE c.song_id IN ($placeholders) AND c.jsonl<>''
-                 ORDER BY r.created_at DESC LIMIT 1"
-            );
-            $st->execute();
-            if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
-                $candidates[] = ['model' => 'gemini', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
-            }
-        }
+        // AUCUN fallback cross-run : le rapprochement/affichage porte UNIQUEMENT sur
+        // l'expertise du run sélectionné. Sinon non disponible (jamais une expertise
+        // d'un autre run, qui produirait de faux verdicts).
         if (!$candidates) {
             return null;
         }

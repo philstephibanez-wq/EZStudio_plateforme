@@ -1,0 +1,60 @@
+{
+    "schema": "ezstudio.stems.engine.v1",
+    "engine": "stems-roformer",
+    "label": "STEMS RoFormer — BS-RoFormer (6 stems) + MelBand-RoFormer karaoke (lead/backing)",
+    "job_kind": "stems",
+    "output_contract": "ezstudio.stems.v1",
+    "models": {
+        "instrumental": {
+            "library": "bs_roformer",
+            "id": "roformer-model-bs-roformer-sw-by-jarredou"
+        },
+        "vocal_split": {
+            "library": "mel_band_roformer",
+            "id": "roformer-model-melband-roformer-karaoke-by-becruily"
+        }
+    },
+    "raw_stems": [
+        "vocals",
+        "drums",
+        "bass",
+        "guitar",
+        "piano",
+        "other"
+    ],
+    "final_stems": [
+        "lead_vocals",
+        "backing_vocals",
+        "drums",
+        "bass",
+        "guitar",
+        "piano",
+        "other"
+    ],
+    "vocal_split": {
+        "source_stem": "vocals",
+        "lead": {
+            "file": "lead_vocals.wav",
+            "karaoke_pick": "vocals"
+        },
+        "backing": {
+            "file": "backing_vocals.wav",
+            "karaoke_pick": "instrumental"
+        }
+    },
+    "profile_hints": {
+        "source": "dernier run profile 'done' du song (projection en lecture seule, jamais de réécriture)",
+        "items": {
+            "2": "duration_seconds — découpe / timebase",
+            "3": "meter {numerator, denominator} — cohérence métrique",
+            "4": "tempo {bpm, unit} à la noire — cohérence beats",
+            "7": "lead_vocals — voix principale attendue (active le split vocal)",
+            "8": "backing_vocals — autres voix attendues (chœurs)",
+            "9": "instruments — stems attendus (ex. absence de piano)"
+        }
+    },
+    "fingerprint": {
+        "algorithm": "sha256-canonical-json",
+        "sha256": "c6e67e4fff67df2b5bd770a3088bb4eacd2c829d7b11d2afb87fb3bac5e097fb"
+    }
+}
