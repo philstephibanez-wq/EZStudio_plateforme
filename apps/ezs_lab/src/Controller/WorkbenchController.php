@@ -66,9 +66,9 @@ final class WorkbenchController extends AbstractController
             if ($hash === '') {
                 continue;
             }
-            $ext = $coversSvc->coverExt($hash);
-            if ($ext !== null) {
-                $covers[(int) $song['id']] = $ext;
+            $info = $coversSvc->coverInfo($hash);
+            if ($info !== null) {
+                $covers[(int) $song['id']] = $info;
             }
         }
         return $this->render('profile/home.html.twig', [

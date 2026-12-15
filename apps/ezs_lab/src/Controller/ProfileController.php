@@ -315,7 +315,7 @@ final class ProfileController extends AbstractController
             'quota_rows' => $quotaRows,
             'songs' => $catalog->songs(),
             'selected_song' => $song,
-            'cover_ext' => $song ? $covers->coverExt((string) ($song['audio_sha256'] ?? '')) : null,
+            'cover_info' => $song ? $covers->coverInfo((string) ($song['audio_sha256'] ?? '')) : null,
             'profile_runs' => $runs,
             'selected_profile_run' => $selected,
             'profile_job' => $selected ? $execution->jobForRun((int)$selected['id']) : null,

@@ -93,7 +93,7 @@
 .icon-btn{padding:3px 8px;font-size:13px;line-height:1.2;cursor:pointer}
 </style>
 <div class="prof-ui">
-<section class="card" id="part-1-song-card" {% if selected_song %}data-identity-url="{{ path('profile_song_identity', {id: selected_song.id}) }}" data-cover-url="{{ path('profile_song_cover_upload', {id: selected_song.id}) }}" data-cover-img-base="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: 'jpg'}) }}"{% endif %}>
+<section class="card" id="part-1-song-card" {% if selected_song %}data-identity-url="{{ path('profile_song_identity', {id: selected_song.id}) }}" data-cover-url="{{ path('profile_song_cover_upload', {id: selected_song.id}) }}" data-cover-img-base="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: 'jpg'}) }}"{% endif %}> {# ?v= ajouté côté JS après upload #}
   <div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span class="badge">1 · Chanson</span>
@@ -107,7 +107,7 @@
             <button type="button" id="song-edit-cancel" class="secondary" style="display:none;padding:5px 9px;font-size:12px">Annuler</button>
             <label for="song-cover-input" style="display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#cbd5e1;cursor:pointer" title="Importer une pochette (jpg/png/webp, max 2 Mo) — remplace la pochette embarquée">Pochette
               <span style="display:flex;align-items:center;gap:8px">
-                <img id="song-cover-preview" class="ezs-cover ezs-cover--form"{% if cover_ext is defined and cover_ext %} src="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: cover_ext}) }}"{% else %} hidden{% endif %} alt="Pochette" width="96" height="96">
+                <img id="song-cover-preview" class="ezs-cover ezs-cover--form"{% if cover_info is defined and cover_info %} src="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: cover_info.ext}) }}?v={{ cover_info.v }}"{% else %} hidden{% endif %} alt="Pochette" width="96" height="96">
                 <input type="file" id="song-cover-input" accept="image/jpeg,image/png,image/webp" style="font-size:11px;max-width:180px">
                 <button type="button" id="song-cover-validate" class="secondary" style="display:none;padding:4px 9px;font-size:12px" title="Envoyer la pochette choisie">Valider</button>
                 <button type="button" id="song-cover-cancel" class="secondary" style="display:none;padding:4px 9px;font-size:12px" title="Annuler la pochette choisie">Annuler</button>

@@ -134,6 +134,26 @@ final class CoverService
         return $this->cachedPath($audioHash) ?? $this->extractFromAudio($audioHash);
     }
 
+    /**
+     * Infos cover pour l'URL : extension + version (mtime du fichier en cache).
+     * Le ?v= force le navigateur à recharger quand le fichier change sur disque.
+     *
+     * @return array{ext: string, v: int}|null
+     */
+    public function coverInfo(string $audioHash): ?array
+    {
+        $cached = $this->cachedPath($audioHash);
+        if ($cached !== null) {
+            return ['ext' => strtolower(pathinfo($cached, PATHINFO_EXTENSION)), 'v' => (int) @filemtime($cached)];
+        }
+        $ext = $this->coverExt($audioHash);
+        if ($ext === null) {
+            return null;
+        }
+
+        return ['ext' => $ext, 'v' => 0];
+    }
+
     /** Extension de la cover disponible (cache ou embarquée), ou null. */
     public function coverExt(string $audioHash): ?string
     {

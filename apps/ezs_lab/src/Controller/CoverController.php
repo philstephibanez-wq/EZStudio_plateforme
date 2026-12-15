@@ -33,9 +33,12 @@ final class CoverController extends AbstractController
         }
         $response = new BinaryFileResponse($path);
         $response->headers->set('Content-Type', $mime);
-        // no-cache : une pochette uploadée remplace le fichier à la même URL (hash audio),
-        // le navigateur doit toujours revérifier.
-        $response->headers->set('Cache-Control', 'no-cache');
+        // Aucune mise en cache navigateur : une pochette modifiée/remplacée (même URL, hash audio)
+        // doit être rechargée à chaque affichage. Le cache-buster ?v=<mtime> dans l'URL
+        // force en plus tout cache intermédiaire.
+        $response->headers->set('Cache-Control', 'no-store, must-revalidate');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
 
         return $response;
     }
