@@ -34,6 +34,7 @@ final class ProfileExpertiseJob extends Command
         private readonly Database $db,
         private readonly OrchestratorQueueClient $queue,
         private readonly GeminiExpertiseClient $gemini,
+        private readonly ProfileComparisonService $comparison,
     ) {
         parent::__construct();
     }
@@ -441,6 +442,15 @@ final class ProfileExpertiseJob extends Command
             $stage = 'persist';
             $reason = 'persistence_failed';
             $this->persistExpertise($song, $run, $revision, $jsonl, $force);
+            // Rapprochement automatique après expertise persistée : le moteur de comparaison
+            // reste indépendant, il est simplement déclenché automatiquement (best effort :
+            // un échec ici ne doit pas écraser le succès de l'expertise persistée).
+            try {
+                $this->comparison->computeAndPersist($this->db, $song, $run);
+                $output->writeln('EZS_AUTO_COMPARISON_OK');
+            } catch (\Throwable $e) {
+                $output->writeln('EZS_AUTO_COMPARISON_FAILED ' . $e->getMessage());
+            }
             $outcome = 'success'; $reason = null;
             return $this->reconcileLocal($song, $run, $revision, $output);
         } catch (\Throwable $e) {

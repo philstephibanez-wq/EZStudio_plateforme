@@ -162,40 +162,10 @@ final class ProfileController extends AbstractController
         return null;
     }
 
-    /** Bouton « Rapprocher » : calcule en PHP (analyse canonique vs expertise mistral/Gemini) et persiste en BDD. */
+    /** Bouton « Rapprocher » : délègue au service (même code que le déclenchement automatique post-expertise). */
     private function computeAndPersistComparison(\EZSLab\Service\Database $db, \EZSLab\Service\ProfileComparisonService $comparison, int $songId, int $runId): void
     {
-        $items = $this->canonicalItems($runId);
-        if (!$items) {
-            throw new \RuntimeException('Résultat canonique indisponible.');
-        }
-        $exp = $this->expertiseFor($db, ['id' => $songId, 'song_ids' => [$songId]], ['id' => $runId, 'state' => 'done']);
-        if (!$exp) {
-            throw new \RuntimeException('Aucune expertise disponible.');
-        }
-        $jsonl = $exp['jsonl'];
-        $model = $exp['model'];
-        $result = $comparison->compare($items, (string) $jsonl);
-        $up = $db->pdo()->prepare(
-            "INSERT OR REPLACE INTO profile_comparisons(song_id, source_run_id, model, verdicts_json, created_at) VALUES(?,?,?,?,?)"
-        );
-        $up->execute([$songId, $runId, $model, json_encode($result, JSON_UNESCAPED_UNICODE), gmdate('c')]);
-    }
-
-    /** Items canoniques du run profile via le script partagé read-profile-result.py. */
-    private function canonicalItems(int $runId): ?array
-    {
-        $root = dirname(__DIR__, 2);
-        $python = (string) (getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: 'H:/Python/pythoncore-3.14-64/python.exe');
-        $script = $root . '/scripts/read-profile-result.py';
-        if (!is_file($script)) {
-            return null;
-        }
-        $db = dirname(__DIR__, 4) . '/data/databases/EZS_Lab.sqlite';
-        $cmd = escapeshellarg($python) . ' -B ' . escapeshellarg($script) . ' --database ' . escapeshellarg($db) . ' --run-id ' . (int) $runId;
-        $out = @shell_exec($cmd);
-        $d = is_string($out) ? json_decode($out, true) : null;
-        return is_array($d) && ($d['schema'] ?? null) === 'ezstudio.profile.result.v1' ? ($d['items'] ?? null) : null;
+        $comparison->computeAndPersist($db, $songId, $runId);
     }
 
     /** Dernier résultat d'expertise mistral (local) pour la chanson/run sélectionné. */

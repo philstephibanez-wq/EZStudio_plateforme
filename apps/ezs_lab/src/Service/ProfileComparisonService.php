@@ -308,4 +308,51 @@ final class ProfileComparisonService
         }
         return false;
     }
+
+    /**
+     * Rapprochement automatique analyse (run) × expertise (même run) : calcule compare()
+     * et persiste dans profile_comparisons. Appelé après chaque expertise persistée
+     * (déclenchement automatique) et par le bouton « Rapprocher ».
+     * AUCUN fallback cross-run : l'expertise doit appartenir au run demandé.
+     *
+     * @return array<string, array{verdict: string, analyse: mixed, expertise: mixed}>
+     */
+    public function computeAndPersist(Database $db, int $songId, int $runId): array
+    {
+        $items = $this->canonicalItems($db, $runId);
+        if (!$items) {
+            throw new \RuntimeException('Résultat canonique indisponible.');
+        }
+        $st = $db->pdo()->prepare(
+            "SELECT jsonl FROM profile_gemini_results WHERE song_id=? AND source_run_id=? AND jsonl<>'' ORDER BY rowid DESC LIMIT 1"
+        );
+        $st->execute([$songId, $runId]);
+        $jsonl = $st->fetchColumn();
+        if (!is_string($jsonl) || $jsonl === '') {
+            throw new \RuntimeException('Aucune expertise disponible pour ce run.');
+        }
+        $result = $this->compare($items, $jsonl);
+        $up = $db->pdo()->prepare(
+            "INSERT OR REPLACE INTO profile_comparisons(song_id, source_run_id, model, verdicts_json, created_at) VALUES(?,?,?,?,?)"
+        );
+        $up->execute([$songId, $runId, 'gemini', json_encode($result, JSON_UNESCAPED_UNICODE), gmdate('c')]);
+
+        return $result;
+    }
+
+    /** Items canoniques du run profile via le script partagé read-profile-result.py. */
+    private function canonicalItems(Database $db, int $runId): ?array
+    {
+        $root = dirname(__DIR__, 2);
+        $python = (string) (getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: 'H:/Python/pythoncore-3.14-64/python.exe');
+        $script = $root . '/scripts/read-profile-result.py';
+        if (!is_file($script)) {
+            return null;
+        }
+        $cmd = escapeshellarg($python) . ' -B ' . escapeshellarg($script) . ' --database ' . escapeshellarg($db->path()) . ' --run-id ' . (int) $runId;
+        $out = @shell_exec($cmd);
+        $d = is_string($out) ? json_decode($out, true) : null;
+
+        return is_array($d) && ($d['schema'] ?? null) === 'ezstudio.profile.result.v1' ? ($d['items'] ?? null) : null;
+    }
 }
