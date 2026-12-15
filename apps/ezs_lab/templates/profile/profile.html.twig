@@ -143,13 +143,13 @@
       if(f.size>2097152){msg.textContent='Pochette trop lourde (max 2 Mo)';coverInput.value='';return;}
       pendingCover=f;
       const rd=new FileReader();
-      rd.onload=()=>{if(coverPrev){coverPrev.hidden=false;coverPrev.src=String(rd.result);}
-        coverOk.style.display='';coverCancel.style.display='';msg.textContent='Pochette choisie — validez pour l’enregistrer.';};
+      rd.onload=()=>{if(coverPrev){coverPrev.hidden=false;coverPrev.src=String(rd.result);coverPrev.classList.add('ezs-cover--preview');}
+        coverOk.style.display='';coverCancel.style.display='';};
       rd.readAsDataURL(f);
     });
     coverCancel?.addEventListener('click',()=>{
       coverInput.value='';pendingCover=null;
-      if(coverPrev&&savedCoverSrc){coverPrev.src=savedCoverSrc;}
+      if(coverPrev){coverPrev.src=savedCoverSrc;coverPrev.classList.remove('ezs-cover--preview');}
       coverOk.style.display='none';coverCancel.style.display='none';msg.textContent='';
     });
     coverOk?.addEventListener('click',async()=>{
@@ -166,7 +166,7 @@
         msg.textContent='Pochette enregistrée';
         setTimeout(()=>{msg.textContent='';},2500);
       }catch(e){msg.textContent='Erreur pochette : '+(e.message||'');}
-      finally{coverOk.disabled=false;coverOk.style.display='none';coverCancel.style.display='none';pendingCover=null;coverInput.value='';}
+      finally{coverOk.disabled=false;coverOk.style.display='none';coverCancel.style.display='none';pendingCover=null;coverInput.value='';coverPrev?.classList.remove('ezs-cover--preview');}
     });
   }
 })();
