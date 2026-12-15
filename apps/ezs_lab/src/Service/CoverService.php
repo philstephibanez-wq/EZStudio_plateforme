@@ -163,6 +163,56 @@ final class CoverService
         return self::ALLOWED_EXT[$ext] ?? null;
     }
 
+    public const MAX_UPLOAD_BYTES = 2097152; // 2 Mo
+
+    /**
+     * Enregistre une pochette uploadée manuellement pour un hash audio.
+     * Validation stricte : extension + magic bytes (finfo), taille max 2 Mo.
+     * Le nom de fichier final est dérivé du hash audio (jamais du nom uploadé).
+     *
+     * @return string extension retenue ('jpg'|'png'|'webp')
+     */
+    public function storeUpload(string $audioHash, string $tmpPath, string $originalName): string
+    {
+        $hash = self::sanitizeHash($audioHash);
+        if ($hash === null || !is_file($tmpPath) || filesize($tmpPath) === 0) {
+            throw new \InvalidArgumentException('cover_upload_invalid');
+        }
+        if (filesize($tmpPath) > self::MAX_UPLOAD_BYTES) {
+            throw new \InvalidArgumentException('cover_trop_volumineuse (max 2 Mo)');
+        }
+        $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        if (!isset(self::ALLOWED_EXT[$ext])) {
+            throw new \InvalidArgumentException('cover_extension_refusee (jpg, png, webp)');
+        }
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($tmpPath);
+        if ($mime !== self::ALLOWED_EXT[$ext]) {
+            throw new \InvalidArgumentException('cover_mime_incoherent');
+        }
+        $dir = $this->coversDir();
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \RuntimeException('cover_dir_indisponible');
+        }
+        // Supprime une éventuelle cover d'une autre extension pour ce hash.
+        foreach (array_keys(self::ALLOWED_EXT) as $old) {
+            if ($old !== $ext) {
+                @unlink($dir . '/' . $hash . '.' . $old);
+            }
+        }
+        $target = $dir . '/' . $hash . '.' . $ext;
+        $tmp = $dir . '/.' . $hash . '.' . $ext . '.' . getmypid() . '.tmp';
+        if (!@rename($tmpPath, $tmp) && !@copy($tmpPath, $tmp)) {
+            throw new \RuntimeException('cover_deplacement_impossible');
+        }
+        if (!@rename($tmp, $target)) {
+            @unlink($tmp);
+            throw new \RuntimeException('cover_ecriture_impossible');
+        }
+
+        return $ext;
+    }
+
     private function probeVideoCodec(string $mp3): ?string
     {
         $cmd = sprintf(

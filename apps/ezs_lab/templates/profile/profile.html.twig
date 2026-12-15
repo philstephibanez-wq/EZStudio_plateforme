@@ -93,7 +93,7 @@
 .icon-btn{padding:3px 8px;font-size:13px;line-height:1.2;cursor:pointer}
 </style>
 <div class="prof-ui">
-<section class="card" id="part-1-song-card" {% if selected_song %}data-identity-url="{{ path('profile_song_identity', {id: selected_song.id}) }}"{% endif %}>
+<section class="card" id="part-1-song-card" {% if selected_song %}data-identity-url="{{ path('profile_song_identity', {id: selected_song.id}) }}" data-cover-url="{{ path('profile_song_cover_upload', {id: selected_song.id}) }}" data-cover-img-base="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: '{ext}'}) }}"{% endif %}>
   <div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span class="badge">1 · Chanson</span>
@@ -105,6 +105,12 @@
             <button type="button" id="song-edit-toggle" class="secondary icon-btn" title="Modifier le titre et l'interprète">✎</button>
             <button type="button" id="song-edit-save" style="display:none;padding:5px 10px;font-size:12px">Valider</button>
             <button type="button" id="song-edit-cancel" class="secondary" style="display:none;padding:5px 9px;font-size:12px">Annuler</button>
+            <label for="song-cover-input" style="display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#cbd5e1;cursor:pointer" title="Importer une pochette (jpg/png/webp, max 2 Mo) — remplace la pochette embarquée">Pochette
+              <span style="display:flex;align-items:center;gap:8px">
+                <img id="song-cover-preview" class="ezs-cover"{% if cover_ext is defined and cover_ext %} src="{{ path('lab_cover', {hash: selected_song.audio_sha256, ext: cover_ext}) }}"{% else %} hidden{% endif %} alt="Pochette" width="40" height="40">
+                <input type="file" id="song-cover-input" accept="image/jpeg,image/png,image/webp" style="font-size:11px;max-width:180px">
+              </span>
+            </label>
           </div>
           {% if selected_song.source_filename is defined and selected_song.source_filename %}<div class="meta" style="font-size:11px;margin-top:2px">{{ selected_song.source_filename }}</div>{% endif %}
         </div>
@@ -124,6 +130,23 @@
     const saveEdit=async()=>{const nt=tEl.value.trim(),na=aEl.value.trim();if(!url||!nt||!na){return;}if(nt===origT&&na===origA){setEdit(false);return;}msg.textContent='Enregistrement…';btnSave.disabled=true;try{const fd=new FormData();fd.append('title',nt);fd.append('artist',na);const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'X-EZS-Song-Identity':'save'},body:fd});if(!r.ok)throw new Error(r.status);origT=nt;origA=na;setEdit(false);msg.textContent='Enregistré';setTimeout(()=>msg.textContent='',2000);}catch(_){msg.textContent='Erreur';}finally{btnSave.disabled=false;}};
     pen?.addEventListener('click',()=>setEdit(true)); btnCancel?.addEventListener('click',cancelEdit); btnSave?.addEventListener('click',saveEdit);
     [tEl,aEl].forEach(el=>el.addEventListener('keydown',(e)=>{if(el.readOnly)return;if(e.key==='Enter'){e.preventDefault();saveEdit();}else if(e.key==='Escape'){e.preventDefault();cancelEdit();}}));
+    // Upload de la pochette : POST multipart vers le contrôleur covers (ancre = hash audio).
+    // Après succès, seul l'aperçu <img> est mis à jour (cache-buster) : aucun rechargement de page.
+    const coverUrl=card?.dataset.coverUrl, coverImgBase=card?.dataset.coverImgBase,
+          coverInput=document.getElementById('song-cover-input'), coverPrev=document.getElementById('song-cover-preview');
+    coverInput?.addEventListener('change',async()=>{
+      const f=coverInput.files?.[0]; if(!f||!coverUrl||!coverImgBase)return;
+      msg.textContent='Envoi de la pochette…';
+      try{
+        const fd=new FormData(); fd.append('cover',f);
+        const r=await fetch(coverUrl,{method:'POST',credentials:'same-origin',headers:{'X-EZS-Cover':'upload'},body:fd});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+        if(coverPrev){coverPrev.hidden=false;coverPrev.src=coverImgBase.replace('{ext}',d.ext)+'?v='+Date.now();}
+        msg.textContent='Pochette enregistrée';
+        setTimeout(()=>{msg.textContent='';},2500);
+      }catch(e){msg.textContent='Erreur pochette : '+(e.message||'');}
+    });
   }
 })();
 </script>

@@ -246,6 +246,7 @@ final class ProfileController extends AbstractController
         \EZSLab\Service\Database $db,
         \EZSLab\Service\ProfileComparisonService $comparison,
         \EZSLab\Service\ProfileExpertiseStatus $expertiseStatus,
+        \EZSLab\Service\CoverService $covers,
     ): Response {
         $song = $catalog->selectedSong($this->songId($request));
         $runs = [];
@@ -314,6 +315,7 @@ final class ProfileController extends AbstractController
             'quota_rows' => $quotaRows,
             'songs' => $catalog->songs(),
             'selected_song' => $song,
+            'cover_ext' => $song ? $covers->coverExt((string) ($song['audio_sha256'] ?? '')) : null,
             'profile_runs' => $runs,
             'selected_profile_run' => $selected,
             'profile_job' => $selected ? $execution->jobForRun((int)$selected['id']) : null,
