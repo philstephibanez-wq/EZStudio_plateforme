@@ -14,6 +14,7 @@ services:
         bind:
             $databasePath: '%app.database_path%'
             $labRoot: '%ezs_lab.app_dir%'
+            $platformRoot: '%kernel.project_dir%'
 
     App\Service\OrchestratorQueueClient:
         arguments:
