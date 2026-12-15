@@ -42,6 +42,7 @@
 {"path": "apps/ezs_lab/contracts/PROFILE_UI_E05_R1.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "apps/ezs_lab/contracts/chords.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/contracts/engines/stems.v1.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.bad-domain.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.blacklist-mode-invalid.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.fingerprint-mismatch.json", "language": ".json", "status": "indexed", "scope": "production"}
@@ -122,6 +123,8 @@
 {"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2a.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2b.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2c.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2d.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2e.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/profile/semantic.clap-open-vocabulary.r3b35c.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/engine.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
@@ -158,6 +161,7 @@
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_ks.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "language": ".py", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/vocal_f0.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/optimization_guard.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/perf_probe.py", "language": ".py", "status": "indexed", "scope": "production"}
@@ -195,6 +199,7 @@
 {"path": "apps/ezs_lab/scripts/_common.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-presets.py", "language": ".py", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/scripts/export-profile-analysis-jsonl.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-expertise.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/export-profile-results.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/scripts/profile-mistral-local.py", "language": ".py", "status": "indexed", "scope": "production"}
@@ -232,6 +237,7 @@
 {"path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/CatalogController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ChordsExperimentController.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Controller/CoverController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/LabCancellationRecoveryController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/LabController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/LabRetryController.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -252,6 +258,7 @@
 {"path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Entity/.gitignore", "language": "script", "status": "unsupported_inventory_only", "scope": "production"}
+{"path": "apps/ezs_lab/src/EventListener/NoCacheHtmlListener.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/EventSubscriber/WorkbenchHomeSubscriber.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Kernel.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -260,6 +267,7 @@
 {"path": "apps/ezs_lab/src/Service/CatalogService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/ChordsExperimentService.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Service/CoverService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/Database.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/ExpertiseEngineRegistry.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -289,9 +297,11 @@
 {"path": "apps/ezs_lab/src/Service/SongLookup.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/SourcingConfigRegistry.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Service/StemsEngineContract.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/StemsScientificRunSync.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/WorkbenchCatalog.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Twig/CoverExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/LabVersionExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/TransxExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -305,8 +315,12 @@
 {"path": "apps/ezs_lab/templates/chords/stems.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/forensic/profile_trace.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_actions.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/profile/_expertise_table.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/profile/_pipeline_live.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_pipeline_table.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_song_selector.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/expertise_prompt_page.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
@@ -324,6 +338,7 @@
 {"path": "apps/ezs_lab/tests/contracts/gemini_fixture.json", "language": ".json", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/extensions/test_popup.cjs", "language": ".cjs", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/profile_items_ui_e05.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "apps/ezs_lab/tests/test_profile_canonical_types_r1.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_contracts_e02.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_items_e04.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_meter_threshold_r3b.py", "language": ".py", "status": "indexed", "scope": "test"}
@@ -805,6 +820,7 @@
 {"path": "tests/Service/ExplicitMigrationGuardTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/GeminiExpertiseEngineTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/LabSingleDispatchTest.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "tests/Service/ProfileComparisonServiceTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueBarrierPathsTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueManagerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/SourcingConfigRegistryTest.php", "language": ".php", "status": "indexed", "scope": "test"}
