@@ -26,3 +26,11 @@ Expertise externe Gemini opérationnelle en moteur déclaratif (issue #25, sous-
 - **Rapprochements** (run analyse × expertise rev #33, persistés dans `profile_comparisons`) : Aline (run #558) et My Sweet Lord (run #559, job #983) → 12/12 items en « bon » ou « documenté », aucun « faux ».
 - **Affichage** : runs legacy (ex. #537) rendus tels que stockés en BDD, plus de « Array ».
 - Tests : Python 76/76 OK ; PHPUnit 38 tests (2 échecs préexistants `QueueDispatchControllerTest`, dépendants de la FIFO live).
+
+## Mise à jour 15/12/2026 (v1.8.0.L0a131–L0a133)
+
+- **Prompt rev #34 actif** (sha `bf50ae5e…`) : valeur non documentée = `null`, jamais bloquant. Campagne FIFO : 91 jobs terminés OK, 0 KO, 0 rejet ; 40 fiches rev #34 persistées.
+- **Expertise toujours fraîche** : plus de case « cache » ; le bouton Gemini = appel API réel à chaque clic, persisté en BDD (upsert). Contrat `gemini.v1.json` : `cache.admission = always_fresh_call`. Consultation du persisté uniquement en read/monitor.
+- **Rapprochement automatique** : `ProfileComparisonService::computeAndPersist` appelé par le worker après chaque expertise persistée (best effort). Strictement sur le run concerné (plus de fallback cross-run). Vérifié sur « Le Sud » (run #584, job #1070) : seul « faux » = tonalité Si majeur (lab) vs Mi majeur (expertise).
+- **Nav** : chanson courante affichée dans l'en-tête (`?song=` propagé) ; onglets workflow désactivés sans sélection.
+- **Contrats moteurs** : `contracts/engines/` peut contenir plusieurs schémas (gemini.v1.json, stems.v1.json) ; le registry expertise ignore les autres schémas. Chantier STEMS déclaratif (#55) en pause.
