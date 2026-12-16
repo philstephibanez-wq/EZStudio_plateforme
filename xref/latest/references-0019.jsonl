@@ -1,3 +1,13 @@
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 99, "method": "lexical_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 99, "method": "python_ast_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 16, "method": "lexical_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 16, "method": "python_ast_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 39, "method": "lexical_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 39, "method": "python_ast_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 55, "method": "lexical_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 55, "method": "python_ast_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 107, "method": "lexical_candidate", "ambiguity": 58, "scope": "production"}
+{"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 107, "method": "python_ast_candidate", "ambiguity": 58, "scope": "production"}
 {"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 108, "method": "lexical_candidate", "ambiguity": 58, "scope": "production"}
 {"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 108, "method": "python_ast_candidate", "ambiguity": 58, "scope": "production"}
 {"symbol_id": 397, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 122, "method": "lexical_candidate", "ambiguity": 58, "scope": "production"}
@@ -3078,12 +3088,3 @@
 {"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 52, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 52, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 58, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 58, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 62, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 62, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 63, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 63, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 64, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 64, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/LabQueueProbe.php", "line": 20, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 431, "path": "apps/ezs_orchestrator/src/Module/Coordination/LabQueueProbe.php", "line": 45, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
