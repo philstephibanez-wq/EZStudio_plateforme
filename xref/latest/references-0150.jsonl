@@ -733,7 +733,7 @@
 {"symbol_id": 3689, "path": "src/Service/QueueWaitingCancellation.php", "line": 25, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 3689, "path": "src/Service/SharedGpuTelemetryService.php", "line": 15, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 3689, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 12, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
-{"symbol_id": 3689, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 64, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
+{"symbol_id": 3689, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 77, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 3689, "path": "tests/Service/ExplicitMigrationGuardTest.php", "line": 16, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 3689, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 10, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 3689, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 49, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}

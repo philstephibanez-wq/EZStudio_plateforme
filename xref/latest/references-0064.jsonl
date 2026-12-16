@@ -1395,7 +1395,7 @@
 {"symbol_id": 1563, "path": "src/Service/QueueCancellationRecovery.php", "line": 69, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1563, "path": "src/Service/QueueCancellationRecovery.php", "line": 70, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1563, "path": "src/Service/QueueCancellationRecovery.php", "line": 70, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1563, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 53, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
+{"symbol_id": 1563, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 66, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 1563, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 132, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 1563, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 132, "method": "php_token_candidate", "ambiguity": 3, "scope": "test"}
 {"symbol_id": 1563, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 134, "method": "lexical_candidate", "ambiguity": 3, "scope": "test"}
@@ -2343,12 +2343,12 @@
 {"symbol_id": 1569, "path": "src/Service/SharedGpuTelemetryService.php", "line": 10, "method": "php_token_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 1569, "path": "src/Service/SharedGpuTelemetryService.php", "line": 11, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 1569, "path": "src/Service/SharedGpuTelemetryService.php", "line": 11, "method": "php_token_candidate", "ambiguity": 12, "scope": "production"}
-{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 42, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
-{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 42, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
-{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 43, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
-{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 43, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
-{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 44, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
-{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 44, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
+{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 55, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
+{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 55, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
+{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 56, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
+{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 56, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
+{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 57, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
+{"symbol_id": 1569, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 57, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
 {"symbol_id": 1569, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 17, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
 {"symbol_id": 1569, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 18, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
 {"symbol_id": 1569, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 20, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}

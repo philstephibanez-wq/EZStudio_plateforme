@@ -140,7 +140,7 @@
 {"symbol_id": 1760, "path": "src/Service/QueueCancellationRecovery.php", "line": 191, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1760, "path": "src/Service/QueueWaitingCancellation.php", "line": 24, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1760, "path": "src/Service/QueueWaitingCancellation.php", "line": 24, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1760, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 73, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 1760, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 86, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1760, "path": "tests/Service/ExplicitMigrationGuardTest.php", "line": 24, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1760, "path": "tests/Service/ExplicitMigrationGuardTest.php", "line": 24, "method": "php_token_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1760, "path": "tests/Service/ExplicitMigrationGuardTest.php", "line": 25, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}

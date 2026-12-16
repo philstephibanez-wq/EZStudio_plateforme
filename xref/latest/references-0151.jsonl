@@ -2501,7 +2501,7 @@
 {"symbol_id": 3718, "path": "shared/templates/_gpu_monitor.html.twig", "line": 31, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3718, "path": "shared/translations/ezs_quota.fr.json", "line": 10, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3718, "path": "src/Service/SharedGpuTelemetryService.php", "line": 28, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 3718, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 70, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 3718, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 83, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3718, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 72, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3718, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 10, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3718, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 49, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}

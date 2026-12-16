@@ -851,7 +851,7 @@
 {"symbol_id": 2464, "path": "src/Service/QueueManager.php", "line": 41, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 2464, "path": "src/Service/QueueManager.php", "line": 361, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 2464, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 12, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
-{"symbol_id": 2464, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 70, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
+{"symbol_id": 2464, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 83, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 2464, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 43, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 2464, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 48, "method": "js_ast_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 2464, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 48, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
@@ -1826,7 +1826,7 @@
 {"symbol_id": 2477, "path": "src/Service/QueueManager.php", "line": 41, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 2477, "path": "src/Service/QueueManager.php", "line": 361, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 2477, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 12, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
-{"symbol_id": 2477, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 70, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
+{"symbol_id": 2477, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 83, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 2477, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 43, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 2477, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 48, "method": "js_ast_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 2477, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 48, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}

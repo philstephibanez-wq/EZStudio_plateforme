@@ -580,8 +580,8 @@
 {"symbol_id": 1355, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 42, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1355, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 95, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1355, "path": "apps/ezs_lab/src/EventSubscriber/WorkbenchHomeSubscriber.php", "line": 31, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1355, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 26, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 1355, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 34, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 1355, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 39, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 1355, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 47, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1355, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 7, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1355, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 28, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1355, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 9, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}

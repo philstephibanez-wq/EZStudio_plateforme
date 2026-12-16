@@ -696,8 +696,8 @@
 {"symbol_id": 2988, "path": "src/Service/QueueManager.php", "line": 438, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 2988, "path": "src/Service/QueueManager.php", "line": 451, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 2988, "path": "src/Service/QueueManager.php", "line": 455, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 2988, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 48, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 2988, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 71, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 2988, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 61, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 2988, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 84, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 2988, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 76, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 2988, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 112, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 2988, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 113, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}

@@ -1044,7 +1044,7 @@
 {"symbol_id": 3955, "path": "src/Service/QueueManager.php", "line": 41, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3955, "path": "src/Service/QueueManager.php", "line": 361, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3955, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 12, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
-{"symbol_id": 3955, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 70, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
+{"symbol_id": 3955, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 83, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 3955, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 43, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 3955, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 48, "method": "js_ast_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 3955, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 48, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
@@ -1326,9 +1326,9 @@
 {"symbol_id": 3958, "path": "src/Service/QueueRecoveryProcessGuard.php", "line": 12, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3958, "path": "src/Service/QueueWaitingCancellation.php", "line": 24, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3958, "path": "src/Service/QueueWaitingCancellation.php", "line": 28, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 3958, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 20, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 3958, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 55, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 3958, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 57, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 3958, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 33, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 3958, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 68, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 3958, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 70, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3958, "path": "tests/Service/LabSingleDispatchTest.php", "line": 48, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3958, "path": "tests/Service/LabSingleDispatchTest.php", "line": 53, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3958, "path": "tests/Service/LabSingleDispatchTest.php", "line": 60, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
@@ -2189,10 +2189,10 @@
 {"symbol_id": 3960, "path": "src/Service/QueueManager.php", "line": 450, "method": "php_token_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 3960, "path": "src/Service/QueueManager.php", "line": 451, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
 {"symbol_id": 3960, "path": "src/Service/QueueManager.php", "line": 455, "method": "lexical_candidate", "ambiguity": 13, "scope": "production"}
-{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 61, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
-{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 61, "method": "php_token_candidate", "ambiguity": 13, "scope": "test"}
-{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 62, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
-{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 62, "method": "php_token_candidate", "ambiguity": 13, "scope": "test"}
+{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 74, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
+{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 74, "method": "php_token_candidate", "ambiguity": 13, "scope": "test"}
+{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 75, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
+{"symbol_id": 3960, "path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "line": 75, "method": "php_token_candidate", "ambiguity": 13, "scope": "test"}
 {"symbol_id": 3960, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 76, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
 {"symbol_id": 3960, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 113, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
 {"symbol_id": 3960, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 137, "method": "lexical_candidate", "ambiguity": 13, "scope": "test"}
