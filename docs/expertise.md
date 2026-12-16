@@ -34,3 +34,13 @@ Expertise externe Gemini opérationnelle en moteur déclaratif (issue #25, sous-
 - **Rapprochement automatique** : `ProfileComparisonService::computeAndPersist` appelé par le worker après chaque expertise persistée (best effort). Strictement sur le run concerné (plus de fallback cross-run). Vérifié sur « Le Sud » (run #584, job #1070) : seul « faux » = tonalité Si majeur (lab) vs Mi majeur (expertise).
 - **Nav** : chanson courante affichée dans l'en-tête (`?song=` propagé) ; onglets workflow désactivés sans sélection.
 - **Contrats moteurs** : `contracts/engines/` peut contenir plusieurs schémas (gemini.v1.json, stems.v1.json) ; le registry expertise ignore les autres schémas. Chantier STEMS déclaratif (#55) en pause.
+
+## Mise à jour 16/12/2026 (indépendance analyse × expertise × rapprochement)
+
+- **Analyse, expertise et rapprochement sont strictement indépendants** : n'importe quel run d'analyse peut être rapproché de n'importe quel run d'expertise. `ProfileComparisonService::computeAndPersistCross($db, $song, $runAnalyse, $runExpertise)` ; bouton « Rapprocher » avec paramètre `expertise_run` (rempli depuis la selectbox). Vérifié : run #606 × expertise run #560 → persisté, 6 bon / 0 faux pour « Aline ».
+- **Catalogue / page Profile** : la dernière expertise persistée de la chanson s'affiche quel que soit le run d'analyse sélectionné (repli cross-run marqué, lecture BDD seule, aucun appel API). Selectbox « Expertise #N · run #… » remplie depuis `allValidResultsForSong` (toutes les expertises persistées, plus récente en haut et sélectionnée).
+- **Preset analyse v2e** (`profile-r3b35c-compat.v2e.json`) : `canonicalize: relative_major` supprimé du module Krumhansl-Schmuckler — la tonalité globale (mode inclus) est rapportée telle quelle (ex. House of the Rising Sun → La mineur). Tracker tempo : correction d'octave par alignement sur les onsets. Durée item 2 : durée conteneur ffprobe.
+- **Comparateur** : item 4 = équivalence d'octave/subdivision (×2, ×½, ×3/2, ×2/3) ; item 5 = pitch-class (enharmoniques D# = Mi bémol) + correspondance du champ `modulation` ; item 6 = alias de genres élargis dans `profile-projection.v1.json`.
+- **Résultats sur les 46 dernières analyses** (vs expertise persistée) : item 5 faux 18→15, item 4 faux 15→13. Restent : item 3 (mesure, détection beat_this) et item 6 (classifieur de genre).
+- **Catalogue** : tri Titre/Interprète + filtre alphabétique A–Z 100 % serveur (`WorkbenchController::applySort`, liens GET purs).
+- **Tests anti-régression** : `tests/Service/ProfileCrossIndependenceTest` (7 tests : octave, enharmoniques, modulation, repli cross-run expertise, computeAndPersistCross, tri catalogue). Suite : PHPUnit 45 tests (2 échecs préexistants `QueueDispatchControllerTest`), Python 76/76 OK.

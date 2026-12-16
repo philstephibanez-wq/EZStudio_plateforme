@@ -59,11 +59,14 @@ final class ProfileGeminiController
                 $revision = (int) $rows[0]['revision'];
                 if ($monitor) {
                     // The documentary report remains readable even when Orchestrator is unavailable.
+                    // Analyse et expertise sont indépendantes : on renvoie AUSSI tous les
+                    // rapports persistés de la chanson (selectbox), pas seulement celui du run.
                     $report = $jobs->latestValidResult($song, $run, $revision);
+                    $reports = $jobs->allValidResultsForSong($song);
                     try {
                         $state = $jobs->currentQueueState($song, $run, $revision);
                     } catch (\Throwable) {
-                        return $this->reply(['queue_available'=>false,'queue_state'=>null,'report'=>$report]);
+                        return $this->reply(['queue_available'=>false,'queue_state'=>null,'report'=>$report,'reports'=>$reports]);
                     }
                     if ($state === null) {
                         // Job global disparu (ex. supprimé côté Orchestrator) : on ne reste
@@ -72,7 +75,7 @@ final class ProfileGeminiController
                     }
                     $details = $state !== null && $state['status'] === 'ended' && $state['has_error']
                         ? $jobs->rejectionDetails($state['queue_id'], $song, $run, $state['prompt_revision_id']) : [];
-                    return $this->reply(['queue_available'=>true,'queue_state'=>$state,'report'=>$report,'error_details'=>$details]);
+                    return $this->reply(['queue_available'=>true,'queue_state'=>$state,'report'=>$report,'reports'=>$reports,'error_details'=>$details]);
                 }
                 if ($read) return $this->reply($jobs->latestValidResult($song, $run, $revision) ?? []);
                 // $force est toujours true ici : admission = nouvel appel API systématique.

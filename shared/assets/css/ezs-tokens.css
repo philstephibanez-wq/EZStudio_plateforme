@@ -44,7 +44,7 @@
 .main-nav a.ezs-tab--lyrics, .item-tabs a.ezs-tab--lyrics, .nav-tabs .nav-link.ezs-tab--lyrics { border-bottom: 3px solid var(--ezs-item-lyrics); }
 .main-nav a.ezs-tab--catalog, .main-nav a.ezs-tab--runs { border-bottom: 3px solid #64748b; }
 /* Badge chanson courante : onglet à part entière, vert pastel (comme Stems). */
-.main-nav a.ezs-tab--current { border-bottom: 3px solid var(--ezs-item-stems); background: rgba(22, 163, 74, 0.16); border-color: rgba(134, 239, 172, 0.35); }
+.main-nav a.ezs-tab--current { border-bottom: 3px solid var(--ezs-state-ok, #16a34a); background: rgba(22, 163, 74, 0.16); border-color: rgba(134, 239, 172, 0.35); }
 .main-nav a.ezs-tab--current:hover { background: rgba(22, 163, 74, 0.28); }
 .main-nav a.ezs-tab--profile.active, .item-tabs a.ezs-tab--profile.active, .nav-tabs .nav-link.ezs-tab--profile.active { background: rgba(14, 165, 233, 0.24) !important; color: var(--ezs-item-profile-fg) !important; border-color: var(--ezs-item-profile) !important; font-weight: 700; }
 .main-nav a.ezs-tab--stems.active, .item-tabs a.ezs-tab--stems.active, .nav-tabs .nav-link.ezs-tab--stems.active { background: rgba(59, 130, 246, 0.26) !important; color: var(--ezs-item-stems-fg) !important; border-color: var(--ezs-item-stems) !important; font-weight: 700; }

@@ -97,20 +97,37 @@
             "folk",
             "folk_roots",
             "singer-songwriter",
-            "auteur-compositeur"
+            "auteur-compositeur",
+            "variété",
+            "variété française"
         ],
         "pop": [
             "pop",
             "pop ballad",
             "ballad",
             "yé-yé",
-            "ye-ye"
+            "ye-ye",
+            "indie pop",
+            "easy listening",
+            "traditional pop",
+            "nederpop",
+            "reggae pop"
         ],
         "rock": [
             "rock",
             "folk rock",
             "pop rock",
-            "gospel rock"
+            "gospel rock",
+            "rockabilly",
+            "country rock",
+            "art rock",
+            "rock progressif",
+            "progressive rock",
+            "soft rock",
+            "pop baroque"
+        ],
+        "country": [
+            "country"
         ],
         "classique": [
             "classical",
@@ -120,7 +137,13 @@
         "jazz_blues": [
             "jazz",
             "blues",
-            "soul"
+            "soul",
+            "cool jazz",
+            "west coast jazz",
+            "rhythm and blues",
+            "r&b",
+            "country blues",
+            "rock and roll"
         ],
         "electro": [
             "electronic",

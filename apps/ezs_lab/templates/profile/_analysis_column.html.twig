@@ -74,7 +74,7 @@
         </script>
         <button type="button" class="secondary" id="profile-live-cancel" disabled>Annuler</button>
         {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' %}
-        <form method="post" action="{{ path('profile_rapprocher') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><input type="hidden" name="run" value="{{ selected_profile_run.id }}"><button type="submit" class="secondary" title="Calcule et persiste le rapprochement bon/faux/non documenté en BDD">Rapprocher</button></form>
+        <form method="post" action="{{ path('profile_rapprocher') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><input type="hidden" name="run" value="{{ selected_profile_run.id }}"><input type="hidden" name="expertise_run" id="rapprocher-expertise-run" value=""><button type="submit" class="secondary" title="Calcule et persiste le rapprochement (analyse du run sélectionné × expertise choisie dans la liste) en BDD">Rapprocher</button></form>
         {% endif %}
         <form method="get" action="{{ path('workbench_profile') }}" style="margin:0"><input type="hidden" name="song" value="{{ selected_song.id }}"><select name="run" onchange="this.form.submit()" style="font-size:11px">{% for r in profile_runs %}<option value="{{ r.id }}" {{ selected_profile_run and r.id == selected_profile_run.id ? 'selected' : '' }}>{{ r.public_id }} · {{ r.state }}</option>{% else %}<option>Aucun run</option>{% endfor %}</select></form>
       </div>

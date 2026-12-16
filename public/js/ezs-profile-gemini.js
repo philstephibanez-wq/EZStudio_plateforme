@@ -134,7 +134,9 @@
             sel.selectedIndex = 0;
         };
     }
-    const valid = data => data && String(data.run) === button.dataset.run
+    // Analyse et expertise sont indépendantes : un rapport d'expertise est valide
+    // quel que soit le run d'analyse affiché (le run du rapport est data.run).
+    const valid = data => data
         && (typeof data.jsonl === 'string' && data.jsonl.trim().length > 0 ||
         Array.isArray(data.items) && data.items.length > 0 && data.items.every(item => item &&
             typeof item.item_id === 'string' && (typeof item.verdict === 'string' || item.verdict === null) &&
@@ -362,21 +364,30 @@
         copyJsonl.disabled = !jsonl.value;
         copyStatus.textContent = '';
     }
+    function syncRapprocherRun() {
+        // Croisement libre analyse × expertise : le run d'expertise choisi alimente le formulaire Rapprocher.
+        const input = document.getElementById('rapprocher-expertise-run');
+        const data = reports[Number(revision.value)];
+        if (input) input.value = data && data.run ? String(data.run) : '';
+    }
     function choices() {
         if (!reports.length) return;
-        revision.replaceChildren(...reports.map((_, i) => new Option('Expertise #' + (i + 1), i)));
-        revision.value = String(reports.length - 1);
+        // Liste de la plus récente à la plus ancienne ; la plus récente est sélectionnée.
+        revision.replaceChildren(...reports.map((_, i) => new Option('Expertise #' + (i + 1) + (reports[i].run ? ' · run #' + reports[i].run : ''), i)));
+        revision.value = '0';
         revision.disabled = button.disabled;
+        syncRapprocherRun();
     }
     revision.addEventListener('change', () => {
         const data = reports[Number(revision.value)];
         if (!data) return;
         renderReport(data);
         drawQueueProgress(currentState);
+        syncRapprocherRun();
     });
     choices();
     if (reports.length) {
-        renderReport(reports.at(-1));
+        renderReport(reports[0]);
     }
     button.addEventListener('click', async () => {
         if (button.disabled) return;
@@ -444,6 +455,7 @@
             if (epoch !== generation || submitting) return;
             if (typeof data.queue_available !== 'boolean' || !Object.hasOwn(data, 'queue_state')) throw new Error('État FIFO absent');
             keepReport(data.report);
+            if (Array.isArray(data.reports)) for (const r of data.reports) keepReport(r);
             const state = data.queue_available ? data.queue_state : null;
             const view = queueView(state, data.queue_available);
             if (attemptKey(currentState) !== attemptKey(state) || state?.status !== 'progressing') { /* état terminal ou nouveau job */ }

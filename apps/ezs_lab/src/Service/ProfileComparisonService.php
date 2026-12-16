@@ -82,8 +82,14 @@ final class ProfileComparisonService
                 if (!is_array($a) || !is_array($e)) return false;
                 $ab = $this->toQuarter($a);
                 $eb = $this->toQuarter($e);
-                if ($ab === null || $eb === null) return false;
-                return abs((int) round($ab) - (int) round($eb)) <= (int) self::TOLERANCE['4'];
+                if ($ab === null || $eb === null || $ab <= 0 || $eb <= 0) return false;
+                if (abs((int) round($ab) - (int) round($eb)) <= (int) self::TOLERANCE['4']) return true;
+                // Équivalence d'octave/subdivision : x2, x1/2, x3/2, x2/3 (même pulsation perçue).
+                $r = $ab / $eb;
+                foreach ([2.0, 0.5, 1.5, 2.0 / 3.0] as $f) {
+                    if (abs($r - $f) / $f <= 0.02) return true;
+                }
+                return false;
             case '5': // tonalité : object {tonic, mode, ...} des deux côtés (équivalences FR/EN + modulations)
                 if (!is_array($a) || !is_array($e)) return false;
                 $ka = $this->normKey(trim($a['tonic'] . ' ' . $a['mode']));
@@ -93,6 +99,19 @@ final class ProfileComparisonService
                 $pa = preg_split('/\s+/', $ka) ?: [];
                 $pe = preg_split('/\s+/', $ke) ?: [];
                 if (($pa[0] ?? '') !== '' && ($pa[0] ?? '') === ($pe[0] ?? '')) return true;
+                // Équivalence enharmonique : même classe de hauteur (D# == Mib) + même mode.
+                $pca = $this->pitchClass($pa[0] ?? '');
+                $pce = $this->pitchClass($pe[0] ?? '');
+                $modeA = end($pa) ?: '';
+                $modeE = end($pe) ?: '';
+                if ($pca !== null && $pca === $pce && ($modeA === $modeE || $modeA === '' || $modeE === '')) return true;
+                // La modulation déclarée côté analyse peut être la tonalité globale cherchée.
+                if (is_array($a) && is_string($a['modulation'] ?? null) && $a['modulation'] !== '') {
+                    if ($this->normKey(trim($a['modulation'])) === $ke) return true;
+                    $pm = preg_split('/\\s+/', $this->normKey(trim($a['modulation']))) ?: [];
+                    if (($pm[0] ?? '') !== '' && $this->pitchClass($pm[0]) !== null && $this->pitchClass($pm[0]) === $pce
+                        && (($pm[1] ?? '') === $modeE || $modeE === '')) return true;
+                }
                 if ($this->keyModulationMatch($a, $e)) return true;
                 return false;
             case '6': // genre : array<string> des deux côtés (tokens + familles via alias du contrat)
@@ -202,6 +221,16 @@ final class ProfileComparisonService
         return mb_strtolower(trim($v));
     }
 
+    /** Classe de hauteur (0-11) d'une note normalisée anglaise (c, c#, db, d, ...). */
+    private function pitchClass(string $note): ?int
+    {
+        if (preg_match('/^([a-g])(#|b)?$/', trim($note), $m) !== 1) return null;
+        $base = ['c' => 0, 'd' => 2, 'e' => 4, 'f' => 5, 'g' => 7, 'a' => 9, 'b' => 11][strtolower($m[1])];
+        if (($m[2] ?? '') === '#') $base += 1;
+        if (($m[2] ?? '') === 'b') $base -= 1;
+        return (($base % 12) + 12) % 12;
+    }
+
     /** Normalisation tonalité : traduit les notations FR/EN (do/ré/mi… ↔ C/D/E…, majeur/majeur ↔ major, mineur ↔ minor). */
     private function normKey(string $v): string
     {
@@ -214,7 +243,7 @@ final class ProfileComparisonService
         $v = str_replace(['mineur', 'minor'], 'minor', $v);
         $v = str_replace(['dièse', 'diese', 'dies'], '#', $v);
         $v = str_replace(['bémol', 'bemol'], 'b', $v);
-        $v = preg_replace('/\s+#/', '#', $v);
+        $v = preg_replace('/\s+(#|b)(?=\s|$)/u', '$1', $v);
         return preg_replace('/\s+/', ' ', trim($v));
     }
 
@@ -319,6 +348,15 @@ final class ProfileComparisonService
      */
     public function computeAndPersist(Database $db, int $songId, int $runId): array
     {
+        return $this->computeAndPersistCross($db, $songId, $runId, $runId);
+    }
+
+    /**
+     * Rapprochement croisé : analyse du run $runId × expertise persistée du run
+     * $expertiseRunId (indépendants — n'importe quelle paire est valide).
+     */
+    public function computeAndPersistCross(Database $db, int $songId, int $runId, int $expertiseRunId): array
+    {
         $items = $this->canonicalItems($db, $runId);
         if (!$items) {
             throw new \RuntimeException('Résultat canonique indisponible.');
@@ -326,7 +364,7 @@ final class ProfileComparisonService
         $st = $db->pdo()->prepare(
             "SELECT jsonl FROM profile_gemini_results WHERE song_id=? AND source_run_id=? AND jsonl<>'' ORDER BY rowid DESC LIMIT 1"
         );
-        $st->execute([$songId, $runId]);
+        $st->execute([$songId, $expertiseRunId]);
         $jsonl = $st->fetchColumn();
         if (!is_string($jsonl) || $jsonl === '') {
             throw new \RuntimeException('Aucune expertise disponible pour ce run.');

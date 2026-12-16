@@ -99,15 +99,29 @@ final class ProfileController extends AbstractController
         if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
             $candidates[] = ['model' => 'gemini', 'jsonl' => (string) $row['jsonl'], 'at' => (string) $row['created_at']];
         }
-        // AUCUN fallback cross-run : le rapprochement/affichage porte UNIQUEMENT sur
-        // l'expertise du run sélectionné. Sinon non disponible (jamais une expertise
-        // d'un autre run, qui produirait de faux verdicts).
+        // Analyse et expertise sont strictement indépendantes : si le run sélectionné
+        // n'a pas d'expertise persistée, on affiche la dernière expertise de la chanson
+        // (tout run), marquée comme telle (fallback_run).
+        if (!$candidates) {
+            $st = $db->pdo()->prepare(
+                "SELECT 'gemini' AS model, c.jsonl, r.created_at, c.source_run_id AS fb_run
+                 FROM profile_gemini_results c
+                 JOIN profile_expertise_prompt_revision r ON r.id = c.prompt_revision_id
+                 WHERE c.song_id IN ($placeholders) AND c.jsonl<>''
+                 ORDER BY r.created_at DESC LIMIT 1"
+            );
+            $st->execute();
+            if ($row = $st->fetch(\PDO::FETCH_ASSOC)) {
+                $candidates[] = ['model' => 'gemini', 'jsonl' => (string) $row['jsonl'],
+                    'at' => (string) $row['created_at'], 'fallback_run' => (int) $row['fb_run']];
+            }
+        }
         if (!$candidates) {
             return null;
         }
         usort($candidates, static fn($a, $b) => strcmp($b['at'], $a['at']));
         $best = $candidates[0];
-        return ['model' => $best['model'], 'jsonl' => $best['jsonl']];
+        return ['model' => $best['model'], 'jsonl' => $best['jsonl'], 'fallback_run' => $best['fallback_run'] ?? null];
     }
 
     /** Expertise affichée server-side : items du JSONL de l'expertise unique (voir expertiseFor). */
@@ -167,7 +181,6 @@ final class ProfileController extends AbstractController
     {
         $comparison->computeAndPersist($db, $songId, $runId);
     }
-
     /** Dernier résultat d'expertise mistral (local) pour la chanson/run sélectionné. */
     private function latestMistralResult(\EZSLab\Service\Database $db, ?array $song, ?array $run): ?array
     {
@@ -336,6 +349,7 @@ final class ProfileController extends AbstractController
             'mistral_result' => $this->latestMistralResult($db, $song, $selected),
             'expertise_items' => $this->expertiseItemsFor($db, $song, $selected),
             'expertise_jsonl' => ($exp = $this->expertiseFor($db, $song, $selected)) ? (string) $exp['jsonl'] : null,
+            'expertise_fallback_run' => ($exp ?? null) ? ($exp['fallback_run'] ?? null) : null,
             // Fiche JSONL d'analyse (mêmes types canoniques que l'expertise) pour le run terminé affiché.
             'analysis_jsonl' => $this->analysisJsonlFor($selected),
             // Tant qu'un job d'analyse est réellement actif, aucune fiche JSONL : pas de donnée périmée.
@@ -653,6 +667,7 @@ SQL);
     {
         $songId = filter_var($request->request->get('song'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $runId = filter_var($request->request->get('run'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $expertiseRunId = filter_var($request->request->get('expertise_run'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($songId === false || $songId === null || $runId === false || $runId === null) {
             return new Response('Paramètres invalides.', 400);
         }
@@ -666,7 +681,17 @@ SQL);
         if (!$run->fetchColumn()) {
             return new Response('Run profile terminé introuvable.', 422);
         }
-        $this->computeAndPersistComparison($db, $comparison, (int) $songId, (int) $runId);
+        // Croisement libre : expertise_run optionnel (run d'expertise quelconque) ;
+        // par défaut l'expertise du run d'analyse lui-même.
+        $expRun = $runId;
+        if ($expertiseRunId !== false && $expertiseRunId !== null) {
+            $chk = $db->pdo()->prepare("SELECT 1 FROM profile_gemini_results WHERE song_id=? AND source_run_id=? AND jsonl<>'' LIMIT 1");
+            $chk->execute([$songId, $expertiseRunId]);
+            if ($chk->fetchColumn()) {
+                $expRun = (int) $expertiseRunId;
+            }
+        }
+        $comparison->computeAndPersistCross($db, (int) $songId, (int) $runId, $expRun);
         return new RedirectResponse($this->generateUrl('workbench_profile', ['song' => $songId, 'run' => $runId]));
     }
 

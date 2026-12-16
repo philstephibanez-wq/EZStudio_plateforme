@@ -119,16 +119,33 @@ final class ProfileExpertiseJob extends Command
         $persist = $this->db->pdo()->prepare(
             'SELECT prompt_revision_id, source_run_id FROM profile_gemini_results WHERE song_id=? AND source_run_id=? AND prompt_revision_id=? AND jsonl<>\'\' ORDER BY rowid DESC LIMIT 1'
         );
+        // Repli : dernière expertise persistée pour la chanson, quel que soit le run
+        // d'analyse (analyse et expertise sont strictement indépendantes — aucun
+        // nouvel appel API, lecture BDD seule).
+        $persistAny = $this->db->pdo()->prepare(
+            'SELECT prompt_revision_id, source_run_id FROM profile_gemini_results WHERE song_id=? AND jsonl<>\'\' ORDER BY rowid DESC LIMIT 1'
+        );
         foreach ($identities as $index => $identity) {
             $state = $states[$index];
             // Comme pour l'analyse (run persisté) : sans job FIFO actif, l'état affiché
             // tombe sur la dernière expertise persistée en BDD pour ce run + cette révision.
             if (($state === null || ($state['status'] ?? '') === '') && $persist !== false) {
                 $persist->execute([$identity['song'], $identity['run'], $identity['revision']]);
-                if ($persist->fetchColumn() !== false) {
+                $row = $persist->fetch(\PDO::FETCH_ASSOC);
+                if ($row !== false) {
                     $state = ['status' => 'ended', 'has_error' => false, 'queue_id' => null,
                         'progress' => 100, 'attempts' => null,
-                        'prompt_revision_id' => $identity['revision'], 'persisted' => true];
+                        'prompt_revision_id' => (int) $row['prompt_revision_id'], 'persisted' => true,
+                        'run' => (int) $row['source_run_id']];
+                } elseif ($persistAny !== false) {
+                    $persistAny->execute([$identity['song']]);
+                    $rowAny = $persistAny->fetch(\PDO::FETCH_ASSOC);
+                    if ($rowAny !== false) {
+                        $state = ['status' => 'ended', 'has_error' => false, 'queue_id' => null,
+                            'progress' => 100, 'attempts' => null,
+                            'prompt_revision_id' => (int) $rowAny['prompt_revision_id'], 'persisted' => true,
+                            'run' => (int) $rowAny['source_run_id']];
+                    }
                 }
             }
             $out[$identity['song']] = ['identity'=>$identity, 'state'=>$state];
@@ -330,7 +347,39 @@ final class ProfileExpertiseJob extends Command
                 return $data;
             }
         }
+        // Analyse et expertise sont strictement indépendantes : repli cross-run sur la
+        // dernière expertise persistée de la chanson, quel que soit le run d'analyse.
+        $cross = $this->db->pdo()->prepare(
+            'SELECT source_run_id, prompt_revision_id FROM profile_gemini_results WHERE song_id=? AND jsonl<>\'\' ORDER BY rowid DESC'
+        );
+        $cross->execute([$song]);
+        foreach ($cross->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $data = $this->result($song, (int) $row['source_run_id'], (int) $row['prompt_revision_id']);
+            if (self::acceptedReport($data)) {
+                $data['active_prompt_revision'] = $activeRevision;
+                $data['fallback'] = true;
+                $data['fallback_run'] = (int) $row['source_run_id'];
+                return $data;
+            }
+        }
         return $active; // no accepted history: keep the original diagnostics visible
+    }
+
+    /** Toutes les expertises persistées de la chanson (tous runs), de la plus récente à la plus ancienne. */
+    public function allValidResultsForSong(int $song): array
+    {
+        $stmt = $this->db->pdo()->prepare(
+            'SELECT source_run_id, prompt_revision_id FROM profile_gemini_results WHERE song_id=? AND jsonl<>\'\' ORDER BY rowid DESC'
+        );
+        $stmt->execute([$song]);
+        $out = [];
+        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $data = $this->result($song, (int) $row['source_run_id'], (int) $row['prompt_revision_id']);
+            if (self::acceptedReport($data)) {
+                $out[] = $data;
+            }
+        }
+        return $out;
     }
 
     private function reconcileLocal(int $song, int $run, int $revision, OutputInterface $output): int

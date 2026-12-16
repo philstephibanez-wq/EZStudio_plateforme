@@ -320,7 +320,25 @@ def main() -> int:
     if y.size == 0:
         raise RuntimeError("profile_audio_empty")
 
-    duration = float(librosa.get_duration(y=y, sr=sr))
+    # Durée de l'item 2 : durée conteneur exacte (ffprobe) quand disponible,
+    # sinon durée du signal décodé (fallback inchangé).
+    duration = None
+    try:
+        import json as _json
+        import subprocess as _sp
+        probe = _sp.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "json", str(source)],
+            capture_output=True, text=True, timeout=30,
+        )
+        if probe.returncode == 0:
+            d = float(_json.loads(probe.stdout)["format"]["duration"])
+            if d > 0:
+                duration = d
+    except Exception:
+        duration = None
+    if duration is None:
+        duration = float(librosa.get_duration(y=y, sr=sr))
     ai_root, profile_root = _model_roots()
 
     context = ModuleContext(
@@ -334,7 +352,7 @@ def main() -> int:
 
     preset_loader = PresetLoader(Path(__file__).resolve().parents[4] / "presets")
     loaded_phase_preset = preset_loader.load_phase(
-        "profile/profile-r3b35c-compat.v2d.json"
+        "profile/profile-r3b35c-compat.v2e.json"
     )
     from profile_forensic_probe import event as forensic_event
     forensic_event("preset.loaded", {"id": loaded_phase_preset.value.id,

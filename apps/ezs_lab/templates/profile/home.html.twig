@@ -24,6 +24,13 @@
 .catalog-trash{padding:.42rem .5rem;min-width:2rem}
 .catalog-zip-disabled{opacity:.45;pointer-events:none}
 .catalog-job-cancel{margin-left:6px;padding:.2rem .45rem;font-size:11px}
+.catalog-sortbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 10px;font-size:12px}
+.catalog-sortbar .lbl{color:#9ca9b8}
+.catalog-sortbar a{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border:1px solid #37424e;border-radius:5px;background:#141a20;color:#cbd5df;text-decoration:none}
+.catalog-sortbar a:hover{background:#202832}
+.catalog-letters{display:inline-flex;gap:4px;flex-wrap:wrap;padding:5px 8px;border:1px solid #27313b;border-radius:8px;background:#0b1015}
+.catalog-letters a{padding:3px 0;min-width:24px}
+.catalog-sortbar a.active{background:var(--ezs-state-ok,#16a34a);border-color:var(--ezs-state-ok,#16a34a);color:#fff;font-weight:700}
 </style>
 
 <div class="catalog-batch-toolbar">
@@ -45,6 +52,18 @@
         style="display:inline">
     <button type="submit" class="secondary">Tout analyser</button>
   </form>
+</div>
+
+<div class="catalog-sortbar">
+  <span class="lbl">Trier par :</span>
+  <a class="{{ sort == 'titre' ? 'active' }}" href="{{ path('workbench_home', {sort: 'titre', letter: letter}) }}">Titre</a>
+  <a class="{{ sort == 'interprete' ? 'active' }}" href="{{ path('workbench_home', {sort: 'interprete', letter: letter}) }}">Interprète</a>
+  <span class="catalog-letters">
+    <a class="{{ letter == '' ? 'active' }}" href="{{ path('workbench_home', {sort: sort}) }}">Tous</a>
+    {% for L in letters %}
+    <a class="{{ letter == L ? 'active' }}" href="{{ path('workbench_home', {sort: sort, letter: L}) }}">{{ L }}</a>
+    {% endfor %}
+  </span>
 </div>
 
 <div class="card" id="catalog-live-phase" data-expertise-available="{{ expertise_available ? '1' : '0' }}">
@@ -118,7 +137,7 @@
               {% elseif e.status == 'ended' and e.persisted|default(false) %}<span class="ezs-badge ezs-badge--state-ok">Expertise : persistée</span>
               {% elseif e.status == 'ended' %}<span class="ezs-badge ezs-badge--state-ok">Expertise : job terminé</span>
               {% endif %}
-              {% if e.persisted|default(false) %}<span> · analyse run #{{ expertise_states[song.id].identity.run }} · prompt #{{ e.prompt_revision_id }}</span>
+              {% if e.persisted|default(false) %}<span> · analyse run #{{ e.run|default(expertise_states[song.id].identity.run) }} · prompt #{{ e.prompt_revision_id }}</span>
               {% else %}<span> · job #{{ e.queue_id }} · {{ e.progress }} % · tentative {{ e.attempts }} · prompt #{{ e.prompt_revision_id }}</span>
               {% endif %}
             {% endif %}

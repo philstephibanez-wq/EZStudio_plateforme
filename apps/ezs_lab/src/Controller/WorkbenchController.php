@@ -41,12 +41,19 @@ final class WorkbenchController extends AbstractController
 
     #[Route('/home', name: 'workbench_home', methods: ['GET'])]
     public function home(
+        Request $request,
         CatalogService $catalog,
         \EZSLab\Service\LocalQueueVisibility $visibility,
         \EZSLab\Service\ProfileExpertiseJob $expertise,
         \EZSLab\Service\CoverService $coversSvc,
     ): Response {
         $songs = $catalog->songs();
+        // Tri / filtre alphabétique du catalogue (rendu 100% serveur, liens GET purs).
+        [$songs, $sort, $letter] = self::applySort(
+            $songs,
+            (string) $request->query->get('sort', 'titre'),
+            (string) $request->query->get('letter', '')
+        );
         $queue = $visibility->snapshot($songs);
         $expertiseAvailable = true;
         $expertiseBlocked = [];
@@ -78,7 +85,50 @@ final class WorkbenchController extends AbstractController
             'expertise_states' => $expertiseStates,
             'expertise_blocked' => $expertiseBlocked,
             'covers' => $covers,
+            'sort' => $sort,
+            'letter' => $letter,
+            'letters' => range('A', 'Z'),
         ]);
+    }
+
+    /** Première lettre A-Z du champ (accents ramenés à la lettre de base). */
+    private static function firstLetter(string $s): string
+    {
+        $s = trim($s);
+        if ($s === '') {
+            return '';
+        }
+        $map = ['À'=>'A','Â'=>'A','Ä'=>'A','É'=>'E','È'=>'E','Ê'=>'E','Ë'=>'E','Î'=>'I','Ï'=>'I','Ô'=>'O','Ö'=>'O','Ù'=>'U','Û'=>'U','Ü'=>'U','Ç'=>'C','Ñ'=>'N','Ý'=>'Y','Æ'=>'A','Œ'=>'O'];
+        $c = mb_strtoupper(mb_substr($s, 0, 1));
+        $t = $map[$c] ?? strtoupper((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $c));
+        return preg_match('/^[A-Z]$/', $t) ? $t : '';
+    }
+
+    /**
+     * Tri + filtre alphabétique du catalogue, 100% serveur.
+     * @return array{0: list<array>, 1: string, 2: string} songs triés/filtrés, sort retenu, lettre retenue
+     */
+    public static function applySort(array $songs, string $sort, string $letter): array
+    {
+        if (!in_array($sort, ['titre', 'interprete'], true)) {
+            $sort = 'titre';
+        }
+        $letter = strtoupper(substr($letter, 0, 1));
+        if (!preg_match('/^[A-Z]$/', $letter)) {
+            $letter = '';
+        }
+        if ($letter !== '') {
+            $songs = array_values(array_filter($songs, static function (array $s) use ($sort, $letter): bool {
+                $field = $sort === 'interprete' ? (string) ($s['artist'] ?? '') : (string) ($s['title'] ?? '');
+                return self::firstLetter($field) === $letter;
+            }));
+        }
+        usort($songs, static function (array $a, array $b) use ($sort): int {
+            $fa = $sort === 'interprete' ? (string) ($a['artist'] ?? '') : (string) ($a['title'] ?? '');
+            $fb = $sort === 'interprete' ? (string) ($b['artist'] ?? '') : (string) ($b['title'] ?? '');
+            return strcasecmp($fa, $fb);
+        });
+        return [$songs, $sort, $letter];
     }
 
     #[Route('/analyze-all', name: 'profile_analyze_all', methods: ['POST'])]
