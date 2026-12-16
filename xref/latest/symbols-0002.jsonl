@@ -216,7 +216,7 @@
 {"id": 1953, "path": "apps/ezs_lab/templates/profile/stems.html.twig", "line": 193, "name": "logs", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 37, "production_incoming": 31}
 {"id": 2487, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/LegacyReadOnlyController.php", "line": 52, "name": "loopback", "kind": "function", "method": "php_token", "scope": "production", "incoming": 9, "production_incoming": 8}
 {"id": 1652, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 294, "name": "loose", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
-{"id": 1364, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 346, "name": "lyrics", "kind": "function", "method": "php_token", "scope": "production", "incoming": 61, "production_incoming": 57}
+{"id": 1364, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 348, "name": "lyrics", "kind": "function", "method": "php_token", "scope": "production", "incoming": 61, "production_incoming": 57}
 {"id": 1851, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 105, "name": "lyrics", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 61, "production_incoming": 57}
 {"id": 1858, "path": "apps/ezs_lab/templates/chords/run.html.twig", "line": 81, "name": "lyrics", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 61, "production_incoming": 57}
 {"id": 3316, "path": "public/js/benchmark-player.js", "line": 141, "name": "m", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 345, "production_incoming": 280}
@@ -1158,7 +1158,7 @@
 {"id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/optimization_guard.py", "line": 57, "name": "run_with_probe", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 2, "production_incoming": 1}
 {"id": 2831, "path": "architecture_contracts/tests/test_release_tags.py", "line": 23, "name": "runner", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 63, "production_incoming": 22}
 {"id": 2305, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueStore.php", "line": 206, "name": "runningClaims", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
-{"id": 1365, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 358, "name": "runs", "kind": "function", "method": "php_token", "scope": "production", "incoming": 120, "production_incoming": 112}
+{"id": 1365, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 360, "name": "runs", "kind": "function", "method": "php_token", "scope": "production", "incoming": 120, "production_incoming": 112}
 {"id": 1852, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 113, "name": "runs", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 120, "production_incoming": 112}
 {"id": 1390, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 315, "name": "runsForSong", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 1501, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1819, "name": "runsForSong", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
@@ -1427,7 +1427,7 @@
 {"id": 3415, "path": "public/js/ezs-profile-expertise-all.js", "line": 4, "name": "status", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 820, "production_incoming": 719}
 {"id": 3961, "path": "shared/src/Quota/QuotaController.php", "line": 31, "name": "status", "kind": "function", "method": "php_token", "scope": "production", "incoming": 820, "production_incoming": 719}
 {"id": 4215, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 15, "name": "status", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 820, "production_incoming": 719}
-{"id": 1362, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 260, "name": "stems", "kind": "function", "method": "php_token", "scope": "production", "incoming": 173, "production_incoming": 156}
+{"id": 1362, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 262, "name": "stems", "kind": "function", "method": "php_token", "scope": "production", "incoming": 173, "production_incoming": 156}
 {"id": 1849, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 83, "name": "stems", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 173, "production_incoming": 156}
 {"id": 1855, "path": "apps/ezs_lab/templates/chords/run.html.twig", "line": 27, "name": "stems", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 173, "production_incoming": 156}
 {"id": 1948, "path": "apps/ezs_lab/templates/profile/stems.html.twig", "line": 107, "name": "stems-master", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 1, "production_incoming": 1}
