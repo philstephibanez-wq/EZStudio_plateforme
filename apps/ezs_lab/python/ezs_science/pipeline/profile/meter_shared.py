@@ -85,6 +85,31 @@ def _harmonic_novelty_from_harmonic(h, sr, hop, bf):
     return sample_frames(nov, bf)
 
 
+def _refine_compound_vs_duple(beats, downbeat_act, signature: str):
+    """Si la signature détectée est composée (6/8, 9/8, 12/8) mais que la mesure
+    contient ~4 beats (segmentation downbeat), c'est un 4/4 ; inversement un 4/4
+    avec ~3 ou ~6 beats par mesure est un 6/8. Retourne (signature, info)."""
+    try:
+        n, d = (int(x) for x in signature.split("/", 1))
+    except Exception:
+        return signature, None
+    beats = np.asarray(beats, dtype=float)
+    act = np.asarray(downbeat_act, dtype=float)
+    if beats.size < 12 or act.size != beats.size:
+        return signature, None
+    db_idx = np.where(act > 0.5)[0]
+    if db_idx.size < 4:
+        return signature, None
+    counts = np.diff(db_idx)  # beats par mesure
+    med = float(np.median(counts))
+    fix = None
+    if d == 8 and n in (6, 9, 12) and 3.5 <= med <= 4.5:
+        signature, fix = "4/4", {"from": f"{n}/{d}", "to": "4/4", "median_beats_per_bar": med}
+    elif signature == "4/4" and (2.5 <= med <= 3.5 or 5.5 <= med <= 6.5):
+        signature, fix = "6/8", {"from": "4/4", "to": "6/8", "median_beats_per_bar": med}
+    return signature, fix
+
+
 def estimate_meter_from_chords_engine(
     y: np.ndarray,
     sr: int,
@@ -208,6 +233,10 @@ def estimate_meter_from_chords_engine(
         initial_signature,
         bt,
     )
+    # Contrôle ternaire/duple (recherche 2025 : les modèles de meter sont biaisés
+    # 4/4 ; 6/8 = 2 groupes de 3, 4/4 = 4 temps égaux — on tranche à l'histogramme
+    # de beats par mesure segmentation downbeat).
+    signature, compound_fix = _refine_compound_vs_duple(beats, bt, signature)
 
     metric_level_candidates = _metric_level_candidates(
         signature,
@@ -234,6 +263,7 @@ def estimate_meter_from_chords_engine(
         },
         "initial_signature": initial_signature,
         "duple_refinement": refinement,
+        "compound_duple_fix": compound_fix,
         "metric_level": metric_level_candidates,
         "source": "chords_metric_r9",
         "beat_this_checkpoint": str(checkpoint),

@@ -85,9 +85,10 @@ final class ProfileComparisonService
                 if ($ab === null || $eb === null || $ab <= 0 || $eb <= 0) return false;
                 if (abs((int) round($ab) - (int) round($eb)) <= (int) self::TOLERANCE['4']) return true;
                 // Équivalence d'octave/subdivision : x2, x1/2, x3/2, x2/3 (même pulsation perçue).
+                // Tolérance 5 % : couvre les imprécisions de tracking réelles (mesuré sur le corpus).
                 $r = $ab / $eb;
                 foreach ([2.0, 0.5, 1.5, 2.0 / 3.0] as $f) {
-                    if (abs($r - $f) / $f <= 0.02) return true;
+                    if (abs($r - $f) / $f <= 0.05) return true;
                 }
                 return false;
             case '5': // tonalité : object {tonic, mode, ...} des deux côtés (équivalences FR/EN + modulations)

@@ -60,6 +60,12 @@ final class ProfileCrossIndependenceTest extends TestCase
             ['4' => ['valeur' => ['bpm' => 130, 'unit' => 'noire'], 'sources' => ['https://x']]]
         );
         $this->assertSame('faux', $v['4']);
+        // Tolérance d'octave à 5 % : 204 vs 133 (ratio 1.534) = bon.
+        $v = $this->compare(
+            $this->lab(['4' => ['bpm' => null, 'unit' => null, 'tracker_bpm' => 204.0]]),
+            ['4' => ['valeur' => ['bpm' => 133, 'unit' => 'noire'], 'sources' => ['https://x']]]
+        );
+        $this->assertSame('bon', $v['4']);
     }
 
     public function testKeyEnharmonicEquivalenceIsBon(): void

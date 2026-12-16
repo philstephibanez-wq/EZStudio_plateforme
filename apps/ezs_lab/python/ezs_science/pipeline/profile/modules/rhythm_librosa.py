@@ -6,26 +6,30 @@ from module import ModuleContext
 
 
 def _best_octave(tempo: float, onset_env, sr: int, hop_length: int = 512) -> float:
-    """Correction d'octave : parmi les candidats (x1/2, x2/3, x1, x3/2, x2) dans la
-    plage de pulsation perçue [50, 220] BPM, choisir celui dont les temps tombent
-    le mieux sur les pics d'onset (moyenne d'onset aux positions de beats)."""
+    """Correction d'octave (recherche documentaire 2025 : le prior de librosa
+    centre ~120 BPM provoque des erreurs d'octave x2/x1/2 ; bonne pratique =
+    scorer bpm, bpm/2, bpm*2, etc. par le pic d'autocorrélation de l'enveloppe
+    d'onset au lag correspondant). Candidats x1/3..x3 dans [50, 220] BPM."""
     if tempo <= 0:
         return tempo
-    n = len(onset_env)
-    if n == 0:
+    env = np.asarray(onset_env, dtype=float)
+    n = len(env)
+    if n < 64:
         return tempo
-    duration = n * hop_length / float(sr)
+    env = env - env.mean()
+    # Autocorrélation normalisée de l'enveloppe d'onset (comme le tempogram).
+    ac = np.correlate(env, env, mode="full")[n - 1:]
+    if ac[0] > 0:
+        ac = ac / ac[0]
     best, best_score = tempo, -1.0
-    for mult in (0.5, 2.0 / 3.0, 1.0, 1.5, 2.0):
+    for mult in (1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 1.5, 2.0, 3.0):
         cand = tempo * mult
         if not (50.0 <= cand <= 220.0):
             continue
-        step = 60.0 / cand
-        if step <= 0:
+        lag = int(round(60.0 * sr / (hop_length * cand)))
+        if lag < 1 or lag >= n:
             continue
-        times = np.arange(0.0, duration, step)
-        frames = np.clip((times * sr / hop_length).astype(int), 0, n - 1)
-        score = float(np.mean(np.asarray(onset_env, dtype=float)[frames])) if frames.size else -1.0
+        score = float(ac[lag])
         if score > best_score:
             best_score, best = score, cand
     return best

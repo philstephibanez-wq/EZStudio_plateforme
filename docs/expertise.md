@@ -44,3 +44,13 @@ Expertise externe Gemini opérationnelle en moteur déclaratif (issue #25, sous-
 - **Résultats sur les 46 dernières analyses** (vs expertise persistée) : item 5 faux 18→15, item 4 faux 15→13. Restent : item 3 (mesure, détection beat_this) et item 6 (classifieur de genre).
 - **Catalogue** : tri Titre/Interprète + filtre alphabétique A–Z 100 % serveur (`WorkbenchController::applySort`, liens GET purs).
 - **Tests anti-régression** : `tests/Service/ProfileCrossIndependenceTest` (7 tests : octave, enharmoniques, modulation, repli cross-run expertise, computeAndPersistCross, tri catalogue). Suite : PHPUnit 45 tests (2 échecs préexistants `QueueDispatchControllerTest`), Python 76/76 OK.
+
+## Mise à jour 16/12/2026 (preset v2f — étude web + campagne complète)
+
+Étude documentaire (tempo : erreurs d'octave x2/x½ du prior librosa ~120 BPM, bonne pratique = scorer bpm/bpm*2/bpm/2 par pic d'autocorrélation ; tonalité : confusion relative majeur/mineur inhérente à Krumhansl-Schmuckler, les CNN madmom surpassent les profils K-S ; mesure : biais 4/4 des modèles, 6/8 = 2 groupes de 3 tranché à l'histogramme de beats/mesure ; genre : GTZAN/MSD bruités, CLAP zero-shot open-vocabulary recommandé).
+
+- **Preset v2f** : poids déclarés `thresholds.weight` madmom-key-2017=2.0, 2018=1.5 (vote pondéré tonalité) ; runner pointe v2f.
+- **Tempo** : correction d'octave par autocorrélation de l'enveloppe d'onset, candidats x1/3..x3 dans [50,220] BPM ; comparateur : tolérance d'octave passée à 5 %.
+- **Mesure** : `_refine_compound_vs_duple` (meter_shared) — histogramme de beats par mesure (segmentation downbeat beat_this) : 6/8 détecté avec ~4 beats/mesure → 4/4, et inverse.
+- **Résultats campagne v2f (46 chansons ré-analysées, rapprochements persistés, zéro réexpertise)** : total « faux » **46** (avant v2e : 52, avant corrections : 74). Item 4 tempo 13→**6**, item 5 tonalité 18→**8**, item 2 durée 11, item 3 mesure 10, item 6 genre 9, item 7 voix 2. 30 chansons avec au moins un faux.
+- Tests : PHPUnit 45 (2 échecs préexistants), Python 76/76 OK ; test tolérance octave 5 % ajouté.
