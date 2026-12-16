@@ -814,6 +814,7 @@
 {"path": "src/Service/QueueWaitingCancellation.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "src/Service/SharedGpuTelemetryService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "symfony.lock", "language": ".lock", "status": "unsupported_inventory_only", "scope": "production"}
+{"path": "tests/Controller/CatalogueSortAndExpertiseReadTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/JobRetrySecurityTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/LabServiceStatusTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/QueueDispatchControllerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
@@ -821,6 +822,7 @@
 {"path": "tests/Service/GeminiExpertiseEngineTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/LabSingleDispatchTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/ProfileComparisonServiceTest.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "tests/Service/ProfileCrossIndependenceTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueBarrierPathsTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/QueueManagerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/SourcingConfigRegistryTest.php", "language": ".php", "status": "indexed", "scope": "test"}
