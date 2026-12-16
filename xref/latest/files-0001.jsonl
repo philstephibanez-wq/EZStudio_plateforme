@@ -125,7 +125,10 @@
 {"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2c.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2d.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2e.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2f.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/presets/profile/profile-r3b35c-compat.v2g.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/presets/profile/semantic.clap-open-vocabulary.r3b35c.json", "language": ".json", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/presets/profile/semantic.clap-open-vocabulary.r3b35g.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/engine.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/distributed/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
