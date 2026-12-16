@@ -1,3 +1,9 @@
+{"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 424, "method": "js_ast_candidate", "ambiguity": 7, "scope": "production"}
+{"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 424, "method": "lexical_candidate", "ambiguity": 7, "scope": "production"}
+{"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 428, "method": "js_ast_candidate", "ambiguity": 7, "scope": "production"}
+{"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 428, "method": "lexical_candidate", "ambiguity": 7, "scope": "production"}
+{"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 434, "method": "js_ast_candidate", "ambiguity": 7, "scope": "production"}
+{"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 434, "method": "lexical_candidate", "ambiguity": 7, "scope": "production"}
 {"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 464, "method": "js_ast_candidate", "ambiguity": 7, "scope": "production"}
 {"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 464, "method": "lexical_candidate", "ambiguity": 7, "scope": "production"}
 {"symbol_id": 1745, "path": "public/js/ezs-profile-gemini.js", "line": 466, "method": "js_ast_candidate", "ambiguity": 7, "scope": "production"}
@@ -3127,8 +3133,3 @@
 {"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 105, "method": "lexical_candidate", "ambiguity": 27, "scope": "test"}
 {"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 105, "method": "php_token_candidate", "ambiguity": 27, "scope": "test"}
 {"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 111, "method": "lexical_candidate", "ambiguity": 27, "scope": "test"}
-{"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 111, "method": "php_token_candidate", "ambiguity": 27, "scope": "test"}
-{"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 112, "method": "lexical_candidate", "ambiguity": 27, "scope": "test"}
-{"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 112, "method": "php_token_candidate", "ambiguity": 27, "scope": "test"}
-{"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 113, "method": "lexical_candidate", "ambiguity": 27, "scope": "test"}
-{"symbol_id": 1810, "path": "tests/contracts/test_profile_consultation.php", "line": 113, "method": "php_token_candidate", "ambiguity": 27, "scope": "test"}
