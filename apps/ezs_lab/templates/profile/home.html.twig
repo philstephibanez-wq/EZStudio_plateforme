@@ -102,6 +102,7 @@
     {% set active_attempt = attempt and attempt.state in ['queued','running','cancelling'] %}
     {% set s = key == 'profile' and attempt and attempt.state != 'legacy_fifo' and (active_attempt or available.state != 'done') ? attempt : available %}
     <td>
+      {% if key == 'profile' and comparison_faux is defined and comparison_faux[song.id] is defined %}<span style="color:#f59e0b;font-size:1.05em;margin-right:6px" title="⚠ {{ comparison_faux[song.id] }} dimension(s) en « faux » sur le dernier rapprochement analyse × expertise — voir l'onglet Profile de la chanson">⚠</span>{% endif %}
       {% if s.job_status == 'cancelling' or s.state == 'cancelling' %}
         <span class="ezs-badge ezs-badge--state-cancelling" data-analysis-active="1">{{ key == 'profile' ? 'Analyse : annulation en cours' : 'Annulation en cours' }}</span>
       {% elseif s.state == 'done' %}

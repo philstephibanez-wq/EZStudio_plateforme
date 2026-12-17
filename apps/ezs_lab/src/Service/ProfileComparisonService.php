@@ -344,6 +344,38 @@ final class ProfileComparisonService
     }
 
     /**
+     * Carte song_id => nombre de verdicts « faux » sur la DERNIÈRE comparaison
+     * persistée du morceau (tous runs confondus, la plus récente).
+     * Sert au pictogramme d'alerte dans le catalogue.
+     * @return array<int, int>
+     */
+    public function latestFauxCounts(Database $db): array
+    {
+        $rows = $db->pdo()->query(
+            "SELECT song_id, verdicts_json FROM profile_comparisons c
+             WHERE rowid = (SELECT MAX(rowid) FROM profile_comparisons c2 WHERE c2.song_id = c.song_id)"
+        )->fetchAll(\PDO::FETCH_ASSOC);
+        $map = [];
+        foreach ($rows as $r) {
+            $v = json_decode((string) $r['verdicts_json'], true);
+            if (!is_array($v)) {
+                continue;
+            }
+            $n = 0;
+            foreach ($v as $item) {
+                if (($item['verdict'] ?? null) === 'faux') {
+                    $n++;
+                }
+            }
+            if ($n > 0) {
+                $map[(int) $r['song_id']] = $n;
+            }
+        }
+
+        return $map;
+    }
+
+    /**
      * Rapprochement automatique analyse (run) × expertise (même run) : calcule compare()
      * et persiste dans profile_comparisons. Appelé après chaque expertise persistée
      * (déclenchement automatique) et par le bouton « Rapprocher ».

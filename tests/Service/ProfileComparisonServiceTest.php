@@ -117,4 +117,32 @@ final class ProfileComparisonServiceTest extends TestCase
         );
         $this->assertSame('non_documente', $v['7']);
     }
+
+    /** Carte d'alerte catalogue : nb de « faux » sur la DERNIÈRE comparaison de chaque chanson. */
+    public function testLatestFauxCountsUsesOnlyLatestComparisonPerSong(): void
+    {
+        $path = dirname(__DIR__, 2).'/var/tmp_faux_test_'.uniqid().'.sqlite';
+        $pdo = new \PDO('sqlite:'.$path);
+        $pdo->exec("CREATE TABLE profile_comparisons(song_id INTEGER NOT NULL, source_run_id INTEGER NOT NULL, model TEXT NOT NULL, verdicts_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(song_id, source_run_id, model))");
+        $ins = $pdo->prepare("INSERT INTO profile_comparisons(song_id, source_run_id, model, verdicts_json, created_at) VALUES(?,?,?,?,?)");
+        $v = static fn (array $verdicts) => json_encode(array_map(static fn ($x) => ['verdict' => $x, 'analyse' => null, 'expertise' => null], $verdicts), JSON_UNESCAPED_UNICODE);
+        // chanson 1 : ancienne comparaison sans faux (run 10), puis dernière (run 11) avec 2 faux
+        $ins->execute([1, 10, 'gemini', $v(['bon', 'bon', 'bon']), '2026-12-10T00:00:00+00:00']);
+        $ins->execute([1, 11, 'gemini', $v(['faux', 'bon', 'faux']), '2026-12-16T00:00:00+00:00']);
+        // chanson 2 : dernière comparaison 100 % bon -> absente de la carte
+        $ins->execute([2, 11, 'gemini', $v(['bon', 'non_documente']), '2026-12-16T00:00:00+00:00']);
+        // chanson 3 : dernière comparaison avec 1 faux
+        $ins->execute([3, 9, 'gemini', $v(['faux']), '2026-12-15T00:00:00+00:00']);
+        $pdo = null;
+
+        try {
+            $svc = new ProfileComparisonService();
+            $map = $svc->latestFauxCounts(new \EZSLab\Service\Database($path));
+            self::assertSame([1 => 2, 3 => 1], $map);
+        } finally {
+            @unlink($path);
+            @unlink($path.'-wal');
+            @unlink($path.'-shm');
+        }
+    }
 }

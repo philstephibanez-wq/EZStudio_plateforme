@@ -46,6 +46,8 @@ final class WorkbenchController extends AbstractController
         \EZSLab\Service\LocalQueueVisibility $visibility,
         \EZSLab\Service\ProfileExpertiseJob $expertise,
         \EZSLab\Service\CoverService $coversSvc,
+        \EZSLab\Service\ProfileComparisonService $comparisons,
+        Database $database,
     ): Response {
         $songs = $catalog->songs();
         // Tri / filtre alphabétique du catalogue (rendu 100% serveur, liens GET purs).
@@ -78,9 +80,16 @@ final class WorkbenchController extends AbstractController
                 $covers[(int) $song['id']] = $info;
             }
         }
+        // Alertes rapprochement : chansons dont la dernière comparaison persistée contient ≥1 « faux ».
+        try {
+            $comparisonFaux = $comparisons->latestFauxCounts($database);
+        } catch (\Throwable) {
+            $comparisonFaux = [];
+        }
         return $this->render('profile/home.html.twig', [
             'songs' => $songs,
             'queue_active' => $queue['active'],
+            'comparison_faux' => $comparisonFaux,
             'expertise_available' => $expertiseAvailable,
             'expertise_states' => $expertiseStates,
             'expertise_blocked' => $expertiseBlocked,
