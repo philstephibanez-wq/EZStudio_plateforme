@@ -3,7 +3,7 @@
     <div class="prof-bar">
       <div><span class="badge">2 · Analyse LAB</span> <h2 style="display:inline-block;margin-left:6px">Résultats &amp; Logique</h2></div>
       <div class="prof-actions">
-        <form method="post" action="{{ path('profile_analyze') }}" style="margin:0" data-analyze-form><input type="hidden" name="song" value="{{ selected_song.id }}"><button type="submit" data-analyze-btn data-label="Analyser">Analyser</button></form>
+        <form method="post" action="{{ path('profile_analyze') }}" style="margin:0" data-analyze-form><input type="hidden" name="song" value="{{ selected_song.id }}"><button type="submit" data-analyze-btn data-label="Analyser">{% if selected_profile_run and selected_profile_run.state == 'running' %}<img src="/shared/img/ezs-icon-profile.svg" class="spin-img" alt="En cours" style="width:16px;height:16px;vertical-align:-3px">{% else %}Analyser{% endif %}</button></form>
         <script defer>
         window.addEventListener('DOMContentLoaded', function () {
           var form = document.querySelector('[data-analyze-form]');
