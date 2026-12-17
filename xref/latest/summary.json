@@ -3,7 +3,7 @@
   "version": "1.0.3-R1",
   "head": "93b7ed585c13deecbddd5a8624cec8220d7b0149",
   "source_fingerprint": "91972683ff0008720d0c79bddf5c947ae21d36a91452745d83434de75585f8ed",
-  "at_utc": "2026-12-17T21:57:33.287284+00:00",
+  "at_utc": "2026-12-17T22:15:49.803927+00:00",
   "files": 859,
   "indexed": 723,
   "inventory_status": {
@@ -24,7 +24,7 @@
     "exit_code": 1,
     "passed": false,
     "before_fingerprint": "91972683ff0008720d0c79bddf5c947ae21d36a91452745d83434de75585f8ed",
-    "finished_at_utc": "2026-12-17T21:57:17.722578+00:00",
+    "finished_at_utc": "2026-12-17T22:15:17.687773+00:00",
     "source_unchanged": true
   },
   "test_results": {
@@ -33,7 +33,7 @@
       "exit_code": 1,
       "passed": false,
       "before_fingerprint": "91972683ff0008720d0c79bddf5c947ae21d36a91452745d83434de75585f8ed",
-      "finished_at_utc": "2026-12-17T21:57:17.722578+00:00",
+      "finished_at_utc": "2026-12-17T22:15:17.687773+00:00",
       "source_unchanged": true
     }
   },
