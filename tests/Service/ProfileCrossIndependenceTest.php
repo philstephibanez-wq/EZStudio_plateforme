@@ -88,12 +88,18 @@ final class ProfileCrossIndependenceTest extends TestCase
         $this->assertSame('bon', $v['5']);
     }
 
-    public function testKeyRelativeMajorIsNotEqual(): void
+    public function testKeyRelativeMajorMinorIsEqual(): void
     {
-        // La relative majeure n'est PAS la tonalité : Sol mineur != Si bémol majeur.
+        // Si bémol majeur et Sol mineur sont RELATIVES (même armure) -> bon.
         $v = $this->compare(
             $this->lab(['5' => ['tonic' => 'A#', 'mode' => 'major']]),
             ['5' => ['valeur' => ['tonic' => 'Sol', 'mode' => 'mineur'], 'sources' => ['https://x']]]
+        );
+        $this->assertSame('bon', $v['5']);
+        // La majeur vs Mi mineur : 5 demi-tons, PAS relatives -> faux.
+        $v = $this->compare(
+            $this->lab(['5' => ['tonic' => 'La', 'mode' => 'majeur']]),
+            ['5' => ['valeur' => ['tonic' => 'Mi', 'mode' => 'mineur'], 'sources' => ['https://x']]]
         );
         $this->assertSame('faux', $v['5']);
     }

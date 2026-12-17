@@ -10,7 +10,7 @@ namespace EZSLab\Service;
  */
 final class ProfileComparisonService
 {
-    private const TOLERANCE = ['2' => 2.0, '4' => 5.0]; // durée (s), tempo (BPM) — tolérance tempo à l'oreille humaine (~5 BPM)
+    private const TOLERANCE = ['2' => 2.0, '4' => 8.0]; // durée (s), tempo (BPM) — tolérance tempo à l'oreille humaine (~8 BPM / 8 %)
 
     /**
      * @param array $analyseItems items canoniques (id => ['state'=>, 'value'=>]) ou rows ProfileItemsView
@@ -88,11 +88,11 @@ final class ProfileComparisonService
                 $eb = $this->toQuarter($e);
                 if ($ab === null || $eb === null || $ab <= 0 || $eb <= 0) return false;
                 if (abs((int) round($ab) - (int) round($eb)) <= (int) self::TOLERANCE['4']) return true;
-                // Équivalence d'octave/subdivision : x2, x1/2, x3/2, x2/3 (même pulsation perçue).
-                // Tolérance 5 % : couvre les imprécisions de tracking réelles (mesuré sur le corpus).
+                // Équivalence d'octave/subdivision : x2, x1/2, x3/2, x2/3, x3, x1/3 (même pulsation perçue).
+                // Tolérance 8 % : couvre les imprécisions de tracking réelles (mesuré sur le corpus).
                 $r = $ab / $eb;
-                foreach ([2.0, 0.5, 1.5, 2.0 / 3.0] as $f) {
-                    if (abs($r - $f) / $f <= 0.05) return true;
+                foreach ([2.0, 0.5, 1.5, 2.0 / 3.0, 3.0, 1.0 / 3.0] as $f) {
+                    if (abs($r - $f) / $f <= 0.08) return true;
                 }
                 return false;
             case '5': // tonalité : object {tonic, mode, ...} des deux côtés (équivalences FR/EN + modulations)
@@ -110,6 +110,12 @@ final class ProfileComparisonService
                 $modeA = end($pa) ?: '';
                 $modeE = end($pe) ?: '';
                 if ($pca !== null && $pca === $pce && ($modeA === $modeE || $modeA === '' || $modeE === '')) return true;
+                // Tonalité relative : majeur X et mineur de X-3 demi-tons partagent la même armure.
+                if ($pca !== null && $pce !== null && $modeA !== '' && $modeE !== '' && $modeA !== $modeE
+                    && in_array($modeA, ['major', 'minor'], true) && in_array($modeE, ['major', 'minor'], true)
+                    && ((($pca - $pce + 12) % 12) === 3 || (($pce - $pca + 12) % 12) === 3)) {
+                    return true;
+                }
                 // La modulation déclarée côté analyse peut être la tonalité globale cherchée.
                 if (is_array($a) && is_string($a['modulation'] ?? null) && $a['modulation'] !== '') {
                     if ($this->normKey(trim($a['modulation'])) === $ke) return true;

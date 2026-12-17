@@ -118,6 +118,41 @@ final class ProfileComparisonServiceTest extends TestCase
         $this->assertSame('non_documente', $v['7']);
     }
 
+    public function testTempoSubdivisionAndTolerance(): void
+    {
+        $mk = static fn (float $bpm) => ['bpm' => $bpm, 'unit' => 'quarter'];
+        // ratio x3 (artefact tracker) : 198,8 vs 66 -> bon
+        $v = $this->compare($this->lab(['4' => $mk(198.8)]), ['4' => ['valeur' => $mk(66), 'sources' => ['https://x']]]);
+        $this->assertSame('bon', $v['4']);
+        // ratio x2 à 5,6 % d'écart (dans la tolérance 8 %) : 143,5 vs 76 -> bon
+        $v = $this->compare($this->lab(['4' => $mk(143.5)]), ['4' => ['valeur' => $mk(76), 'sources' => ['https://x']]]);
+        $this->assertSame('bon', $v['4']);
+        // écart 6 BPM (tolérance 8 BPM) : 123 vs 117 -> bon
+        $v = $this->compare($this->lab(['4' => $mk(123)]), ['4' => ['valeur' => $mk(117), 'sources' => ['https://x']]]);
+        $this->assertSame('bon', $v['4']);
+        // écart réel non couvert : 152 vs 90 -> faux
+        $v = $this->compare($this->lab(['4' => $mk(152)]), ['4' => ['valeur' => $mk(90), 'sources' => ['https://x']]]);
+        $this->assertSame('faux', $v['4']);
+    }
+
+    public function testKeyRelativeMajorMinor(): void
+    {
+        // E major vs C# minor : relatives (même armure) -> bon (dans les deux sens)
+        $v = $this->compare($this->lab(['5' => ['tonic' => 'Mi', 'mode' => 'majeur']]), ['5' => ['valeur' => ['tonic' => 'C#', 'mode' => 'minor'], 'sources' => ['https://x']]]);
+        $this->assertSame('bon', $v['5']);
+        $v = $this->compare($this->lab(['5' => ['tonic' => 'C#', 'mode' => 'minor']]), ['5' => ['valeur' => ['tonic' => 'E', 'mode' => 'major'], 'sources' => ['https://x']]]);
+        $this->assertSame('bon', $v['5']);
+        // F major vs D minor : relatives -> bon
+        $v = $this->compare($this->lab(['5' => ['tonic' => 'Fa', 'mode' => 'majeur']]), ['5' => ['valeur' => ['tonic' => 'Ré', 'mode' => 'mineur'], 'sources' => ['https://x']]]);
+        $this->assertSame('bon', $v['5']);
+        // C major vs Eb major : PAS relatives -> faux
+        $v = $this->compare($this->lab(['5' => ['tonic' => 'Do', 'mode' => 'majeur']]), ['5' => ['valeur' => ['tonic' => 'Mi bémol', 'mode' => 'majeur'], 'sources' => ['https://x']]]);
+        $this->assertSame('faux', $v['5']);
+        // A major vs E minor : 5 demi-tons, pas relatives -> faux
+        $v = $this->compare($this->lab(['5' => ['tonic' => 'La', 'mode' => 'majeur']]), ['5' => ['valeur' => ['tonic' => 'Mi', 'mode' => 'mineur'], 'sources' => ['https://x']]]);
+        $this->assertSame('faux', $v['5']);
+    }
+
     /** Carte d'alerte catalogue : nb de « faux » sur la DERNIÈRE comparaison de chaque chanson. */
     public function testLatestFauxCountsUsesOnlyLatestComparisonPerSong(): void
     {
