@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class CoverController extends AbstractController
 {
-    #[Route('/uploads/covers/{hash}.{ext}', name: 'lab_cover', methods: ['GET'], requirements: ['hash' => '[0-9a-f]{64}', 'ext' => 'jpg|png|webp'])]
+    #[Route('/uploads/covers/{hash}.{ext}', name: 'lab_cover', methods: ['GET'], requirements: ['hash' => '[0-9a-f]{64}', 'ext' => 'jpg|png|webp|avif'])]
     public function cover(string $hash, string $ext, CoverService $covers): Response
     {
         $path = $covers->coverPath($hash);

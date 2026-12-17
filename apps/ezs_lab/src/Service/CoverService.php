@@ -14,7 +14,7 @@ namespace EZSLab\Service;
  */
 final class CoverService
 {
-    private const ALLOWED_EXT = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+    private const ALLOWED_EXT = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif'];
 
     public function __construct(
         private readonly string $platformRoot,
@@ -79,6 +79,7 @@ final class CoverService
         $ext = match ($codec) {
             'png' => 'png',
             'webp' => 'webp',
+            'avif', 'av1' => 'avif',
             default => 'jpg',
         };
         $dir = $this->coversDir();
@@ -170,6 +171,7 @@ final class CoverService
         return match ($this->probeVideoCodec($mp3)) {
             'png' => 'png',
             'webp' => 'webp',
+            'avif', 'av1' => 'avif',
             'mjpeg', 'jpeg', 'bmp', 'gif' => 'jpg',
             default => null,
         };
@@ -190,7 +192,7 @@ final class CoverService
      * Validation stricte : extension + magic bytes (finfo), taille max 2 Mo.
      * Le nom de fichier final est dérivé du hash audio (jamais du nom uploadé).
      *
-     * @return string extension retenue ('jpg'|'png'|'webp')
+     * @return string extension retenue ('jpg'|'png'|'webp'|'avif')
      */
     public function storeUpload(string $audioHash, string $tmpPath, string $originalName): string
     {
@@ -203,13 +205,28 @@ final class CoverService
         }
         $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
         if (!isset(self::ALLOWED_EXT[$ext])) {
-            throw new \InvalidArgumentException('cover_extension_refusee (jpg, png, webp)');
+            throw new \InvalidArgumentException('cover_extension_refusee (jpg, png, webp, avif)');
         }
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = (string) $finfo->file($tmpPath);
         if ($mime !== self::ALLOWED_EXT[$ext]) {
             throw new \InvalidArgumentException('cover_mime_incoherent');
         }
+        // TOUTE image uploadée est convertie en PNG : le catalogue et la route
+        // lab_cover servent ainsi un format universel (jpg/png/webp/avif acceptés
+        // en entrée, toujours stockés en .png).
+        $pngTmp = $tmpPath . '.pngconv';
+        $cmd = sprintf('ffmpeg -v error -y -i %s -frames:v 1 -c:v png -f image2 %s', escapeshellarg($tmpPath), escapeshellarg($pngTmp));
+        exec($cmd, $o, $code);
+        if ($code !== 0 || !is_file($pngTmp) || filesize($pngTmp) === 0) {
+            @unlink($pngTmp);
+            throw new \RuntimeException('cover_conversion_png_impossible');
+        }
+        if (!@rename($pngTmp, $tmpPath)) {
+            @unlink($pngTmp);
+            throw new \RuntimeException('cover_conversion_png_impossible');
+        }
+        $ext = 'png';
         $dir = $this->coversDir();
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
             throw new \RuntimeException('cover_dir_indisponible');
