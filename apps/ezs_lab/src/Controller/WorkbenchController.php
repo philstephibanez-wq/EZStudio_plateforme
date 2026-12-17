@@ -83,13 +83,16 @@ final class WorkbenchController extends AbstractController
         // Alertes rapprochement : chansons dont la dernière comparaison persistée contient ≥1 « faux ».
         try {
             $comparisonFaux = $comparisons->latestFauxCounts($database);
+            $comparisonMissing = $comparisons->missingRapprochements($database);
         } catch (\Throwable) {
             $comparisonFaux = [];
+            $comparisonMissing = [];
         }
         return $this->render('profile/home.html.twig', [
             'songs' => $songs,
             'queue_active' => $queue['active'],
             'comparison_faux' => $comparisonFaux,
+            'comparison_missing' => $comparisonMissing,
             'expertise_available' => $expertiseAvailable,
             'expertise_states' => $expertiseStates,
             'expertise_blocked' => $expertiseBlocked,

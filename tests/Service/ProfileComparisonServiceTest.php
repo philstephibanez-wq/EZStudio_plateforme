@@ -180,6 +180,33 @@ final class ProfileComparisonServiceTest extends TestCase
         }
     }
 
+    /** Indicateur rouge : éligible au rapprochement mais aucune comparaison persistée pour le dernier run. */
+    public function testMissingRapprochements(): void
+    {
+        $path = dirname(__DIR__, 2).'/var/tmp_miss_test_'.uniqid().'.sqlite';
+        $pdo = new \PDO('sqlite:'.$path);
+        $pdo->exec("CREATE TABLE songs(id INTEGER PRIMARY KEY, title TEXT, artist TEXT, source_filename TEXT, audio_sha256 TEXT, created_at TEXT, profile_documentary_json TEXT)");
+        $pdo->exec("CREATE TABLE scientific_runs(id INTEGER PRIMARY KEY, song_id INTEGER, item TEXT, state TEXT)");
+        $pdo->exec("CREATE TABLE profile_gemini_results(song_id INTEGER, source_run_id INTEGER, prompt_revision_id INTEGER, jsonl TEXT, model TEXT DEFAULT 'gemini')");
+        $pdo->exec("CREATE TABLE profile_comparisons(song_id INTEGER NOT NULL, source_run_id INTEGER NOT NULL, model TEXT NOT NULL, verdicts_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(song_id, source_run_id, model))");
+        $pdo->exec("INSERT INTO songs VALUES(1,'A','X','a.mp3','aaa','2026-01-01',NULL),(2,'B','Y','b.mp3','bbb','2026-01-01',NULL)");
+        // song 1 : run done + expertise, mais PAS de comparaison -> manquant
+        $pdo->exec("INSERT INTO scientific_runs VALUES(10,1,'profile','done')");
+        $pdo->exec("INSERT INTO profile_gemini_results(song_id,source_run_id,prompt_revision_id,jsonl) VALUES(1,10,35,'{...}')");
+        // song 2 : run done + expertise + comparaison persistée -> pas manquant
+        $pdo->exec("INSERT INTO scientific_runs VALUES(11,2,'profile','done')");
+        $pdo->exec("INSERT INTO profile_gemini_results(song_id,source_run_id,prompt_revision_id,jsonl) VALUES(2,11,35,'{...}')");
+        $pdo->exec("INSERT INTO profile_comparisons VALUES(2,11,'gemini','{}','2026-01-01')");
+        $pdo = null;
+        try {
+            $svc = new ProfileComparisonService();
+            $m = $svc->missingRapprochements(new \EZSLab\Service\Database($path));
+            self::assertSame([1 => true], $m);
+        } finally {
+            @unlink($path); @unlink($path.'-wal'); @unlink($path.'-shm');
+        }
+    }
+
     /** Carte d'alerte catalogue : nb de « faux » sur la DERNIÈRE comparaison de chaque chanson. */
     public function testLatestFauxCountsUsesOnlyLatestComparisonPerSong(): void
     {

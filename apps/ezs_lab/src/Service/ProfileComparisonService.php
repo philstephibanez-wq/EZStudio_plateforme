@@ -414,6 +414,39 @@ final class ProfileComparisonService
     }
 
     /**
+     * Chansons éligibles au rapprochement (run PROFILE done + expertise persistée) mais
+     * SANS aucune comparaison persistée pour leur dernier run : carte song_id => true.
+     * Sert à l'indicateur rouge « rapprochement non effectué » dans le catalogue.
+     * @return array<int, true>
+     */
+    public function missingRapprochements(Database $db): array
+    {
+        $rows = $db->pdo()->query(<<<'SQL'
+            SELECT s.id AS song,
+                   (SELECT MAX(r.id) FROM scientific_runs r
+                     WHERE r.song_id = s.id AND r.item = 'profile' AND r.state = 'done') AS run
+            FROM songs s
+            WHERE s.id = (SELECT MAX(id) FROM songs WHERE audio_sha256 = s.audio_sha256)
+              AND EXISTS (SELECT 1 FROM scientific_runs r2
+                            WHERE r2.song_id = s.id AND r2.item = 'profile' AND r2.state = 'done')
+              AND EXISTS (SELECT 1 FROM profile_gemini_results g2
+                            WHERE g2.song_id = s.id AND g2.jsonl <> '')
+            SQL)->fetchAll(\PDO::FETCH_ASSOC);
+        $map = [];
+        foreach ($rows as $r) {
+            $song = (int) $r['song'];
+            $run = (int) $r['run'];
+            $st = $db->pdo()->prepare('SELECT 1 FROM profile_comparisons WHERE song_id=? AND source_run_id=? LIMIT 1');
+            $st->execute([$song, $run]);
+            if (!$st->fetchColumn()) {
+                $map[$song] = true;
+            }
+        }
+
+        return $map;
+    }
+
+    /**
      * Rapprochement automatique analyse (run) × expertise (même run) : calcule compare()
      * et persiste dans profile_comparisons. Appelé après chaque expertise persistée
      * (déclenchement automatique) et par le bouton « Rapprocher ».
