@@ -4,7 +4,8 @@
     const status = document.getElementById('profile-rapprocher-all-status');
     button.addEventListener('click', async () => {
         if (button.disabled || button.dataset.submitting === '1') return;
-        if (button.dataset.confirm && !window.confirm(button.dataset.confirm)) return;
+        // Boîte de confirmation shared (jamais de confirm() natif navigateur).
+        if (button.dataset.confirm && !(await window.EZS.ui.dialog.confirm('Confirmation', button.dataset.confirm, {origin: 'user'}))) return;
         button.dataset.submitting = '1';
         button.disabled = true;
         status.textContent = 'Admission dans la FIFO…';

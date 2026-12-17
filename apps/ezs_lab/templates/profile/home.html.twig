@@ -47,7 +47,7 @@
   <button type="button" class="secondary" data-profile-rapprocher-all="{{ path('profile_rapprocher_all') }}"{% if not expertise_available %} disabled title="FIFO Orchestrator indisponible"{% endif %} data-confirm="Lancer un job de rapprochement (analyse × expertise persistée) pour toutes les chansons éligibles ? Aucun appel API, aucune réanalyse, aucune réexpertise.">TOUT RAPPROCHER</button>
   <span id="profile-rapprocher-all-status" class="meta" role="status"></span>
   <script src="/js/ezs-profile-expertise-all.js?v=3" defer></script>
-  <script src="/js/ezs-profile-rapprocher-all.js?v=1" defer></script>
+  <script src="/js/ezs-profile-rapprocher-all.js?v=2" defer></script>
   <form method="post"
         action="{{ path('profile_analyze_all') }}"
         class="catalog-profile-all-form"
