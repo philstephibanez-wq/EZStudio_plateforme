@@ -153,6 +153,33 @@ final class ProfileComparisonServiceTest extends TestCase
         $this->assertSame('faux', $v['5']);
     }
 
+    /** Candidats « TOUT RAPPROCHER » : run PROFILE done + expertise persistée requis. */
+    public function testRapprochementCandidates(): void
+    {
+        $path = dirname(__DIR__, 2).'/var/tmp_cand_test_'.uniqid().'.sqlite';
+        $pdo = new \PDO('sqlite:'.$path);
+        $pdo->exec("CREATE TABLE songs(id INTEGER PRIMARY KEY, title TEXT, artist TEXT, source_filename TEXT, audio_sha256 TEXT, created_at TEXT, profile_documentary_json TEXT)");
+        $pdo->exec("CREATE TABLE scientific_runs(id INTEGER PRIMARY KEY, song_id INTEGER, item TEXT, state TEXT)");
+        $pdo->exec("CREATE TABLE profile_gemini_results(song_id INTEGER, source_run_id INTEGER, prompt_revision_id INTEGER, jsonl TEXT, model TEXT DEFAULT 'gemini')");
+        $pdo->exec("INSERT INTO songs VALUES(1,'A','X','a.mp3','aaa','2026-01-01',NULL),(2,'B','Y','b.mp3','bbb','2026-01-01',NULL),(3,'C','Z','c.mp3','ccc','2026-01-01',NULL)");
+        // song 1 : run done + expertise -> éligible
+        $pdo->exec("INSERT INTO scientific_runs VALUES(10,1,'profile','done')");
+        $pdo->exec("INSERT INTO profile_gemini_results(song_id,source_run_id,prompt_revision_id,jsonl) VALUES(1,10,35,'{...}')");
+        // song 2 : run done mais PAS d'expertise -> non éligible
+        $pdo->exec("INSERT INTO scientific_runs VALUES(11,2,'profile','done')");
+        // song 3 : expertise mais run pas done -> non éligible
+        $pdo->exec("INSERT INTO scientific_runs VALUES(12,3,'profile','running')");
+        $pdo->exec("INSERT INTO profile_gemini_results(song_id,source_run_id,prompt_revision_id,jsonl) VALUES(3,12,35,'{...}')");
+        $pdo = null;
+        try {
+            $svc = new ProfileComparisonService();
+            $c = $svc->rapprochementCandidates(new \EZSLab\Service\Database($path));
+            self::assertSame([['song' => 1, 'run' => 10, 'expertise_run' => 10]], $c);
+        } finally {
+            @unlink($path); @unlink($path.'-wal'); @unlink($path.'-shm');
+        }
+    }
+
     /** Carte d'alerte catalogue : nb de « faux » sur la DERNIÈRE comparaison de chaque chanson. */
     public function testLatestFauxCountsUsesOnlyLatestComparisonPerSong(): void
     {

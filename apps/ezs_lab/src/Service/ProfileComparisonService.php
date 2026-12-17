@@ -382,6 +382,38 @@ final class ProfileComparisonService
     }
 
     /**
+     * Candidats « TOUT RAPPROCHER » : chansons (dernier id par hash audio) ayant un run
+     * PROFILE terminé ET une expertise persistée (jsonl non vide), avec pour chacune
+     * le run d'analyse retenu et le run d'expertise retenu (indépendance analyse × expertise).
+     * @return list<array{song:int, run:int, expertise_run:int}>
+     */
+    public function rapprochementCandidates(Database $db): array
+    {
+        $rows = $db->pdo()->query(<<<'SQL'
+            SELECT s.id AS song,
+                   (SELECT MAX(r.id) FROM scientific_runs r
+                     WHERE r.song_id = s.id AND r.item = 'profile' AND r.state = 'done') AS run,
+                   (SELECT g.source_run_id FROM profile_gemini_results g
+                     WHERE g.song_id = s.id AND g.jsonl <> ''
+                     ORDER BY g.rowid DESC LIMIT 1) AS expertise_run
+            FROM songs s
+            WHERE s.id = (SELECT MAX(id) FROM songs WHERE audio_sha256 = s.audio_sha256)
+              AND EXISTS (SELECT 1 FROM scientific_runs r2
+                            WHERE r2.song_id = s.id AND r2.item = 'profile' AND r2.state = 'done')
+              AND EXISTS (SELECT 1 FROM profile_gemini_results g2
+                            WHERE g2.song_id = s.id AND g2.jsonl <> '')
+            ORDER BY s.title COLLATE NOCASE, s.artist COLLATE NOCASE, s.id
+            SQL)->fetchAll(\PDO::FETCH_ASSOC);
+
+        $out = [];
+        foreach ($rows as $r) {
+            $out[] = ['song' => (int) $r['song'], 'run' => (int) $r['run'], 'expertise_run' => (int) $r['expertise_run']];
+        }
+
+        return $out;
+    }
+
+    /**
      * Rapprochement automatique analyse (run) × expertise (même run) : calcule compare()
      * et persiste dans profile_comparisons. Appelé après chaque expertise persistée
      * (déclenchement automatique) et par le bouton « Rapprocher ».
