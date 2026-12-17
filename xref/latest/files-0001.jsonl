@@ -253,6 +253,7 @@
 {"path": "apps/ezs_lab/src/Controller/ProfileForensicDiagnosticController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ProfileGeminiController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ProfileMistralController.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Controller/ProfileRapprochementController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ProfileScientificExportController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ScientificRunController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/ServiceStatusController.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -711,6 +712,7 @@
 {"path": "public/js/ezs-profile-expertise-all.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/ezs-profile-gemini.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/ezs-profile-mistral.js", "language": ".js", "status": "indexed", "scope": "production"}
+{"path": "public/js/ezs-profile-rapprocher-all.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/ezstudio-lab.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/js/stems-mixer-r3b7.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "public/router.php", "language": ".php", "status": "indexed", "scope": "production"}
