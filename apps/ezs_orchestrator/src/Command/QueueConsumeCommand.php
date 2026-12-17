@@ -214,6 +214,18 @@ error>[Job #%d] ended (KO): %s
             return;
         }
 
+        // Rapprochement automatique après expertise persistée : job FIFO séparé, exécuté
+        // par la commande lab dédiée (données déjà persistées, aucun appel API).
+        if ($source === 'lab' && $type === 'profile_rapprochement') {
+            $this->runSubprocess($id, [$php, $platformRoot.'/bin/console', 'lab:profile:rapprochement-job',
+                (string) $id, (string) ($payload['song_id'] ?? 0), (string) ($payload['run_id'] ?? 0),
+                (string) ($payload['expertise_run_id'] ?? 0)], $platformRoot, [
+                    'APP_ID' => 'ezs_lab', 'ORCHESTRATOR_JOB_ID' => (string) $id,
+                    'ORCHESTRATOR_BASE_URL' => $baseUrl, 'EZS_QUEUE_INTERNAL_TOKEN' => $internalToken,
+                ], 120, $output);
+            return;
+        }
+
         // Expertise locale mistral : exécutée par le script lab dédié, pilotée par la FIFO.
         // Le chemin de la BDD lab arrive dans le payload (fourni par le lab) : l'orchestrateur
         // ne référence jamais directement la base lab (EZS-GATE-004).

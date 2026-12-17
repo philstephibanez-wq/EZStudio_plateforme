@@ -17,6 +17,7 @@ final class LabRetryService
         'lab:lyrics' => ['lyrics_scientific', 'lyrics'],
         'lab:profile_mistral' => ['expertise'],
         'lab:profile_gemini' => ['expertise'],
+        'lab:profile_rapprochement' => ['rapprochement'],
     ];
 
     public function __construct(private readonly Database $database) {}

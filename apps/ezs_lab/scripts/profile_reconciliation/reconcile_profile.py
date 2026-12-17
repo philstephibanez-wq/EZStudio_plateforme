@@ -19,7 +19,10 @@ def run(db,reader,apply=False,documentary_schema=None, only=None):
         if not apply: c.execute('PRAGMA query_only=ON')
         c.execute('BEGIN IMMEDIATE' if apply else 'BEGIN')
         records=c.execute(QUERY).fetchall()
-        if len(records)!=c.execute('SELECT count(*) FROM profile_gemini_results').fetchone()[0]: raise ValueError('expertise_orphan')
+        # Garde-fou orphelin : uniquement en réconciliation GLOBALE (sans --only).
+        # En mode --only (appel du job après persistance), les orphelins historiques
+        # (chansons supprimées) ne doivent pas faire échouer la réconciliation ciblée.
+        if only is None and len(records)!=c.execute('SELECT count(*) FROM profile_gemini_results').fetchone()[0]: raise ValueError('expertise_orphan')
         if only is not None: records=[x for x in records if tuple(x[:3])==only]
         if only is not None and len(records)!=1: raise ValueError("expertise_not_found")
         if apply: c.execute(SCHEMA_R4)

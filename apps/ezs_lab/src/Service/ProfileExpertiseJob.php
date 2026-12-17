@@ -532,17 +532,26 @@ final class ProfileExpertiseJob extends Command
             $stage = 'persist';
             $reason = 'persistence_failed';
             $this->persistExpertise($song, $run, $revision, $jsonl, $force);
-            // Rapprochement automatique après expertise persistée : le moteur de comparaison
-            // reste indépendant, il est simplement déclenché automatiquement (best effort :
-            // un échec ici ne doit pas écraser le succès de l'expertise persistée).
+            // Chaînage automatique expertise -> rapprochement en JOB SÉPARÉ (FIFO) :
+            // le moteur de comparaison reste indépendant, on dispatch simplement un job
+            // 'profile_rapprochement' (best effort : un échec ici ne doit pas écraser le
+            // succès de l'expertise persistée).
             try {
-                $this->comparison->computeAndPersist($this->db, $song, $run);
-                $output->writeln('EZS_AUTO_COMPARISON_OK');
+                $this->queue->dispatch('lab', [
+                    'job' => 'profile_rapprochement', 'category' => 'Rapprochement',
+                    'song_id' => $song, 'run_id' => $run, 'expertise_run_id' => $run,
+                ]);
+                $output->writeln('EZS_AUTO_COMPARISON_QUEUED');
             } catch (\Throwable $e) {
                 $output->writeln('EZS_AUTO_COMPARISON_FAILED ' . $e->getMessage());
             }
             $outcome = 'success'; $reason = null;
-            return $this->reconcileLocal($song, $run, $revision, $output);
+            // Une erreur APRÈS persistance (ex. réconciliation) ne doit pas marquer le job
+            // KO dans la FIFO : l'expertise est persistée et exploitable, le rapprochement est
+            // déjà chaîné. On journalise mais on rend SUCCESS quand même.
+            $rc = $this->reconcileLocal($song, $run, $revision, $output);
+
+            return $outcome === 'success' ? Command::SUCCESS : $rc;
         } catch (\Throwable $e) {
             // Fail-closed mais traçable : plus de subprocess_exit_1 aveugle.
             // Une exception APRÈS persistance (ex. réconciliation) ne doit pas
