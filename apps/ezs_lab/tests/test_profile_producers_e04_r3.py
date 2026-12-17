@@ -63,7 +63,7 @@ class ProducerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.old = json.loads((PRESET / 'profile-r3b35c-compat.v2b.json').read_text(encoding='utf8'))
-        cls.new = json.loads((PRESET / 'profile-r3b35c-compat.v2f.json').read_text(encoding='utf8'))
+        cls.new = json.loads((PRESET / 'profile-r3b35c-compat.v2g.json').read_text(encoding='utf8'))
         cls.registry, cls.canonical = load_producers()
         cls.projection_policy = load_policy(ROOT / 'contracts')
 
@@ -92,7 +92,7 @@ class ProducerTests(unittest.TestCase):
         old_ids = {m['id'] for m in self.old['modules']}
         new_ids = {m['id'] for m in self.new['modules']}
         self.assertTrue(old_ids <= new_ids)
-        self.assertEqual(self.new['revision'], 'r3b35c-f')
+        self.assertEqual(self.new['revision'], 'r3b35c-g')
         self.assertEqual(self.policy['instrumentation']['aliases'], self.registry._INSTRUMENT_CANONICAL)
 
     def test_policy_validation(self):
@@ -212,7 +212,7 @@ class ProducerTests(unittest.TestCase):
         runner = (PROFILE/'runner.py').read_text(encoding='utf8')
         factory = (PROFILE/'preset_registry_factory.py').read_text(encoding='utf8')
         registry = (PROFILE/'module_registry.py').read_text(encoding='utf8')
-        self.assertEqual(runner.count('"profile/profile-r3b35c-compat.v2f.json"'), 1)
+        self.assertEqual(runner.count('"profile/profile-r3b35c-compat.v2g.json"'), 1)
         self.assertNotIn('"profile/profile-r3b35c-compat.v2b.json"', runner)
         self.assertIn('ModuleRegistry(producer_policy=from_phase_preset(loaded))', factory)
         self.assertIn('build_consensus(records, self._producer_policy)', registry)

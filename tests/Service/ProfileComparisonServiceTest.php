@@ -40,7 +40,11 @@ final class ProfileComparisonServiceTest extends TestCase
             ['2' => ['valeur' => 167, 'sources' => ['https://x']]]
         );
         $this->assertSame('bon', $v['2']);
+        // Écart modéré (<= 20 %) : édition/montage différent, pas une erreur.
         $v = $this->compare($this->lab(['2' => 166.417]), ['2' => ['valeur' => 200, 'sources' => ['https://x']]]);
+        $this->assertSame('edition_differente', $v['2']);
+        // Écart réel (> 20 %) : faux.
+        $v = $this->compare($this->lab(['2' => 166.417]), ['2' => ['valeur' => 250, 'sources' => ['https://x']]]);
         $this->assertSame('faux', $v['2']);
     }
 

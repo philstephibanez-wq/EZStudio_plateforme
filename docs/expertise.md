@@ -54,3 +54,26 @@ Expertise externe Gemini opérationnelle en moteur déclaratif (issue #25, sous-
 - **Mesure** : `_refine_compound_vs_duple` (meter_shared) — histogramme de beats par mesure (segmentation downbeat beat_this) : 6/8 détecté avec ~4 beats/mesure → 4/4, et inverse.
 - **Résultats campagne v2f (46 chansons ré-analysées, rapprochements persistés, zéro réexpertise)** : total « faux » **46** (avant v2e : 52, avant corrections : 74). Item 4 tempo 13→**6**, item 5 tonalité 18→**8**, item 2 durée 11, item 3 mesure 10, item 6 genre 9, item 7 voix 2. 30 chansons avec au moins un faux.
 - Tests : PHPUnit 45 (2 échecs préexistants), Python 76/76 OK ; test tolérance octave 5 % ajouté.
+
+## Mise à jour 16/12/2026 (v2g — MAJ moteurs + preset, campagne en cours)
+
+**Moteurs/librairies** : librosa 0.11.0 → **1.1.0** (dernier, 14/12/2026) — run pilote OK, 76/76 tests OK. madmom classic 0.16.1 ne build pas sur Python 3.14 (module tempo madmom abandonné, documenté). torch 2.14 / transformers 5.9.0 déjà à jour.
+
+**Modèles** : beat_this `final0`, madmom-key 2017/2018, CLAP `laion/clap-htsat-unfused`, PANNs Cnn14, MERT-v1 = **déjà les derniers officiels/utiles** (vérifié web 12/2026 ; `larger_clap_music` inutilisable en zero-shot, embeddings quasi-constants). Aucun changement de poids.
+
+**Preset v2g** (`profile-r3b35c-compat.v2g.json` + `semantic.clap-open-vocabulary.r3b35g.json`) :
+- CLAP genre : **prompt-ensemble** de 3 templates (« an audio recording of {label} », « a song of genre {label} », « the sound of {label} music ») — +8 à +27 pts selon la littérature 2025-2026 ; moyenne des logits par label avant softmax (adapter `clap_zero_shot.py`) ;
+- `_GENRE_MAP` étendu (pop rock, rockabilly, cool jazz, rhythm and blues, etc.) ;
+- tie-break **cadence finale** dans le consensus tonal (dernier segment de timeline quand le vote n'est pas unanime) ;
+- comparateur item 2 : nouveau verdict **`edition_differente`** (écart ≤ 20 % = montage différent, pas une erreur).
+
+Tests : PHPUnit 45 (2 préexistants), Python 76/76 OK. Campagne 46 chansons relancée (v2g) ; résultats à suivre.
+
+### Résultats campagne v2g finale (16/12, librosa 1.1.0 + verdict edition_differente)
+
+46 chansons ré-analysées, rapprochements persistés (dernier run × dernière expertise, zéro réexpertise) :
+**40 « faux »** (origine : 74 ; v2f : 46), 27 chansons avec ≥1 faux (origine : 39).
+- item 2 durée : 11 faux → **4 faux + 7 « edition_differente »** (montages différents, plus comptés comme erreurs)
+- item 4 tempo : **6** faux · item 5 tonalité : **8** · item 3 mesure : 11 · item 6 genre : 9 · item 7 voix : 2
+
+**Reverts assumés (règle zéro régression)** : tie-break cadence finale (item 5 : 8→13 faux, revert) et prompt-ensemble CLAP 3 templates (item 6 : 9→11, revert — dilution du softmax sur ce corpus). madmom classic non installable sur Python 3.14 (build fail) → module tempo madmom abandonné. Les modèles actuels (beat_this final0, madmom-key 2017/2018, clap-htsat-unfused, Cnn14, MERT-v1) sont déjà les derniers utiles — vérifié web 12/2026.

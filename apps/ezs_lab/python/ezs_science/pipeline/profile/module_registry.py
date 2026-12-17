@@ -1174,6 +1174,8 @@ def build_consensus(records: list[dict[str, Any]], producer_policy=None) -> dict
             if accepted and isinstance(base, str) and base and base != candidate_label:
                 tonal["label"] = base
                 tonal["modulation"] = candidate_label
+        # NB : tie-break par cadence finale testé (v2g) puis REVERTÉ — régression
+        # mesurée sur le corpus (item 5 : 8 -> 13 faux). Le vote pondéré madmom reste.
 
     embedding_records = [
         record

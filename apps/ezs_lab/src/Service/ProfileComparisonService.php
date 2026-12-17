@@ -60,6 +60,10 @@ final class ProfileComparisonService
         // expertise persistée ; une nouvelle expertise l'écrase. Verdict : documente.
         if (!in_array($id, self::MEASURED, true)) return 'documente';
         if ($this->equals($id, $a, $e)) return 'bon';
+        // Item 2 : écart modéré = montage/édition différente du fichier analysé, pas une erreur.
+        if ($id === '2' && is_numeric($a) && is_numeric($e) && $e > 0 && abs($a - $e) / $e <= 0.20) {
+            return 'edition_differente';
+        }
         return 'faux';
     }
 

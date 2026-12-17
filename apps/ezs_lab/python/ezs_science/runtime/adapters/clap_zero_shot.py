@@ -57,11 +57,20 @@ def _prompts(spec: ModuleConfigDocument) -> tuple[list[str], list[tuple[str, str
 
     for family, labels in taxonomy.items():
         template = templates.get(family)
-        if not isinstance(template, str) or "{label}" not in template:
+        # Prompt-ensemble (recherche 2025-2026 : "an audio recording of {label}",
+        # "a song of genre {label}", "the sound of {label} music" > label nu de +8 à +27 pts).
+        if isinstance(template, list):
+            tpls = [t for t in template if isinstance(t, str) and "{label}" in t]
+            if not tpls:
+                raise ValueError(f"clap_prompt_template_invalid:{family}")
+        elif isinstance(template, str) and "{label}" in template:
+            tpls = [template]
+        else:
             raise ValueError(f"clap_prompt_template_invalid:{family}")
         for label in labels:
-            prompts.append(template.format(label=label))
-            index.append((family, label))
+            for tpl in tpls:
+                prompts.append(tpl.format(label=label))
+                index.append((family, label))
     return prompts, index
 
 
@@ -99,7 +108,16 @@ def family_rows_from_logits(
     if not positions:
         return []
 
-    values = np.asarray([logits[i] for i in positions], dtype=np.float64)
+    # Prompt-ensemble : moyenner les logits des templates d'un même label
+    # avant le softmax relatif à la famille.
+    by_label: dict[str, list[int]] = {}
+    for i in positions:
+        by_label.setdefault(index[i][1], []).append(i)
+    label_order = list(by_label.keys())
+    values = np.asarray(
+        [float(np.mean([logits[i] for i in by_label[label]])) for label in label_order],
+        dtype=np.float64,
+    )
     values = values - np.max(values)
     probs = np.exp(values)
     probs /= np.sum(probs) + 1e-12
@@ -107,10 +125,9 @@ def family_rows_from_logits(
     order = np.argsort(probs)[::-1]
     rows: list[dict[str, Any]] = []
     for relative_index in order:
-        absolute_index = positions[int(relative_index)]
         rows.append(
             {
-                "label": index[absolute_index][1],
+                "label": label_order[int(relative_index)],
                 "score": round(float(probs[int(relative_index)]), 4),
                 "score_type": "category_relative_softmax",
             }
@@ -137,18 +154,23 @@ def _temporal_family_summary(
     if not positions or not chunk_logits:
         return {}
 
-    family_labels = [index[i][1] for i in positions]
     wanted = set(labels)
     rows: dict[str, list[float]] = {label: [] for label in labels}
 
+    # Prompt-ensemble : positions groupées par label (moyenne des templates).
+    by_label: dict[str, list[int]] = {}
+    for i in positions:
+        by_label.setdefault(index[i][1], []).append(i)
+
     for logits in chunk_logits:
-        values = np.asarray([logits[i] for i in positions], dtype=np.float64)
-        values = values - np.max(values)
-        probs = np.exp(values)
-        probs /= np.sum(probs) + 1e-12
-        for label, value in zip(family_labels, probs):
-            if label in wanted:
-                rows[label].append(float(value))
+        for label, cols in by_label.items():
+            if label not in wanted:
+                continue
+            values = np.asarray([logits[i] for i in cols], dtype=np.float64)
+            values = values - np.max(values)
+            probs = np.exp(values)
+            probs /= np.sum(probs) + 1e-12
+            rows[label].append(float(np.mean(probs)))
 
     result: dict[str, dict[str, Any]] = {}
     for label, values_list in rows.items():
