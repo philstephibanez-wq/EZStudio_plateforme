@@ -142,7 +142,7 @@
               {% else %}<span> · job #{{ e.queue_id }} · {{ e.progress }} % · tentative {{ e.attempts }} · prompt #{{ e.prompt_revision_id }}</span>
               {% endif %}
             {% endif %}
-          {% else %}<span class="ezs-badge ezs-badge--state-ko" title="Admission refusée : renseignez le titre et l’interprète de la chanson">Expertise : bloquée — métadonnées manquantes</span>
+          {% else %}<span class="ezs-badge ezs-badge--state-neutral" title="Aucun run PROFILE terminé pour cette chanson : aucune expertise n'a été lancée (rien n'est bloqué)">Expertise : aucune expertise lancée</span>
           {% endif %}
         </div>
       {% endif %}
