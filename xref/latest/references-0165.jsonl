@@ -1,3 +1,8 @@
+{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 364, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 365, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 365, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 406, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 407, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 407, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 408, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 408, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
@@ -3126,7 +3131,3 @@
 {"symbol_id": 4229, "path": "apps/ezs_lab/schemas/profile-items.v1.schema.json", "line": 616, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 4229, "path": "apps/ezs_lab/schemas/profile-items.v1.schema.json", "line": 624, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 4229, "path": "apps/ezs_lab/schemas/profile-items.v1.schema.json", "line": 649, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 4229, "path": "apps/ezs_lab/schemas/profile-items.v1.schema.json", "line": 728, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 4229, "path": "apps/ezs_lab/schemas/profile-items.v1.schema.json", "line": 736, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 4229, "path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "line": 1128, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 4229, "path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "line": 1165, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

@@ -1,3 +1,7 @@
+{"symbol_id": 4482, "path": "apps/ezs_lab/presets/history/manifest.json", "line": 60, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4482, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tonal_madmom_key.py", "line": 66, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4482, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 355, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4482, "path": "apps/ezs_lab/python/observability.py", "line": 643, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4482, "path": "apps/ezs_lab/python/observability.py", "line": 648, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4482, "path": "apps/ezs_lab/scripts/profile_forensic_archive.py", "line": 99, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4482, "path": "apps/ezs_lab/scripts/profile_forensic_archive.py", "line": 103, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

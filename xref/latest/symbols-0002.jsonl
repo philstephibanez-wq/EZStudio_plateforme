@@ -115,7 +115,7 @@
 {"id": 4378, "path": "tests/contracts/test_profile_retry_probe.py", "line": 4, "name": "json", "kind": "import", "method": "python_ast", "scope": "test", "incoming": 725, "production_incoming": 613}
 {"id": 4461, "path": "tools/ezs_xref/xref.py", "line": 3, "name": "json", "kind": "import", "method": "python_ast", "scope": "tooling", "incoming": 725, "production_incoming": 613}
 {"id": 1764, "path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "line": 77, "name": "jsonScalar", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
-{"id": 3432, "path": "public/js/ezs-profile-gemini.js", "line": 5, "name": "jsonl", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 128, "production_incoming": 108}
+{"id": 3432, "path": "public/js/ezs-profile-gemini.js", "line": 5, "name": "jsonl", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 130, "production_incoming": 108}
 {"id": 3506, "path": "public/js/ezs-profile-gemini.js", "line": 241, "name": "jsonlItems", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 1550, "path": "apps/ezs_lab/src/Service/GeminiExpertiseClient.php", "line": 254, "name": "jsonlLine", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 2960, "path": "data/schemas/EZS_Lab.sql", "line": 124, "name": "judgements", "kind": "sql", "method": "lexical_candidate", "scope": "production", "incoming": 1, "production_incoming": 1}

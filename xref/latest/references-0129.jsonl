@@ -1,3 +1,5 @@
+{"symbol_id": 3475, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 74, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 3475, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 92, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3475, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 92, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3475, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 107, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3475, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 107, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
@@ -3070,5 +3072,3 @@
 {"symbol_id": 3479, "path": "tests/contracts/test_profile_retry_sql.py", "line": 26, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 3479, "path": "tests/contracts/test_profile_retry_sql.py", "line": 26, "method": "python_ast_candidate", "ambiguity": 17, "scope": "test"}
 {"symbol_id": 3479, "path": "tests/contracts/test_profile_retry_sql.py", "line": 29, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}
-{"symbol_id": 3479, "path": "tests/contracts/test_profile_retry_sql.py", "line": 29, "method": "python_ast_candidate", "ambiguity": 17, "scope": "test"}
-{"symbol_id": 3479, "path": "tests/contracts/test_profile_retry_sql.py", "line": 44, "method": "lexical_candidate", "ambiguity": 17, "scope": "test"}

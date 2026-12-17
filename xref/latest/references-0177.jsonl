@@ -1,3 +1,6 @@
+{"symbol_id": 4430, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueSnapshot.php", "line": 10, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4430, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueSnapshot.php", "line": 10, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4430, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueSnapshot.php", "line": 12, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4430, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueSnapshot.php", "line": 12, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4430, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueSnapshot.php", "line": 13, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4430, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueSnapshot.php", "line": 13, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
@@ -3205,7 +3208,3 @@
 {"symbol_id": 4447, "path": "apps/ezs_lab/python/engine.py", "line": 761, "method": "python_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4447, "path": "apps/ezs_lab/python/engine.py", "line": 762, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4447, "path": "apps/ezs_lab/python/engine.py", "line": 765, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4447, "path": "apps/ezs_lab/python/engine.py", "line": 765, "method": "python_ast_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4447, "path": "apps/ezs_lab/python/engine.py", "line": 766, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4447, "path": "apps/ezs_lab/python/engine.py", "line": 767, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4447, "path": "apps/ezs_lab/python/engine.py", "line": 767, "method": "python_ast_candidate", "ambiguity": 1, "scope": "production"}

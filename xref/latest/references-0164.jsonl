@@ -1,3 +1,8 @@
+{"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 389, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 392, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 392, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 397, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 397, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 400, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 400, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4097, "path": "apps/ezs_lab/src/Service/LabJobStore.php", "line": 401, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -3153,8 +3158,3 @@
 {"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 344, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 357, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 364, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 364, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 365, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 365, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 406, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 4219, "path": "apps/ezs_lab/python/engine.py", "line": 407, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
