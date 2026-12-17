@@ -1,40 +1,42 @@
 {
   "schema": "ezs.xref.r1",
   "version": "1.0.3-R1",
-  "head": "1e36eadad6a5801a55cef72259771b0d84c6d6cc",
-  "source_fingerprint": "ad7d5ed7096952c8f5fe021aced11d541de9d9dd54605d05bca4edd43e4791dd",
-  "at_utc": "2026-12-17T15:51:22.676778+00:00",
-  "files": 858,
-  "indexed": 722,
+  "head": "c2cf89d22366080e9623add0a597f753f0307d26",
+  "source_fingerprint": "7bcee5079b20d027d7ebc882e9423ae5fc63fbb36019cde9d06e0196936741e8",
+  "at_utc": "2026-12-17T21:26:37.555050+00:00",
+  "files": 850,
+  "indexed": 714,
   "inventory_status": {
     "unsupported_inventory_only": 29,
     "sensitive_excluded": 3,
-    "indexed": 722,
+    "indexed": 714,
     "generated_excluded": 4,
     "third_party_or_runtime_excluded": 91,
     "installed_copy_excluded": 9
   },
-  "symbols": 4502,
-  "candidate_refs": 558653,
+  "symbols": 4536,
+  "candidate_refs": 565342,
   "zero_reference_candidates": 304,
   "duplicate_candidates": 50,
-  "analysis_errors": [],
+  "analysis_errors": [
+    "tests/Service/ProfileComparisonServiceTest.php"
+  ],
   "test": {
     "kind": "php",
-    "exit_code": 0,
-    "passed": true,
-    "before_fingerprint": "ad7d5ed7096952c8f5fe021aced11d541de9d9dd54605d05bca4edd43e4791dd",
-    "finished_at_utc": "2026-12-17T15:50:41.770011+00:00",
-    "source_unchanged": true
+    "exit_code": 255,
+    "passed": false,
+    "before_fingerprint": "a4b8fc52f350a663ccf50b7d5384223a8c5555f598df2dbde1c8ab929fcecdd3",
+    "finished_at_utc": "2026-12-17T21:26:05.435989+00:00",
+    "source_unchanged": false
   },
   "test_results": {
     "php": {
       "kind": "php",
-      "exit_code": 0,
-      "passed": true,
-      "before_fingerprint": "ad7d5ed7096952c8f5fe021aced11d541de9d9dd54605d05bca4edd43e4791dd",
-      "finished_at_utc": "2026-12-17T15:50:41.770011+00:00",
-      "source_unchanged": true
+      "exit_code": 255,
+      "passed": false,
+      "before_fingerprint": "a4b8fc52f350a663ccf50b7d5384223a8c5555f598df2dbde1c8ab929fcecdd3",
+      "finished_at_utc": "2026-12-17T21:26:05.435989+00:00",
+      "source_unchanged": false
     }
   },
   "javascript_ast_files": 25,

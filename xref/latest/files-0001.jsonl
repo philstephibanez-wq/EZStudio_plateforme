@@ -138,16 +138,6 @@
 {"path": "apps/ezs_lab/python/ezs_science/jobs/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/canonical_profile.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/descriptors_librosa.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/embedding_mert.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/meter_chords_shared.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/rhythm_librosa.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/semantic_clap_open_vocab.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/semantic_panns.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/semantic_passt.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/tonal_ks.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/tonal_madmom_key.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/hpss_median_optin.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/items_projection.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "language": ".py", "status": "indexed", "scope": "production"}
@@ -343,6 +333,7 @@
 {"path": "apps/ezs_lab/tests/contracts/gemini_fixture.json", "language": ".json", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/extensions/test_popup.cjs", "language": ".cjs", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/profile_items_ui_e05.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "apps/ezs_lab/tests/test_meter_binary_ternary.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_canonical_types_r1.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_contracts_e02.py", "language": ".py", "status": "indexed", "scope": "test"}
 {"path": "apps/ezs_lab/tests/test_profile_items_e04.py", "language": ".py", "status": "indexed", "scope": "test"}
@@ -676,6 +667,7 @@
 {"path": "docs/CONTRAT_METHODOLOGIE.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/Infographie du consensus musical par item.png", "language": ".png", "status": "unsupported_inventory_only", "scope": "documentation"}
 {"path": "docs/METHODE DE LIVRAISON.md", "language": ".md", "status": "indexed", "scope": "documentation"}
+{"path": "docs/PROFILE_COMPARATEUR_ITEM_5A_CAPO.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/QUALIFICATION_ISO_25010.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/R1I3_RECETTE_2026-12-08.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "docs/R1I_SOURCING_CADRAGE.md", "language": ".md", "status": "indexed", "scope": "documentation"}
