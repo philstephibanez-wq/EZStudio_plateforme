@@ -294,6 +294,15 @@ final class ProfileController extends AbstractController
             // displayed expertise/comparison obsolete until it reaches done),
             // then the newest completed result, never a cancelled attempt.
             if ($selected === null) {
+                // Un run en cours est prioritaire sur un ancien run terminé.
+                foreach ($runs as $candidate) {
+                    if (in_array($candidate['state'] ?? '', ['running', 'queued', 'cancelling'], true)) {
+                        $selected = $candidate;
+                        break;
+                    }
+                }
+            }
+            if ($selected === null) {
                 foreach ($runs as $candidate) {
                     if (($candidate['state'] ?? null) === 'done') {
                         $selected = $candidate;
@@ -319,6 +328,21 @@ final class ProfileController extends AbstractController
                 }
             }
         }
+        // Bouton expertise : visible si le run sélectionné est terminé OU si un job
+        // d'expertise est actif pour la chanson (icône animée DANS le bouton).
+        $expertiseDoneRun = null;
+        foreach ($runs as $candidate) {
+            if (($candidate['state'] ?? null) === 'done') { $expertiseDoneRun = $candidate; break; }
+        }
+        $expertiseActive = false;
+        if ($song && $expertiseDoneRun) {
+            try {
+                $st = $expertiseStatus->status((int) $song['id'], (int) $expertiseDoneRun['id'], true);
+                $expertiseActive = in_array((string) ($st['status'] ?? ''), ['progressing', 'waiting', 'cancelling'], true);
+            } catch (\Throwable) {
+                $expertiseActive = false;
+            }
+        }
         $platform=dirname(__DIR__,4);
         require_once $platform.'/shared/src/Quota/AttemptLedger.php';
         $all=\Shared\Quota\AttemptLedger::rows($platform,\Shared\Quota\AttemptLedger::isTest());
@@ -331,6 +355,8 @@ final class ProfileController extends AbstractController
             'cover_info' => $song ? $covers->coverInfo((string) ($song['audio_sha256'] ?? '')) : null,
             'profile_runs' => $runs,
             'selected_profile_run' => $selected,
+            'expertise_active' => $expertiseActive,
+            'expertise_done_run' => $expertiseDoneRun,
             'profile_job' => $selected ? $execution->jobForRun((int)$selected['id']) : null,
             'profile_summary' => $selected ? $summary->build($selected) : null,
             // Affichage : toujours le dernier run TERMINÉ (résultats immuables),
