@@ -144,7 +144,15 @@ def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, s
     sub = detect_binary_ternary(beats, onset, sr, hop) if onset is not None else {"label": None}
     ternary = sub.get("label") == "ternary"
     binary = sub.get("label") == "binary"
+    # En ternaire, le nombre de TEMPS par mesure = n/3 (6/8=2, 9/8=3, 12/8=4) :
+    # on prend le MODE de l'histogramme (plus fiable que la médiane sur downbeats bruités),
+    # sinon la médiane arrondie.
     m = int(round(med))
+    if ternary and counts.size:
+        vals, freqs = np.unique(counts.astype(int), return_counts=True)
+        mode = int(vals[int(np.argmax(freqs))])
+        if mode in (2, 3, 6, 9, 12):
+            m = mode
     target = None
     if ternary and m in (6, 9, 12):
         target = f"{m}/8"

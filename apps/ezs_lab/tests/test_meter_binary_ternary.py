@@ -116,5 +116,29 @@ class RefineCompoundVsDupleTest(unittest.TestCase):
         self.assertEqual(sig, "6/8")
 
 
+class RefineModeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load_meter_shared()
+
+    def test_ternary_uses_mode_not_median(self):
+        # Histogramme bruité : médiane 2 mais mode 3 -> 9/8 (3 temps, impair), pas 6/8.
+        sr, hop = 22050, 512
+        # 60 mesures : 28 mesures de 3 beats, 26 de 2, le reste varié
+        spans = [3] * 28 + [2] * 26 + [4] * 6
+        beats = [0.0]
+        for s in spans:
+            beats.extend(beats[-1] + 0.4 * np.arange(1, s + 1))
+        beats = np.array(beats)
+        onset = make_onset(beats, sr, hop, fractions=[1 / 3, 2 / 3])
+        act = np.zeros(len(beats))
+        idx = 0
+        for s in spans:
+            act[idx] = 1.0
+            idx += s
+        sig, fix = self.m._refine_compound_vs_duple(beats, act, "2/4", onset=onset, sr=sr, hop=hop)
+        self.assertEqual(sig, "9/8")
+
+
 if __name__ == '__main__':
     unittest.main()
