@@ -1,3 +1,4 @@
+{"symbol_id": 3532, "path": "shared/templates/_app_header.html.twig", "line": 2, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3532, "path": "shared/templates/_app_header.html.twig", "line": 46, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3532, "path": "shared/templates/_gpu_monitor.html.twig", "line": 1, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3532, "path": "shared/templates/_navbar.html.twig", "line": 9, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3090,4 +3091,3 @@
 {"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/PresetExportController.php", "line": 18, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/PresetExportController.php", "line": 30, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/PresetExportController.php", "line": 30, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/PresetExportController.php", "line": 32, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

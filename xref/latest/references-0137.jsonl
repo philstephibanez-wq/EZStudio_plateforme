@@ -1,3 +1,4 @@
+{"symbol_id": 3546, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.blacklist-mode-invalid.json", "line": 17, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3546, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.fingerprint-mismatch.json", "line": 17, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3546, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.match-substring.json", "line": 17, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3546, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.missing-config-version.json", "line": 16, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
@@ -3124,4 +3125,3 @@
 {"symbol_id": 3555, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 210, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3555, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 221, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3555, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 221, "method": "python_ast_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3555, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 228, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}

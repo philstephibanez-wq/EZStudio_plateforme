@@ -1,3 +1,4 @@
+{"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/PresetExportController.php", "line": 32, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/PresetExportController.php", "line": 32, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/ProfileAiRequestController.php", "line": 16, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3539, "path": "apps/ezs_lab/src/Controller/ProfileAiRequestController.php", "line": 17, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3163,4 +3164,3 @@
 {"symbol_id": 3546, "path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "line": 99, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3546, "path": "apps/ezs_lab/contracts/engines/stems.v1.json", "line": 4, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3546, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.bad-domain.json", "line": 17, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
-{"symbol_id": 3546, "path": "apps/ezs_lab/contracts/examples-invalid/expertise-sourcing.v1.blacklist-mode-invalid.json", "line": 17, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}

@@ -1,3 +1,5 @@
+{"symbol_id": 3560, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 69, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3560, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 85, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3560, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 88, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3560, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 89, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3560, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 91, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3109,5 +3111,3 @@
 {"symbol_id": 3565, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_measurements.py", "line": 59, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3565, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_measurements.py", "line": 59, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3565, "path": "apps/ezs_lab/python/observability.py", "line": 293, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3565, "path": "apps/ezs_lab/python/observability.py", "line": 294, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3565, "path": "apps/ezs_lab/python/observability.py", "line": 294, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}

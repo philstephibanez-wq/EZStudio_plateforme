@@ -1,3 +1,4 @@
+{"symbol_id": 3358, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 385, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3358, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 385, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3358, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 386, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3358, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 386, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
@@ -3112,4 +3113,3 @@
 {"symbol_id": 3371, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 91, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3371, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 124, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 3371, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 130, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 3371, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 200, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}

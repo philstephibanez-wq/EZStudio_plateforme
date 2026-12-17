@@ -1,3 +1,5 @@
+{"symbol_id": 3511, "path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "line": 483, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3511, "path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "line": 547, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3511, "path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "line": 562, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3511, "path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "line": 576, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3511, "path": "apps/ezs_lab/schemas/profile-result.v1.schema.json", "line": 585, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
@@ -3095,4 +3097,3 @@
 {"symbol_id": 3519, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 106, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
 {"symbol_id": 3519, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 106, "method": "php_token_candidate", "ambiguity": 9, "scope": "production"}
 {"symbol_id": 3519, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevBackendController.php", "line": 20, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
-{"symbol_id": 3519, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsProcessInventory.php", "line": 29, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}

@@ -1,3 +1,5 @@
+{"symbol_id": 4352, "path": "tests/contracts/retry_lab_rest_contract.php", "line": 50, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 4352, "path": "tests/contracts/retry_lab_rest_contract.php", "line": 50, "method": "php_token_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4353, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 201, "method": "lexical_candidate", "ambiguity": 32, "scope": "production"}
 {"symbol_id": 4353, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 201, "method": "python_ast_candidate", "ambiguity": 32, "scope": "production"}
 {"symbol_id": 4353, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 99, "method": "lexical_candidate", "ambiguity": 32, "scope": "production"}
@@ -3154,5 +3156,3 @@
 {"symbol_id": 4366, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 19, "method": "python_ast_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4366, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 41, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4366, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 41, "method": "python_ast_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 4375, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 201, "method": "lexical_candidate", "ambiguity": 32, "scope": "production"}
-{"symbol_id": 4375, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 201, "method": "python_ast_candidate", "ambiguity": 32, "scope": "production"}

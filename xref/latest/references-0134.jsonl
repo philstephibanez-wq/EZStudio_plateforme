@@ -1,3 +1,4 @@
+{"symbol_id": 3531, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 511, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3531, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 511, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3531, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 513, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3531, "path": "apps/ezs_lab/src/Service/ProfileValidationService.php", "line": 513, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
@@ -3080,4 +3081,3 @@
 {"symbol_id": 3532, "path": "shared/src/Quota/AttemptLedger.php", "line": 34, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3532, "path": "shared/src/Quota/AttemptLedger.php", "line": 67, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3532, "path": "shared/src/Quota/AttemptLedger.php", "line": 71, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3532, "path": "shared/templates/_app_header.html.twig", "line": 2, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

@@ -1,3 +1,7 @@
+{"symbol_id": 3429, "path": "docs/cdc-scientific-pipelines.md", "line": 170, "method": "lexical_candidate", "ambiguity": 7, "scope": "documentation"}
+{"symbol_id": 3429, "path": "docs/cdc-scientific-pipelines.md", "line": 193, "method": "lexical_candidate", "ambiguity": 7, "scope": "documentation"}
+{"symbol_id": 3429, "path": "docs/cdc-scientific-pipelines.md", "line": 199, "method": "lexical_candidate", "ambiguity": 7, "scope": "documentation"}
+{"symbol_id": 3429, "path": "docs/charte-graphique.md", "line": 15, "method": "lexical_candidate", "ambiguity": 7, "scope": "documentation"}
 {"symbol_id": 3429, "path": "docs/charte-graphique.md", "line": 38, "method": "lexical_candidate", "ambiguity": 7, "scope": "documentation"}
 {"symbol_id": 3429, "path": "docs/charte-graphique.md", "line": 55, "method": "lexical_candidate", "ambiguity": 7, "scope": "documentation"}
 {"symbol_id": 3429, "path": "docs/charte-graphique.md", "line": 66, "method": "lexical_candidate", "ambiguity": 7, "scope": "documentation"}
@@ -3085,6 +3089,3 @@
 {"symbol_id": 3437, "path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 157, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3437, "path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 157, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3437, "path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 158, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3437, "path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 158, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3437, "path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 162, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3437, "path": "apps/ezs_lab/src/Service/LabCatalog.php", "line": 162, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}

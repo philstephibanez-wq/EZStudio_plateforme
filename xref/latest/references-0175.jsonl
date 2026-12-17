@@ -1,3 +1,5 @@
+{"symbol_id": 4375, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 201, "method": "lexical_candidate", "ambiguity": 32, "scope": "production"}
+{"symbol_id": 4375, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 201, "method": "python_ast_candidate", "ambiguity": 32, "scope": "production"}
 {"symbol_id": 4375, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 99, "method": "lexical_candidate", "ambiguity": 32, "scope": "production"}
 {"symbol_id": 4375, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/passt_worker.py", "line": 99, "method": "python_ast_candidate", "ambiguity": 32, "scope": "production"}
 {"symbol_id": 4375, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 302, "method": "lexical_candidate", "ambiguity": 32, "scope": "production"}
@@ -3138,5 +3140,3 @@
 {"symbol_id": 4406, "path": "apps/ezs_lab/src/Command/ProfileOnceCommand.php", "line": 228, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 4406, "path": "apps/ezs_lab/src/Command/ProfileOnceCommand.php", "line": 233, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 4406, "path": "apps/ezs_lab/src/Command/ProfileOnceCommand.php", "line": 233, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4406, "path": "apps/ezs_lab/src/Controller/LabRetryController.php", "line": 9, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4406, "path": "apps/ezs_lab/src/Controller/LabRetryController.php", "line": 9, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
