@@ -208,3 +208,7 @@ pre.log{
 }
 .main-nav .ezs-current-song strong{font-weight:700}
 .ezs-cover--badge{width:24px;height:24px;flex-basis:24px;border-radius:50%;border-color:rgba(134,239,172,.6)}
+
+/* Spinner animé — analyse PROFILE en cours dans le catalogue */
+@keyframes ezs-spin{to{transform:rotate(360deg)}}
+.ezs-spinner{display:inline-block;margin-right:6px;vertical-align:-2px;animation:ezs-spin .8s linear infinite}
