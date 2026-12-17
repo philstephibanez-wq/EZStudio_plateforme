@@ -85,10 +85,49 @@ def _harmonic_novelty_from_harmonic(h, sr, hop, bf):
     return sample_frames(nov, bf)
 
 
-def _refine_compound_vs_duple(beats, downbeat_act, signature: str):
-    """Si la signature détectée est composée (6/8, 9/8, 12/8) mais que la mesure
-    contient ~4 beats (segmentation downbeat), c'est un 4/4 ; inversement un 4/4
-    avec ~3 ou ~6 beats par mesure est un 6/8. Retourne (signature, info)."""
+def detect_binary_ternary(beats, onset, sr: int = 22050, hop: int = 512) -> dict:
+    """Détection binaire vs ternaire : score l'énergie d'onset aux sous-divisions de
+    chaque intervalle de beat — binaire à T/2, ternaire à T/3 et 2T/3 — agrégé sur
+    tous les beats. Retourne {'label': 'binary'|'ternary'|None, 'binary':…, 'ternary':…}."""
+    beats = np.asarray(beats, dtype=float)
+    onset = np.asarray(onset, dtype=float)
+    if beats.size < 8 or onset.size == 0:
+        return {"label": None, "binary": 0.0, "ternary": 0.0}
+    n = onset.size
+
+    def energy_at(t: float) -> float:
+        idx = int(round(t * sr / hop))
+        return float(onset[idx]) if 0 <= idx < n else 0.0
+
+    bin_scores: list[float] = []
+    ter_scores: list[float] = []
+    for i in range(beats.size - 1):
+        t0, t1 = float(beats[i]), float(beats[i + 1])
+        period = t1 - t0
+        if period <= 0:
+            continue
+        bin_scores.append(energy_at(t0 + period * 0.5))
+        ter_scores.append(max(energy_at(t0 + period / 3.0), energy_at(t0 + 2.0 * period / 3.0)))
+    b = float(np.mean(bin_scores)) if bin_scores else 0.0
+    t = float(np.mean(ter_scores)) if ter_scores else 0.0
+    if t > b * 1.15:
+        label = "ternary"
+    elif b > t * 1.15:
+        label = "binary"
+    else:
+        label = None
+    return {"label": label, "binary": round(b, 6), "ternary": round(t, 6)}
+
+
+def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, sr: int = 22050, hop: int = 512):
+    """Raffinement binaire/ternaire + numérateur depuis les beats par mesure.
+
+    - test de sous-division (detect_binary_ternary) : ternaire -> famille /8
+      (6/8, 9/8, 12/8), binaire -> famille /4 (2/4, 3/4, 4/4, 5/4) ;
+    - med = médiane des beats par mesure (segmentation downbeat beat_this) :
+      en ternaire, med 6/9/12 -> 6/8, 9/8, 12/8 ; med 3 -> 9/8 (noire pointée) ;
+      en binaire, med 2/3/4/5 -> 2/4, 3/4, 4/4, 5/4.
+    Retourne (signature, info)."""
     try:
         n, d = (int(x) for x in signature.split("/", 1))
     except Exception:
@@ -102,12 +141,39 @@ def _refine_compound_vs_duple(beats, downbeat_act, signature: str):
         return signature, None
     counts = np.diff(db_idx)  # beats par mesure
     med = float(np.median(counts))
-    fix = None
-    if d == 8 and n in (6, 9, 12) and 3.5 <= med <= 4.5:
-        signature, fix = "4/4", {"from": f"{n}/{d}", "to": "4/4", "median_beats_per_bar": med}
-    elif signature == "4/4" and (2.5 <= med <= 3.5 or 5.5 <= med <= 6.5):
-        signature, fix = "6/8", {"from": "4/4", "to": "6/8", "median_beats_per_bar": med}
-    return signature, fix
+    sub = detect_binary_ternary(beats, onset, sr, hop) if onset is not None else {"label": None}
+    ternary = sub.get("label") == "ternary"
+    binary = sub.get("label") == "binary"
+    m = int(round(med))
+    target = None
+    if ternary and m in (6, 9, 12):
+        target = f"{m}/8"
+    elif ternary and m == 3:
+        target = "9/8"  # 3 temps pointés par mesure
+    elif ternary and m == 2:
+        target = "6/8"  # 2 temps pointés par mesure
+    elif binary and m in (2, 3, 4, 5):
+        target = f"{m}/4"
+    elif binary and m == 8:
+        target = "4/4"
+    # binaire avec m >= 6 : on ne force rien (6/4 vs 3/4 vs 6/8 ambigu -> signature courante).
+    # Repli : règles historiques (sans test de sous-division disponible).
+    if target is None:
+        if d == 8 and n in (6, 9, 12) and 3.5 <= med <= 4.5:
+            target = "4/4"
+        elif signature == "4/4" and (2.5 <= med <= 3.5 or 5.5 <= med <= 6.5):
+            target = "6/8"
+        elif m == 5:
+            target = "5/4"
+    if target is None or target == signature:
+        return signature, None
+    fix = {
+        "from": f"{n}/{d}",
+        "to": target,
+        "median_beats_per_bar": med,
+        "subdivision": sub,
+    }
+    return target, fix
 
 
 def estimate_meter_from_chords_engine(
@@ -234,9 +300,9 @@ def estimate_meter_from_chords_engine(
         bt,
     )
     # Contrôle ternaire/duple (recherche 2025 : les modèles de meter sont biaisés
-    # 4/4 ; 6/8 = 2 groupes de 3, 4/4 = 4 temps égaux — on tranche à l'histogramme
-    # de beats par mesure segmentation downbeat).
-    signature, compound_fix = _refine_compound_vs_duple(beats, bt, signature)
+    # 4/4 ; 6/8 = 2 groupes de 3, 4/4 = 4 temps égaux) : test de sous-division
+    # binaire/ternaire + beats par mesure -> 6/8, 9/8, 12/8, 5/4, etc.
+    signature, compound_fix = _refine_compound_vs_duple(beats, bt, signature, onset=onset, sr=sr, hop=hop)
 
     metric_level_candidates = _metric_level_candidates(
         signature,
