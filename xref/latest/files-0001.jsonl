@@ -234,6 +234,7 @@
 {"path": "apps/ezs_lab/src/Command/LabGlobalQueueWorkerCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/ProfileExpertisePromptInitCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/ProfileOnceCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Command/ProfileRapprochementJobCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/QueueSongLabelsCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/ScientificIngestPayloadsCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -817,6 +818,7 @@
 {"path": "src/Service/QueueWaitingCancellation.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "src/Service/SharedGpuTelemetryService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "symfony.lock", "language": ".lock", "status": "unsupported_inventory_only", "scope": "production"}
+{"path": "tests/Command/ProfileRapprochementJobCommandTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/JobRetrySecurityTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/LabServiceStatusTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/QueueDispatchControllerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
