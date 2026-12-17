@@ -1,9 +1,9 @@
 {
   "schema": "ezs.xref.r1",
   "version": "1.0.3-R1",
-  "head": "e1f15aef92c4303446c7e00dac6c309ef52581a9",
-  "source_fingerprint": "3390d349f5b7e4a531fffb697b741677f837cbf98f12c1f6fe6fce95132ca4bd",
-  "at_utc": "2026-12-17T15:14:07.020290+00:00",
+  "head": "1e36eadad6a5801a55cef72259771b0d84c6d6cc",
+  "source_fingerprint": "ad7d5ed7096952c8f5fe021aced11d541de9d9dd54605d05bca4edd43e4791dd",
+  "at_utc": "2026-12-17T15:51:22.676778+00:00",
   "files": 858,
   "indexed": 722,
   "inventory_status": {
@@ -15,7 +15,7 @@
     "installed_copy_excluded": 9
   },
   "symbols": 4502,
-  "candidate_refs": 558598,
+  "candidate_refs": 558653,
   "zero_reference_candidates": 304,
   "duplicate_candidates": 50,
   "analysis_errors": [],
@@ -23,8 +23,8 @@
     "kind": "php",
     "exit_code": 0,
     "passed": true,
-    "before_fingerprint": "3390d349f5b7e4a531fffb697b741677f837cbf98f12c1f6fe6fce95132ca4bd",
-    "finished_at_utc": "2026-12-17T15:13:11.852867+00:00",
+    "before_fingerprint": "ad7d5ed7096952c8f5fe021aced11d541de9d9dd54605d05bca4edd43e4791dd",
+    "finished_at_utc": "2026-12-17T15:50:41.770011+00:00",
     "source_unchanged": true
   },
   "test_results": {
@@ -32,8 +32,8 @@
       "kind": "php",
       "exit_code": 0,
       "passed": true,
-      "before_fingerprint": "3390d349f5b7e4a531fffb697b741677f837cbf98f12c1f6fe6fce95132ca4bd",
-      "finished_at_utc": "2026-12-17T15:13:11.852867+00:00",
+      "before_fingerprint": "ad7d5ed7096952c8f5fe021aced11d541de9d9dd54605d05bca4edd43e4791dd",
+      "finished_at_utc": "2026-12-17T15:50:41.770011+00:00",
       "source_unchanged": true
     }
   },

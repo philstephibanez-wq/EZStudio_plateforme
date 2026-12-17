@@ -1,3 +1,4 @@
+{"symbol_id": 3021, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 212, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 212, "method": "python_ast_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 225, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 228, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -175,8 +176,9 @@
 {"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 213, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 215, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 215, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 91, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 239, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 92, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 219, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 256, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/Database.php", "line": 121, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/Database.php", "line": 186, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3021, "path": "apps/ezs_lab/src/Service/Database.php", "line": 629, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3101,6 +3103,3 @@
 {"symbol_id": 3047, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/NativeWindowsLifecycle.php", "line": 619, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3047, "path": "public/assets/ezs-gpu-monitor.js", "line": 63, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3047, "path": "public/assets/ezs-gpu-monitor.js", "line": 63, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3047, "path": "public/assets/ezs-gpu-monitor.js", "line": 68, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3047, "path": "public/assets/ezs-gpu-monitor.js", "line": 68, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 3047, "path": "public/assets/ezs-gpu-monitor.js", "line": 70, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}

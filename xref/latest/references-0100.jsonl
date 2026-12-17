@@ -1,3 +1,4 @@
+{"symbol_id": 2592, "path": "tests/Service/QueueManagerTest.php", "line": 62, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
 {"symbol_id": 2592, "path": "tests/Service/QueueManagerTest.php", "line": 63, "method": "lexical_candidate", "ambiguity": 12, "scope": "test"}
 {"symbol_id": 2592, "path": "tests/Service/QueueManagerTest.php", "line": 63, "method": "php_token_candidate", "ambiguity": 12, "scope": "test"}
 {"symbol_id": 2592, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 7, "method": "js_ast_candidate", "ambiguity": 12, "scope": "test"}
@@ -3024,4 +3025,3 @@
 {"symbol_id": 2612, "path": "apps/ezscore/config/packages/monolog.yaml", "line": 5, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 2612, "path": "apps/ezscore/config/packages/security.yaml", "line": 11, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 2612, "path": "apps/ezscore/config/packages/security.yaml", "line": 12, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 2612, "path": "apps/ezscore/config/packages/web_profiler.yaml", "line": 1, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

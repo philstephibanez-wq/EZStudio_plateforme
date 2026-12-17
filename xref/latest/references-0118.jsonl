@@ -1,3 +1,10 @@
+{"symbol_id": 3304, "path": "public/js/benchmark-player.js", "line": 84, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/benchmark-player.js", "line": 84, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/benchmark-player.js", "line": 106, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3304, "path": "public/js/benchmark-player.js", "line": 106, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3305, "path": "public/js/benchmark-player.js", "line": 70, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3305, "path": "public/js/benchmark-player.js", "line": 70, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 3305, "path": "public/js/benchmark-player.js", "line": 71, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3305, "path": "public/js/benchmark-player.js", "line": 71, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3305, "path": "public/js/benchmark-player.js", "line": 95, "method": "js_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3305, "path": "public/js/benchmark-player.js", "line": 95, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
@@ -3141,10 +3148,3 @@
 {"symbol_id": 3334, "path": "public/js/benchmark-player.js", "line": 170, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 3334, "path": "public/js/benchmark-player.js", "line": 265, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 3334, "path": "public/js/benchmark-player.js", "line": 265, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3334, "path": "shared/assets/js/ezs-dialog.js", "line": 8, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3334, "path": "shared/assets/js/ezs-dialog.js", "line": 8, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3334, "path": "shared/assets/js/ezs-dialog.js", "line": 17, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3334, "path": "shared/assets/js/ezs-dialog.js", "line": 17, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3334, "path": "shared/assets/js/ezs-dialog.js", "line": 21, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3334, "path": "shared/assets/js/ezs-dialog.js", "line": 21, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 3334, "path": "shared/assets/js/ezs-dialog.js", "line": 41, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}

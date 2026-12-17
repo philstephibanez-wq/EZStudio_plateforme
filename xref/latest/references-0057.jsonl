@@ -1,3 +1,4 @@
+{"symbol_id": 1293, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 1293, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 266, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 1293, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 266, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 1293, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 276, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
@@ -3121,4 +3122,3 @@
 {"symbol_id": 1329, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/ServiceSupervisorCommand.php", "line": 51, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 1329, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/ServiceSupervisorCommand.php", "line": 51, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 1329, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/EnvironmentController.php", "line": 16, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 1329, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/EnvironmentController.php", "line": 16, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}

@@ -368,7 +368,7 @@
 {"id": 3308, "path": "public/js/benchmark-player.js", "line": 41, "name": "midiGain", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 3290, "path": "public/js/benchmark-player.js", "line": 16, "name": "midiVolume", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 4, "production_incoming": 4}
 {"id": 3292, "path": "public/js/benchmark-player.js", "line": 18, "name": "midiVolumeValue", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
-{"id": 1456, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 179, "name": "mimeFor", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
+{"id": 1456, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 181, "name": "mimeFor", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 3331, "path": "public/js/benchmark-player.js", "line": 146, "name": "minor", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 38, "production_incoming": 23}
 {"id": 3557, "path": "public/js/ezs-profile-gemini.js", "line": 398, "name": "missing", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 79, "production_incoming": 73}
 {"id": 4239, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 16, "name": "mkCard", "kind": "function", "method": "js_ast", "scope": "test", "incoming": 2, "production_incoming": 0}
@@ -474,7 +474,7 @@
 {"id": 462, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/result_projection.py", "line": 24, "name": "number", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 66, "production_incoming": 66}
 {"id": 835, "path": "apps/ezs_lab/scripts/profile_reconciliation/engine.py", "line": 16, "name": "number", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 66, "production_incoming": 66}
 {"id": 3948, "path": "shared/src/Hardware/Inventory.php", "line": 249, "name": "nvidiaGpus", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
-{"id": 3911, "path": "shared/assets/tests/progressbar.js", "line": 23, "name": "o", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 164, "production_incoming": 142}
+{"id": 3911, "path": "shared/assets/tests/progressbar.js", "line": 23, "name": "o", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 165, "production_incoming": 143}
 {"id": 170, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/items_projection.py", "line": 10, "name": "obj", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 54, "production_incoming": 50}
 {"id": 2785, "path": "architecture_contracts/tests/test_batch_reader.py", "line": 21, "name": "obj", "kind": "function", "method": "python_ast", "scope": "test", "incoming": 54, "production_incoming": 50}
 {"id": 3193, "path": "public/assets/ezs-prod-control.js", "line": 29, "name": "observation", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 30, "production_incoming": 28}
@@ -721,7 +721,7 @@
 {"id": 2935, "path": "bin/ezs_hardware_backend_probe.py", "line": 206, "name": "probe", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 77, "production_incoming": 64}
 {"id": 4073, "path": "src/Service/ProfileRetryRecovery.php", "line": 57, "name": "probe", "kind": "function", "method": "php_token", "scope": "production", "incoming": 77, "production_incoming": 64}
 {"id": 2524, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/WebHardPingController.php", "line": 32, "name": "probeKernel", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
-{"id": 1458, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 236, "name": "probeVideoCodec", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
+{"id": 1458, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 253, "name": "probeVideoCodec", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 373, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/optimization_guard.py", "line": 53, "name": "probe_enabled", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 2934, "path": "bin/ezs_hardware_backend_probe.py", "line": 199, "name": "probe_opencl", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 2544, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/DevBackendOwnership.php", "line": 48, "name": "processByPid", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
@@ -1181,9 +1181,9 @@
 {"id": 1508, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1819, "name": "runsForSong", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 1406, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 495, "name": "runsForSongItem", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 1407, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 501, "name": "runsForSongsItem", "kind": "function", "method": "php_token", "scope": "production", "incoming": 4, "production_incoming": 4}
-{"id": 3437, "path": "public/js/ezs-profile-gemini.js", "line": 27, "name": "s", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 862, "production_incoming": 692}
-{"id": 3706, "path": "public/js/stems-mixer-r3b7.js", "line": 41, "name": "s", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 862, "production_incoming": 692}
-{"id": 4410, "path": "tests/contracts/test_profile_retry_sql.py", "line": 8, "name": "s", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 862, "production_incoming": 692}
+{"id": 3437, "path": "public/js/ezs-profile-gemini.js", "line": 27, "name": "s", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 865, "production_incoming": 695}
+{"id": 3706, "path": "public/js/stems-mixer-r3b7.js", "line": 41, "name": "s", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 865, "production_incoming": 695}
+{"id": 4410, "path": "tests/contracts/test_profile_retry_sql.py", "line": 8, "name": "s", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 865, "production_incoming": 695}
 {"id": 670, "path": "apps/ezs_lab/scripts/export-presets.py", "line": 19, "name": "safe", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 25, "production_incoming": 25}
 {"id": 713, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 25, "name": "safe", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 25, "production_incoming": 25}
 {"id": 2237, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 404, "name": "safeQueueErrorDiagnostic", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
@@ -1473,7 +1473,7 @@
 {"id": 4081, "path": "src/Service/QueueBarrierPaths.php", "line": 22, "name": "stoppedCancellation", "kind": "function", "method": "php_token", "scope": "production", "incoming": 7, "production_incoming": 3}
 {"id": 1603, "path": "apps/ezs_lab/src/Service/LabResourceResolver.php", "line": 23, "name": "storageRoot", "kind": "function", "method": "php_token", "scope": "production", "incoming": 26, "production_incoming": 26}
 {"id": 1390, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 202, "name": "storePayload", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
-{"id": 1457, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 195, "name": "storeUpload", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
+{"id": 1457, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 197, "name": "storeUpload", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 1993, "path": "apps/ezs_lab/tests/extensions/test_popup.cjs", "line": 6, "name": "stored", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 61, "production_incoming": 57}
 {"id": 2283, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueReadController.php", "line": 37, "name": "stream", "kind": "function", "method": "php_token", "scope": "production", "incoming": 30, "production_incoming": 30}
 {"id": 863, "path": "apps/ezs_lab/scripts/profile_reconciliation/qualification.py", "line": 12, "name": "strict", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 36, "production_incoming": 28}
@@ -1990,7 +1990,7 @@
 {"id": 3719, "path": "public/js/stems-mixer-r3b7.js", "line": 84, "name": "updatePosition", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 5, "production_incoming": 5}
 {"id": 4109, "path": "src/Service/QueueManager.php", "line": 173, "name": "updateProgress", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 2}
 {"id": 3739, "path": "public/js/stems-mixer-r3b7.js", "line": 155, "name": "updateSelectionSummary", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
-{"id": 1273, "path": "apps/ezs_lab/src/Controller/CoverController.php", "line": 51, "name": "upload", "kind": "function", "method": "php_token", "scope": "production", "incoming": 9, "production_incoming": 9}
+{"id": 1273, "path": "apps/ezs_lab/src/Controller/CoverController.php", "line": 51, "name": "upload", "kind": "function", "method": "php_token", "scope": "production", "incoming": 10, "production_incoming": 10}
 {"id": 836, "path": "apps/ezs_lab/scripts/profile_reconciliation/engine.py", "line": 18, "name": "url", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 223, "production_incoming": 195}
 {"id": 1146, "path": "apps/ezs_lab/scripts/test-r1i-sourcing.py", "line": 189, "name": "url", "kind": "binding", "method": "python_ast", "scope": "production", "incoming": 223, "production_incoming": 195}
 {"id": 1801, "path": "apps/ezs_lab/src/Twig/CoverExtension.php", "line": 28, "name": "url", "kind": "function", "method": "php_token", "scope": "production", "incoming": 223, "production_incoming": 195}
@@ -2024,8 +2024,8 @@
 {"id": 475, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 10, "name": "uuid", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 549, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 27, "name": "uuid", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 2925, "path": "bin/ezs_hardware_backend_probe.py", "line": 5, "name": "uuidlib", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
-{"id": 2032, "path": "apps/ezs_lab/tests/test_profile_contracts_e02.py", "line": 4, "name": "v", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 581, "production_incoming": 408}
-{"id": 3651, "path": "public/js/ezstudio-lab.js", "line": 15, "name": "v", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 581, "production_incoming": 408}
+{"id": 2032, "path": "apps/ezs_lab/tests/test_profile_contracts_e02.py", "line": 4, "name": "v", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 582, "production_incoming": 409}
+{"id": 3651, "path": "public/js/ezstudio-lab.js", "line": 15, "name": "v", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 582, "production_incoming": 409}
 {"id": 1143, "path": "apps/ezs_lab/scripts/test-r1i-sourcing.py", "line": 181, "name": "v2", "kind": "binding", "method": "python_ast", "scope": "production", "incoming": 110, "production_incoming": 99}
 {"id": 3056, "path": "public/assets/ezs-gpu-monitor.js", "line": 21, "name": "val", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 31, "production_incoming": 26}
 {"id": 3465, "path": "public/js/ezs-profile-gemini.js", "line": 113, "name": "val", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 31, "production_incoming": 26}
@@ -2120,7 +2120,7 @@
 {"id": 628, "path": "apps/ezs_lab/python/worker.py", "line": 45, "name": "write_progress_file", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 3198, "path": "public/assets/ezs-prod-control.js", "line": 45, "name": "x", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 288, "production_incoming": 206}
 {"id": 3652, "path": "public/js/ezstudio-lab.js", "line": 15, "name": "x", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 288, "production_incoming": 206}
-{"id": 3653, "path": "public/js/ezstudio-lab.js", "line": 15, "name": "y", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 152, "production_incoming": 146}
+{"id": 3653, "path": "public/js/ezstudio-lab.js", "line": 15, "name": "y", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 153, "production_incoming": 147}
 {"id": 65, "path": "apps/ezs_lab/python/engine.py", "line": 28, "name": "z", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 38, "production_incoming": 29}
 {"id": 2767, "path": "architecture_contracts/hook_runner.py", "line": 24, "name": "zero", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 5, "production_incoming": 3}
 {"id": 584, "path": "apps/ezs_lab/python/observability.py", "line": 11, "name": "zipfile", "kind": "import", "method": "python_ast", "scope": "production", "incoming": 4, "production_incoming": 4}

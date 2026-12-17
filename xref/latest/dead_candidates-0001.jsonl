@@ -226,7 +226,7 @@
 {"id": 3146, "path": "public/assets/ezs-infrastructure.js", "line": 112, "name": "groupsEpoch", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 3145, "path": "public/assets/ezs-infrastructure.js", "line": 111, "name": "groupsPending", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 1629, "path": "apps/ezs_lab/src/Service/LocalProfileQueue.php", "line": 252, "name": "hasActive", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
-{"id": 1452, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 117, "name": "hasCover", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
+{"id": 1452, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 118, "name": "hasCover", "kind": "function", "method": "php_token", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2707, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 17, "name": "http-dev", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2734, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 33, "name": "http-lab", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2988, "path": "data/schemas/EZS_Lab.sql", "line": 367, "name": "idx_profile_external_revisions_run_status", "kind": "sql", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}

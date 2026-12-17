@@ -1,3 +1,5 @@
+{"symbol_id": 2233, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 943, "method": "php_token_candidate", "ambiguity": 22, "scope": "production"}
+{"symbol_id": 2233, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 958, "method": "lexical_candidate", "ambiguity": 22, "scope": "production"}
 {"symbol_id": 2233, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 958, "method": "php_token_candidate", "ambiguity": 22, "scope": "production"}
 {"symbol_id": 2233, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 978, "method": "lexical_candidate", "ambiguity": 22, "scope": "production"}
 {"symbol_id": 2233, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 978, "method": "php_token_candidate", "ambiguity": 22, "scope": "production"}
@@ -3082,5 +3084,3 @@
 {"symbol_id": 2280, "path": "config/packages/security.yaml", "line": 22, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 2280, "path": "docs/QUALIFICATION_ISO_25010.md", "line": 10, "method": "lexical_candidate", "ambiguity": 3, "scope": "documentation"}
 {"symbol_id": 2280, "path": "docs/QUALIFICATION_ISO_25010.md", "line": 11, "method": "lexical_candidate", "ambiguity": 3, "scope": "documentation"}
-{"symbol_id": 2280, "path": "docs/QUALIFICATION_ISO_25010.md", "line": 13, "method": "lexical_candidate", "ambiguity": 3, "scope": "documentation"}
-{"symbol_id": 2280, "path": "docs/SECURITY_ORCHESTRATOR_ACCESS.md", "line": 1, "method": "lexical_candidate", "ambiguity": 3, "scope": "documentation"}
