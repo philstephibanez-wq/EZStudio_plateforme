@@ -3,7 +3,7 @@
   "version": "1.0.3-R1",
   "head": "c2cf89d22366080e9623add0a597f753f0307d26",
   "source_fingerprint": "0b9c7c77cee2a471e930c447c6381242c946c5edd073936c383906e67f8b5d7a",
-  "at_utc": "2026-12-17T21:35:40.957704+00:00",
+  "at_utc": "2026-12-17T21:41:58.003782+00:00",
   "files": 850,
   "indexed": 714,
   "inventory_status": {
@@ -21,19 +21,19 @@
   "analysis_errors": [],
   "test": {
     "kind": "php",
-    "exit_code": 0,
-    "passed": true,
+    "exit_code": 1,
+    "passed": false,
     "before_fingerprint": "0b9c7c77cee2a471e930c447c6381242c946c5edd073936c383906e67f8b5d7a",
-    "finished_at_utc": "2026-12-17T21:35:12.661444+00:00",
+    "finished_at_utc": "2026-12-17T21:41:06.114677+00:00",
     "source_unchanged": true
   },
   "test_results": {
     "php": {
       "kind": "php",
-      "exit_code": 0,
-      "passed": true,
+      "exit_code": 1,
+      "passed": false,
       "before_fingerprint": "0b9c7c77cee2a471e930c447c6381242c946c5edd073936c383906e67f8b5d7a",
-      "finished_at_utc": "2026-12-17T21:35:12.661444+00:00",
+      "finished_at_utc": "2026-12-17T21:41:06.114677+00:00",
       "source_unchanged": true
     }
   },
