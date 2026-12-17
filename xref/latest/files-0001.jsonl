@@ -138,16 +138,6 @@
 {"path": "apps/ezs_lab/python/ezs_science/jobs/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/canonical_profile.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/__init__.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/descriptors_librosa.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/embedding_mert.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/meter_chords_shared.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/rhythm_librosa.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/semantic_clap_open_vocab.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/semantic_panns.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/semantic_passt.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/tonal_ks.py", "language": ".py", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/genes/tonal_madmom_key.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/hpss_median_optin.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/items_projection.py", "language": ".py", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "language": ".py", "status": "indexed", "scope": "production"}

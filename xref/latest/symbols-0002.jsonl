@@ -202,8 +202,8 @@
 {"id": 1556, "path": "apps/ezs_lab/src/Service/GeminiExpertiseClient.php", "line": 347, "name": "linkLabel", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 3546, "path": "public/js/ezs-profile-gemini.js", "line": 266, "name": "list", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 289, "production_incoming": 278}
 {"id": 4313, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 18, "name": "listeners", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 60, "production_incoming": 49}
-{"id": 1320, "path": "apps/ezs_lab/src/Controller/ProfileForensicDiagnosticController.php", "line": 87, "name": "live", "kind": "function", "method": "php_token", "scope": "production", "incoming": 60, "production_incoming": 56}
-{"id": 2272, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 84, "name": "live", "kind": "function", "method": "php_token", "scope": "production", "incoming": 60, "production_incoming": 56}
+{"id": 1320, "path": "apps/ezs_lab/src/Controller/ProfileForensicDiagnosticController.php", "line": 87, "name": "live", "kind": "function", "method": "php_token", "scope": "production", "incoming": 59, "production_incoming": 55}
+{"id": 2272, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 84, "name": "live", "kind": "function", "method": "php_token", "scope": "production", "incoming": 59, "production_incoming": 55}
 {"id": 3399, "path": "public/js/benchmark-player.js", "line": 282, "name": "lo", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 8, "production_incoming": 8}
 {"id": 1175, "path": "apps/ezs_lab/scripts/validate-profile-contracts.py", "line": 6, "name": "load", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 41, "production_incoming": 26}
 {"id": 1193, "path": "apps/ezs_lab/scripts/validate-r1i-sourcing.py", "line": 28, "name": "load", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 41, "production_incoming": 26}
