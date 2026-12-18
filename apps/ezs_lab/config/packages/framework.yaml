@@ -3,7 +3,10 @@ framework:
     secret: '%env(APP_SECRET)%'
 
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        # Stockage dans var/ du projet : le temp Windows (AppData/Local/Temp) n'est pas
+        # accessible en O_RDWR au worker FrankenPHP (Permission denied -> 500).
+        save_path: '%kernel.project_dir%/var/sessions/ezs_lab'
 
     #esi: true
     #fragments: true
