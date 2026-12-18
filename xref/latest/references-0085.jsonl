@@ -1,3 +1,7 @@
+{"symbol_id": 2204, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 297, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 2204, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 298, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 2204, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 298, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 2204, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 301, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 2204, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 301, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 2204, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 302, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 2204, "path": "apps/ezs_lab/src/Service/StemsExecutionService.php", "line": 302, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
@@ -3056,6 +3060,3 @@
 {"symbol_id": 2242, "path": "apps/ezs_orchestrator/src/Module/Coordination/TrustedLeaseRecovery.php", "line": 33, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 2242, "path": "apps/ezs_orchestrator/src/Module/Coordination/TrustedLeaseRecovery.php", "line": 33, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 2242, "path": "apps/ezs_orchestrator/src/Module/Coordination/WindowsExecutorObservation.php", "line": 70, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 2242, "path": "apps/ezs_orchestrator/src/Module/Gpu/Controller/GpuController.php", "line": 13, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 2242, "path": "apps/ezs_orchestrator/src/Module/Gpu/Controller/GpuController.php", "line": 13, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 2242, "path": "apps/ezs_orchestrator/src/Module/Gpu/Controller/GpuController.php", "line": 20, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}

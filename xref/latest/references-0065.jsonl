@@ -614,8 +614,8 @@
 {"symbol_id": 1534, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 123, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1534, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 124, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1534, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 124, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
-{"symbol_id": 1534, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 47, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
-{"symbol_id": 1534, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 47, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 1534, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 50, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 1534, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 50, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1534, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 21, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1534, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 21, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1534, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 49, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
@@ -1346,6 +1346,7 @@
 {"symbol_id": 1546, "path": "shared/src/Hardware/AgentCredentials.php", "line": 60, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1546, "path": "src/Service/QueueCancellationRecovery.php", "line": 189, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1546, "path": "src/Service/QueueWaitingCancellation.php", "line": 24, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 1546, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 22, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1546, "path": "tests/Service/LabSingleDispatchTest.php", "line": 65, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1546, "path": "tests/Service/LabSingleDispatchTest.php", "line": 65, "method": "php_token_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 1546, "path": "tests/Service/LabSingleDispatchTest.php", "line": 67, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
@@ -3130,4 +3131,3 @@
 {"symbol_id": 1573, "path": "shared/src/Quota/AttemptLedger.php", "line": 33, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1573, "path": "shared/src/Quota/AttemptLedger.php", "line": 76, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1573, "path": "shared/src/Quota/AttemptLedger.php", "line": 77, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1573, "path": "shared/src/Quota/QuotaController.php", "line": 43, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}

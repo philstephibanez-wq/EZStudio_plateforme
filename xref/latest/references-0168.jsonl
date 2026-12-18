@@ -1,3 +1,11 @@
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 55, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 59, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 59, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 61, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 61, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 65, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 65, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
+{"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 66, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}
 {"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 66, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
 {"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 67, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}
 {"symbol_id": 4269, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 67, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
@@ -3114,12 +3122,3 @@
 {"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 4, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 45, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 45, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 70, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 70, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 93, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 93, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 94, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 94, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 369, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 369, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
-{"symbol_id": 4275, "path": "public/js/ezs-profile-gemini.js", "line": 395, "method": "js_ast_candidate", "ambiguity": 2, "scope": "production"}

@@ -1,3 +1,4 @@
+{"symbol_id": 1932, "path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "line": 45, "method": "lexical_candidate", "ambiguity": 27, "scope": "production"}
 {"symbol_id": 1932, "path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "line": 45, "method": "php_token_candidate", "ambiguity": 27, "scope": "production"}
 {"symbol_id": 1932, "path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "line": 46, "method": "lexical_candidate", "ambiguity": 27, "scope": "production"}
 {"symbol_id": 1932, "path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "line": 46, "method": "php_token_candidate", "ambiguity": 27, "scope": "production"}
@@ -3145,4 +3146,3 @@
 {"symbol_id": 1953, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 125, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1953, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 159, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1953, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 159, "method": "php_token_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1953, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 160, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}

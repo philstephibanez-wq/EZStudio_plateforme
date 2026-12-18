@@ -1,3 +1,15 @@
+{"symbol_id": 4528, "path": "shared/src/Quota/QuotaReading.php", "line": 41, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "shared/src/Quota/QuotaReading.php", "line": 46, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "shared/src/Quota/QuotaReading.php", "line": 46, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/JobRetryCoordinator.php", "line": 26, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/JobRetryCoordinator.php", "line": 26, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/JobRetryCoordinator.php", "line": 27, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/JobRetryCoordinator.php", "line": 103, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/ProfileRetryRecovery.php", "line": 8, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/ProfileRetryRecovery.php", "line": 46, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/QueueCancellationRecovery.php", "line": 11, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/QueueManager.php", "line": 41, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4528, "path": "src/Service/QueueManager.php", "line": 131, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4528, "path": "tests/bootstrap.php", "line": 24, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4528, "path": "tools/ezs_xref/xref.py", "line": 208, "method": "lexical_candidate", "ambiguity": 1, "scope": "tooling"}
 {"symbol_id": 4528, "path": "tools/ezs_xref/xref.py", "line": 220, "method": "lexical_candidate", "ambiguity": 1, "scope": "tooling"}

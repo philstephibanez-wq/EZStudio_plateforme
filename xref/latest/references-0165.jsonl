@@ -1,3 +1,12 @@
+{"symbol_id": 4102, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/WindowsNativeAttestation.php", "line": 8, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4102, "path": "bin/ezs_hardware_backend_probe.py", "line": 2, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4102, "path": "bin/ezs_hardware_backend_probe.py", "line": 244, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4102, "path": "bin/ezs_hardware_backend_probe.py", "line": 244, "method": "python_ast_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4102, "path": "docs/R1I_SOURCING_CADRAGE.md", "line": 132, "method": "lexical_candidate", "ambiguity": 4, "scope": "documentation"}
+{"symbol_id": 4102, "path": "src/Service/ProfileRetryRecovery.php", "line": 20, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4102, "path": "src/Service/ProfileRetryRecovery.php", "line": 20, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4102, "path": "src/Service/ProfileRetryRecovery.php", "line": 38, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4102, "path": "src/Service/ProfileRetryRecovery.php", "line": 38, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 4102, "path": "tests/contracts/test_profile_retry_policy.php", "line": 64, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 4102, "path": "tests/contracts/test_profile_retry_policy.php", "line": 64, "method": "php_token_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 4102, "path": "tests/contracts/test_profile_retry_policy.php", "line": 65, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
@@ -3129,12 +3138,3 @@
 {"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 68, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
 {"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 68, "method": "php_token_candidate", "ambiguity": 6, "scope": "test"}
 {"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 73, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 73, "method": "php_token_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 77, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 77, "method": "php_token_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 78, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/Service/QueueManagerTest.php", "line": 78, "method": "php_token_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/Service/SourcingConfigRegistryTest.php", "line": 26, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 6, "method": "js_ast_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 6, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
-{"symbol_id": 4126, "path": "tests/contracts/fifo_catalog_state.test.cjs", "line": 7, "method": "js_ast_candidate", "ambiguity": 6, "scope": "test"}

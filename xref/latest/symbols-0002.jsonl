@@ -553,7 +553,7 @@
 {"id": 3641, "path": "public/js/ezs-profile-mistral.js", "line": 51, "name": "p", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 433, "production_incoming": 360}
 {"id": 3946, "path": "shared/assets/tests/progressbar.js", "line": 76, "name": "p", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 433, "production_incoming": 360}
 {"id": 4358, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 5, "name": "p", "kind": "binding", "method": "python_ast", "scope": "test", "incoming": 433, "production_incoming": 360}
-{"id": 1316, "path": "apps/ezs_lab/src/Controller/ProfileExpertisePromptController.php", "line": 16, "name": "page", "kind": "function", "method": "php_token", "scope": "production", "incoming": 66, "production_incoming": 52}
+{"id": 1316, "path": "apps/ezs_lab/src/Controller/ProfileExpertisePromptController.php", "line": 16, "name": "page", "kind": "function", "method": "php_token", "scope": "production", "incoming": 65, "production_incoming": 52}
 {"id": 2727, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 3, "name": "page_scripts", "kind": "twig_symbol", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 2775, "path": "apps/ezs_orchestrator/templates/layout/base.html.twig", "line": 15, "name": "page_scripts", "kind": "twig_symbol", "method": "lexical_candidate", "scope": "production", "incoming": 0, "production_incoming": 0}
 {"id": 462, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/result_projection.py", "line": 15, "name": "pairs", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 21, "production_incoming": 21}
@@ -1638,7 +1638,7 @@
 {"id": 4413, "path": "tests/contracts/test_profile_retry_probe.py", "line": 6, "name": "tempfile", "kind": "import", "method": "python_ast", "scope": "test", "incoming": 13, "production_incoming": 4}
 {"id": 4501, "path": "tools/ezs_xref/xref.py", "line": 3, "name": "tempfile", "kind": "import", "method": "python_ast", "scope": "tooling", "incoming": 13, "production_incoming": 4}
 {"id": 1716, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 108, "name": "tempoQualifier", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
-{"id": 4305, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 7, "name": "test", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 189, "production_incoming": 105}
+{"id": 4305, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 7, "name": "test", "kind": "binding", "method": "js_ast", "scope": "test", "incoming": 190, "production_incoming": 105}
 {"id": 4193, "path": "tests/Service/ExplicitMigrationGuardTest.php", "line": 18, "name": "testAllLabMigrationsUseExplicitSqlOnly", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
 {"id": 4249, "path": "tests/Twig/KeyNotationExtensionTest.php", "line": 24, "name": "testAltCorrespondencePreserved", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
 {"id": 3313, "path": "public/js/benchmark-player.js", "line": 10, "name": "testButton", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
@@ -1680,7 +1680,7 @@
 {"id": 4211, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 112, "name": "testNonDocumentedVerdict", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
 {"id": 4230, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 12, "name": "testProductionAndTestPathsAreDistinct", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
 {"id": 4189, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 127, "name": "testProfileExpertiseStateReadsEffectiveFifo", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
-{"id": 4181, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 27, "name": "testProfilePageRendersHistoricalPipelineRows", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
+{"id": 4181, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 30, "name": "testProfilePageRendersHistoricalPipelineRows", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
 {"id": 4214, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 157, "name": "testRapprochementCandidates", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
 {"id": 4168, "path": "tests/Command/ProfileRapprochementJobCommandTest.php", "line": 17, "name": "testRejectsIdentityMismatch", "kind": "function", "method": "php_token", "scope": "test", "incoming": 0, "production_incoming": 0}
 {"id": 4171, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 21, "name": "testRemoteAccessControlAndLocalBypass", "kind": "function", "method": "php_token", "scope": "test", "incoming": 1, "production_incoming": 0}
