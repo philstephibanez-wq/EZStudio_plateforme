@@ -227,6 +227,7 @@
 {"path": "apps/ezs_lab/src/Command/ProfileRapprochementJobCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/QueueSongLabelsCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Command/ScientificIngestPayloadsCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Command/SongFingerprintBackfillCommand.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Controller/CatalogController.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -257,6 +258,7 @@
 {"path": "apps/ezs_lab/src/EventSubscriber/WorkbenchHomeSubscriber.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Kernel.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Service/AudioFingerprintService.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/AudioSourceResolver.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/BenchmarkLauncher.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Service/CatalogService.php", "language": ".php", "status": "indexed", "scope": "production"}
@@ -749,6 +751,7 @@
 {"path": "shared/assets/img/ezs-icon-stems.svg", "language": ".svg", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "shared/assets/img/ezs-spark.svg", "language": ".svg", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "shared/assets/img/icons-preview.html", "language": ".html", "status": "indexed", "scope": "production"}
+{"path": "shared/assets/js/ezs-copy.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-dialog.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-editor-modal.js", "language": ".js", "status": "indexed", "scope": "production"}
 {"path": "shared/assets/js/ezs-quota.js", "language": ".js", "status": "indexed", "scope": "production"}
