@@ -1,3 +1,4 @@
+{"symbol_id": 4032, "path": "tests/contracts/test_profile_consultation.php", "line": 91, "method": "php_token_candidate", "ambiguity": 27, "scope": "test"}
 {"symbol_id": 4032, "path": "tests/contracts/test_profile_consultation.php", "line": 93, "method": "lexical_candidate", "ambiguity": 27, "scope": "test"}
 {"symbol_id": 4032, "path": "tests/contracts/test_profile_consultation.php", "line": 93, "method": "php_token_candidate", "ambiguity": 27, "scope": "test"}
 {"symbol_id": 4032, "path": "tests/contracts/test_profile_consultation.php", "line": 94, "method": "lexical_candidate", "ambiguity": 27, "scope": "test"}
@@ -3085,4 +3086,3 @@
 {"symbol_id": 4102, "path": "tests/contracts/test_profile_retry_policy.php", "line": 66, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 4102, "path": "tests/contracts/test_profile_retry_policy.php", "line": 66, "method": "php_token_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 4102, "path": "tests/contracts/test_profile_retry_policy.php", "line": 67, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
-{"symbol_id": 4102, "path": "tests/contracts/test_profile_retry_policy.php", "line": 67, "method": "php_token_candidate", "ambiguity": 4, "scope": "test"}

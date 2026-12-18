@@ -1,3 +1,5 @@
+{"symbol_id": 4410, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 462, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 4410, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/diagnostics.py", "line": 22, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 4410, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/diagnostics.py", "line": 22, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 4410, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/diagnostics.py", "line": 30, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 4410, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/diagnostics.py", "line": 30, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
@@ -3066,5 +3068,3 @@
 {"symbol_id": 4420, "path": "tests/contracts/test_profile_retry_probe.py", "line": 74, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4420, "path": "tests/contracts/test_profile_retry_probe.py", "line": 74, "method": "python_ast_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4420, "path": "tests/contracts/test_profile_retry_probe.py", "line": 76, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 4420, "path": "tests/contracts/test_profile_retry_probe.py", "line": 76, "method": "python_ast_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 4421, "path": "architecture_contracts/validate.py", "line": 105, "method": "lexical_candidate", "ambiguity": 10, "scope": "production"}

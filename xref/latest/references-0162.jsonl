@@ -2836,6 +2836,7 @@
 {"symbol_id": 4004, "path": "src/Service/QueueRecoveryProcessGuard.php", "line": 12, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4004, "path": "src/Service/QueueWaitingCancellation.php", "line": 24, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4004, "path": "src/Service/QueueWaitingCancellation.php", "line": 28, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 4004, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 22, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4004, "path": "tests/Service/LabSingleDispatchTest.php", "line": 48, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4004, "path": "tests/Service/LabSingleDispatchTest.php", "line": 53, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 4004, "path": "tests/Service/LabSingleDispatchTest.php", "line": 60, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
@@ -3136,4 +3137,3 @@
 {"symbol_id": 4006, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 107, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 4006, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 108, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 4006, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 108, "method": "php_token_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 4006, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 112, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}

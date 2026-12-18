@@ -1,3 +1,5 @@
+{"symbol_id": 4302, "path": "apps/ezs_lab/scripts/export-profile-expertise.py", "line": 84, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4302, "path": "apps/ezs_lab/scripts/export-profile-expertise.py", "line": 84, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4302, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 127, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4302, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 184, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4302, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 184, "method": "python_ast_candidate", "ambiguity": 6, "scope": "production"}
@@ -3112,5 +3114,3 @@
 {"symbol_id": 4311, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/RootDevRecoveryDecision.php", "line": 9, "method": "php_token_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 4311, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/RootDevRecoveryDecision.php", "line": 11, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 4311, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/RootDevRecoveryDecision.php", "line": 11, "method": "php_token_candidate", "ambiguity": 8, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/RootDevRecoveryDecision.php", "line": 13, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
-{"symbol_id": 4311, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/RootDevRecoveryDecision.php", "line": 13, "method": "php_token_candidate", "ambiguity": 8, "scope": "production"}

@@ -1,3 +1,5 @@
+{"symbol_id": 4251, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueAdmissionController.php", "line": 52, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 4251, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueAdmissionController.php", "line": 52, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4251, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueCancellationController.php", "line": 29, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4251, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueCancellationController.php", "line": 29, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 4251, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDiagnosticController.php", "line": 25, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -3175,6 +3177,3 @@
 {"symbol_id": 4268, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 73, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
 {"symbol_id": 4268, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 79, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}
 {"symbol_id": 4268, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 79, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
-{"symbol_id": 4268, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 87, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}
-{"symbol_id": 4268, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 87, "method": "lexical_candidate", "ambiguity": 9, "scope": "test"}
-{"symbol_id": 4268, "path": "tests/contracts/fifo_profile_state.test.cjs", "line": 89, "method": "js_ast_candidate", "ambiguity": 9, "scope": "test"}

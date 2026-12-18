@@ -1,3 +1,5 @@
+{"symbol_id": 4463, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runner.py", "line": 332, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 4463, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 106, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 4463, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 146, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 4463, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 263, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 4463, "path": "apps/ezs_lab/python/observability.py", "line": 53, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3176,5 +3178,3 @@
 {"symbol_id": 4479, "path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "line": 60, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4479, "path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "line": 62, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 4479, "path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "line": 92, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4479, "path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "line": 93, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 4479, "path": "apps/ezs_lab/templates/forensic/profile_trace.html.twig", "line": 5, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}

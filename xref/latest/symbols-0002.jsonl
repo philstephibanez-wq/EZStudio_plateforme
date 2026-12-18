@@ -141,8 +141,8 @@
 {"id": 4478, "path": "tools/ezs_xref/js_ast.cjs", "line": 42, "name": "kind", "kind": "binding", "method": "js_ast", "scope": "tooling", "incoming": 290, "production_incoming": 254}
 {"id": 3745, "path": "public/js/stems-mixer-r3b7.js", "line": 73, "name": "knownDuration", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 3594, "path": "public/js/ezs-profile-gemini.js", "line": 411, "name": "knownReport", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 2, "production_incoming": 2}
-{"id": 4202, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 27, "name": "lab", "kind": "function", "method": "php_token", "scope": "test", "incoming": 358, "production_incoming": 285}
-{"id": 4218, "path": "tests/Service/ProfileCrossIndependenceTest.php", "line": 34, "name": "lab", "kind": "function", "method": "php_token", "scope": "test", "incoming": 358, "production_incoming": 285}
+{"id": 4202, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 27, "name": "lab", "kind": "function", "method": "php_token", "scope": "test", "incoming": 359, "production_incoming": 285}
+{"id": 4218, "path": "tests/Service/ProfileCrossIndependenceTest.php", "line": 34, "name": "lab", "kind": "function", "method": "php_token", "scope": "test", "incoming": 359, "production_incoming": 285}
 {"id": 2766, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 35, "name": "lab-backend", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 2761, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 31, "name": "lab-title", "kind": "html_id", "method": "lexical_candidate", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 3163, "path": "public/assets/ezs-infrastructure.js", "line": 47, "name": "labBackend", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 4, "production_incoming": 4}
@@ -231,7 +231,7 @@
 {"id": 740, "path": "apps/ezs_lab/scripts/profile-mistral-local.py", "line": 49, "name": "load_sourcing_config", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 2130, "path": "apps/ezs_lab/tests/test_profile_meter_threshold_r3b.py", "line": 24, "name": "load_with_stubs", "kind": "function", "method": "python_ast", "scope": "test", "incoming": 2, "production_incoming": 0}
 {"id": 2174, "path": "apps/ezs_lab/tests/test_profile_producers_e04_r3.py", "line": 110, "name": "loaded", "kind": "function", "method": "python_ast", "scope": "test", "incoming": 17, "production_incoming": 12}
-{"id": 4004, "path": "shared/src/Quota/QuotaController.php", "line": 19, "name": "local", "kind": "function", "method": "php_token", "scope": "production", "incoming": 174, "production_incoming": 149}
+{"id": 4004, "path": "shared/src/Quota/QuotaController.php", "line": 19, "name": "local", "kind": "function", "method": "php_token", "scope": "production", "incoming": 175, "production_incoming": 149}
 {"id": 2394, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueExecutorAccess.php", "line": 42, "name": "localSetting", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 4527, "path": "tools/ezs_xref/xref.py", "line": 197, "name": "lock", "kind": "function", "method": "python_ast", "scope": "tooling", "incoming": 98, "production_incoming": 87}
 {"id": 631, "path": "apps/ezs_lab/python/worker.py", "line": 63, "name": "log", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 180, "production_incoming": 166}
