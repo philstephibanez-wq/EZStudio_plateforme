@@ -1,3 +1,10 @@
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 521, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 521, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 530, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 530, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 32, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 32, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 49, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 49, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 133, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileExecutionService.php", "line": 133, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
@@ -487,8 +494,8 @@
 {"symbol_id": 1226, "path": "apps/ezs_lab/src/Controller/ScientificRunController.php", "line": 20, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1226, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1226, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1226, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1226, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1226, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1226, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1226, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1226, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1226, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 143, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
@@ -1347,8 +1354,8 @@
 {"symbol_id": 1230, "path": "apps/ezs_lab/src/Controller/ScientificRunController.php", "line": 20, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1230, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1230, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1230, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1230, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1230, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1230, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1230, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1230, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1230, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 143, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
@@ -2207,8 +2214,8 @@
 {"symbol_id": 1234, "path": "apps/ezs_lab/src/Controller/ScientificRunController.php", "line": 20, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1234, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1234, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1234, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1234, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1234, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1234, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1234, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1234, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1234, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 143, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
@@ -3051,8 +3058,8 @@
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Controller/ScientificRunController.php", "line": 20, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Controller/StemsMediaController.php", "line": 36, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 281, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1237, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1237, "path": "apps/ezs_lab/src/Controller/WorkbenchController.php", "line": 284, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 124, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/AnalysisRunRegistry.php", "line": 143, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
@@ -3111,11 +3118,3 @@
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 206, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 218, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 218, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 219, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 219, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 220, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 220, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 257, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 257, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 269, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 269, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}

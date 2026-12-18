@@ -1,3 +1,8 @@
+{"symbol_id": 967, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 18, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
+{"symbol_id": 967, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 20, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
+{"symbol_id": 967, "path": "tests/Service/QueueBarrierPathsTest.php", "line": 21, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
+{"symbol_id": 967, "path": "tests/Service/QueueManagerTest.php", "line": 66, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
+{"symbol_id": 967, "path": "tests/Service/SourcingConfigRegistryTest.php", "line": 28, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
 {"symbol_id": 967, "path": "tests/Service/SourcingConfigRegistryTest.php", "line": 33, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
 {"symbol_id": 967, "path": "tests/Service/SourcingConfigRegistryTest.php", "line": 103, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
 {"symbol_id": 967, "path": "tests/Service/SourcingConfigRegistryTest.php", "line": 132, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
@@ -3104,7 +3109,3 @@
 {"symbol_id": 988, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 13, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 988, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 13, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 988, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 15, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 988, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 15, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 988, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 18, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 988, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 18, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 988, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 44, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}

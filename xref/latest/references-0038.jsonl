@@ -1,3 +1,4 @@
+{"symbol_id": 842, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 684, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 842, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 687, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 842, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 687, "method": "php_token_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 842, "path": "apps/ezs_lab/src/Controller/ProfileForensicDiagnosticController.php", "line": 34, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
@@ -841,7 +842,6 @@
 {"symbol_id": 845, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 69, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 845, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 127, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 845, "path": "apps/ezs_lab/src/Controller/ProfileRapprochementController.php", "line": 40, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 845, "path": "apps/ezs_lab/src/Controller/SourceImportController.php", "line": 53, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 845, "path": "apps/ezs_lab/src/Service/SourcingConfigValidator.php", "line": 266, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 845, "path": "apps/ezs_lab/tests/contracts/gemini_fixture.json", "line": 7, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 845, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 19, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

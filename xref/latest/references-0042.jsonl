@@ -1,3 +1,7 @@
+{"symbol_id": 929, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 93, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 929, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 93, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 929, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 121, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 929, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 121, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 929, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 125, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 929, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 125, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 929, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 133, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
@@ -3123,7 +3127,3 @@
 {"symbol_id": 942, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 21, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 942, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 190, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 942, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 190, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 942, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 330, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 942, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 330, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 942, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 357, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 942, "path": "apps/ezs_lab/scripts/export-profile-results.py", "line": 366, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
