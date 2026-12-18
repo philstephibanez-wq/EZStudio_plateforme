@@ -1,3 +1,6 @@
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 454, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 487, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 487, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 521, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 521, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 530, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
@@ -3115,6 +3118,3 @@
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 189, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 189, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 206, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 206, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 218, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1237, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 218, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}

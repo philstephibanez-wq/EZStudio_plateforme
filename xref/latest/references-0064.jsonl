@@ -1,3 +1,10 @@
+{"symbol_id": 1478, "path": "apps/ezs_lab/src/Command/SongFingerprintBackfillCommand.php", "line": 51, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 1479, "path": "apps/ezs_lab/src/Command/SongFingerprintBackfillCommand.php", "line": 40, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 1479, "path": "apps/ezs_lab/src/Command/SongFingerprintBackfillCommand.php", "line": 40, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 1480, "path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "line": 60, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 1480, "path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "line": 60, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 1480, "path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "line": 160, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 1480, "path": "apps/ezs_lab/src/Controller/BenchmarkController.php", "line": 160, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 1480, "path": "apps/ezs_lab/src/Controller/StemsLabController.php", "line": 91, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 1480, "path": "apps/ezs_lab/src/Controller/StemsLabController.php", "line": 91, "method": "php_token_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 1480, "path": "apps/ezs_lab/src/Service/ChordsExecutionService.php", "line": 34, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
@@ -2626,7 +2633,7 @@
 {"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/home.html.twig", "line": 207, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/home.html.twig", "line": 209, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/home.html.twig", "line": 214, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/import.html.twig", "line": 70, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
+{"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/import.html.twig", "line": 101, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/stems.html.twig", "line": 59, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/stems.html.twig", "line": 64, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1519, "path": "apps/ezs_lab/templates/profile/stems.html.twig", "line": 88, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
@@ -2912,6 +2919,7 @@
 {"symbol_id": 1527, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 369, "method": "python_ast_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1527, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 375, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1527, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 375, "method": "python_ast_candidate", "ambiguity": 1, "scope": "production"}
+{"symbol_id": 1527, "path": "apps/ezs_lab/config/packages/framework.yaml", "line": 8, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1527, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 105, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1527, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 106, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1527, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_passt.py", "line": 106, "method": "python_ast_candidate", "ambiguity": 1, "scope": "production"}
@@ -3100,11 +3108,3 @@
 {"symbol_id": 1537, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 660, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1537, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 684, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1537, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 684, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1537, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 698, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1537, "path": "apps/ezs_lab/src/Service/DistributedAnalysisLeaseService.php", "line": 698, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1538, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 217, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1538, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 217, "method": "php_token_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1539, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 88, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 1539, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 111, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 1539, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 111, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 1539, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 112, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
