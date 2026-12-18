@@ -814,6 +814,7 @@
 {"path": "tests/Command/ProfileRapprochementJobCommandTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/JobRetrySecurityTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/LabServiceStatusTest.php", "language": ".php", "status": "indexed", "scope": "test"}
+{"path": "tests/Controller/ProfilePageRenderTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/QueueDispatchControllerTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/ExplicitMigrationGuardTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Service/GeminiExpertiseEngineTest.php", "language": ".php", "status": "indexed", "scope": "test"}
