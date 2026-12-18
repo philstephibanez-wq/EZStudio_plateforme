@@ -51,7 +51,10 @@
 /* Lignes à hauteur fixe comme le tableau d'analyse (aligné item par item) : contenu long tronqué avec ellipsis, intégral en tooltip. */
 /* table-layout:fixed requis pour que height/max-height/overflow sur les td soient honorés (alignés item par item avec la colonne analyse). */
 #profile-expertise-table .prof-tbl,#profile-analysis-column .prof-tbl.items{table-layout:fixed}
-#profile-expertise-table td,#profile-analysis-column .prof-tbl.items td{height:30px;max-height:30px;overflow:hidden;vertical-align:middle}
+/* Alignement item par item : l'expertise (colonne la plus riche) garde sa hauteur
+   naturelle et lisible ; la colonne analyse est étirée dessus par synchro JS (UI
+   uniquement, aucun calcul de données côté client). */
+#profile-expertise-table td,#profile-analysis-column .prof-tbl.items td{vertical-align:middle}
 #profile-expertise-table td .val{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #profile-expertise-table td .com{display:block;white-space:normal;overflow-wrap:anywhere;font-size:11px}
 #profile-expertise-table td .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#profile-expertise-table td .chip{background:#1e293b;border:1px solid #334155;border-radius:999px;padding:1px 8px;font-size:11px;color:#cbd5e1;white-space:nowrap}
@@ -347,6 +350,21 @@ button.ko{color:#f87171}
     const active = labState.dataset.ezsJobState && ['queued','running','cancelling','created'].includes(labState.dataset.ezsJobState);
     if (active) pollTimer = setTimeout(schedulePoll, 2000); // inactif -> aucun polling
   }
+  // Alignement UI item par item : chaque ligne du tableau d'analyse prend la hauteur
+  // de la ligne d'expertise correspondante (l'expertise est la colonne la plus riche,
+  // hauteur naturelle et lisible). Aucun calcul de données en JS : on ne fait que
+  // copier une hauteur de ligne. Re-synchronisé à chaque substitution du fragment
+  // d'expertise par le polling (MutationObserver).
+  function syncItemRows() {
+    document.querySelectorAll('#profile-expertise-table tr[data-expertise-item]').forEach(function (er) {
+      var id = er.getAttribute('data-expertise-item');
+      var ar = document.querySelector('#profile-analysis-column tr[data-analysis-item="' + id + '"]');
+      if (ar) ar.style.height = er.offsetHeight + 'px';
+    });
+  }
+  syncItemRows();
+  new MutationObserver(function () { syncItemRows(); })
+    .observe(document.getElementById('profile-expertise-table') || document.body, {childList: true, subtree: true});
   schedulePoll();
   // Fiche JSONL analyse : copie via le helper partagé jQuery EZS.copy (délégation
   // [data-ezs-copy], robuste même si le fragment est re-rendu par le polling).
