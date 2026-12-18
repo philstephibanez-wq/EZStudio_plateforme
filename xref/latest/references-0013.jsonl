@@ -2541,9 +2541,9 @@
 {"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 64, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 78, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 80, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
-{"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 136, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
-{"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 147, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
-{"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "line": 30, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
+{"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 137, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
+{"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 148, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
+{"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "line": 44, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "line": 53, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/_pipeline_live.html.twig", "line": 5, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 306, "path": "apps/ezs_lab/templates/profile/home.html.twig", "line": 115, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
