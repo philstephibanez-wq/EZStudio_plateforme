@@ -27,6 +27,7 @@ def run(context: ModuleContext, config: ModuleConfig) -> dict:
         np.asarray(context.y, dtype=np.float32),
         int(context.sr),
         confidence_threshold=confidence_threshold,
+        refine_params=thresholds,
         harmonic_sink=(
             (lambda harmonic: _cache_harmonic(context, harmonic))
             if os.getenv("EZSTUDIO_PROFILE_HPSS_REUSE") == "1"

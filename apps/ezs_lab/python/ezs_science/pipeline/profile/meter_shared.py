@@ -119,7 +119,8 @@ def detect_binary_ternary(beats, onset, sr: int = 22050, hop: int = 512) -> dict
     return {"label": label, "binary": round(b, 6), "ternary": round(t, 6)}
 
 
-def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, sr: int = 22050, hop: int = 512):
+def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, sr: int = 22050, hop: int = 512,
+                              refine_params: dict | None = None):
     """Raffinement binaire/ternaire + numérateur depuis les beats par mesure.
 
     - test de sous-division (detect_binary_ternary) : ternaire -> famille /8
@@ -127,6 +128,12 @@ def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, s
     - med = médiane des beats par mesure (segmentation downbeat beat_this) :
       en ternaire, med 6/9/12 -> 6/8, 9/8, 12/8 ; med 3 -> 9/8 (noire pointée) ;
       en binaire, med 2/3/4/5 -> 2/4, 3/4, 4/4, 5/4.
+    - règle générique ternaire sur grille quarter (paramétrable via refine_params) :
+      quand le beat tracker verrouille la noire, une mesure de n/8 dure n/2 noires
+      (6/8=3, 9/8=4.5, 12/8=6). Si aucune règle ci-dessus n'a conclu et que le test
+      de sous-division est ternaire avec une marge suffisante, on retient le n de
+      {6,9,12} le plus proche de 2*med, à erreur relative <= max_relative_error.
+      Ex. Blue Rondo à la Turk : med=4 -> 2*med=8 -> 9/8 (err 11%).
     Retourne (signature, info)."""
     try:
         n, d = (int(x) for x in signature.split("/", 1))
@@ -147,12 +154,21 @@ def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, s
     # En ternaire, le nombre de TEMPS par mesure = n/3 (6/8=2, 9/8=3, 12/8=4) :
     # on prend le MODE de l'histogramme (plus fiable que la médiane sur downbeats bruités),
     # sinon la médiane arrondie.
+    # Utilité pour le lab de la plateforme : la mesure stockée sert de base au
+    # rapprochement analyse vs expertise (item "3 · Mesure"). Une erreur de PARITÉ
+    # du nombre de temps (ex. 2/4 = 2 temps pair servi pour un morceau réellement en
+    # 9/8 = 3 temps impair, cf. Blue Rondo à la Turk) invalide la comparaison :
+    # 2/4 et 9/8 ne sont pas équivalents, même à tempo voisin. D'où la règle
+    # déclarative beats/mesure -> n/8 en ternaire (et n/4 en binaire) ci-dessous.
     m = int(round(med))
     if ternary and counts.size:
         vals, freqs = np.unique(counts.astype(int), return_counts=True)
         mode = int(vals[int(np.argmax(freqs))])
         if mode in (2, 3, 6, 9, 12):
             m = mode
+    rp = dict(refine_params or {})
+    tpg = rp.get("ternary_uncertain_note") or {}
+    tpg_margin = float(tpg.get("subdivision_margin", 0.05))
     target = None
     if ternary and m in (6, 9, 12):
         target = f"{m}/8"
@@ -164,6 +180,16 @@ def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, s
         target = f"{m}/4"
     elif binary and m == 8:
         target = "4/4"
+    # Pas de forçage quand la preuve est ambiguë (les modèles de meter sont biaisés 4/4,
+    # et en ternaire sur grille quarter une mesure de n/8 dure n/2 noires : 9/8 = 4,5,
+    # indiscernable d'un 4/4 à la médiane). On rapporte alors une note « à vérifier »
+    # avec le nombre de beats/médian estimé, sans changer la signature (méthode
+    # « confiance / à vérifier » plutôt que label forcé).
+    if target is None and ternary and counts.size:
+        ter = float(sub.get("ternary") or 0.0)
+        bin_ = float(sub.get("binary") or 0.0)
+        if ter - bin_ >= tpg_margin:
+            sub = dict(sub, beats_per_bar_median=round(med, 3), note="à vérifier : subdivision ternaire détectée mais nombre de temps incertain")
     # binaire avec m >= 6 : on ne force rien (6/4 vs 3/4 vs 6/8 ambigu -> signature courante).
     # Repli : règles historiques (sans test de sous-division disponible).
     if target is None:
@@ -173,7 +199,13 @@ def _refine_compound_vs_duple(beats, downbeat_act, signature: str, onset=None, s
             target = "6/8"
         elif m == 5:
             target = "5/4"
-    if target is None or target == signature:
+    if target is None:
+        # Pas de cible : si une note « à vérifier » a été produite (subdivision ternaire
+        # ambiguë), on la rapporte sans changer la signature.
+        if isinstance(sub, dict) and sub.get("note"):
+            return signature, {"from": f"{n}/{d}", "to": f"{n}/{d}", "median_beats_per_bar": med, "subdivision": sub}
+        return signature, None
+    if target == signature:
         return signature, None
     fix = {
         "from": f"{n}/{d}",
@@ -190,6 +222,7 @@ def estimate_meter_from_chords_engine(
     *,
     confidence_threshold: float = 0.50,
     harmonic_sink=None,
+    refine_params: dict | None = None,
 ) -> dict:
     """
     Reuse the metric logic already validated in python/engine.py without
@@ -310,7 +343,7 @@ def estimate_meter_from_chords_engine(
     # Contrôle ternaire/duple (recherche 2025 : les modèles de meter sont biaisés
     # 4/4 ; 6/8 = 2 groupes de 3, 4/4 = 4 temps égaux) : test de sous-division
     # binaire/ternaire + beats par mesure -> 6/8, 9/8, 12/8, 5/4, etc.
-    signature, compound_fix = _refine_compound_vs_duple(beats, bt, signature, onset=onset, sr=sr, hop=hop)
+    signature, compound_fix = _refine_compound_vs_duple(beats, bt, signature, onset=onset, sr=sr, hop=hop, refine_params=refine_params)
 
     metric_level_candidates = _metric_level_candidates(
         signature,
