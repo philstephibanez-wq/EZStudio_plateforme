@@ -130,8 +130,9 @@
       </table>
         </details>
       {% endif %}
+  </section>
       {% if selected_song and selected_profile_run and selected_profile_run.state == 'done' and not analysis_active|default(false) %}
-        <section class="card" id="profile-analysis-result" style="margin-top:12px">
+        <section class="card" id="profile-analysis-result">
           <div class="prof-bar">
             <label for="profile-analysis-jsonl"><strong>Fiche JSONL analyse</strong> <span class="meta">run #{{ selected_profile_run.id }}</span></label>
             <button type="button" class="secondary" data-ezs-copy="#profile-analysis-jsonl" data-ezs-copy-status="#profile-analysis-copy-status"{% if not analysis_jsonl %} disabled{% endif %}>Copier le JSONL</button>
@@ -144,7 +145,7 @@
       {% endif %}
       {% set completed_modules = selected_profile_run.diagnostics.module_registry.modules ?? [] %}{% set live_modules = (completed_modules is empty and selected_profile_run.state != 'done' and live_modules is defined) ? live_modules : [] %}
       {% if completed_modules is not empty or selected_song %}
-        <details class="ezs-tech-pipeline" id="profile-modules-details" style="margin-top:24px" {% if selected_profile_run.state == 'done' %}open{% endif %}><summary id="profile-modules-summary" style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline des {{ (completed_modules|length > 0 ? completed_modules|length : live_modules|length) }} moteurs · run #{{ selected_profile_run.id }}</summary>
+      <section class="card" id="profile-analysis-pipeline"><details class="ezs-tech-pipeline" id="profile-modules-details" {% if selected_profile_run.state == 'done' %}open{% endif %}><summary id="profile-modules-summary" style="cursor:pointer;font-size:11px;font-weight:600">Logique : Pipeline des {{ (completed_modules|length > 0 ? completed_modules|length : live_modules|length) }} moteurs · run #{{ selected_profile_run.id }}</summary>
           <table class="prof-tbl" data-ezs-observability="r2" style="margin-top:4px">{{ ezs_pipeline.header(ezs_pipeline_locale) }}<tbody id="profile-module-rows">
             <tr id="profile-live-pipeline-row" hidden><td colspan="6" id="profile-live-pipeline" class="meta" role="status" aria-live="polite"></td></tr>
             {% for m in live_modules %}{{ ezs_pipeline.row(loop.index, m.name ?? m.id ?? '?', m.name ?? m.id ?? '?', m.device ?? '—', m.status ?? 'waiting', m.elapsed_seconds ?? null, '') }}{% endfor %}
@@ -174,15 +175,14 @@
               {{ ezs_pipeline.row(loop.index, (m.step_label ?? m.phase_label ?? ezs_lab_step_name), ezs_lab_name, (m.device ?? null) ?: (ezs_pipeline_locale|slice(0,2) == 'fr' ? 'Non renseigné' : 'Not reported'), ezs_lab_status_key|trans({}, 'ezs_profile', ezs_pipeline_locale), m.timing.elapsed_seconds ?? null, ezs_lab_raw) }}
             {% endfor %}
           </tbody></table>
-        </details>
+        </details></section>
       {% endif %}
     {% else %}
-      <details class="ezs-tech-pipeline" id="profile-modules-details" style="margin-top:24px" open>
+      <section class="card"><details class="ezs-tech-pipeline" id="profile-modules-details" open>
         <summary id="profile-modules-summary">Logique : Pipeline PROFILE · en attente</summary>
         <table class="prof-tbl">{{ ezs_pipeline.header(ezs_pipeline_locale) }}
           <tbody id="profile-module-rows"><tr><td colspan="6">{{ 'ezs.profile.table.lab_pending'|trans({}, 'ezs_profile', ezs_pipeline_locale) }}</td></tr></tbody>
         </table>
-      </details>
+      </details></section>
     {% endif %}
-  </section>
   </div>
