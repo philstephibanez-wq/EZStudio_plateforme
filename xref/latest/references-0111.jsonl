@@ -1,3 +1,4 @@
+{"symbol_id": 2934, "path": "architecture_contracts/tests/test_release_tags.py", "line": 166, "method": "python_ast_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 2934, "path": "architecture_contracts/tests/test_release_tags.py", "line": 167, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 2934, "path": "architecture_contracts/tests/test_release_tags.py", "line": 167, "method": "python_ast_candidate", "ambiguity": 5, "scope": "test"}
 {"symbol_id": 2934, "path": "architecture_contracts/tests/test_release_tags.py", "line": 213, "method": "lexical_candidate", "ambiguity": 5, "scope": "test"}
@@ -2812,7 +2813,7 @@
 {"symbol_id": 3007, "path": "data/schemas/EZS_Lab.sql", "line": 384, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3007, "path": "docs/RECETTE_ISSUE_2_E2E.md", "line": 25, "method": "lexical_candidate", "ambiguity": 1, "scope": "documentation"}
 {"symbol_id": 3007, "path": "docs/profile-data-model.md", "line": 6, "method": "lexical_candidate", "ambiguity": 1, "scope": "documentation"}
-{"symbol_id": 3007, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 51, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 3007, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 47, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3007, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 162, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3007, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 166, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3007, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 169, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
@@ -3185,4 +3186,3 @@
 {"symbol_id": 3029, "path": "src/Service/QueueManager.php", "line": 455, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 3029, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 76, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3029, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 112, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
-{"symbol_id": 3029, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 113, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}

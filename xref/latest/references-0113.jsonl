@@ -1,3 +1,4 @@
+{"symbol_id": 3060, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 654, "method": "lexical_candidate", "ambiguity": 22, "scope": "production"}
 {"symbol_id": 3060, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 654, "method": "php_token_candidate", "ambiguity": 22, "scope": "production"}
 {"symbol_id": 3060, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 665, "method": "lexical_candidate", "ambiguity": 22, "scope": "production"}
 {"symbol_id": 3060, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 665, "method": "php_token_candidate", "ambiguity": 22, "scope": "production"}
@@ -2540,6 +2541,7 @@
 {"symbol_id": 3153, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 179, "method": "php_token_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3153, "path": "tests/Controller/LabServiceStatusTest.php", "line": 16, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3153, "path": "tests/Controller/LabServiceStatusTest.php", "line": 37, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
+{"symbol_id": 3153, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 26, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3153, "path": "tests/Service/LabSingleDispatchTest.php", "line": 48, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3153, "path": "tests/Service/LabSingleDispatchTest.php", "line": 53, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
 {"symbol_id": 3153, "path": "tests/Service/LabSingleDispatchTest.php", "line": 60, "method": "lexical_candidate", "ambiguity": 1, "scope": "test"}
@@ -3139,5 +3141,3 @@
 {"symbol_id": 3157, "path": "public/assets/ezs-dev-web-mode.js", "line": 31, "method": "js_ast_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3157, "path": "public/assets/ezs-dev-web-mode.js", "line": 31, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3157, "path": "public/assets/ezs-dev-web-mode.js", "line": 34, "method": "js_ast_candidate", "ambiguity": 12, "scope": "production"}
-{"symbol_id": 3157, "path": "public/assets/ezs-dev-web-mode.js", "line": 34, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
-{"symbol_id": 3157, "path": "public/assets/ezs-infrastructure.js", "line": 27, "method": "js_ast_candidate", "ambiguity": 12, "scope": "production"}

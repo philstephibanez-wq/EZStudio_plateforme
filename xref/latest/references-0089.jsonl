@@ -1,3 +1,6 @@
+{"symbol_id": 2335, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevWebModeController.php", "line": 44, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 2335, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevWebModeController.php", "line": 45, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 2335, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/DevWebModeController.php", "line": 45, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2335, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/DesiredServiceState.php", "line": 11, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2335, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/DesiredServiceState.php", "line": 11, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2335, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/DesiredServiceState.php", "line": 13, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -3128,6 +3131,3 @@
 {"symbol_id": 2362, "path": "apps/ezs_orchestrator/src/Module/Coordination/WindowsExecutorObservation.php", "line": 42, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 2362, "path": "apps/ezs_orchestrator/src/Module/Coordination/WindowsExecutorObservation.php", "line": 45, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 2362, "path": "apps/ezs_orchestrator/src/Module/Coordination/WindowsExecutorObservation.php", "line": 60, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 2362, "path": "apps/ezs_orchestrator/src/Module/Coordination/WindowsExecutorObservation.php", "line": 67, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 2362, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/EcosystemStatusCommand.php", "line": 12, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 2362, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Command/GatewayPreflightCommand.php", "line": 88, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}

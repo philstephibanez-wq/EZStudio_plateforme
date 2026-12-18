@@ -1,3 +1,6 @@
+{"symbol_id": 3436, "path": "apps/ezs_lab/templates/catalog/view.html.twig", "line": 276, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3436, "path": "apps/ezs_lab/templates/chords/chords_experiment.html.twig", "line": 13, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3436, "path": "apps/ezs_lab/templates/chords/chords_experiment.html.twig", "line": 34, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3436, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 35, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3436, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 125, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3436, "path": "apps/ezs_lab/templates/chords/stems.html.twig", "line": 13, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
@@ -3052,6 +3055,3 @@
 {"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 406, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 425, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 426, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 426, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 428, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 428, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}

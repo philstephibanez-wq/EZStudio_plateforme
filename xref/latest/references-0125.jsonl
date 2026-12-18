@@ -1,3 +1,6 @@
+{"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 426, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 428, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 428, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 432, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 432, "method": "python_ast_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3443, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module_registry.py", "line": 482, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
@@ -3058,6 +3061,3 @@
 {"symbol_id": 3446, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 33, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3446, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 33, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 3446, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 34, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3446, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 34, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3446, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 71, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
-{"symbol_id": 3446, "path": "apps/ezs_lab/src/Service/ProfileFrenchSummary.php", "line": 71, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
