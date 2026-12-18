@@ -116,6 +116,26 @@ final class OrchestratorQueueClient
         return $out;
     }
 
+    /** États actifs des jobs profile_rapprochement pour un lot de chansons : song => 'waiting'|'progressing'|'cancelling'|null. */
+    public function rapprochementStates(array $songIds): array
+    {
+        $out = [];
+        foreach (array_chunk($songIds, 200) as $chunk) {
+            $response = $this->httpClient->request('POST', rtrim($this->orchestratorBaseUrl, '/') . '/api/queue/rapprochement-states', [
+                'headers'=>$this->defaultHeaders(true), 'json'=>['songs'=>array_values($chunk)],
+                'timeout'=>5.0, 'max_duration'=>8.0,
+            ]);
+            $data = $response->toArray(false);
+            if ($response->getStatusCode() !== 200 || ($data['ok'] ?? false) !== true || !is_array($data['states'] ?? null)) {
+                throw new \RuntimeException('orchestrator_rapprochement_states_unavailable');
+            }
+            foreach ($data['states'] as $song => $st) {
+                $out[(int) $song] = in_array($st, ['waiting', 'progressing', 'cancelling'], true) ? $st : null;
+            }
+        }
+        return $out;
+    }
+
     private function validateProfileExpertiseState(mixed $state): ?array
     {
         if ($state !== null && (!is_array($state) || !in_array($state['status'] ?? null, ['waiting','progressing','cancelling','ended','cancelled'], true)

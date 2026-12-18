@@ -2,14 +2,104 @@
 {% block title %}Import · EZStudio_lab{% endblock %}
 {% block body %}
 <div class="card hero"><div><h1>IMPORT</h1><div class="meta">Ajouter une source au laboratoire.</div></div></div>
+
+{% if step|default(1) == 1 %}
 <div class="card">
-<form action="{{ path('workbench_import_source') }}" method="post" enctype="multipart/form-data">
+<form action="{{ path('workbench_import_step1') }}" method="post" enctype="multipart/form-data">
 <div class="row">
-<label>Audio<input type="file" name="audio" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac" required></label>
-<label>Titre<input name="title"></label>
-<label>Artiste<input name="artist"></label>
-<button type="submit">Importer</button><span class="meta">Import uniquement. PROFILE, STEMS et CHORDS restent manuels.</span>
+<label>Audio (étape 1)<input type="file" name="audio" id="import-audio" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac" required></label>
+<label>Titre<input name="title" id="import-title" style="min-width:260px"></label>
+<label>Artiste<input name="artist" id="import-artist" style="min-width:260px"></label>
+<button type="submit">Étape suivante →</button><span class="meta">Le titre/artiste sont pré-remplis depuis le nom du fichier « titre - interprete.ext » (éditables). Rien n'est enregistré en BDD à cette étape.</span>
 </div>
 </form>
+
+{# Aperçu du morceau choisi : lecteur local + identité en grand (UI uniquement, blob URL, aucun upload). #}
+<div id="import-preview" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+  <div style="font-size:20px;font-weight:700" id="preview-title">—</div>
+  <div style="font-size:16px;color:var(--accent);margin-bottom:10px" id="preview-artist">—</div>
+  <audio id="import-player" controls style="width:100%;max-width:520px"></audio>
 </div>
+
+<script>
+// UI uniquement : pré-remplit titre/artiste depuis le nom du fichier et active l'écoute locale.
+(function () {
+  var audio = document.getElementById('import-audio');
+  var title = document.getElementById('import-title');
+  var artist = document.getElementById('import-artist');
+  var box = document.getElementById('import-preview');
+  var pTitle = document.getElementById('preview-title');
+  var pArtist = document.getElementById('preview-artist');
+  var player = document.getElementById('import-player');
+
+  function syncPreview() {
+    pTitle.textContent = title.value || '—';
+    pArtist.textContent = artist.value || '—';
+  }
+  title.addEventListener('input', syncPreview);
+  artist.addEventListener('input', syncPreview);
+
+  audio.addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) { box.style.display = 'none'; player.removeAttribute('src'); return; }
+    var base = f.name.replace(/\.[^.]+$/, '');
+    var parts = base.split(/\s+-\s+/);
+    if (parts.length >= 2) {
+      title.value = parts[0];
+      artist.value = parts.slice(1).join(' - ');
+    } else if (base) {
+      title.value = base;
+    }
+    syncPreview();
+    if (player.src && player.src.indexOf('blob:') === 0) { URL.revokeObjectURL(player.src); }
+    player.src = URL.createObjectURL(f);
+    box.style.display = 'block';
+  });
+})();
+</script>
+</div>
+
+{% else %}
+<div class="card">
+  <div style="font-size:22px;font-weight:700">{{ staged.title }}</div>
+  <div style="font-size:16px;color:var(--accent);margin-bottom:4px">{{ staged.artist|default('—') }}</div>
+  <div class="meta">Fichier : {{ staged.original }}</div>
+  <form action="{{ path('workbench_import_source') }}" method="post" enctype="multipart/form-data" style="margin-top:10px">
+    <input type="hidden" name="token" value="{{ staged.token }}">
+    <div class="row">
+      <label>Pochette (optionnel)<input type="file" name="cover" id="import-cover" accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif"></label>
+      <img id="import-cover-preview" alt="Aperçu pochette" style="display:none;max-width:96px;max-height:96px;margin-top:8px;border:1px solid var(--line);border-radius:4px">
+      <button type="submit">Valider l'import</button>
+      <a href="{{ path('workbench_import') }}" class="meta">← retour étape 1</a>
+    </div>
+    <div class="meta" style="margin-top:6px">À la validation : sha256 + empreinte Acoustid (fpcalc, local) calculés, pochette enregistrée, chanson créée en BDD, puis bascule sur le PROFILE.</div>
+  </form>
+  <script>
+  // Aperçu local de la pochette (UI uniquement, FileReader, aucun upload avant validation).
+  document.getElementById('import-cover').addEventListener('change', function () {
+    var img = document.getElementById('import-cover-preview');
+    var f = this.files && this.files[0];
+    if (!f) { img.style.display = 'none'; return; }
+    var r = new FileReader();
+    r.onload = function (e) { img.src = e.target.result; img.style.display = 'inline-block'; };
+    r.readAsDataURL(f);
+  });
+  </script>
+</div>
+{% endif %}
+
+{% if fingerprint is defined and fingerprint and step|default(1) == 1 %}
+<div class="card" style="margin-top:12px">
+  <strong>Empreintes du morceau sélectionné</strong>
+  <div class="meta">SHA-256 (UID interne) :</div>
+  <code style="word-break:break-all;font-size:11px">{{ fingerprint.sha256 }}</code>
+  <div class="meta" style="margin-top:6px">Acoustid (empreinte externe, calculée en local via fpcalc) :</div>
+  {% if fingerprint.acoustid %}<code style="word-break:break-all;font-size:11px">{{ fingerprint.acoustid }}</code>
+  {% else %}<span class="meta">non calculée (fpcalc indisponible ou import ancien — backfill : <code>lab:songs:backfill-fingerprints</code>)</span>{% endif %}
+  <div style="margin-top:10px">
+    <a class="btn" style="display:inline-block;padding:6px 14px;background:#2563eb;color:#fff;border-radius:4px;text-decoration:none;font-weight:600"
+       href="{{ path('workbench_profile', {song: selected_song.id}) }}">OK — aller au PROFILE de cette chanson</a>
+  </div>
+</div>
+{% endif %}
 {% endblock %}

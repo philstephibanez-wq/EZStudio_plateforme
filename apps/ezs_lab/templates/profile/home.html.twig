@@ -107,6 +107,14 @@
     <td>
       {% if key == 'profile' and comparison_missing is defined and comparison_missing[song.id] is defined %}<span style="color:#ef4444;font-size:1.05em;margin-right:6px" title="Rapprochement non effectué : analyse terminée + expertise persistée, mais aucune comparaison enregistrée — lancer « TOUT RAPPROCHER » ou le bouton Rapprocher de la chanson">⚠</span>{% endif %}
       {% if key == 'profile' and comparison_faux is defined and comparison_faux[song.id] is defined %}<span style="color:#f59e0b;font-size:1.05em;margin-right:6px" title="⚠ {{ comparison_faux[song.id] }} dimension(s) en « faux » sur le dernier rapprochement analyse × expertise — voir l'onglet Profile de la chanson">⚠</span>{% endif %}
+      {% if key == 'profile' and rapprochement_states is defined and rapprochement_states[song.id] is defined %}
+        {% set rs = rapprochement_states[song.id] %}
+        {% if rs == 'running' %}<span class="ezs-badge ezs-badge--state-running" title="Rapprochement analyse × expertise en cours dans la FIFO">Rapprochement : en cours</span>
+        {% elseif rs == 'queued' %}<span class="ezs-badge ezs-badge--state-queued" title="Rapprochement analyse × expertise en attente dans la FIFO">Rapprochement : en attente</span>
+        {% elseif rs == 'done' %}<span class="ezs-badge ezs-badge--state-ok" title="Rapprochement analyse × expertise terminé et persisté">Rapprochement : terminé</span>
+        {% else %}<span class="ezs-badge ezs-badge--state-pending" title="Aucun rapprochement pour le dernier run terminé — lancer « TOUT RAPPROCHER » ou le bouton Rapprocher">Rapprochement : à faire</span>
+        {% endif %}
+      {% endif %}
       {% if s.job_status == 'cancelling' or s.state == 'cancelling' %}
         <span class="ezs-badge ezs-badge--state-cancelling" data-analysis-active="1">{{ key == 'profile' ? 'Analyse : annulation en cours' : 'Annulation en cours' }}</span>
       {% elseif s.state == 'done' %}

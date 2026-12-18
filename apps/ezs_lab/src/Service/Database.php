@@ -57,7 +57,8 @@ CREATE TABLE IF NOT EXISTS songs (
     source_filename TEXT NOT NULL,
     audio_sha256 TEXT NOT NULL,
     created_at TEXT NOT NULL,
-    profile_documentary_json TEXT DEFAULT NULL
+    profile_documentary_json TEXT DEFAULT NULL,
+    audio_fingerprint TEXT DEFAULT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_songs_sha ON songs(audio_sha256);
 CREATE TABLE IF NOT EXISTS profile_gemini_results (
@@ -208,6 +209,13 @@ SQL;
             $this->pdo->exec('ALTER TABLE profile_local_results ADD COLUMN sourcing_trace_json TEXT');
         }
 
+        // Colonne ajoutée après coup sur songs : empreinte Acoustid (identifiant externe,
+        // le sha256 reste l'UID interne) — idempotent.
+        $songColumns = array_column($this->pdo->query('PRAGMA table_info(songs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if (!in_array('audio_fingerprint', $songColumns, true)) {
+            $this->pdo->exec('ALTER TABLE songs ADD COLUMN audio_fingerprint TEXT DEFAULT NULL');
+        }
+
         $jobColumns = $this->pdo->query('PRAGMA table_info(analysis_jobs)')->fetchAll(PDO::FETCH_ASSOC);
         $jobColumnNames = array_column($jobColumns, 'name');
         if (!in_array('dispatch_owner', $jobColumnNames, true)) {
@@ -319,15 +327,29 @@ QUEUE_SQL);
         return $this->pdo()->query($sql)->fetchAll();
     }
 
-    public function createSong(string $title, string $artist, string $filename, string $sha): int
+    public function createSong(string $title, string $artist, string $filename, string $sha, ?string $fingerprint = null): int
     {
         $stmt = $this->pdo()->prepare(
-            'INSERT INTO songs(title,artist,source_filename,audio_sha256,created_at)
-             VALUES(?,?,?,?,?)'
+            'INSERT INTO songs(title,artist,source_filename,audio_sha256,created_at,audio_fingerprint)
+             VALUES(?,?,?,?,?,?)'
         );
-        $stmt->execute([$title, $artist, $filename, $sha, gmdate('c')]);
+        $stmt->execute([$title, $artist, $filename, $sha, gmdate('c'), $fingerprint]);
 
         return (int)$this->pdo()->lastInsertId();
+    }
+
+    public function setFingerprint(int $songId, string $fingerprint): void
+    {
+        $stmt = $this->pdo()->prepare('UPDATE songs SET audio_fingerprint=? WHERE id=?');
+        $stmt->execute([$fingerprint, $songId]);
+    }
+
+    /** Chansons dont le MP3 est présent mais sans empreinte Acoustid (pour le backfill). */
+    public function songsWithoutFingerprint(): array
+    {
+        return $this->pdo()->query(
+            "SELECT id, audio_sha256 FROM songs WHERE (audio_fingerprint IS NULL OR audio_fingerprint='') AND audio_sha256<>'' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function createRun(int $songId, string $signature, string $inputPath): int

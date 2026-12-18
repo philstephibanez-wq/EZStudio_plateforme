@@ -48,6 +48,7 @@ final class WorkbenchController extends AbstractController
         \EZSLab\Service\CoverService $coversSvc,
         \EZSLab\Service\ProfileComparisonService $comparisons,
         Database $database,
+        \App\Service\OrchestratorQueueClient $queueClient,
     ): Response {
         $songs = $catalog->songs();
         // Tri / filtre alphabétique du catalogue (rendu 100% serveur, liens GET purs).
@@ -88,11 +89,20 @@ final class WorkbenchController extends AbstractController
             $comparisonFaux = [];
             $comparisonMissing = [];
         }
+        // Statut de rapprochement par chanson : 'done' | 'running' | 'queued' | 'none'.
+        try {
+            $songIds = array_map(static fn (array $s): int => (int) $s['id'], $songs);
+            $queueStates = $queueClient->rapprochementStates($songIds);
+            $rapprochementStates = $comparisons->catalogueRapprochementStates($database, $queueStates);
+        } catch (\Throwable) {
+            $rapprochementStates = [];
+        }
         return $this->render('profile/home.html.twig', [
             'songs' => $songs,
             'queue_active' => $queue['active'],
             'comparison_faux' => $comparisonFaux,
             'comparison_missing' => $comparisonMissing,
+            'rapprochement_states' => $rapprochementStates,
             'expertise_available' => $expertiseAvailable,
             'expertise_states' => $expertiseStates,
             'expertise_blocked' => $expertiseBlocked,
@@ -262,11 +272,25 @@ final class WorkbenchController extends AbstractController
     }
 
     #[Route('/import', name: 'workbench_import', methods: ['GET'])]
-    public function import(Request $request, WorkbenchCatalog $catalog): Response
+    public function import(Request $request, WorkbenchCatalog $catalog, Database $database): Response
     {
+        // Empreinte affichée UNIQUEMENT si une chanson est explicitement sélectionnée
+        // (?song=... ) : la page d'import sans sélection ne montre rien.
+        $explicitSong = $request->query->has('song') ? $this->songId($request) : null;
+        $selected = $catalog->selectedSong($this->songId($request));
+        $fingerprint = null;
+        if ($selected !== null && $explicitSong !== null) {
+            $st = $database->pdo()->prepare('SELECT audio_sha256, audio_fingerprint FROM songs WHERE id=?');
+            $st->execute([(int) $selected['id']]);
+            $row = $st->fetch(\PDO::FETCH_ASSOC);
+            if (is_array($row)) {
+                $fingerprint = ['sha256' => (string) $row['audio_sha256'], 'acoustid' => $row['audio_fingerprint'] ?: null];
+            }
+        }
         return $this->render('profile/import.html.twig', [
             'songs' => $catalog->songs(),
-            'selected_song' => $catalog->selectedSong($this->songId($request)),
+            'selected_song' => $selected,
+            'fingerprint' => $fingerprint,
         ]);
     }
 

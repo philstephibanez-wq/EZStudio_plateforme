@@ -461,6 +461,38 @@ final class ProfileComparisonService
     }
 
     /**
+     * Statut de rapprochement par chanson pour le catalogue :
+     * 'done' (comparaison persistée pour le dernier run terminé), 'running'/'queued'
+     * (job profile_rapprochement actif dans la FIFO), sinon 'none' (à rapprocher).
+     *
+     * @param array<int, string|null> $queueStates song => état FIFO (waiting/progressing/cancelling)
+     * @return array<int, string>
+     */
+    public function catalogueRapprochementStates(Database $db, array $queueStates): array
+    {
+        $rows = $db->pdo()->query(<<<'SQL'
+            SELECT s.id AS song,
+                   (SELECT MAX(r.id) FROM scientific_runs r
+                     WHERE r.song_id = s.id AND r.item = 'profile' AND r.state = 'done') AS run
+            FROM songs s
+            WHERE s.id = (SELECT MAX(id) FROM songs WHERE audio_sha256 = s.audio_sha256)
+              AND EXISTS (SELECT 1 FROM scientific_runs r2
+                            WHERE r2.song_id = s.id AND r2.item = 'profile' AND r2.state = 'done')
+            SQL)->fetchAll(\PDO::FETCH_ASSOC);
+        $map = [];
+        $st = $db->pdo()->prepare('SELECT 1 FROM profile_comparisons WHERE song_id=? AND source_run_id=? LIMIT 1');
+        foreach ($rows as $r) {
+            $song = (int) $r['song'];
+            $run = (int) $r['run'];
+            $st->execute([$song, $run]);
+            if ($st->fetchColumn()) { $map[$song] = 'done'; continue; }
+            $q = $queueStates[$song] ?? null;
+            $map[$song] = $q === 'progressing' ? 'running' : ($q !== null ? 'queued' : 'none');
+        }
+        return $map;
+    }
+
+    /**
      * Rapprochement automatique analyse (run) × expertise (même run) : calcule compare()
      * et persiste dans profile_comparisons. Appelé après chaque expertise persistée
      * (déclenchement automatique) et par le bouton « Rapprocher ».

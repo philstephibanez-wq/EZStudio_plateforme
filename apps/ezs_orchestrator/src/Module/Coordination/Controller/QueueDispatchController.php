@@ -171,6 +171,49 @@ SQL, ['song'=>$song,'run'=>$run,'revision'=>$revision]);
     }
 
     // Only the owning application may assert that a global job may run.
+    /** États des jobs de rapprochement (profile_rapprochement) pour un lot de chansons : song => 'waiting'|'progressing'|null. */
+    #[Route('/api/queue/rapprochement-states', name: 'orchestrator_rapprochement_states', methods: ['POST'])]
+    public function rapprochementStates(Request $request, \Doctrine\ORM\EntityManagerInterface $entityManager): JsonResponse
+    {
+        $expected = trim((string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: ''));
+        if ($expected === '') return $this->json(['ok'=>false,'error'=>'queue_auth_not_configured'], 503);
+        if ($denied = $this->denyIfUnauthorized($request)) { return $denied; }
+        if (strlen($request->getContent()) > 65536) return $this->json(['ok'=>false,'error'=>'invalid_songs'], 422);
+        $body = json_decode($request->getContent(), true);
+        $songs = $body['songs'] ?? null;
+        if (!is_array($songs) || !array_is_list($songs) || count($songs) > 500) {
+            return $this->json(['ok'=>false,'error'=>'invalid_songs'], 422);
+        }
+        foreach ($songs as $s) {
+            if (!is_int($s) || $s < 1) return $this->json(['ok'=>false,'error'=>'invalid_song'], 422);
+        }
+        $conn = $entityManager->getConnection();
+        $rows = $conn->fetchAllAssociative(<<<'SQL'
+SELECT id, status, payload
+FROM job_queue
+WHERE source = 'lab' AND json_extract(payload, '$.job') = 'profile_rapprochement'
+AND status IN ('waiting','progressing','cancelling')
+ORDER BY id
+SQL);
+        $active = [];
+        foreach ($rows as $row) {
+            $payload = json_decode((string) $row['payload'], true);
+            if (!is_array($payload)) continue;
+            $song = (int) ($payload['song_id'] ?? 0);
+            if ($song < 1) continue;
+            $st = (string) $row['status'];
+            // progressing > waiting > cancelling
+            if (!isset($active[$song]) || ($st === 'progressing') || ($st === 'cancelling' && $active[$song] === 'waiting')) {
+                $active[$song] = $st === 'progressing' ? 'progressing' : ($st === 'cancelling' ? 'cancelling' : 'waiting');
+            }
+        }
+        $states = [];
+        foreach ($songs as $s) {
+            $states[(string) $s] = $active[$s] ?? null;
+        }
+        return $this->json(['ok'=>true,'states'=>$states], 200, ['Cache-Control'=>'private, no-store']);
+    }
+
     #[Route('/api/queue/{id}/execution-proof', name: 'orchestrator_queue_execution_proof', methods: ['GET'], requirements: ['id' => '\\d+'])]
     public function executionProof(int $id, Request $request, \Doctrine\ORM\EntityManagerInterface $entityManager): JsonResponse
     {

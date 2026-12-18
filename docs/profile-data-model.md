@@ -41,6 +41,16 @@ Persistance BDD (modèle legacy ezscore `song_timeline_events`, même schéma c�
 
 Unités standard communes analyse/expertise (convention métronome) : tempo en BPM **à la noire**, durée en secondes, mesure en fraction réduite. Le rapprochement (`ProfileComparisonService`) ramène les deux côtés à la noire avant comparaison (item 4 : `primary_bpm × beatFactor(beat_unit)`).
 
+## Empreinte Acoustid + import 2 étapes + badge rapprochement (18/12/2026)
+
+**Empreinte externe (identifiant, pas mesure).** Nouvelle colonne additive nullable `songs.audio_fingerprint` : empreinte **Acoustid** calculée **en local** via `fpcalc` (chromaprint) à la validation de l'import (`AudioFingerprintService`), jamais copiée depuis l'analyse ni utilisée comme valeur de mesure — l'UID interne reste `audio_sha256`, titre/artiste restent de l'affichage. Backfill existant : `lab:songs:backfill-fingerprints` (idempotent, 52/52). Affichée sur la page `/import` **uniquement** avec `?song=` explicite (SHA-256 + Acoustid + bouton « OK — aller au PROFILE »).
+
+**Import en 2 étapes, aucune écriture BDD avant validation.** `POST /import/step1` : audio + titre/artiste (pré-remplis depuis le nom de fichier « titre - interprete.ext », éditables ; lecteur MP3 local en aperçu `blob:`) → fichier stagé dans `var/tmp/import/<token>.<ext>`, métadonnées en **session** (`import_staging`), aucune ligne `songs`. `POST /import/source` : pochette optionnelle (aperçu local FileReader) puis validation → sha256 + Acoustid calculés, fichier déplacé dans le stockage IMPORT, `createSong(...)`, redirect vers `/profile?song=<id>`. Le bloc empreintes n'apparaît jamais sans sélection explicite.
+
+**Badge rapprochement au catalogue.** La home lab affiche par chanson « Rapprochement : terminé / en cours / en attente / à faire » via le nouvel endpoint orchestrator `POST /api/queue/rapprochement-states` (`OrchestratorQueueClient::rapprochementStates`, `ProfileComparisonService::catalogueRapprochementStates`).
+
+**Sessions.** `framework.session.save_path = var/sessions/ezs_lab` (noyau lab) : le temp Windows n'est pas accessible en `O_RDWR` au worker FrankenPHP (500 « Failed to start the session » constaté à l'import avec pochette, corrigé et re-testé 302).
+
 ## UI workbench profile (12/12/2026, L0a117)
 
 Au lancement d'une analyse, les tableaux « Résultats & Logique », rapprochement (verdicts) et expertise sont vidés (l'expertise affichée devient obsolète) ; au lancement d'une expertise Gemini, le tableau d'expertise est vidé. Orchestrator : la suppression du job bloquant lève la pause-on-error (`QueueManager::releasePauseIfBlockedBy`), sinon la FIFO restait gelée sans bouton Relancer.
