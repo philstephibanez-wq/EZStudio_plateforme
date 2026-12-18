@@ -3,20 +3,10 @@
     if (!button) return;
     const result = document.getElementById('profile-gemini-result');
     const jsonl = result.querySelector('[data-report-text]');
-    const copyJsonl = result.querySelector('[data-copy-jsonl]');
+    // Copie JSONL gérée par le helper partagé jQuery (délégation [data-ezs-copy]
+    // dans /shared/js/ezs-copy.js) : fonctionne aussi après re-rendu du fragment.
+    const copyJsonl = result.querySelector('[data-ezs-copy]');
     const copyStatus = result.querySelector('[data-copy-status]');
-    copyJsonl.addEventListener('click', async () => {
-        if (!jsonl.value) return;
-        try {
-            await navigator.clipboard.writeText(jsonl.value);
-            copyStatus.textContent = 'JSONL copié';
-        } catch {
-            jsonl.focus();
-            jsonl.select();
-            if (document.execCommand('copy')) copyStatus.textContent = 'JSONL copié';
-            else copyStatus.textContent = 'Texte sélectionné. Utilise Ctrl+C.';
-        }
-    });
     // Icône DANS le bouton (même dimension que le libellé) : spinner pendant le job, ✓/✗ à la fin.
     const BUTTON_LABEL = button.dataset.label || 'Gemini';
     function drawState(mode, title = '') {

@@ -40,7 +40,7 @@
       <section class="card" id="profile-gemini-result">
         <div class="prof-bar">
           <label for="profile-gemini-jsonl"><strong>Fiche JSONL</strong> <span class="meta" data-report-label></span></label>
-          <button type="button" class="secondary" data-copy-jsonl{% if not expertise_jsonl %} disabled{% endif %}>Copier le JSONL</button>
+          <button type="button" class="secondary" data-ezs-copy="#profile-gemini-jsonl" data-ezs-copy-status="[data-copy-status]"{% if not expertise_jsonl %} disabled{% endif %}>Copier le JSONL</button>
         </div>
         <textarea id="profile-gemini-jsonl" data-report-text readonly rows="5" wrap="off"
           placeholder="Le JSONL apparaîtra ici après l'expertise."

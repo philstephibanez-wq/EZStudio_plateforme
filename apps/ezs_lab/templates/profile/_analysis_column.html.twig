@@ -134,7 +134,7 @@
         <section class="card" id="profile-analysis-result" style="margin-top:12px">
           <div class="prof-bar">
             <label for="profile-analysis-jsonl"><strong>Fiche JSONL analyse</strong> <span class="meta">run #{{ selected_profile_run.id }}</span></label>
-            <button type="button" class="secondary" id="profile-analysis-copy"{% if not analysis_jsonl %} disabled{% endif %}>Copier le JSONL</button>
+            <button type="button" class="secondary" data-ezs-copy="#profile-analysis-jsonl" data-ezs-copy-status="#profile-analysis-copy-status"{% if not analysis_jsonl %} disabled{% endif %}>Copier le JSONL</button>
           </div>
           <textarea id="profile-analysis-jsonl" readonly rows="5" wrap="off"
             placeholder="Le JSONL d'analyse apparaîtra ici après l'analyse."

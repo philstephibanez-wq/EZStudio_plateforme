@@ -346,15 +346,9 @@ button.ko{color:#f87171}
     if (active) pollTimer = setTimeout(schedulePoll, 2000); // inactif -> aucun polling
   }
   schedulePoll();
-  // Fiche JSONL analyse : copie presse-papiers (UI uniquement, aucune donnée calculée en JS).
-  const copyAna = document.getElementById('profile-analysis-copy');
-  copyAna?.addEventListener('click', async () => {
-    const ta = document.getElementById('profile-analysis-jsonl');
-    const st = document.getElementById('profile-analysis-copy-status');
-    if (!ta || !ta.value) return;
-    try { await navigator.clipboard.writeText(ta.value); st.textContent = 'JSONL copié'; }
-    catch { ta.focus(); ta.select(); st.textContent = 'Texte sélectionné. Utilise Ctrl+C.'; }
-  });
+  // Fiche JSONL analyse : copie via le helper partagé jQuery EZS.copy (délégation
+  // [data-ezs-copy], robuste même si le fragment est re-rendu par le polling).
+  // Aucun calcul de données en JS : on copie juste le texte rendu par le serveur.
 
 })();
 </script>
