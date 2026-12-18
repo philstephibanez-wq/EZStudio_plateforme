@@ -296,7 +296,10 @@ final class ProfileController extends AbstractController
             if ($selected === null) {
                 // Un run en cours est prioritaire sur un ancien run terminé.
                 foreach ($runs as $candidate) {
-                    if (in_array($candidate['state'] ?? '', ['running', 'queued', 'cancelling'], true)) {
+                    // Seul un run réellement EN COURS est prioritaire ; un run
+                    // "queued" n'a encore rien produit (0 moteurs) et ne doit pas
+                    // masquer l'affichage historique du dernier run terminé.
+                    if (in_array($candidate['state'] ?? '', ['running', 'cancelling'], true)) {
                         $selected = $candidate;
                         break;
                     }
