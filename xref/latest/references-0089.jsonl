@@ -1,8 +1,3 @@
-{"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestAccess.php", "line": 57, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestAccess.php", "line": 57, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestReadModel.php", "line": 10, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestReadModel.php", "line": 10, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestReadModel.php", "line": 12, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestReadModel.php", "line": 12, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestReadModel.php", "line": 13, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 2336, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueRestReadModel.php", "line": 13, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
@@ -3130,3 +3125,8 @@
 {"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/ExecutorStopAttestor.php", "line": 47, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 30, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 31, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 57, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 59, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 60, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 61, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 2363, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 62, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}

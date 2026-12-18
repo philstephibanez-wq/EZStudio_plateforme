@@ -1,3 +1,4 @@
+{"symbol_id": 1281, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 161, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 1281, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 161, "method": "php_token_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 1281, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 168, "method": "lexical_candidate", "ambiguity": 21, "scope": "production"}
 {"symbol_id": 1281, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 168, "method": "php_token_candidate", "ambiguity": 21, "scope": "production"}
@@ -3130,4 +3131,3 @@
 {"symbol_id": 1316, "path": "apps/ezs_lab/templates/sourcing_config/index.html.twig", "line": 189, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1316, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/JobsPageController.php", "line": 81, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
 {"symbol_id": 1316, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueDashboard.php", "line": 119, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
-{"symbol_id": 1316, "path": "apps/ezs_orchestrator/src/Module/Coordination/LabQueueProbe.php", "line": 18, "method": "lexical_candidate", "ambiguity": 1, "scope": "production"}
