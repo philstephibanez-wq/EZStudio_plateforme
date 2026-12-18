@@ -1,3 +1,9 @@
+{"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 19, "method": "php_token_candidate", "ambiguity": 19, "scope": "production"}
+{"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 107, "method": "lexical_candidate", "ambiguity": 19, "scope": "production"}
+{"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 107, "method": "php_token_candidate", "ambiguity": 19, "scope": "production"}
+{"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 120, "method": "lexical_candidate", "ambiguity": 19, "scope": "production"}
+{"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 122, "method": "lexical_candidate", "ambiguity": 19, "scope": "production"}
+{"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 122, "method": "php_token_candidate", "ambiguity": 19, "scope": "production"}
 {"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 127, "method": "lexical_candidate", "ambiguity": 19, "scope": "production"}
 {"symbol_id": 2509, "path": "apps/ezs_lab/src/Service/ResultsPublisher.php", "line": 127, "method": "php_token_candidate", "ambiguity": 19, "scope": "production"}
 {"symbol_id": 2509, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 121, "method": "lexical_candidate", "ambiguity": 19, "scope": "production"}
@@ -3047,9 +3053,3 @@
 {"symbol_id": 2536, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 31, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 2536, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 36, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 2536, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 36, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 2536, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 41, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 2536, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 41, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 2536, "path": "shared/translations/ezs_quota.fr.json", "line": 6, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 2536, "path": "src/Service/LabRetryClient.php", "line": 17, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 2536, "path": "src/Service/LabRetryClient.php", "line": 17, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 2536, "path": "src/Service/LabRetryClient.php", "line": 18, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}

@@ -406,8 +406,8 @@
 {"symbol_id": 1584, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 123, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1584, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 124, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1584, "path": "tests/Controller/JobRetrySecurityTest.php", "line": 124, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
-{"symbol_id": 1584, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 39, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
-{"symbol_id": 1584, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 39, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 1584, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 47, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 1584, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 47, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1584, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 21, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1584, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 21, "method": "php_token_candidate", "ambiguity": 7, "scope": "test"}
 {"symbol_id": 1584, "path": "tests/Controller/QueueDispatchControllerTest.php", "line": 49, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}

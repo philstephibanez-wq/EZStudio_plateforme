@@ -1,3 +1,9 @@
+{"symbol_id": 3545, "path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "line": 56, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
+{"symbol_id": 3545, "path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "line": 56, "method": "php_token_candidate", "ambiguity": 12, "scope": "production"}
+{"symbol_id": 3545, "path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "line": 60, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
+{"symbol_id": 3545, "path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "line": 60, "method": "php_token_candidate", "ambiguity": 12, "scope": "production"}
+{"symbol_id": 3545, "path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "line": 62, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
+{"symbol_id": 3545, "path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "line": 62, "method": "php_token_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3545, "path": "apps/ezs_lab/templates/base.html.twig", "line": 38, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3545, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 9, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 3545, "path": "apps/ezs_lab/templates/catalog/index.html.twig", "line": 11, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
@@ -2279,7 +2285,7 @@
 {"symbol_id": 3548, "path": "src/Service/QueueRecoveryProcessGuard.php", "line": 12, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3548, "path": "src/Service/QueueWaitingCancellation.php", "line": 8, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3548, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 15, "method": "lexical_candidate", "ambiguity": 2, "scope": "test"}
-{"symbol_id": 3548, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 35, "method": "lexical_candidate", "ambiguity": 2, "scope": "test"}
+{"symbol_id": 3548, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 43, "method": "lexical_candidate", "ambiguity": 2, "scope": "test"}
 {"symbol_id": 3548, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 55, "method": "lexical_candidate", "ambiguity": 2, "scope": "test"}
 {"symbol_id": 3548, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 67, "method": "lexical_candidate", "ambiguity": 2, "scope": "test"}
 {"symbol_id": 3548, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 74, "method": "lexical_candidate", "ambiguity": 2, "scope": "test"}
@@ -3135,10 +3141,3 @@
 {"symbol_id": 3554, "path": "public/js/ezs-profile-gemini.js", "line": 290, "method": "js_ast_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3554, "path": "public/js/ezs-profile-gemini.js", "line": 290, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 3554, "path": "public/js/ezs-profile-gemini.js", "line": 304, "method": "js_ast_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3554, "path": "public/js/ezs-profile-gemini.js", "line": 304, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3554, "path": "scripts/audit_ui_dialogs.py", "line": 16, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3554, "path": "scripts/audit_ui_dialogs.py", "line": 23, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3554, "path": "scripts/audit_ui_dialogs.py", "line": 23, "method": "python_ast_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3554, "path": "scripts/audit_ui_dialogs.py", "line": 25, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3554, "path": "scripts/audit_ui_dialogs.py", "line": 25, "method": "python_ast_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 3554, "path": "shared/assets/js/ezs-quota.js", "line": 33, "method": "js_ast_candidate", "ambiguity": 11, "scope": "production"}

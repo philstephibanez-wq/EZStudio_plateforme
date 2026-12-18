@@ -1999,6 +1999,8 @@
 {"symbol_id": 2061, "path": "tools/ezs_xref/xref.py", "line": 294, "method": "lexical_candidate", "ambiguity": 2, "scope": "tooling"}
 {"symbol_id": 2061, "path": "tools/ezs_xref/xref.py", "line": 294, "method": "python_ast_candidate", "ambiguity": 2, "scope": "tooling"}
 {"symbol_id": 2061, "path": "translations/ezs_hardware.fr.json", "line": 23, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 2063, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 24, "method": "lexical_candidate", "ambiguity": 10, "scope": "test"}
+{"symbol_id": 2063, "path": "tests/Controller/ProfilePageRenderTest.php", "line": 24, "method": "php_token_candidate", "ambiguity": 10, "scope": "test"}
 {"symbol_id": 2081, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 167, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 2081, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 167, "method": "python_ast_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 2081, "path": "apps/ezs_lab/migrations/Version20261201090000.php", "line": 11, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
@@ -3101,5 +3103,3 @@
 {"symbol_id": 2083, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 10, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 2083, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 24, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 2083, "path": "src/Entity/JobQueue.php", "line": 46, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 2083, "path": "src/Service/LabRetryClient.php", "line": 22, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 2083, "path": "src/Service/LabRetryClient.php", "line": 23, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
