@@ -49,7 +49,9 @@
 #profile-expertise-column,#profile-analysis-column{display:grid;gap:12px;align-content:start}
 #profile-expertise-table td{overflow-wrap:anywhere}
 /* Lignes à hauteur fixe comme le tableau d'analyse (aligné item par item) : contenu long tronqué avec ellipsis, intégral en tooltip. */
-#profile-expertise-table td{height:30px;max-height:30px;overflow:hidden;vertical-align:middle}
+/* table-layout:fixed requis pour que height/max-height/overflow sur les td soient honorés (alignés item par item avec la colonne analyse). */
+#profile-expertise-table .prof-tbl,#profile-analysis-column .prof-tbl.items{table-layout:fixed}
+#profile-expertise-table td,#profile-analysis-column .prof-tbl.items td{height:30px;max-height:30px;overflow:hidden;vertical-align:middle}
 #profile-expertise-table td .val{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #profile-expertise-table td .com{display:block;white-space:normal;overflow-wrap:anywhere;font-size:11px}
 #profile-expertise-table td .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#profile-expertise-table td .chip{background:#1e293b;border:1px solid #334155;border-radius:999px;padding:1px 8px;font-size:11px;color:#cbd5e1;white-space:nowrap}

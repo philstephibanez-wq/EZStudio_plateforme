@@ -692,7 +692,7 @@ SQL);
     /** Admission commune : une chanson devient un job FIFO, sans exécution PHP HTTP. */
     /** Bouton « Rapprocher » : calcule le rapprochement en PHP, le persiste en BDD (profile_comparisons), puis affiche. */
     #[Route('/profile/rapprocher', name: 'profile_rapprocher', methods: ['POST'])]
-    public function rapprocher(Request $request, \EZSLab\Service\Database $db, \EZSLab\Service\ProfileComparisonService $comparison): Response
+    public function rapprocher(Request $request, \EZSLab\Service\Database $db, \App\Service\OrchestratorQueueClient $queue): Response
     {
         $songId = filter_var($request->request->get('song'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $runId = filter_var($request->request->get('run'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -720,8 +720,13 @@ SQL);
                 $expRun = (int) $expertiseRunId;
             }
         }
-        $comparison->computeAndPersistCross($db, (int) $songId, (int) $runId, $expRun);
-        return new RedirectResponse($this->generateUrl('workbench_profile', ['song' => $songId, 'run' => $runId]));
+        // Cohérence FIFO : même un rapprochement individuel passe par la file
+        // (job profile_rapprochement), comme le TOUT RAPPROCHER.
+        $queue->dispatch('lab', [
+            'job' => 'profile_rapprochement', 'category' => 'Rapprochement',
+            'song_id' => (int) $songId, 'run_id' => (int) $runId, 'expertise_run_id' => $expRun,
+        ]);
+        return new RedirectResponse($this->generateUrl('workbench_profile', ['song' => $songId, 'run' => $runId, 'rapprochement' => 'queued']));
     }
 
     #[Route('/analyze', name: 'profile_analyze', methods: ['GET','POST'])]

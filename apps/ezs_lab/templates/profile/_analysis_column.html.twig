@@ -88,7 +88,7 @@
     {% if selected_profile_run %}
       <div id="profile-canonical-results">
         {% if profile_items_view.status in ['ready','historical','pending'] %}
-        <table class="prof-tbl">
+        <table class="prof-tbl items">
           <thead><tr><th>Dimension</th><th>Résultat LAB</th><th>Verdict</th></tr></thead>
           <tbody>
           {% for row in profile_items_view.rows %}
