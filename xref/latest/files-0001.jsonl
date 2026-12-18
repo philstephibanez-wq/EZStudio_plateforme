@@ -39,6 +39,7 @@
 {"path": "apps/ezs_lab/contracts/PROFILE_PRODUCERS_E04_R3.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "apps/ezs_lab/contracts/PROFILE_PROJECTION_E04.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "apps/ezs_lab/contracts/PROFILE_PROJECTION_E04_R2.md", "language": ".md", "status": "indexed", "scope": "documentation"}
+{"path": "apps/ezs_lab/contracts/PROFILE_SOURCES.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/PROFILE_UI_E05_R1.md", "language": ".md", "status": "indexed", "scope": "documentation"}
 {"path": "apps/ezs_lab/contracts/chords.schema.json", "language": ".json", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/contracts/engines/gemini.v1.json", "language": ".json", "status": "indexed", "scope": "production"}
