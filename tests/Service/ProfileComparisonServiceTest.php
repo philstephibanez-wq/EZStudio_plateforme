@@ -68,6 +68,38 @@ final class ProfileComparisonServiceTest extends TestCase
         $this->assertSame('faux', $v['3']);
     }
 
+    public function testMeterEquivalenceByBeatsPerBar(): void
+    {
+        // 12/8 = 4 temps comme 4/4 -> bon (même nombre de temps forts perçus).
+        $v = $this->compare(
+            $this->lab(['3' => ['numerator' => 12, 'denominator' => 8]]),
+            ['3' => ['valeur' => ['numerator' => 4, 'denominator' => 4], 'sources' => ['https://x']]]
+        );
+        $this->assertSame('bon', $v['3']);
+        // 6/8 = 2 temps comme 2/4 ("TA ta ta TA ta ta" vs "TA ta" : 2 temps forts) -> bon.
+        $v = $this->compare(
+            $this->lab(['3' => ['numerator' => 6, 'denominator' => 8]]),
+            ['3' => ['valeur' => ['numerator' => 2, 'denominator' => 4], 'sources' => ['https://x']]]
+        );
+        $this->assertSame('bon', $v['3']);
+    }
+
+    public function testMeterOddVsEvenBeatsPerBarIsFaux(): void
+    {
+        // 2/4 (2 temps, PAIR) vs 9/8 (3 temps, IMPAIR) -> faux : parité différente, erreur grave.
+        $v = $this->compare(
+            $this->lab(['3' => ['numerator' => 2, 'denominator' => 4]]),
+            ['3' => ['valeur' => ['numerator' => 9, 'denominator' => 8], 'sources' => ['https://x']]]
+        );
+        $this->assertSame('faux', $v['3']);
+        // 6/8 (2 temps) vs 4/4 (4 temps) : tous deux pairs mais nombre de temps différent -> faux.
+        $v = $this->compare(
+            $this->lab(['3' => ['numerator' => 6, 'denominator' => 8]]),
+            ['3' => ['valeur' => ['numerator' => 4, 'denominator' => 4], 'sources' => ['https://x']]]
+        );
+        $this->assertSame('faux', $v['3']);
+    }
+
     public function testTempoObjectUnitConversionToQuarter(): void
     {
         $lab = $this->lab(['4' => ['bpm' => 92.285, 'unit' => 'quarter', 'tracker_bpm' => 92.285]]);

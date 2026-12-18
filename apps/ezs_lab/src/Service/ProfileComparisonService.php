@@ -80,8 +80,15 @@ final class ProfileComparisonService
                 return abs($a - $e) <= max(self::TOLERANCE['2'], 0.05 * $a);
             case '3': // mesure : object {numerator, denominator} des deux côtés
                 if (!is_array($a) || !is_array($e)) return false;
-                return $this->meterKey(($a['numerator'] ?? 0) . '/' . ($a['denominator'] ?? 0))
-                    === $this->meterKey(($e['numerator'] ?? 0) . '/' . ($e['denominator'] ?? 0));
+                $ka = $this->meterKey(($a['numerator'] ?? 0) . '/' . ($a['denominator'] ?? 0));
+                $ke = $this->meterKey(($e['numerator'] ?? 0) . '/' . ($e['denominator'] ?? 0));
+                if ($ka === $ke) return true;
+                // Équivalence par NOMBRE DE TEMPS par mesure (et non par étiquette) :
+                // 12/8 = 4 temps comme 4/4, 6/8 = 2 temps comme 2/4 -> bon.
+                // En revanche 2/4 (2 temps, pair) vs 9/8 (3 temps, IMPAIR) reste faux :
+                // la parité du nombre de temps est l'erreur la plus grave.
+                return $this->beatsPerBar((int) ($a['numerator'] ?? 0), (int) ($a['denominator'] ?? 0))
+                    === $this->beatsPerBar((int) ($e['numerator'] ?? 0), (int) ($e['denominator'] ?? 0));
             case '4': // tempo : object {bpm, unit, tracker_bpm} des deux côtés, ramené à la noire
                 if (!is_array($a) || !is_array($e)) return false;
                 $ab = $this->toQuarter($a);
@@ -213,6 +220,13 @@ final class ProfileComparisonService
     }
 
     /** Clé d équivalence métrique : fraction réduite + 12/8 ramené à 6/8 (même nombre de temps ternaires). */
+    /** Nombre de temps par mesure : n/4 -> n temps ; n/8 ternaire -> n/3 (6/8=2, 9/8=3, 12/8=4). */
+    private function beatsPerBar(int $n, int $d): int
+    {
+        if ($d === 8 && $n % 3 === 0) return intdiv($n, 3);
+        return $n;
+    }
+
     private function meterKey(mixed $v): string
     {
         $v = $this->norm($v);
