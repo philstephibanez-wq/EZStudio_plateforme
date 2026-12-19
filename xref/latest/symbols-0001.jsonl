@@ -1405,11 +1405,11 @@
 {"id": 2375, "path": "apps/ezs_orchestrator/src/Module/Coordination/GlobalQueueStore.php", "line": 280, "name": "byKey", "kind": "function", "method": "php_token", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 3958, "path": "shared/assets/js/ezs-quota.js", "line": 30, "name": "byModel", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 2, "production_incoming": 2}
 {"id": 1044, "path": "apps/ezs_lab/scripts/runtime_report_transport_l1g.py", "line": 30, "name": "byte_hash", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
-{"id": 3772, "path": "public/js/stems-mixer-r3b7.js", "line": 74, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 466, "production_incoming": 395}
-{"id": 3775, "path": "public/js/stems-mixer-r3b7.js", "line": 85, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 466, "production_incoming": 395}
-{"id": 3781, "path": "public/js/stems-mixer-r3b7.js", "line": 110, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 466, "production_incoming": 395}
-{"id": 3789, "path": "public/js/stems-mixer-r3b7.js", "line": 137, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 466, "production_incoming": 395}
-{"id": 3955, "path": "shared/assets/js/ezs-quota.js", "line": 23, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 466, "production_incoming": 395}
+{"id": 3772, "path": "public/js/stems-mixer-r3b7.js", "line": 74, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 467, "production_incoming": 396}
+{"id": 3775, "path": "public/js/stems-mixer-r3b7.js", "line": 85, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 467, "production_incoming": 396}
+{"id": 3781, "path": "public/js/stems-mixer-r3b7.js", "line": 110, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 467, "production_incoming": 396}
+{"id": 3789, "path": "public/js/stems-mixer-r3b7.js", "line": 137, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 467, "production_incoming": 396}
+{"id": 3955, "path": "shared/assets/js/ezs-quota.js", "line": 23, "name": "c", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 467, "production_incoming": 396}
 {"id": 1459, "path": "apps/ezs_lab/src/Service/CoverService.php", "line": 46, "name": "cachedPath", "kind": "function", "method": "php_token", "scope": "production", "incoming": 5, "production_incoming": 5}
 {"id": 2666, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/NativeWindowsLifecycle.php", "line": 10, "name": "caddy", "kind": "function", "method": "php_token", "scope": "production", "incoming": 31, "production_incoming": 31}
 {"id": 2988, "path": "bin/ezs_hardware_backend_probe.py", "line": 102, "name": "calculate", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 1, "production_incoming": 1}
@@ -2270,7 +2270,7 @@
 {"id": 3513, "path": "public/js/ezs-profile-gemini.js", "line": 77, "name": "height", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 50, "production_incoming": 48}
 {"id": 1240, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 32, "name": "hello", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 3424, "path": "public/js/benchmark-player.js", "line": 282, "name": "hi", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 7, "production_incoming": 7}
-{"id": 3965, "path": "shared/assets/js/ezs-quota.js", "line": 64, "name": "hidden", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 95, "production_incoming": 82}
+{"id": 3965, "path": "shared/assets/js/ezs-quota.js", "line": 64, "name": "hidden", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 96, "production_incoming": 83}
 {"id": 3429, "path": "public/js/benchmark-player.js", "line": 300, "name": "highlightBeat", "kind": "function", "method": "js_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 1718, "path": "apps/ezs_lab/src/Service/ProfileExpertisePrompt.php", "line": 15, "name": "history", "kind": "function", "method": "php_token", "scope": "production", "incoming": 51, "production_incoming": 49}
 {"id": 1773, "path": "apps/ezs_lab/src/Service/SourcingConfigRegistry.php", "line": 75, "name": "history", "kind": "function", "method": "php_token", "scope": "production", "incoming": 51, "production_incoming": 49}

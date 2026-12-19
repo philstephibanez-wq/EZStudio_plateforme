@@ -1,3 +1,4 @@
+{"symbol_id": 1593, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 86, "method": "php_token_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 1593, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 88, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 1593, "path": "apps/ezs_orchestrator/src/Module/Coordination/QueueSongLabels.php", "line": 88, "method": "php_token_candidate", "ambiguity": 12, "scope": "production"}
 {"symbol_id": 1593, "path": "apps/ezs_orchestrator/src/Module/Coordination/WindowsExecutorObservation.php", "line": 66, "method": "lexical_candidate", "ambiguity": 12, "scope": "production"}
@@ -3036,4 +3037,3 @@
 {"symbol_id": 1599, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 695, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 1599, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 695, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 1599, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 725, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 1599, "path": "apps/ezs_lab/src/Controller/ProfileController.php", "line": 733, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
