@@ -244,6 +244,57 @@ SQL);
         return $this->json(['ok'=>true,'proof'=>$proof]);
     }
 
+    /**
+     * État de la pause volontaire de la FIFO — lisible par TOUTES les applis de la plateforme
+     * (bandeau d'alerte). Le même état se lit en direct via App\Service\QueueBarrierPaths::readVoluntaryPause().
+     */
+    #[Route('/api/queue/voluntary-pause', name: 'orchestrator_queue_voluntary_pause_state', methods: ['GET'])]
+    public function voluntaryPauseState(QueueManager $queueManager): JsonResponse
+    {
+        $state = $queueManager->voluntaryPauseState();
+        return $this->json(['ok' => true, 'paused' => $state !== null, 'pause' => $state]);
+    }
+
+    /**
+     * État combiné des alertes file de traitement (pause volontaire + barrière KO), pour le
+     * polling du badge d'alerte dans l'entête. Lecture seule, sans auth (état public local).
+     */
+    #[Route('/api/queue/alert-state', name: 'orchestrator_queue_alert_state', methods: ['GET'])]
+    public function alertState(): JsonResponse
+    {
+        $root = dirname(__DIR__, 6);
+        $koPath = \App\Service\QueueBarrierPaths::pause($root);
+        $koRaw = is_file($koPath) ? @file_get_contents($koPath) : false;
+        $ko = is_string($koRaw) ? json_decode($koRaw, true) : null;
+        $ko = is_array($ko) && ($ko['schema'] ?? null) === 'ezs.queue.pause_on_ko.v1' && is_int($ko['global_job_id'] ?? null) && $ko['global_job_id'] > 0
+            ? $ko : null;
+        return $this->json([
+            'ok' => true,
+            'voluntary' => \App\Service\QueueBarrierPaths::readVoluntaryPause($root),
+            'ko' => $ko,
+        ]);
+    }
+
+    /** Pause volontaire : barrière persistante + jobs en cours suspendus ('paused'). */
+    #[Route('/api/queue/voluntary-pause', name: 'orchestrator_queue_voluntary_pause', methods: ['POST'])]
+    public function voluntaryPause(Request $request, QueueManager $queueManager): JsonResponse
+    {
+        if ($denied = $this->denyIfUnauthorized($request)) { return $denied; }
+        $reason = trim((string) ($request->request->get('reason') ?? 'pause volontaire'));
+        $source = trim((string) ($request->request->get('source') ?? 'manual'));
+        if (!in_array($source, ['manual', 'ezs_stop'], true)) { $source = 'manual'; }
+        return $this->json(['ok' => true, 'result' => $queueManager->pauseVoluntary($reason !== '' ? $reason : 'pause volontaire', $source)]);
+    }
+
+    /** Reprise : lève la barrière (source optionnelle) et relance auto les jobs 'paused'. */
+    #[Route('/api/queue/voluntary-resume', name: 'orchestrator_queue_voluntary_resume', methods: ['POST'])]
+    public function voluntaryResume(Request $request, QueueManager $queueManager): JsonResponse
+    {
+        if ($denied = $this->denyIfUnauthorized($request)) { return $denied; }
+        $source = trim((string) ($request->request->get('source') ?? ''));
+        return $this->json(['ok' => true, 'result' => $queueManager->resumeVoluntary($source !== '' ? $source : null)]);
+    }
+
     #[Route('/api/queue/claim', name: 'orchestrator_queue_claim', methods: ['POST'])]
     public function claim(Request $request, QueueManager $queueManager): JsonResponse
     {

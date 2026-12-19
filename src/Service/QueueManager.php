@@ -126,6 +126,8 @@ class QueueManager
     {
         // Hold all claims, including REST claims, while a recovery receipt is pending.
         if (is_file(\App\Service\QueueBarrierPaths::stoppedCancellation(dirname(__DIR__, 2)))) return null;
+        // Pause VOLONTAIRE : bloque toute nouvelle réclamation (bouton « Suspendre » ou arrêt ezs).
+        if (\App\Service\QueueBarrierPaths::readVoluntaryPause() !== null) return null;
         // EZS_QUEUE_STOP_ON_KO_R1: persistent pause is authoritative for GO.
         // This is checked before each claim, including after an EZS restart.
         // The global consumer lock prevents a concurrent pause/claim on MAIN.
@@ -145,12 +147,14 @@ class QueueManager
         $conn = $this->entityManager->getConnection();
         $conn->beginTransaction();
         try {
-            if ($blockedId === null && (int) $conn->fetchOne("SELECT COUNT(*) FROM job_queue WHERE status='waiting' AND attempts>0") > 0) { $conn->commit(); return null; }
+            // Garde attempts>0 (jobs KO en attente de relance manuelle) — sauf marqueur de
+            // reprise après pause volontaire (job suspendu, jamais en erreur).
+            if ($blockedId === null && (int) $conn->fetchOne("SELECT COUNT(*) FROM job_queue WHERE status='waiting' AND attempts>0 AND (error_message IS NULL OR error_message<>'voluntary_pause_resume')") > 0) { $conn->commit(); return null; }
             $activeCount = (int) $conn->fetchOne("SELECT COUNT(*) FROM job_queue WHERE status IN ('progressing', 'cancelling')");
             if ($activeCount > 0 || $this->pendingWaitingCancellations() !== []) { $conn->commit(); return null; }
             $id = $blockedId !== null
                 ? $conn->fetchOne("SELECT id FROM job_queue WHERE id = :id AND status = 'waiting' AND error_message IN ('manual_retry_authorized_v1', 'auto_profile_retry_authorized_v1') LIMIT 1", ['id' => $blockedId])
-                : $conn->fetchOne("SELECT id FROM job_queue WHERE status = 'waiting' AND attempts = 0 ORDER BY created_at ASC, id ASC LIMIT 1");
+                : $conn->fetchOne("SELECT id FROM job_queue WHERE status = 'waiting' AND (attempts = 0 OR error_message = 'voluntary_pause_resume') ORDER BY created_at ASC, id ASC LIMIT 1");
             if ($id === false || $id === null) { $conn->commit(); return null; }
             $this->entityManager->clear();
             $job = $this->entityManager->find(JobQueue::class, (int) $id);
@@ -469,5 +473,86 @@ class QueueManager
         }
         if (is_dir('/proc/' . $pid)) { return true; }
         return function_exists('posix_kill') && @posix_kill($pid, 0);
+    }
+
+    /**
+     * Pause volontaire de la FIFO : barrière persistante + les jobs 'progressing'
+     * passent en 'paused' (suspendus, PAS annulés). Aucun nouveau claim tant que la
+     * barrière est là. Source : 'manual' (bouton) ou 'ezs_stop' (arrêt ezs).
+     *
+     * @return array{paused: bool, reason: string, source: string, paused_jobs: list<int>, barrier: string}
+     */
+    public function pauseVoluntary(string $reason = 'pause volontaire', string $source = 'manual'): array
+    {
+        $root = dirname(__DIR__, 2);
+        // Ne JAMAIS écraser une barrière d'une autre source : une pause manuelle survit
+        // à un ezs stop/start (qui ne gère que sa propre barrière source=ezs_stop).
+        $existing = QueueBarrierPaths::readVoluntaryPause($root);
+        if ($existing === null || ($existing['source'] ?? null) === $source) {
+            $barrier = [
+                'schema' => 'ezs.queue.pause_voluntary.v1',
+                'paused_at' => gmdate('c'),
+                'reason' => $reason,
+                'source' => $source,
+            ];
+            @file_put_contents(QueueBarrierPaths::pauseVoluntary($root), json_encode($barrier, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        }
+
+        $pausedJobs = [];
+        $conn = $this->entityManager->getConnection();
+        foreach ($conn->fetchAllAssociative("SELECT id FROM job_queue WHERE status='progressing'") as $row) {
+            $id = (int) $row['id'];
+            $this->entityManager->clear();
+            $job = $this->entityManager->find(JobQueue::class, $id);
+            if ($job instanceof JobQueue && $this->jobLifecycleStateMachine->can($job, 'pause_job')) {
+                $this->jobLifecycleStateMachine->apply($job, 'pause_job');
+                $job->setWorkerPid(null);
+                $this->entityManager->flush();
+                $pausedJobs[] = $id;
+            }
+        }
+        return ['paused' => true, 'reason' => $reason, 'source' => $source, 'paused_jobs' => $pausedJobs, 'barrier' => QueueBarrierPaths::pauseVoluntary($root)];
+    }
+
+    /**
+     * Reprise après pause volontaire : supprime la barrière (si $source est null, toute
+     * barrière volontaire est levée ; sinon seules les barrières de cette source, ex.
+     * 'ezs_stop' levé automatiquement au start) et les jobs 'paused' repartent en
+     * 'waiting' avec le marqueur 'voluntary_pause_resume' -> ils sont réclamés
+     * automatiquement par la FIFO (attempts conservés, ce n'étaient pas des KO).
+     *
+     * @return array{resumed: bool, source_filter: ?string, resumed_jobs: list<int>, barrier_removed: bool}
+     */
+    public function resumeVoluntary(?string $source = null): array
+    {
+        $root = dirname(__DIR__, 2);
+        $path = QueueBarrierPaths::pauseVoluntary($root);
+        $current = QueueBarrierPaths::readVoluntaryPause($root);
+        $barrierRemoved = false;
+        if ($current !== null && ($source === null || ($current['source'] ?? null) === $source)) {
+            @unlink($path);
+            $barrierRemoved = true;
+        }
+
+        $resumedJobs = [];
+        $conn = $this->entityManager->getConnection();
+        foreach ($conn->fetchAllAssociative("SELECT id FROM job_queue WHERE status='paused'") as $row) {
+            $id = (int) $row['id'];
+            $this->entityManager->clear();
+            $job = $this->entityManager->find(JobQueue::class, $id);
+            if ($job instanceof JobQueue && $this->jobLifecycleStateMachine->can($job, 'resume_job')) {
+                $this->jobLifecycleStateMachine->apply($job, 'resume_job');
+                $job->setErrorMessage('voluntary_pause_resume');
+                $this->entityManager->flush();
+                $resumedJobs[] = $id;
+            }
+        }
+        return ['resumed' => true, 'source_filter' => $source, 'resumed_jobs' => $resumedJobs, 'barrier_removed' => $barrierRemoved];
+    }
+
+    /** État de la pause volontaire (lisible aussi via QueueBarrierPaths::readVoluntaryPause par toutes les applis). */
+    public function voluntaryPauseState(): ?array
+    {
+        return QueueBarrierPaths::readVoluntaryPause();
     }
 }

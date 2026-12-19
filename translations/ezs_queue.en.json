@@ -1,0 +1,10 @@
+{
+    "queue.suspend_jobs": "Suspend processing queue",
+    "queue.resume_jobs": "Resume processing queue",
+    "queue.voluntary_pause_banner_title": "PROCESSING QUEUE VOLUNTARILY SUSPENDED",
+    "queue.voluntary_pause_banner_body": "No new job will be claimed while the pause is active (persistent, even across EZS restarts). Running jobs are suspended ('paused') and will automatically restart on resume. Reason: %reason% — at %at%.",
+    "queue.pause_on_ko_banner_title": "PROCESSING QUEUE SUSPENDED AFTER A FAILED JOB",
+    "queue.pause_on_ko_banner_body": "No new job will be claimed (even after an EZS restart). Fix the cause, then click “Retry” on blocking job #%job%: it restarts first and unblocks the queue on success.",
+    "queue.alert_badge_ko": "Queue suspended — failed job",
+    "queue.alert_badge_voluntary": "Queue suspended voluntarily"
+}

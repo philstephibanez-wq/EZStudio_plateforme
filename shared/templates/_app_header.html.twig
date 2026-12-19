@@ -28,6 +28,10 @@
 .ezs-app-header .ezs-locale-picker img{width:20px;height:14px;display:inline-block;object-fit:cover;border:1px solid rgba(255,255,255,.25);border-radius:2px;flex-shrink:0}
 .ezs-app-header .ezs-locale-options{position:absolute;z-index:1100;right:0;top:calc(100% + 4px);min-width:172px;padding:4px;background:#172330;border:1px solid #415164;border-radius:5px;box-shadow:0 10px 24px #0008}
 .ezs-app-header .ezs-locale-option{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:3px;color:#edf4fc}
+.ezs-queue-alert-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.ezs-queue-alert-badge[hidden]{display:none}
+.ezs-queue-alert--voluntary{background:#7c4a03;color:#ffe8b3;border:1px solid #f59e0b}
+.ezs-queue-alert--ko{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}
 .ezs-app-header .ezs-locale-option[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .ezs-app-header .ezs-locale-picker summary:focus-visible,.ezs-app-header a:focus-visible{outline:2px solid #7ac5ff;outline-offset:2px}
 @media(max-width:900px){.ezs-app-header .ezs-app-header-inner{gap:10px;padding:8px 12px}.ezs-app-header .ezs-app-locale{margin-left:0}}
@@ -42,6 +46,22 @@
     </a>
     {{ header_nav|raw }}
     {% include '@shared/_quota.html.twig' %}
+    {% set qalert_ko = queue_paused_on_error() %}
+    {% set qalert_vp = queue_voluntary_pause() %}
+    {% set qalert_locale = app.request.attributes.get('_locale') ?: 'fr' %}
+    {# Priorité : la pause VOLONTAIRE (jaune) prime sur le KO (rouge) — le rouge réapparaît
+       quand la file est débloquée, pour accéder au « Relancer » du job KO.
+       Le badge est toujours rendu (caché si aucune alerte) : le polling jQuery ci-dessous
+       le met à jour en temps réel via GET /api/queue/alert-state. #}
+    <span class="ezs-queue-alert-badge {{ qalert_vp ? 'ezs-queue-alert--voluntary' : (qalert_ko ? 'ezs-queue-alert--ko' : '') }}" role="alert" data-ezs-queue-alert
+          {% if not (qalert_vp or qalert_ko) %}hidden{% endif %}
+          data-label-voluntary="{{ 'queue.alert_badge_voluntary'|trans({}, 'ezs_queue', qalert_locale) }}"
+          data-label-ko="{{ 'queue.alert_badge_ko'|trans({}, 'ezs_queue', qalert_locale) }}"
+          data-title-voluntary="{{ 'queue.voluntary_pause_banner_title'|trans({}, 'ezs_queue', qalert_locale) }} — {{ 'queue.voluntary_pause_banner_body'|trans({'%reason%': qalert_vp.reason|default(''), '%at%': qalert_vp.paused_at|default('')}, 'ezs_queue', qalert_locale) }}"
+          data-title-ko="{{ 'queue.pause_on_ko_banner_title'|trans({}, 'ezs_queue', qalert_locale) }} — {{ 'queue.pause_on_ko_banner_body'|trans({'%job%': qalert_ko.global_job_id|default(0)}, 'ezs_queue', qalert_locale) }}"
+          title="{% if qalert_vp %}{{ 'queue.voluntary_pause_banner_title'|trans({}, 'ezs_queue', qalert_locale) }}{% elseif qalert_ko %}{{ 'queue.pause_on_ko_banner_title'|trans({}, 'ezs_queue', qalert_locale) }}{% endif %}">
+      ⚠ <span data-ezs-queue-alert-label>{% if qalert_vp %}{{ 'queue.alert_badge_voluntary'|trans({}, 'ezs_queue', qalert_locale) }}{% elseif qalert_ko %}{{ 'queue.alert_badge_ko'|trans({}, 'ezs_queue', qalert_locale) }}{% endif %}</span>
+    </span>
     <div class="ezs-app-locale">
       <span id="ezs-locale-label-{{ header_id }}">Langue</span>
       <details class="ezs-locale-picker" aria-labelledby="ezs-locale-label-{{ header_id }}" title="Seule la version française est disponible">
@@ -57,3 +77,37 @@
     </div>
   </div>
 </header>
+<script>
+// Badge d'alerte « file de traitement » : polling jQuery de l'état serveur (GET /api/queue/alert-state,
+// servi par chaque noyau). Priorité : pause volontaire (jaune) puis KO (rouge). Aucune donnée calculée
+// en JS : on ne fait que montrer/cacher et changer la classe/texte du badge rendu côté serveur.
+document.addEventListener('DOMContentLoaded', function () {
+    if (!window.jQuery) return;
+    window.jQuery(function ($) {
+        var $badge = $('[data-ezs-queue-alert]');
+        if (!$badge.length) return;
+        var $label = $badge.find('[data-ezs-queue-alert-label]');
+        function refresh() {
+            if (document.hidden) return;
+            $.getJSON('/api/queue/alert-state', function (data) {
+                if (!data || data.ok !== true) return;
+                var vp = data.voluntary, ko = data.ko;
+                $badge.removeClass('ezs-queue-alert--voluntary ezs-queue-alert--ko');
+                if (vp) {
+                    $badge.addClass('ezs-queue-alert--voluntary').prop('hidden', false)
+                        .attr('title', $badge.data('title-voluntary'));
+                    $label.text($badge.data('label-voluntary'));
+                } else if (ko) {
+                    $badge.addClass('ezs-queue-alert--ko').prop('hidden', false)
+                        .attr('title', $badge.data('title-ko'));
+                    $label.text($badge.data('label-ko'));
+                } else {
+                    $badge.prop('hidden', true).attr('title', '');
+                }
+            }).fail(function () { /* le prochain poll retentera */ });
+        }
+        setInterval(refresh, 4000);
+        refresh();
+    });
+});
+</script>

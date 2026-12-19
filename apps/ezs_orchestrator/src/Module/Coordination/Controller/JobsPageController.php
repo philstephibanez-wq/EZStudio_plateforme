@@ -57,6 +57,10 @@ final class JobsPageController
             'global_queue' => $globalQueue,
             // EZS_FIFO_ACTIVE_RETRY_R1B: show the only actionable failed job.
             'queue_paused_on_error' => $queueManager->isPausedOnError(),
+            // Pause volontaire (bouton « Suspendre les jobs ») : lisible aussi par toutes les
+            // applis via App\Service\QueueBarrierPaths::readVoluntaryPause() (bandeau d'alerte).
+            'queue_paused_voluntary' => \App\Service\QueueBarrierPaths::readVoluntaryPause(dirname(__DIR__, 6)),
+            'pause_token' => $csrf->generate($request, 'queue_pause_voluntary'),
             'queue_blocked_job_id' => (static function (): int {
                 $file = \App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 6));
                 $raw = is_file($file) ? @file_get_contents($file) : false;
@@ -153,6 +157,36 @@ final class JobsPageController
             $handle = @popen($cmd, 'r');
             if (is_resource($handle)) { @pclose($handle); }
         }
+        return $this->redirectBack($request);
+    }
+
+    /** Pause volontaire de la FIFO (bouton « Suspendre les jobs ») : jobs en cours -> 'paused'. */
+    #[Route('/jobs/pause-voluntary', name: 'ezs_v2_jobs_pause_voluntary', methods: ['POST'])]
+    public function pauseVoluntary(Request $request, QueueManager $queueManager, QueueActionCsrfManager $csrf): Response
+    {
+        if (!in_array($request->getClientIp(), ['127.0.0.1', '::1'], true)) {
+            return new Response('Action locale uniquement.', 403);
+        }
+        if (!$csrf->isValid($request, 'queue_pause_voluntary', (string) $request->request->get('_token', ''))) {
+            return new Response('Jeton CSRF invalide ou manquant.', 403);
+        }
+        $result = $queueManager->pauseVoluntary((string) ($request->request->get('reason') ?: 'pause volontaire'), 'manual');
+        $request->getSession()->set('_ezs_jobs_flash_ok', 'FIFO suspendue volontairement (' . count($result['paused_jobs']) . ' job(s) en cours passé(s) en pause).');
+        return $this->redirectBack($request);
+    }
+
+    /** Reprise volontaire : les jobs 'paused' repartent automatiquement en file. */
+    #[Route('/jobs/resume-voluntary', name: 'ezs_v2_jobs_resume_voluntary', methods: ['POST'])]
+    public function resumeVoluntary(Request $request, QueueManager $queueManager, QueueActionCsrfManager $csrf): Response
+    {
+        if (!in_array($request->getClientIp(), ['127.0.0.1', '::1'], true)) {
+            return new Response('Action locale uniquement.', 403);
+        }
+        if (!$csrf->isValid($request, 'queue_pause_voluntary', (string) $request->request->get('_token', ''))) {
+            return new Response('Jeton CSRF invalide ou manquant.', 403);
+        }
+        $result = $queueManager->resumeVoluntary(null);
+        $request->getSession()->set('_ezs_jobs_flash_ok', 'FIFO reprise (' . count($result['resumed_jobs']) . ' job(s) suspendu(s) relancé(s) automatiquement).');
         return $this->redirectBack($request);
     }
 

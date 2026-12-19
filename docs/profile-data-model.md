@@ -51,6 +51,28 @@ Unités standard communes analyse/expertise (convention métronome) : tempo en B
 
 **Sessions.** `framework.session.save_path = var/sessions/ezs_lab` (noyau lab) : le temp Windows n'est pas accessible en `O_RDWR` au worker FrankenPHP (500 « Failed to start the session » constaté à l'import avec pochette, corrigé et re-testé 302).
 
+## Moteur d'expertise gemini_sf intégré (18/12/2026)
+
+Le moteur interne du bouton « Gemini » reprend désormais le moteur **gemini_sf** (remplacement du moteur interne, affichage profile inchangé) :
+
+- **Ancres catalogue** : le `user_template` du contrat `contracts/engines/gemini.v1.json` embarque `audio_sha256` (UID interne) + `audio_fingerprint` (Acoustid, tronquée à 64 car.) — version exacte de l'enregistrement envoyée au LLM.
+- **Items 5a (capo) et 5b (accordage)** ajoutés au contrat `grid.items`, à la `system_instruction`, au `GRID_KEYS` du client, au validateur Python (`engine.py` IDS/DOC) et aux traductions. Côté **analyse** : jamais calculés (documentaires) — les lignes `item_5a`/`item_5b` apparaissent quand même dans le tableau LAB (état « non analysé », `ProfileItemsView::rows` avec repli `not_analyzed`) pour garder l'alignement item/item avec la colonne expertise ; verdict comparateur `non_documente`. La valeur documentée provient exclusivement de l'expertise. Libellés courts (« 5a · Capo », « 5b · Accordage ») + `nowrap` 1ʳᵉ colonne : un item par ligne des deux côtés. Prompt : révision 36 activée (clés 5a/5b + تعاریف + formats + indice whitelist « SOURCES DE CONFIANCE »).
+- **Filtrage des sources** : nouveau contrat `contracts/PROFILE_SOURCES.json` (whitelist/blacklist de domaines, match `exact`/`subdomains`, blacklist `exclude`/`penalize`) appliqué aux URLs du modèle ET aux chunks grounding, avec résolution des redirects `vertexaisearch.cloud.google.com` (HEAD + cache 24 h dans `var/cache/ezs_lab/redirect_hosts`).
+- Le fingerprint sha256 du contrat moteur est recalculé après chaque édition. Révisions de prompt actives : #36 (5a/5b + whitelist), #37 (+ règle « valeur non nulle ⇒ source obligatoire, sinon null »).
+- **Rafraîchissement live sans rechargement de page** : le polling expertise resynchronise la table par fragment `GET /song/{id}/expertise-table` sur la signature du rapport persisté (run + révision + hash JSONL), et resynchronise les verdicts (rapprochement) via le nouveau fragment `GET /song/{id}/analysis-results` (`profile/_analysis_results.html.twig`, `data-verdicts-sig`) quand les verdicts persistés changent — couvre aussi le job auto `profile_rapprochement` qui termine après l'expertise.
+- **Fix 401** : `bin/ezs.ps1` retire la variable process `GEMINI_API_KEY` pour ses enfants (frankenphp + consumer) — une clé morte héritée de la session masquait `.env.local` ; la source de vérité reste `.env.local`.
+
+## Pause volontaire de la file de traitement (19/12/2026)
+
+Nouveau 3ᵉ état de la FIFO, distinct de la barrière KO (`pause_on_ko`) : **paused** (workflow `job_lifecycle` : transitions `pause_job` progressing→paused, `resume_job` paused→waiting).
+
+- **Barrière persistante** `var/orchestrator_queue_paused_voluntary.json` (schéma `ezs.queue.pause_voluntary.v1`, champ `source` = `manual` | `ezs_stop`) : tant qu'elle existe, `QueueManager::claimNextWaiting()` ne réclame rien. Elle **ne s'écrase jamais entre sources** : une pause manuelle survit à un `ezs stop/start`.
+- **Pause** : `orchestrator:queue:pause pause --source=...` ou bouton « Suspendre la file de traitement » (page Orchestrator, CSRF, locale FR/EN via `ezs_queue`) → jobs `progressing` passent en `paused` (suspendus, pas annulés).
+- **Reprise** : `resume` (toutes sources) ou `resume --source=ezs_stop` → barrière levée, jobs `paused` → `waiting` avec marqueur `voluntary_pause_resume` (exclus de la garde `attempts>0`) → **réclamés automatiquement** par la FIFO.
+- **ezs stop/start** : `bin/ezs.ps1` stop → `pause --source=ezs_stop` (job en cours suspendu avant kill du consumer) ; start/restart → `resume --source=ezs_stop` (reprise auto, ne touche pas une pause manuelle).
+- **Badge d'alerte i18n dans l'entête partagée** (`@shared/_app_header.html.twig`, à droite de la conso Gemini, toutes les applis) via `App\Twig\QueuePauseExtension` (`queue_paused_on_error()` / `queue_voluntary_pause()`). **Priorité : jaune (pause volontaire) puis rouge (KO)** — le rouge réapparaît quand la file est débloquée, pour accéder au « Relancer » du job KO. Lecture cross-applis aussi en direct : `App\Service\QueueBarrierPaths::readVoluntaryPause()` / `pause()` (src/ + var/ partagés), et par HTTP : `GET /api/queue/voluntary-pause`. Bandeau pleine largeur conservé sur la page forensic autonome. Libellé visible : « File de traitement » (plus de jargon « FIFO » côté UI).
+- **Badge temps réel** : le badge d'entête est toujours rendu (caché si aucune alerte) et un **polling jQuery toutes les 4 s** dans `@shared/_app_header.html.twig` interroge `GET /api/queue/alert-state` (servi par chaque noyau, lecture des barrières partagées) pour mettre à jour classe/texte/infobulle sans rechargement — priorité jaune (volontaire) puis rouge (KO).
+
 ## UI workbench profile (12/12/2026, L0a117)
 
 Au lancement d'une analyse, les tableaux « Résultats & Logique », rapprochement (verdicts) et expertise sont vidés (l'expertise affichée devient obsolète) ; au lancement d'une expertise Gemini, le tableau d'expertise est vidé. Orchestrator : la suppression du job bloquant lève la pause-on-error (`QueueManager::releasePauseIfBlockedBy`), sinon la FIFO restait gelée sans bouton Relancer.

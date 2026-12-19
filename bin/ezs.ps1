@@ -64,6 +64,11 @@ switch ($Action.ToLower()) {
         # la volée donc plus de course au rename. Restauration en fin de bloc.
         $prevDebug = $env:APP_DEBUG
         $prevProfiler = $env:EZS_PROFILER_COLLECT
+        # GEMINI_API_KEY : une variable de PROCESS (session shell) masquerait la variable
+        # User / .env.local et provoquerait des 401 (clé morte héritée). On la retire pour
+        # les enfants (frankenphp + consumer) : la source de vérité reste .env.local.
+        $prevGeminiKey = $env:GEMINI_API_KEY
+        if ($null -ne $prevGeminiKey) { Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue }
         if ($Profiler) {
             # Mode debug à la demande : profiler collect + pages d'erreur détaillées.
             # Le cache est pré-chauffé dans le MEME mode (debug=true) -> pas de course au rename.
@@ -101,6 +106,13 @@ switch ($Action.ToLower()) {
             Remove-Item Env:EZS_CACHE_SUFFIX -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 1
         }
+        # Reprise auto après arrêt ezs : ne lève QUE la barrière source=ezs_stop
+        # (une pause manuelle reste active). Les jobs 'paused' repartent en file tout seuls.
+        try {
+            $env:APP_ID = 'orchestrator'
+            & $phpBin -d opcache.enable_cli=0 "$PlatformRoot\bin\console" orchestrator:queue:pause resume --source=ezs_stop 2>$null | Out-Null
+        } catch { Write-Host "[EZS] resume auto (start) ignoré: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+        Remove-Item Env:APP_ID -ErrorAction SilentlyContinue
         # llama-server ne sert plus : autostart désactivé (rien n'est supprimé, le binaire
         # reste pilotable via bin/ezs_llama.ps1 ; remettre EZS_LLAMA_AUTOSTART=1 pour réactiver).
         if ($env:EZS_LLAMA_AUTOSTART -eq '1') {
@@ -111,10 +123,18 @@ switch ($Action.ToLower()) {
         } finally {
             if ($null -eq $prevDebug) { Remove-Item Env:APP_DEBUG -ErrorAction SilentlyContinue } else { $env:APP_DEBUG = $prevDebug }
             if ($null -eq $prevProfiler) { Remove-Item Env:EZS_PROFILER_COLLECT -ErrorAction SilentlyContinue } else { $env:EZS_PROFILER_COLLECT = $prevProfiler }
+            if ($null -ne $prevGeminiKey) { $env:GEMINI_API_KEY = $prevGeminiKey }
         }
     }
     "stop" {
         Write-Host "[EZS] Arret de la plateforme..." -ForegroundColor Yellow
+        # Pause volontaire auto (source=ezs_stop) AVANT de tuer le consumer : le job en
+        # cours passe en 'paused' (suspendu, pas annulé) et repartira auto au prochain start.
+        try {
+            $env:APP_ID = 'orchestrator'
+            & $phpBin -d opcache.enable_cli=0 "$PlatformRoot\bin\console" orchestrator:queue:pause pause --reason="arrêt ezs (stop)" --source=ezs_stop 2>$null | Out-Null
+        } catch { Write-Host "[EZS] pause auto (stop) ignorée: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+        Remove-Item Env:APP_ID -ErrorAction SilentlyContinue
         Get-FrankenProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         Get-OrchestratorQueueProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop }
         Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "EZStudio_plateforme" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }

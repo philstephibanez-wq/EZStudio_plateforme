@@ -1,0 +1,10 @@
+{
+    "queue.suspend_jobs": "Suspendre la file de traitement",
+    "queue.resume_jobs": "Reprendre la file de traitement",
+    "queue.voluntary_pause_banner_title": "FILE DE TRAITEMENT SUSPENDUE VOLONTAIREMENT",
+    "queue.voluntary_pause_banner_body": "Aucun nouveau job ne sera réclamé tant que la pause est active (persistante, même après redémarrage EZS). Les jobs en cours sont suspendus (« paused ») et repartiront automatiquement à la reprise. Motif : %reason% — le %at%.",
+    "queue.pause_on_ko_banner_title": "FILE DE TRAITEMENT SUSPENDUE APRÈS UN JOB KO",
+    "queue.pause_on_ko_banner_body": "Aucun nouveau job ne sera réclamé (même après redémarrage EZS). Corrigez la cause, puis cliquez sur « Relancer » sur le job bloquant #%job% : il repart en priorité et débloque la file après succès.",
+    "queue.alert_badge_ko": "File suspendue — job KO",
+    "queue.alert_badge_voluntary": "File suspendue volontairement"
+}

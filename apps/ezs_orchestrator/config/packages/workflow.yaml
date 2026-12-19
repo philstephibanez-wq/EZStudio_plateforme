@@ -13,6 +13,7 @@ framework:
             places:
                 - waiting
                 - progressing
+                - paused
                 - cancelling
                 - cancelled
                 - ended
@@ -20,6 +21,12 @@ framework:
                 start:
                     from: waiting
                     to: progressing
+                pause_job:
+                    from: progressing
+                    to: paused
+                resume_job:
+                    from: paused
+                    to: waiting
                 request_cancel:
                     from: progressing
                     to: cancelling
