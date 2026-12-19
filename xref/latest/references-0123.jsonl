@@ -1,3 +1,5 @@
+{"symbol_id": 3402, "path": "apps/ezs_lab/tests/test_meter_binary_ternary.py", "line": 87, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
+{"symbol_id": 3402, "path": "apps/ezs_lab/tests/test_meter_binary_ternary.py", "line": 87, "method": "python_ast_candidate", "ambiguity": 6, "scope": "test"}
 {"symbol_id": 3402, "path": "apps/ezs_lab/tests/test_meter_binary_ternary.py", "line": 95, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
 {"symbol_id": 3402, "path": "apps/ezs_lab/tests/test_meter_binary_ternary.py", "line": 95, "method": "python_ast_candidate", "ambiguity": 6, "scope": "test"}
 {"symbol_id": 3402, "path": "apps/ezs_lab/tests/test_meter_binary_ternary.py", "line": 102, "method": "lexical_candidate", "ambiguity": 6, "scope": "test"}
@@ -3149,5 +3151,3 @@
 {"symbol_id": 3425, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 36, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3425, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 41, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3425, "path": "shared/src/Hardware/InventoryRestClient.php", "line": 41, "method": "php_token_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3425, "path": "shared/translations/ezs_quota.fr.json", "line": 6, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
-{"symbol_id": 3425, "path": "src/Service/LabRetryClient.php", "line": 17, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}

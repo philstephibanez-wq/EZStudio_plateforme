@@ -1,3 +1,8 @@
+{"symbol_id": 3609, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 131, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3609, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 132, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3609, "path": "apps/ezs_lab/templates/chords/index.html.twig", "line": 133, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3609, "path": "apps/ezs_lab/templates/chords/run.html.twig", "line": 31, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
+{"symbol_id": 3609, "path": "apps/ezs_lab/templates/chords/run.html.twig", "line": 38, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3609, "path": "apps/ezs_lab/templates/chords/run.html.twig", "line": 83, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3609, "path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "line": 5, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3609, "path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "line": 4, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3066,8 +3071,3 @@
 {"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1773, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1793, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1816, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1817, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1818, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1821, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1822, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3612, "path": "apps/ezs_lab/src/Service/Database.php", "line": 1823, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

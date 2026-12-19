@@ -1,3 +1,9 @@
+{"symbol_id": 3687, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 58, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 3687, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 59, "method": "lexical_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 3687, "path": "tests/contracts/test_fifo_catalog_state.py", "line": 59, "method": "python_ast_candidate", "ambiguity": 7, "scope": "test"}
+{"symbol_id": 3687, "path": "tools/ezs_xref/xref.py", "line": 23, "method": "lexical_candidate", "ambiguity": 7, "scope": "tooling"}
+{"symbol_id": 3687, "path": "tools/ezs_xref/xref.py", "line": 126, "method": "lexical_candidate", "ambiguity": 7, "scope": "tooling"}
+{"symbol_id": 3687, "path": "tools/ezs_xref/xref.py", "line": 239, "method": "lexical_candidate", "ambiguity": 7, "scope": "tooling"}
 {"symbol_id": 3687, "path": "tools/ezs_xref/xref.py", "line": 243, "method": "lexical_candidate", "ambiguity": 7, "scope": "tooling"}
 {"symbol_id": 3687, "path": "tools/ezs_xref/xref.py", "line": 249, "method": "lexical_candidate", "ambiguity": 7, "scope": "tooling"}
 {"symbol_id": 3687, "path": "tools/ezs_xref/xref.py", "line": 251, "method": "lexical_candidate", "ambiguity": 7, "scope": "tooling"}
@@ -3172,8 +3178,3 @@
 {"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "line": 47, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "line": 53, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "line": 49, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "line": 54, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "line": 65, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "line": 69, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "line": 78, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
-{"symbol_id": 3702, "path": "apps/ezs_lab/templates/profile/_expertise_table.html.twig", "line": 2, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}

@@ -1,3 +1,4 @@
+{"symbol_id": 3578, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 25, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3578, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 26, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3578, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 27, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3578, "path": "apps/ezs_orchestrator/templates/infrastructure/index.html.twig", "line": 31, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
@@ -3116,4 +3117,3 @@
 {"symbol_id": 3585, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 107, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3585, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 111, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}
 {"symbol_id": 3585, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 111, "method": "php_token_candidate", "ambiguity": 4, "scope": "production"}
-{"symbol_id": 3585, "path": "apps/ezs_lab/src/Controller/AnalysisDesktopController.php", "line": 112, "method": "lexical_candidate", "ambiguity": 4, "scope": "production"}

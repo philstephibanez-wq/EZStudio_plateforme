@@ -1033,8 +1033,8 @@
 {"id": 559, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 44, "name": "_write_json", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 609, "path": "apps/ezs_lab/python/observability.py", "line": 282, "name": "_write_json", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 9, "production_incoming": 9}
 {"id": 610, "path": "apps/ezs_lab/python/observability.py", "line": 290, "name": "_write_jsonl", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
-{"id": 3595, "path": "public/js/ezs-profile-gemini.js", "line": 297, "name": "a", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 964, "production_incoming": 868}
-{"id": 3713, "path": "public/js/ezstudio-lab.js", "line": 12, "name": "a", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 964, "production_incoming": 868}
+{"id": 3595, "path": "public/js/ezs-profile-gemini.js", "line": 297, "name": "a", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 965, "production_incoming": 868}
+{"id": 3713, "path": "public/js/ezstudio-lab.js", "line": 12, "name": "a", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 965, "production_incoming": 868}
 {"id": 1434, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 99, "name": "abandonPhase", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 4075, "path": "shared/src/Runtime/PhpCli.php", "line": 31, "name": "absolute", "kind": "function", "method": "php_token", "scope": "production", "incoming": 7, "production_incoming": 7}
 {"id": 3945, "path": "shared/assets/js/ezs-dialog.js", "line": 29, "name": "accepted", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 39, "production_incoming": 29}
@@ -1293,9 +1293,9 @@
 {"id": 4173, "path": "src/Service/QueueCancellationRecovery.php", "line": 33, "name": "authorizedForJob", "kind": "function", "method": "php_token", "scope": "production", "incoming": 1, "production_incoming": 1}
 {"id": 4512, "path": "tests/contracts/test_profile_retry_sql.py", "line": 20, "name": "auto", "kind": "function", "method": "python_ast", "scope": "test", "incoming": 52, "production_incoming": 42}
 {"id": 72, "path": "apps/ezs_lab/python/engine.py", "line": 89, "name": "auto_signature", "kind": "function", "method": "python_ast", "scope": "production", "incoming": 3, "production_incoming": 3}
-{"id": 3288, "path": "public/assets/ezs-web-hard.js", "line": 26, "name": "b", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 377, "production_incoming": 330}
-{"id": 3433, "path": "public/js/benchmark-player.js", "line": 285, "name": "b", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 377, "production_incoming": 330}
-{"id": 3980, "path": "shared/assets/js/ezs-quota.js", "line": 32, "name": "b", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 377, "production_incoming": 330}
+{"id": 3288, "path": "public/assets/ezs-web-hard.js", "line": 26, "name": "b", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 379, "production_incoming": 330}
+{"id": 3433, "path": "public/js/benchmark-player.js", "line": 285, "name": "b", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 379, "production_incoming": 330}
+{"id": 3980, "path": "shared/assets/js/ezs-quota.js", "line": 32, "name": "b", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 379, "production_incoming": 330}
 {"id": 3287, "path": "public/assets/ezs-web-hard.js", "line": 25, "name": "backend", "kind": "binding", "method": "js_ast", "scope": "production", "incoming": 50, "production_incoming": 48}
 {"id": 2568, "path": "apps/ezs_orchestrator/src/Module/Infrastructure/Controller/ProdOperationsController.php", "line": 25, "name": "backendReady", "kind": "function", "method": "php_token", "scope": "production", "incoming": 3, "production_incoming": 3}
 {"id": 1137, "path": "apps/ezs_lab/scripts/test-r1i-sourcing.py", "line": 145, "name": "bad", "kind": "binding", "method": "python_ast", "scope": "production", "incoming": 19, "production_incoming": 10}

@@ -1,3 +1,5 @@
+{"symbol_id": 3290, "path": "apps/ezscore_dev/config/packages/routing.yaml", "line": 7, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
+{"symbol_id": 3290, "path": "apps/ezscore_dev/config/preload.php", "line": 3, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3290, "path": "architecture_contracts/validate.py", "line": 38, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3290, "path": "config/packages/doctrine.yaml", "line": 36, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
 {"symbol_id": 3290, "path": "config/packages/monolog.yaml", "line": 32, "method": "lexical_candidate", "ambiguity": 2, "scope": "production"}
@@ -3217,5 +3219,3 @@
 {"symbol_id": 3347, "path": "apps/ezs_orchestrator/src/Module/Coordination/SyntheticChildProcessRunner.php", "line": 84, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 3347, "path": "apps/ezs_orchestrator/src/Module/Coordination/SyntheticCpuQueueRunner.php", "line": 22, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
 {"symbol_id": 3347, "path": "apps/ezs_orchestrator/src/Module/Coordination/SyntheticCpuQueueRunner.php", "line": 53, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
-{"symbol_id": 3347, "path": "apps/ezs_orchestrator/src/Module/Gpu/GpuProbe.php", "line": 37, "method": "lexical_candidate", "ambiguity": 8, "scope": "production"}
-{"symbol_id": 3347, "path": "apps/ezs_orchestrator/src/Module/Gpu/GpuProbe.php", "line": 37, "method": "php_token_candidate", "ambiguity": 8, "scope": "production"}

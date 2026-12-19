@@ -1,3 +1,5 @@
+{"symbol_id": 3557, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/producer_policy.py", "line": 71, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
+{"symbol_id": 3557, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/result_projection.py", "line": 17, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3557, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/result_projection.py", "line": 20, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3557, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/result_projection.py", "line": 20, "method": "python_ast_candidate", "ambiguity": 5, "scope": "production"}
 {"symbol_id": 3557, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/result_projection.py", "line": 22, "method": "lexical_candidate", "ambiguity": 5, "scope": "production"}
@@ -1829,7 +1831,6 @@
 {"symbol_id": 3561, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 47, "method": "php_token_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 3561, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 48, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 3561, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 48, "method": "php_token_candidate", "ambiguity": 4, "scope": "test"}
-{"symbol_id": 3561, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 55, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 3561, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 101, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 3561, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 101, "method": "php_token_candidate", "ambiguity": 4, "scope": "test"}
 {"symbol_id": 3561, "path": "tests/Service/GeminiExpertiseEngineTest.php", "line": 105, "method": "lexical_candidate", "ambiguity": 4, "scope": "test"}
@@ -3094,5 +3095,3 @@
 {"symbol_id": 3565, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 387, "method": "php_token_candidate", "ambiguity": 9, "scope": "production"}
 {"symbol_id": 3565, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 410, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
 {"symbol_id": 3565, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 417, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
-{"symbol_id": 3565, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 442, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
-{"symbol_id": 3565, "path": "apps/ezs_lab/src/Service/ProfileComparisonService.php", "line": 446, "method": "lexical_candidate", "ambiguity": 9, "scope": "production"}
