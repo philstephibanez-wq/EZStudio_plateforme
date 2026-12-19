@@ -1,3 +1,5 @@
+{"symbol_id": 1149, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 134, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
+{"symbol_id": 1149, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 134, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 1149, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 142, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 1149, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 142, "method": "php_token_candidate", "ambiguity": 17, "scope": "production"}
 {"symbol_id": 1149, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 144, "method": "lexical_candidate", "ambiguity": 17, "scope": "production"}
@@ -3120,5 +3122,3 @@
 {"symbol_id": 1180, "path": "tools/ezs_xref/xref.py", "line": 436, "method": "lexical_candidate", "ambiguity": 32, "scope": "tooling"}
 {"symbol_id": 1180, "path": "tools/ezs_xref/xref.py", "line": 436, "method": "python_ast_candidate", "ambiguity": 32, "scope": "tooling"}
 {"symbol_id": 1181, "path": "apps/ezs_lab/python/engine.py", "line": 278, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1181, "path": "apps/ezs_lab/python/engine.py", "line": 278, "method": "python_ast_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1181, "path": "apps/ezs_lab/python/ezs_science/distributed/model_resolver.py", "line": 24, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}

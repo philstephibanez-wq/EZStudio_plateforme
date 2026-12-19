@@ -1757,8 +1757,8 @@
 {"symbol_id": 524, "path": "shared/templates/_app_header.html.twig", "line": 26, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 524, "path": "shared/templates/_app_header.html.twig", "line": 27, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 524, "path": "shared/templates/_app_header.html.twig", "line": 32, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 524, "path": "shared/templates/_app_header.html.twig", "line": 48, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 524, "path": "shared/templates/_app_header.html.twig", "line": 51, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
+{"symbol_id": 524, "path": "shared/templates/_app_header.html.twig", "line": 60, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
+{"symbol_id": 524, "path": "shared/templates/_app_header.html.twig", "line": 63, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 524, "path": "tools/ezs_xref/xref.py", "line": 293, "method": "lexical_candidate", "ambiguity": 3, "scope": "tooling"}
 {"symbol_id": 524, "path": "tools/ezs_xref/xref.py", "line": 294, "method": "lexical_candidate", "ambiguity": 3, "scope": "tooling"}
 {"symbol_id": 524, "path": "tools/ezs_xref/xref.py", "line": 294, "method": "python_ast_candidate", "ambiguity": 3, "scope": "tooling"}

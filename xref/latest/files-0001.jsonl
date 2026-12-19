@@ -302,7 +302,6 @@
 {"path": "apps/ezs_lab/src/Twig/CoverExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/LabVersionExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
-{"path": "apps/ezs_lab/src/Twig/QueuePauseExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/TransxExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/_queue_pause_banner.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/base.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
@@ -818,6 +817,7 @@
 {"path": "src/Service/QueueRecoveryProcessGuard.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "src/Service/QueueWaitingCancellation.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "src/Service/SharedGpuTelemetryService.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "src/Twig/QueuePauseExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "symfony.lock", "language": ".lock", "status": "unsupported_inventory_only", "scope": "production"}
 {"path": "tests/Command/ProfileRapprochementJobCommandTest.php", "language": ".php", "status": "indexed", "scope": "test"}
 {"path": "tests/Controller/JobRetrySecurityTest.php", "language": ".php", "status": "indexed", "scope": "test"}

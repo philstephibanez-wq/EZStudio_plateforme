@@ -1,3 +1,6 @@
+{"symbol_id": 1058, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 406, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 1058, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 407, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 1058, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 407, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 1058, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 436, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 1058, "path": "apps/ezs_lab/python/ezs_science/pipeline/stems/runner.py", "line": 436, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 1058, "path": "apps/ezs_lab/python/observability.py", "line": 20, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
@@ -3109,6 +3112,3 @@
 {"symbol_id": 1082, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 7, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 1082, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 7, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 1082, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 23, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
-{"symbol_id": 1082, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 23, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
-{"symbol_id": 1082, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 50, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
-{"symbol_id": 1082, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/preset_registry_factory.py", "line": 50, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}

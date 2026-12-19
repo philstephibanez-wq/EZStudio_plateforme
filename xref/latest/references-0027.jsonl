@@ -1,3 +1,8 @@
+{"symbol_id": 578, "path": "shared/src/Quota/AttemptLedger.php", "line": 62, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 578, "path": "shared/src/Quota/AttemptLedger.php", "line": 67, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 578, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 10, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 578, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 24, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 578, "path": "src/Entity/JobQueue.php", "line": 46, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 578, "path": "src/Service/LabRetryClient.php", "line": 22, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 578, "path": "src/Service/LabRetryClient.php", "line": 23, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 578, "path": "src/Service/OrchestratorQueueClient.php", "line": 18, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
@@ -3081,7 +3086,3 @@
 {"symbol_id": 618, "path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "line": 58, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 618, "path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "line": 100, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 618, "path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "line": 100, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 618, "path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "line": 102, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 618, "path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "line": 102, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 618, "path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "line": 105, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 618, "path": "apps/ezs_lab/scripts/benchmark-r1i-websearch.py", "line": 105, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
