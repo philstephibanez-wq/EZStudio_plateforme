@@ -302,6 +302,7 @@
 {"path": "apps/ezs_lab/src/Twig/CoverExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/KeyNotationExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/LabVersionExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/src/Twig/QueuePauseExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/src/Twig/TransxExtension.php", "language": ".php", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/base.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/catalog/index.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}

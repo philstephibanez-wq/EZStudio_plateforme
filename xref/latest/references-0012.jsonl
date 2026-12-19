@@ -1,3 +1,5 @@
+{"symbol_id": 287, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/tuning_librosa.py", "line": 426, "method": "python_ast_candidate", "ambiguity": 18, "scope": "production"}
+{"symbol_id": 287, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/vocal_f0.py", "line": 13, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 287, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/vocal_f0.py", "line": 13, "method": "python_ast_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 287, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/vocal_f0.py", "line": 18, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 287, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/vocal_f0.py", "line": 18, "method": "python_ast_candidate", "ambiguity": 18, "scope": "production"}
@@ -3099,6 +3101,3 @@
 {"symbol_id": 296, "path": "tools/ezs_xref/xref.py", "line": 41, "method": "lexical_candidate", "ambiguity": 28, "scope": "tooling"}
 {"symbol_id": 296, "path": "tools/ezs_xref/xref.py", "line": 41, "method": "python_ast_candidate", "ambiguity": 28, "scope": "tooling"}
 {"symbol_id": 296, "path": "tools/ezs_xref/xref.py", "line": 149, "method": "lexical_candidate", "ambiguity": 28, "scope": "tooling"}
-{"symbol_id": 296, "path": "tools/ezs_xref/xref.py", "line": 149, "method": "python_ast_candidate", "ambiguity": 28, "scope": "tooling"}
-{"symbol_id": 296, "path": "tools/ezs_xref/xref.py", "line": 160, "method": "lexical_candidate", "ambiguity": 28, "scope": "tooling"}
-{"symbol_id": 296, "path": "tools/ezs_xref/xref.py", "line": 160, "method": "python_ast_candidate", "ambiguity": 28, "scope": "tooling"}

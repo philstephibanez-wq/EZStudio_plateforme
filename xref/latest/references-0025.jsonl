@@ -1,3 +1,7 @@
+{"symbol_id": 532, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 8, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 532, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 8, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 532, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 10, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
+{"symbol_id": 532, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 10, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 532, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 16, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 532, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 16, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 532, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/runtime_deps.py", "line": 22, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
@@ -3062,6 +3066,8 @@
 {"symbol_id": 545, "path": "apps/ezs_lab/src/Service/ProfileExpertiseStatus.php", "line": 22, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 545, "path": "apps/ezs_lab/src/Service/ProfileExpertiseStatus.php", "line": 61, "method": "php_token_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 545, "path": "apps/ezs_lab/src/Service/ProfileOnceEnvironment.php", "line": 7, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 545, "path": "apps/ezs_lab/templates/base.html.twig", "line": 155, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
+{"symbol_id": 545, "path": "apps/ezs_lab/templates/base.html.twig", "line": 156, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 545, "path": "apps/ezs_orchestrator/config/packages/security.yaml", "line": 27, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 18, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Command/QueueConsumeCommand.php", "line": 126, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
@@ -3086,9 +3092,3 @@
 {"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDiagnosticController.php", "line": 26, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDiagnosticController.php", "line": 38, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
 {"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDiagnosticController.php", "line": 44, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 27, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 67, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 81, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 175, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 217, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}
-{"symbol_id": 545, "path": "apps/ezs_orchestrator/src/Module/Coordination/Controller/QueueDispatchController.php", "line": 251, "method": "lexical_candidate", "ambiguity": 6, "scope": "production"}

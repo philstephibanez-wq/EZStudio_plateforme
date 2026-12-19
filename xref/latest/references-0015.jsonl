@@ -1,3 +1,5 @@
+{"symbol_id": 322, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/meter_shared.py", "line": 239, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
+{"symbol_id": 322, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_clap_open_vocab.py", "line": 9, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 322, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_clap_open_vocab.py", "line": 9, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 322, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_clap_open_vocab.py", "line": 10, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 322, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/modules/semantic_clap_open_vocab.py", "line": 10, "method": "python_ast_candidate", "ambiguity": 41, "scope": "production"}
@@ -3033,5 +3035,3 @@
 {"symbol_id": 342, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 38, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 342, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 38, "method": "python_ast_candidate", "ambiguity": 18, "scope": "production"}
 {"symbol_id": 342, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 42, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 342, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 42, "method": "python_ast_candidate", "ambiguity": 18, "scope": "production"}
-{"symbol_id": 342, "path": "apps/ezs_lab/python/ezs_science/pipeline/profile/module.py", "line": 43, "method": "lexical_candidate", "ambiguity": 18, "scope": "production"}

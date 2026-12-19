@@ -1797,8 +1797,10 @@
 {"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 359, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
 {"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 479, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
 {"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 481, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
-{"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 513, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
-{"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 514, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 488, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 489, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 518, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 168, "path": "src/Service/QueueManager.php", "line": 519, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
 {"symbol_id": 168, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 250, "method": "lexical_candidate", "ambiguity": 25, "scope": "test"}
 {"symbol_id": 168, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 253, "method": "lexical_candidate", "ambiguity": 25, "scope": "test"}
 {"symbol_id": 168, "path": "tests/Service/ProfileComparisonServiceTest.php", "line": 255, "method": "lexical_candidate", "ambiguity": 25, "scope": "test"}
@@ -3078,5 +3080,3 @@
 {"symbol_id": 171, "path": "public/js/ezs-profile-gemini.js", "line": 309, "method": "js_ast_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 171, "path": "public/js/ezs-profile-gemini.js", "line": 309, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
 {"symbol_id": 171, "path": "public/js/ezs-profile-gemini.js", "line": 311, "method": "js_ast_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 171, "path": "public/js/ezs-profile-gemini.js", "line": 311, "method": "lexical_candidate", "ambiguity": 11, "scope": "production"}
-{"symbol_id": 171, "path": "public/js/ezs-profile-gemini.js", "line": 312, "method": "js_ast_candidate", "ambiguity": 11, "scope": "production"}
