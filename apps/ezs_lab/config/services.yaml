@@ -26,6 +26,10 @@ services:
             - '../src/Kernel.php'
             - '../src/Entity/'
 
+    # Extensions Twig partagées (badge d'alerte file de traitement dans l'entête commun).
+    App\Twig\:
+        resource: '../../../src/Twig/'
+
     Shared\Hardware\InventoryRestClient:
         arguments:
             $baseUrl: '%orchestrator.base_url%'

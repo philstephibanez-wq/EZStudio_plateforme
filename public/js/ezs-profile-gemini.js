@@ -28,12 +28,21 @@
     }
     let table = document.querySelector('#profile-expertise-table table');
     // Règle plateforme : JAMAIS de location.reload() (le scroll saute en haut).
-    // Si un rapport valide existe en BDD mais n'est pas encore rendu côté serveur,
-    // on récupère le fragment HTML rendu par le backend et on le substitue en place.
+    // Le fragment HTML est rendu par le backend et substitué en place. Le rafraîchissement
+    // se déclenche sur la SIGNATURE du rapport persisté (run + révision + hash du JSONL) :
+    // une nouvelle expertise terminée met à jour le tableau même si un ancien était affiché.
     let refreshingTable = false;
+    function reportSig(data) {
+        let h = 0;
+        const s = typeof data.jsonl === 'string' ? data.jsonl : '';
+        for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; }
+        return [data.run, data.prompt_revision, h].join(':');
+    }
     async function reloadIfServerMissing(data) {
         const sec = document.getElementById('profile-expertise-table');
-        if (!sec || sec.dataset.expertisePresent === '1' || !data || !valid(data) || refreshingTable) return;
+        if (!sec || !data || !valid(data) || refreshingTable) return;
+        const sig = reportSig(data);
+        if (sec.dataset.expertiseSig === sig) return; // rien de nouveau côté serveur
         refreshingTable = true;
         const sx = window.scrollX, sy = window.scrollY;
         try {
@@ -48,12 +57,41 @@
                     if (table) table.replaceWith(newTbl); else sec.append(newTbl);
                     table = newTbl;
                     sec.dataset.expertisePresent = '1';
+                    sec.dataset.expertiseSig = sig;
                     if (typeof alignTables === 'function') alignTables();
                 }
             }
         } catch { /* le prochain poll retentera */ }
         finally {
             refreshingTable = false;
+            if (window.scrollX !== sx || window.scrollY !== sy) window.scrollTo(sx, sy);
+        }
+        // Verdicts (rapprochement 100% PHP) : on resynchronise le bloc résultats LAB si la
+        // signature des verdicts persistés a changé (ex. job auto profile_rapprochement terminé).
+        await refreshVerdicts();
+    }
+    let refreshingVerdicts = false;
+    async function refreshVerdicts() {
+        const cur = document.getElementById('profile-canonical-results');
+        if (!cur || refreshingVerdicts) return;
+        refreshingVerdicts = true;
+        const sx = window.scrollX, sy = window.scrollY;
+        try {
+            const url = '/song/' + encodeURIComponent(button.dataset.song) + '/analysis-results';
+            const resp = await fetch(url, {headers: {'X-EZS-Fragment': 'analysis-results'}, signal: AbortSignal.timeout(8000)});
+            if (resp.ok) {
+                const html = await resp.text();
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                const fresh = tmp.querySelector('#profile-canonical-results');
+                if (fresh && fresh.dataset.verdictsSig !== cur.dataset.verdictsSig) {
+                    cur.replaceWith(fresh);
+                    if (typeof alignTables === 'function') alignTables();
+                }
+            }
+        } catch { /* le prochain poll retentera */ }
+        finally {
+            refreshingVerdicts = false;
             if (window.scrollX !== sx || window.scrollY !== sy) window.scrollTo(sx, sy);
         }
     }

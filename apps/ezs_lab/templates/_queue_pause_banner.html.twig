@@ -1,0 +1,16 @@
+{# Priorité : pause volontaire (jaune) puis KO (rouge) — le rouge réapparaît quand la
+   file est débloquée, pour accéder au « Relancer » du job KO bloquant. #}
+{% set vp = queue_voluntary_pause() %}
+{% set ko = queue_paused_on_error() %}
+{% set vp_locale = app.request.attributes.get('_locale') ?: 'fr' %}
+{% if vp %}
+<div class="ezs-voluntary-pause-banner" role="alert" style="background:#7c4a03;color:#ffe8b3;padding:8px 20px;font-size:13px;border-bottom:1px solid #000">
+  <strong>{{ 'queue.voluntary_pause_banner_title'|trans({}, 'ezs_queue', vp_locale) }}</strong>
+  {{ 'queue.voluntary_pause_banner_body'|trans({'%reason%': vp.reason|default(''), '%at%': vp.paused_at|default('')}, 'ezs_queue', vp_locale) }}
+</div>
+{% elseif ko %}
+<div class="ezs-queue-pause-banner" role="alert" style="background:#7f1d1d;color:#fecaca;padding:8px 20px;font-size:13px;border-bottom:1px solid #000">
+  <strong>{{ 'queue.pause_on_ko_banner_title'|trans({}, 'ezs_queue', vp_locale) }}</strong>
+  {{ 'queue.pause_on_ko_banner_body'|trans({'%job%': ko.global_job_id|default(0)}, 'ezs_queue', vp_locale) }}
+</div>
+{% endif %}

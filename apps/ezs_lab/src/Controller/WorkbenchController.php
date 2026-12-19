@@ -39,6 +39,26 @@ final class WorkbenchController extends AbstractController
         return ($value === false || $value === null) ? null : (int)$value;
     }
 
+    /**
+     * État combiné des alertes « file de traitement » (pause volontaire + barrière KO),
+     * pour le polling du badge d'alerte dans l'entête. Lecture seule des barrières partagées.
+     */
+    #[Route('/api/queue/alert-state', name: 'lab_queue_alert_state', methods: ['GET'])]
+    public function queueAlertState(): \Symfony\Component\HttpFoundation\JsonResponse
+    {
+        $root = $this->getParameter('kernel.project_dir');
+        $koPath = \App\Service\QueueBarrierPaths::pause($root);
+        $koRaw = is_file($koPath) ? @file_get_contents($koPath) : false;
+        $ko = is_string($koRaw) ? json_decode($koRaw, true) : null;
+        $ko = is_array($ko) && ($ko['schema'] ?? null) === 'ezs.queue.pause_on_ko.v1' && is_int($ko['global_job_id'] ?? null) && $ko['global_job_id'] > 0
+            ? $ko : null;
+        return $this->json([
+            'ok' => true,
+            'voluntary' => \App\Service\QueueBarrierPaths::readVoluntaryPause($root),
+            'ko' => $ko,
+        ], 200, ['Cache-Control' => 'no-store']);
+    }
+
     #[Route('/home', name: 'workbench_home', methods: ['GET'])]
     public function home(
         Request $request,

@@ -32,7 +32,7 @@ final class GeminiExpertiseEngineTest extends TestCase
         self::assertSame('gemini-3.8-flash', $engine['api']['default_model']);
         self::assertSame('GEMINI_API_KEY', $engine['api']['key_env']);
         self::assertSame([], ExpertiseEngineRegistry::validate($engine), 'contrat gemini invalide');
-        self::assertCount(11, $engine['grid']['items']);
+        self::assertCount(13, $engine['grid']['items']); // 1a..9 + 5a/5b
     }
 
     public function testGridToJsonlProducesContractCompliantJsonl(): void
@@ -52,7 +52,7 @@ final class GeminiExpertiseEngineTest extends TestCase
         ]);
 
         $lines = array_values(array_filter(explode("\n", trim($jsonl))));
-        self::assertCount(12, $lines, 'items 1 + 1a..9 attendus');
+        self::assertCount(14, $lines, 'item 1 + 1a..9 + 5a/5b attendus');
 
         $byId = [];
         foreach ($lines as $line) {

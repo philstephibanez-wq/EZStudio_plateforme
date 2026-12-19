@@ -46,8 +46,11 @@ final class ProfileItemsView
     public static function rows(array $result): array
     {
         $rows=[];
-        foreach (['1','1a','1b','1c','2','3','4','5','6','7','8','9'] as $id) {
-            $item=$result['items'][$id]; $v=$item['value']; $parts=[]; $lines=[];
+        // 5a/5b (capo, accordage) : documentaires — JAMAIS calculés par l'analyse acoustique.
+        // Lignes présentes pour l'alignement item/item avec l'expertise, état « non analysé ».
+        foreach (['1','1a','1b','1c','2','3','4','5','5a','5b','6','7','8','9'] as $id) {
+            $item=$result['items'][$id] ?? ['state'=>'not_analyzed','value'=>null,'provenance'=>[],'confidence'=>['kind'=>'not_calculated','value'=>null]];
+            $v=$item['value']; $parts=[]; $lines=[];
             $documentary = $item['state'] === 'known' && count(array_filter($item['provenance'], static fn($p) => ($p['kind'] ?? null) === 'documentary')) > 0;
             $literal=static fn($x, bool $doc=false)=>['text'=>is_scalar($x)||$x===null?(string)$x:json_encode($x,JSON_UNESCAPED_UNICODE),'translate'=>false,'documentary'=>$doc];
             $key=static fn($x)=>['text'=>$x,'translate'=>true];

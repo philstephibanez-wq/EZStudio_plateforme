@@ -3,7 +3,11 @@
 <table class="prof-tbl">
   <thead><tr><th>Dimension</th><th>Valeur trouvée</th><th>Référence (justification · sources)</th></tr></thead>
   <tbody>
-  {% set dimensions = profile_items_view.rows ? profile_items_view.rows|map(row => row.label) : ['item_1','item_1a','item_1b','item_1c','item_2','item_3','item_4','item_5','item_6','item_7','item_8','item_9'] %}
+  {% set base_dimensions = profile_items_view.rows ? profile_items_view.rows|map(row => row.label) : ['item_1','item_1a','item_1b','item_1c','item_2','item_3','item_4','item_5','item_6','item_7','item_8','item_9'] %}
+  {# 5a/5b documentaires (capo, accordage) : fournis par l'expertise uniquement, jamais par l'analyse.
+     Insérés après item_5 seulement s'ils ne sont pas déjà dans les lignes d'analyse (évite le doublon). #}
+  {% set dimensions = [] %}
+  {% for d in base_dimensions %}{% set dimensions = dimensions|merge([d]) %}{% if d == 'item_5' and 'item_5a' not in base_dimensions %}{% set dimensions = dimensions|merge(['item_5a','item_5b']) %}{% endif %}{% endfor %}
   {% for dimension in dimensions %}
     <tr data-expertise-item="{{ dimension|slice(5) }}">
       <td><strong>{{ dimension|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td>

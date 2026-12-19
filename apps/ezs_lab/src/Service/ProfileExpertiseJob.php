@@ -426,7 +426,7 @@ final class ProfileExpertiseJob extends Command
         $stage = 'unknown'; $code = 'unexpected';
         try {
             $stage = 'identity';
-            $songRow = $this->db->pdo()->prepare('SELECT title, artist FROM songs WHERE id=?');
+            $songRow = $this->db->pdo()->prepare('SELECT title, artist, audio_sha256, audio_fingerprint FROM songs WHERE id=?');
             $songRow->execute([$song]);
             $s = $songRow->fetch(\PDO::FETCH_ASSOC);
             if (!$s || trim((string) $s['title']) === '' || trim((string) $s['artist']) === '') {
@@ -479,7 +479,8 @@ final class ProfileExpertiseJob extends Command
             if (is_array($src) && ($src['type'] ?? '') === 'prompt_revision' && $prompt) {
                 $sys = (string) ($prompt[($src['field'] ?? 'content')] ?? '');
             }
-            $bundle = $this->gemini->document((string) $s['title'], (string) $s['artist'], '', null, $sys !== '' ? $sys : null);
+            // Ancres catalogue (moteur gemini_sf) : sha256 (UID interne) + empreinte Acoustid.
+            $bundle = $this->gemini->document((string) $s['title'], (string) $s['artist'], '', null, $sys !== '' ? $sys : null, (string) ($s['audio_sha256'] ?? ''), $s['audio_fingerprint'] ?? null);
             } catch (\RuntimeException $e) {
                 $msg = $e->getMessage();
                 if (preg_match('/HTTP (\d{3})/', $msg, $m) && in_array('http_'.$m[1], self::CODES, true)) {

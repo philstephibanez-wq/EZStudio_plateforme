@@ -27,7 +27,8 @@ final class ProfileComparisonService
             if (is_array($o) && isset($o['item_id']) && (is_string($o['item_id']) || is_int($o['item_id']))) $exp[$o['item_id']] = $o;
         }
         $out = [];
-        foreach (['1', '1a', '1b', '1c', '2', '3', '4', '5', '6', '7', '8', '9'] as $id) {
+        // 5a/5b : documentaires (capo, accordage) — jamais mesurés côté analyse (non_documente si absents).
+        foreach (['1', '1a', '1b', '1c', '2', '3', '4', '5', '5a', '5b', '6', '7', '8', '9'] as $id) {
             $a = $analyseItems[$id] ?? null;
             if (!array_key_exists($id, $exp)) { $out[$id] = ['verdict' => 'non_fourni', 'analyse' => is_array($a) ? ($a['value'] ?? null) : $a, 'expertise' => null]; continue; }
             $e = $exp[$id];

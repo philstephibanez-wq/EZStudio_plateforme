@@ -1,0 +1,19 @@
+{# Bloc résultats LAB + verdicts — rendu serveur, réutilisé par la page et le fragment /song/{id}/analysis-results. #}
+      <div id="profile-canonical-results" data-verdicts-sig="{{ verdicts_sig|default("") }}">
+        {% if profile_items_view.status in ['ready','historical','pending'] %}
+        <table class="prof-tbl items">
+          <thead><tr><th>Dimension</th><th>Résultat LAB</th><th>Verdict</th></tr></thead>
+          <tbody>
+          {% for row in profile_items_view.rows %}
+            <tr data-analysis-item="{{ row.label|slice(5) }}"><td><strong>{{ row.label|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>{% for line in row.lines %}<div>{% for part in line %}{% if part.documentary|default(false) %}<span class="ezs-value--documentary" title="Provenance documentaire">{% endif %}{% if part.translate %}{{ part.text|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}{% elseif part.taxonomy|default(false) and ezs_pipeline_locale|slice(0,2) == 'fr' %}{% set term = 'taxonomy_' ~ part.text %}{% set translated = term|trans({}, 'ezs_profile_items', ezs_pipeline_locale) %}{{ translated == term ? part.text : translated }}{% else %}{{ part.text }}{% endif %}{% if part.documentary|default(false) %}</span>{% endif %}{% if not loop.last %}{{ row.label == 'item_5' ? ' ' : (row.label == 'item_6' ? ' / ' : ' · ') }}{% endif %}{% endfor %}</div>{% endfor %}</td><td class="meta" data-lab-verdict="{{ row.label|slice(5) }}" title="{{ row.detail|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}">{% set cmp = comparison ? comparison[row.label|slice(5)] ?? null : null %}{% if cmp %}<span class="verdict verdict--{{ cmp.verdict }}">{{ ('verdict.' ~ cmp.verdict)|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% else %}<span class="verdict verdict--non_fourni">{{ 'verdict.non_rapproche'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% endif %}</td></tr>
+          {% else %}
+            {% for item_id in ['1','1a','1b','1c','2','3','4','5','5a','5b','6','7','8','9'] %}
+              <tr data-analysis-item="{{ item_id }}"><td><strong>{{ ('item_' ~ item_id)|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</strong></td><td>—</td><td class="meta" data-lab-verdict="{{ item_id }}">{% set cmp = comparison ? comparison[item_id] ?? null : null %}{% if cmp %}<span class="verdict verdict--{{ cmp.verdict }}">{{ ('verdict.' ~ cmp.verdict)|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% else %}<span class="verdict verdict--non_fourni">{{ 'verdict.non_rapproche'|transx({}, 'ezs_profile', ezs_pipeline_locale) }}</span>{% endif %}</td></tr>
+            {% endfor %}
+          {% endfor %}
+          </tbody>
+        </table>
+      {% elseif profile_items_view.status == 'error' %}
+        <p class="meta" role="alert">{{ 'contract_error'|trans({}, 'ezs_profile_items', ezs_pipeline_locale) }}</p>
+      {% endif %}
+      </div>

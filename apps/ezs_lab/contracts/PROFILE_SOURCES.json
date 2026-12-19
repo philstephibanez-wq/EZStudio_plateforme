@@ -1,0 +1,155 @@
+{
+  "schema": "ezstudio.profile.sources.v1",
+  "comment": "Whitelist/blacklist de domaines sources pour les références (grounding + urls du LLM). whitelist non vide = seuls ces domaines sont retenus (match exact ou sous-domaines). blacklist : mode exclude = rejeté, penalize = conservé mais non mis en avant.",
+  "whitelist": [
+    {
+      "domain": "allmusic.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "bach.oktav.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "bandcamp.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "catalogue.bnf.fr",
+      "match": "subdomains"
+    },
+    {
+      "domain": "discogs.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "encyclopedisque.fr",
+      "match": "subdomains"
+    },
+    {
+      "domain": "geerdes.media",
+      "match": "subdomains"
+    },
+    {
+      "domain": "guiljam.nl",
+      "match": "subdomains"
+    },
+    {
+      "domain": "histoiredeschansons.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "lecarnetdenotes.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "lemonde.fr",
+      "match": "subdomains"
+    },
+    {
+      "domain": "luckeyrise.be",
+      "match": "subdomains"
+    },
+    {
+      "domain": "music.apple.com",
+      "match": "exact"
+    },
+    {
+      "domain": "music.youtube.com",
+      "match": "exact"
+    },
+    {
+      "domain": "musicbrainz.org",
+      "match": "subdomains"
+    },
+    {
+      "domain": "open.spotify.com",
+      "match": "exact"
+    },
+    {
+      "domain": "qobuz.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "songbpm.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "tencymusic.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "tunebat.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "wikipedia.org",
+      "match": "subdomains"
+    },
+    {
+      "domain": "youtube.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "api.deezer.com",
+      "match": "exact"
+    },
+    {
+      "domain": "deezer.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "radiofrance.fr",
+      "match": "subdomains"
+    },
+    {
+      "domain": "radiobleu.fr",
+      "match": "subdomains"
+    },
+    {
+      "domain": "francebleu.fr",
+      "match": "subdomains"
+    },
+    {
+      "domain": "franceinfo.fr",
+      "match": "subdomains"
+    },
+    {
+      "domain": "bide-et-musique.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "chanson-et-guitare.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "guitartuna.com",
+      "match": "subdomains"
+    },
+    {
+      "domain": "tabs.ultimate-guitar.com",
+      "match": "exact"
+    },
+    {
+      "domain": "abs.ultimate-guitar.com",
+      "match": "exact"
+    },
+    {
+      "domain": "fr.scribd.com",
+      "match": "exact"
+    }
+  ],
+  "blacklist": [
+    {
+      "domain": "example-spam.com",
+      "match": "exact",
+      "mode": "exclude"
+    },
+    {
+      "domain": "content-farm.example",
+      "match": "subdomains",
+      "mode": "penalize",
+      "penalty": 50
+    }
+  ]
+}

@@ -391,6 +391,10 @@ final class ProfileController extends AbstractController
                 ? $expertiseStatus->status((int) $song['id'], (int) $selected['id'], false)
                 : null,
             'comparison' => $this->comparisonFor($db, $comparison, $song, $selected),
+            // Signature des verdicts persistés : le polling JS s'en sert pour ne recharger
+            // le fragment analysis-results que quand le rapprochement a réellement changé.
+            'verdicts_sig' => ($cmp0 = $this->comparisonFor($db, $comparison, $song, $selected)) !== null
+                ? hash('sha256', json_encode($cmp0, JSON_UNESCAPED_UNICODE)) : '',
             'profile_validation_subjects' => $selected
                 ? $validation->subjectsForRun($selected)
                 : [],
@@ -561,6 +565,38 @@ final class ProfileController extends AbstractController
         $html = $this->render('profile/_expertise_table.html.twig', [
             'profile_items_view' => $view,
             'expertise_items' => $this->expertiseItemsFor($db, $song, $run),
+            'ezs_pipeline_locale' => $request->attributes->get('_locale') ?: 'fr',
+        ])->getContent();
+        return new Response((string) $html, 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store']);
+    }
+
+    /** Fragment HTML rendu serveur : résultats LAB + verdicts (rapprochement) d'une chanson. */
+    #[Route('/song/{id<\\d+>}/analysis-results', name: 'profile_analysis_results', methods: ['GET'])]
+    public function analysisResults(
+        int $id,
+        WorkbenchCatalog $catalog,
+        AnalysisRunRegistry $runRegistry,
+        ProfileItemsView $itemsView,
+        \EZSLab\Service\ProfileComparisonService $comparisonService,
+        \EZSLab\Service\Database $db,
+        Request $request,
+    ): Response {
+        $song = $catalog->selectedSong($id);
+        if (!$song) {
+            return new Response('', 404, ['Cache-Control' => 'no-store']);
+        }
+        $allSongIds = array_map('intval', $song['song_ids'] ?? [(int)$song['id']]);
+        $run = null;
+        foreach ($runRegistry->runsForSongsItem($allSongIds, 'profile') as $row) {
+            if (($row['state'] ?? null) === 'done') { $run = $row; break; }
+            $run ??= $row;
+        }
+        $view = $itemsView->build($run);
+        $cmp = $this->comparisonFor($db, $comparisonService, $song, $run);
+        $html = $this->render('profile/_analysis_results.html.twig', [
+            'profile_items_view' => $view,
+            'comparison' => $cmp,
+            'verdicts_sig' => $cmp !== null ? hash('sha256', json_encode($cmp, JSON_UNESCAPED_UNICODE)) : '',
             'ezs_pipeline_locale' => $request->attributes->get('_locale') ?: 'fr',
         ])->getContent();
         return new Response((string) $html, 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store']);

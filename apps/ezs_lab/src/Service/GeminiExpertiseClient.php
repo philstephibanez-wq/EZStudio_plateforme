@@ -18,7 +18,7 @@ namespace EZSLab\Service;
  */
 final class GeminiExpertiseClient
 {
-    private const GRID_KEYS = ['1a', '1b', '1c', '2', '3', '4', '5', '6', '7', '8', '9'];
+    private const GRID_KEYS = ['1a', '1b', '1c', '2', '3', '4', '5', '5a', '5b', '6', '7', '8', '9'];
 
     public function __construct(
         private readonly ExpertiseEngineRegistry $registry,
@@ -63,7 +63,7 @@ final class GeminiExpertiseClient
      *   model: string
      * }
      */
-    public function document(string $titre, string $interprete, string $duree = '', ?string $model = null, ?string $systemInstruction = null): array
+    public function document(string $titre, string $interprete, string $duree = '', ?string $model = null, ?string $systemInstruction = null, ?string $audioSha = null, ?string $audioFingerprint = null): array
     {
         $contract = $this->contract();
         $api = $contract['api'];
@@ -78,6 +78,9 @@ final class GeminiExpertiseClient
             '{titre}' => $titre,
             '{artiste}' => $interprete,
             '{duree}' => $duree !== '' ? $duree : 'Non fournie',
+            // Ancre catalogue (moteur gemini_sf) : version exacte de l'enregistrement.
+            '{audio_sha256}' => $audioSha ?? '',
+            '{audio_fingerprint}' => $audioFingerprint !== null && $audioFingerprint !== '' ? mb_substr($audioFingerprint, 0, 64) . '…' : '',
         ]);
 
         // Les objets vides du contrat (ex. {"googleSearch": {}}) sont décodés en [] par
@@ -173,7 +176,114 @@ final class GeminiExpertiseClient
     }
 
     /**
-     * Normalise la grille brute retournée par le modèle en items 1a..9.
+     * Contrat de sources (whitelist/blacklist de domaines) — moteur gemini_sf.
+     * @return array{whitelist: list<array{domain: string, match: string}>, blacklist: list<array{domain: string, match: string, mode?: string, penalty?: int}>}
+     */
+    private function sourcesContract(): array
+    {
+        $rel = (string) ($this->contract()['request']['sources_contract'] ?? 'contracts/PROFILE_SOURCES.json');
+        $path = $this->labRoot . '/' . $rel;
+        if (!is_file($path)) {
+            return ['whitelist' => [], 'blacklist' => []];
+        }
+        $d = json_decode((string) file_get_contents($path), true);
+        if (!is_array($d)) {
+            return ['whitelist' => [], 'blacklist' => []];
+        }
+        return [
+            'whitelist' => is_array($d['whitelist'] ?? null) ? $d['whitelist'] : [],
+            'blacklist' => is_array($d['blacklist'] ?? null) ? $d['blacklist'] : [],
+        ];
+    }
+
+    /** Hôte effectif d'une URL : résout les redirects vertexaisearch (HEAD + cache 24 h). */
+    private function effectiveHost(string $url): ?string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            return null;
+        }
+        $host = strtolower($host);
+        if (!str_contains($host, 'vertexaisearch.cloud.google.com')) {
+            return $host;
+        }
+        $cacheDir = $this->labRoot . '/var/cache/ezs_lab/redirect_hosts';
+        if (!is_dir($cacheDir)) {
+            @mkdir($cacheDir, 0775, true);
+        }
+        $key = hash('sha256', $url);
+        $cacheFile = $cacheDir . '/' . $key . '.txt';
+        if (is_file($cacheFile) && (time() - (int) @filemtime($cacheFile)) < 86400) {
+            $cached = trim((string) @file_get_contents($cacheFile));
+            return $cached !== '' ? $cached : null;
+        }
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return $host;
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_NOBODY => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_HEADER => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+        ]);
+        $head = curl_exec($ch);
+        $errNo = curl_errno($ch);
+        curl_close($ch);
+        $resolved = $host;
+        if ($errNo === 0 && is_string($head) && preg_match('#^Location:\s*(\S+)#mi', $head, $m)) {
+            $target = parse_url(trim($m[1]), PHP_URL_HOST);
+            if (is_string($target) && $target !== '') {
+                $resolved = strtolower($target);
+            }
+        }
+        @file_put_contents($cacheFile, $resolved);
+        return $resolved;
+    }
+
+    /** Un domaine matche-t-il une règle (exact / subdomains) ? */
+    private static function domainMatches(string $host, string $domain, string $match): bool
+    {
+        $domain = strtolower($domain);
+        if ($match === 'subdomains') {
+            return $host === $domain || str_ends_with($host, '.' . $domain);
+        }
+        return $host === $domain;
+    }
+
+    /** Filtre une URL de source selon le contrat de sources (whitelist/blacklist). */
+    private function sourceAllowed(string $url): bool
+    {
+        if (!$this->isHttpsUrl($url)) {
+            return false;
+        }
+        $host = $this->effectiveHost($url);
+        if ($host === null) {
+            return false;
+        }
+        $c = $this->sourcesContract();
+        foreach ($c['blacklist'] as $rule) {
+            if (($rule['mode'] ?? 'exclude') === 'exclude'
+                && self::domainMatches($host, (string) $rule['domain'], (string) ($rule['match'] ?? 'exact'))) {
+                return false;
+            }
+        }
+        $wl = $c['whitelist'];
+        if ($wl === []) {
+            return true;
+        }
+        foreach ($wl as $rule) {
+            if (self::domainMatches($host, (string) $rule['domain'], (string) ($rule['match'] ?? 'exact'))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Normalise la grille brute retournée par le modèle en items 1a..9 (+5a/5b).
      * AUCUN CAST : « valeur » est conservée telle quelle (type natif JSON du modèle,
      * y compris null) ; aucun statut documentaire n'est produit ni conservé.
      * Seules les URLs sont filtrées (validation de format, pas de coercition).
@@ -190,7 +300,7 @@ final class GeminiExpertiseClient
             $urls = [];
             if (is_array($item) && isset($item['urls']) && is_array($item['urls'])) {
                 foreach ($item['urls'] as $u) {
-                    if (is_string($u) && $this->isHttpsUrl($u)) {
+                    if (is_string($u) && $this->sourceAllowed($u)) {
                         $urls[] = $u;
                     }
                 }
@@ -221,7 +331,7 @@ final class GeminiExpertiseClient
         foreach ($items as $item) {
             foreach (($item['refs'] ?? $item['urls'] ?? []) as $ref) {
                 $url = is_array($ref) ? (string) ($ref['url'] ?? '') : (string) $ref;
-                if ($this->isHttpsUrl($url)) {
+                if ($this->sourceAllowed($url)) {
                     $globalUrls[$url] = true;
                 }
             }
@@ -241,7 +351,7 @@ final class GeminiExpertiseClient
             $urls = [];
             foreach (($item['refs'] ?? $item['urls'] ?? []) as $ref) {
                 $url = is_array($ref) ? (string) ($ref['url'] ?? '') : (string) $ref;
-                if ($this->isHttpsUrl($url)) {
+                if ($this->sourceAllowed($url)) {
                     $urls[$url] = true;
                 }
             }
@@ -280,7 +390,7 @@ final class GeminiExpertiseClient
         foreach (($meta['groundingChunks'] ?? []) as $chunk) {
             $uri = trim((string) ($chunk['web']['uri'] ?? ''));
             $title = trim((string) ($chunk['web']['title'] ?? ''));
-            if (!$this->isHttpsUrl($uri) || isset($seen[$uri])) {
+            if (!$this->sourceAllowed($uri) || isset($seen[$uri])) {
                 continue;
             }
             $seen[$uri] = true;
@@ -303,7 +413,7 @@ final class GeminiExpertiseClient
         $indexed = [];
         foreach ($chunks as $idx => $chunk) {
             $uri = trim((string) ($chunk['web']['uri'] ?? ''));
-            if ($this->isHttpsUrl($uri)) {
+            if ($this->sourceAllowed($uri)) {
                 $indexed[(int) $idx] = ['label' => $this->linkLabel($uri, (string) ($chunk['web']['title'] ?? '')), 'url' => $uri];
             }
         }
@@ -314,7 +424,7 @@ final class GeminiExpertiseClient
             if ($seg === '' || !is_array($ids)) {
                 continue;
             }
-            if (preg_match_all('/"(1a|1b|1c|[2-9])"\s*:/', $seg, $m)) {
+            if (preg_match_all('/"(1a|1b|1c|5a|5b|[2-9])"\s*:/', $seg, $m)) {
                 foreach ($m[1] as $cle) {
                     foreach ($ids as $cid) {
                         if (isset($indexed[(int) $cid])) {

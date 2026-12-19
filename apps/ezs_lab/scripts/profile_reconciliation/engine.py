@@ -4,8 +4,8 @@ from urllib.parse import urlsplit
 from decimal import Decimal
 from qualification import qualify, unit
 from normalizer import normalize
-IDS=('1a','1b','1c','2','3','4','5','6','7','8','9')
-DOC={'1','1a','1b','1c','6'}
+IDS=('1a','1b','1c','2','3','4','5','5a','5b','6','7','8','9')
+DOC={'1','1a','1b','1c','5a','5b','6'}
 def unique(pairs):
     out={}
     for k,v in pairs:
@@ -60,7 +60,10 @@ def reconcile(result,raw):
     normalized, repairs = normalize(raw)
     refs,errors,invalid,global_error=parse_detailed(normalized); rows=[]
     for i in ('1',*IDS):
-        ref=refs.get(i); lab=result['items'][i]; v=lab['value']; r=ref['valeur'] if ref else None
+        ref=refs.get(i)
+        # 5a/5b (capo, accordage) : documentaires, JAMAIS présents dans le résultat d'analyse.
+        lab=result['items'].get(i); v=lab['value'] if lab is not None else None
+        r=ref['valeur'] if ref else None
         state='documentary' if i in DOC else 'pending'; verdict=None; detail='Sans verdict scientifique' if i in DOC else 'Règle scientifique non activée'; delta=None
         if global_error or i in invalid: state='invalid'; detail='Référence invalide : aucun verdict' + (' ; '+ ' | '.join(errors)[:1000] if errors else '')
         elif i not in DOC:

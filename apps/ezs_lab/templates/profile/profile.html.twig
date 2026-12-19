@@ -214,6 +214,9 @@ button.ko{color:#f87171}
 #profile-expertise-table .prof-tbl :is(th,td):nth-child(1) {width:18%}
 #profile-expertise-table .prof-tbl :is(th,td):nth-child(2) {width:26%}
 #profile-expertise-table .prof-tbl :is(th,td):nth-child(3) {width:56%}
+/* Un item par ligne des deux côtés : libellé jamais wrappé (alignement item/item conservé). */
+#profile-expertise-table .prof-tbl td:nth-child(1),
+#profile-canonical-results .prof-tbl.items td:nth-child(1){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #profile-expertise-table .prof-tbl td[data-verdict] {font:inherit; color:inherit}
 #profile-expertise-table .prof-tbl td[data-verdict] > span {color:var(--muted)}
 
