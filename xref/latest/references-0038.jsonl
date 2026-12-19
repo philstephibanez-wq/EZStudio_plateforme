@@ -1,3 +1,8 @@
+{"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_report_transport_l1h.py", "line": 48, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_report_transport_l1h.py", "line": 69, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_report_transport_l1h.py", "line": 69, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_report_transport_l1h.py", "line": 80, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_report_transport_l1h.py", "line": 80, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "line": 37, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "line": 37, "method": "python_ast_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 842, "path": "apps/ezs_lab/scripts/runtime_reports_l1e.py", "line": 170, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
@@ -3093,8 +3098,3 @@
 {"symbol_id": 862, "path": "shared/src/Quota/AttemptLedger.php", "line": 62, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 862, "path": "shared/src/Quota/AttemptLedger.php", "line": 67, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
 {"symbol_id": 862, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 10, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 862, "path": "shared/src/Quota/GeminiConsumptionProvider.php", "line": 24, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 862, "path": "src/Entity/JobQueue.php", "line": 46, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 862, "path": "src/Service/LabRetryClient.php", "line": 22, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 862, "path": "src/Service/LabRetryClient.php", "line": 23, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
-{"symbol_id": 862, "path": "src/Service/OrchestratorQueueClient.php", "line": 18, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}

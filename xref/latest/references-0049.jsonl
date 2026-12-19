@@ -1,3 +1,7 @@
+{"symbol_id": 1073, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 437, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1073, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 453, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1073, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 453, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
+{"symbol_id": 1073, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 487, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1073, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 487, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1073, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 501, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1073, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 501, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
@@ -3104,7 +3108,3 @@
 {"symbol_id": 1084, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 477, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 1084, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 477, "method": "php_token_candidate", "ambiguity": 41, "scope": "production"}
 {"symbol_id": 1084, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 480, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
-{"symbol_id": 1084, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 480, "method": "php_token_candidate", "ambiguity": 41, "scope": "production"}
-{"symbol_id": 1084, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 483, "method": "lexical_candidate", "ambiguity": 41, "scope": "production"}
-{"symbol_id": 1084, "path": "apps/ezs_lab/src/Service/ProfileExpertiseJob.php", "line": 483, "method": "php_token_candidate", "ambiguity": 41, "scope": "production"}
-{"symbol_id": 1084, "path": "apps/ezs_lab/tests/test_meter_binary_ternary.py", "line": 23, "method": "lexical_candidate", "ambiguity": 41, "scope": "test"}

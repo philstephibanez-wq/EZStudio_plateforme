@@ -1,3 +1,7 @@
+{"symbol_id": 988, "path": "apps/ezs_lab/templates/sourcing_config/index.html.twig", "line": 103, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 988, "path": "apps/ezs_lab/templates/sourcing_config/index.html.twig", "line": 185, "method": "lexical_candidate", "ambiguity": 62, "scope": "production"}
+{"symbol_id": 988, "path": "apps/ezs_lab/tests/profile_items_ui_e05.php", "line": 21, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
+{"symbol_id": 988, "path": "apps/ezs_lab/tests/test_profile_canonical_types_r1.py", "line": 60, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
 {"symbol_id": 988, "path": "apps/ezs_lab/tests/test_profile_canonical_types_r1.py", "line": 60, "method": "python_ast_candidate", "ambiguity": 62, "scope": "test"}
 {"symbol_id": 988, "path": "apps/ezs_lab/tests/test_profile_canonical_types_r1.py", "line": 72, "method": "lexical_candidate", "ambiguity": 62, "scope": "test"}
 {"symbol_id": 988, "path": "apps/ezs_lab/tests/test_profile_canonical_types_r1.py", "line": 72, "method": "python_ast_candidate", "ambiguity": 62, "scope": "test"}
@@ -3103,7 +3107,3 @@
 {"symbol_id": 1009, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 262, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 1009, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 262, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
 {"symbol_id": 1009, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 268, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
-{"symbol_id": 1009, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 268, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
-{"symbol_id": 1009, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 301, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}
-{"symbol_id": 1009, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 301, "method": "python_ast_candidate", "ambiguity": 59, "scope": "production"}
-{"symbol_id": 1009, "path": "apps/ezs_lab/analysis/worker_entrypoint.py", "line": 324, "method": "lexical_candidate", "ambiguity": 59, "scope": "production"}

@@ -1,3 +1,8 @@
+{"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 62, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 62, "method": "python_ast_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 63, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 63, "method": "python_ast_candidate", "ambiguity": 25, "scope": "production"}
+{"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 64, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
 {"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 64, "method": "python_ast_candidate", "ambiguity": 25, "scope": "production"}
 {"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 141, "method": "lexical_candidate", "ambiguity": 25, "scope": "production"}
 {"symbol_id": 1205, "path": "architecture_contracts/validate.py", "line": 141, "method": "python_ast_candidate", "ambiguity": 25, "scope": "production"}
@@ -3125,8 +3130,3 @@
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 835, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 835, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
 {"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 857, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 857, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 871, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 871, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 876, "method": "lexical_candidate", "ambiguity": 23, "scope": "production"}
-{"symbol_id": 1222, "path": "apps/ezs_lab/src/Service/CatalogService.php", "line": 876, "method": "php_token_candidate", "ambiguity": 23, "scope": "production"}

@@ -1,3 +1,8 @@
+{"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 98, "method": "php_token_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 105, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 105, "method": "php_token_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 107, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
+{"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 108, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 108, "method": "php_token_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 112, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
 {"symbol_id": 1267, "path": "apps/ezs_lab/src/Service/LabCancellationRecovery.php", "line": 119, "method": "lexical_candidate", "ambiguity": 14, "scope": "production"}
@@ -3121,8 +3126,3 @@
 {"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 47, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 47, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
 {"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 48, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 48, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 49, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 49, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 68, "method": "js_ast_candidate", "ambiguity": 3, "scope": "production"}
-{"symbol_id": 1285, "path": "public/js/ezstudio-lab.js", "line": 68, "method": "lexical_candidate", "ambiguity": 3, "scope": "production"}
