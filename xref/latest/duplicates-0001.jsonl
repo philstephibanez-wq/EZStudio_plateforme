@@ -44,6 +44,8 @@
 {"path": "src/Entity/JobQueue.php", "line": 71, "name": "setStatus", "language": ".php", "method": "php_token_body_candidate", "digest": "db5581cb3857b1aaabd4ac9968cec09b0ba1816048da332baacd5a9f8c75cf3a"}
 {"path": "src/Entity/JobQueue.php", "line": 89, "name": "setHasError", "language": ".php", "method": "php_token_body_candidate", "digest": "db5581cb3857b1aaabd4ac9968cec09b0ba1816048da332baacd5a9f8c75cf3a"}
 {"path": "src/Entity/JobQueue.php", "line": 98, "name": "setErrorMessage", "language": ".php", "method": "php_token_body_candidate", "digest": "db5581cb3857b1aaabd4ac9968cec09b0ba1816048da332baacd5a9f8c75cf3a"}
+{"path": "apps/ezscore/src/Controller/HomeController.php", "line": 12, "name": "index", "language": ".php", "method": "php_token_body_candidate", "digest": "e32a98246c0e9a864ea0f59cfe82833bbc5b6a7d63b79510b41775a64807e144"}
+{"path": "apps/ezscore_dev/src/Controller/HomeController.php", "line": 12, "name": "index", "language": ".php", "method": "php_token_body_candidate", "digest": "e32a98246c0e9a864ea0f59cfe82833bbc5b6a7d63b79510b41775a64807e144"}
 {"path": "apps/ezs_lab/scripts/test-r1i-sourcing.py", "line": 257, "name": "__enter__", "language": ".py", "method": "python_ast_body_candidate", "digest": "fa18c4a464f4457c7365b873fa2888d9d1ffb970425520cbf550fc4775b6b34a"}
 {"path": "architecture_contracts/validate.py", "line": 115, "name": "__enter__", "language": ".py", "method": "python_ast_body_candidate", "digest": "fa18c4a464f4457c7365b873fa2888d9d1ffb970425520cbf550fc4775b6b34a"}
 {"path": "apps/ezs_lab/scripts/profile_reconciliation/engine.py", "line": 9, "name": "unique", "language": ".py", "method": "python_ast_body_candidate", "digest": "fe2f191caeaad97801c6c570d639797ea65a58dccd26919add7dff72226aef52"}
