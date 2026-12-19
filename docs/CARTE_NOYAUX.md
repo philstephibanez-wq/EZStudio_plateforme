@@ -34,5 +34,8 @@
 
 ## Exécution (Windows)
 
-- Lanceur unifié : `bin/ezs.ps1` (`start`/`stop`/`restart`/`status`) — FrankenPHP (`H:\FRANKENPHP`, port 8000, config `config/frankenphp/Caddyfile`) + worker `orchestrator:queue:consume`.
+- Lanceur unifié : `ezs <dev|prod> <start|stop|restart|status>` (`ezs` tout court affiche l'aide) — le script déployé vit dans `H:\EZS\ezs.ps1` (copie de `bin/ezs.ps1`, alias PowerShell `ezs`), la source de vérité reste `bin/ezs.ps1` du repo.
+  - `dev` : racine `H:\EZStudio_plateforme_DEV`, FrankenPHP port **8000** — `prod` : racine `H:\EZStudio_plateforme_PROD`, FrankenPHP port **8100** (deux serveurs FrankenPHP distincts, deux répertoires distincts ; le port est porté par le Caddyfile de chaque racine `config/frankenphp/Caddyfile`).
+  - Le lanceur ne touche jamais aux processus de l'autre environnement (filtrage par racine).
+  - Chaque env démarre FrankenPHP (`H:\FRANKENPHP`, config `config/frankenphp/Caddyfile` de sa racine) + worker `orchestrator:queue:consume`.
 - Commande Symfony ciblée : `$env:APP_ID="<app_id>"; php bin/console ...`.

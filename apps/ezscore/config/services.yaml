@@ -20,6 +20,6 @@ services:
             - '../../../src/Entity/'
             - '../../../src/Kernel.php'
 
-    EZStudio\:
+    EZStudioDev\:
         resource: '../src/'
 

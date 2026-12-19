@@ -1,7 +1,7 @@
 doctrine:
     dbal:
         driver: pdo_sqlite
-        path: '%kernel.project_dir%/data/ezstudio.sqlite'
+        path: '%kernel.project_dir%/data/ezstudio_dev.sqlite'
 
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
@@ -27,7 +27,7 @@ doctrine:
 when@test:
     doctrine:
         dbal:
-            path: '%kernel.project_dir%/var/ezstudio_test.sqlite'
+            path: '%kernel.project_dir%/var/ezstudio_dev_test.sqlite'
 
 when@prod:
     doctrine:

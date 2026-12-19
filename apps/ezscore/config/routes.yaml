@@ -10,6 +10,11 @@
 controllers:
     resource:
         path: ../src/Controller/
-        namespace: EZStudio\Controller
+        namespace: EZStudioDev\Controller
+    type: attribute
+
+
+shared_profiler_export:
+    resource: '../../../shared/src/Controller/ProfilerExportController.php'
     type: attribute
 

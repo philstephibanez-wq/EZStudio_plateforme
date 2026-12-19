@@ -1,23 +1,51 @@
 param(
+    # Environnement : dev ou prod. Deux répertoires distincts, deux serveurs FrankenPHP
+    # distincts, deux ports distincts (voir $EZS_CONFIGS). Sans env -> affiche l'aide.
     [Parameter(Position = 0)]
+    [string]$Env = "",
+    [Parameter(Position = 1)]
     [string]$Action = "help",
     [Alias("help")][switch]$h,
-    # ezs start -Profiler : APP_DEBUG=1 + profiler collect pour le debug (lent).
-    # Par défaut (sans --debug) : APP_DEBUG=0, profiler off -> rapide.
+    # ezs <env> start -Profiler : APP_DEBUG=1 + profiler collect pour le debug (lent).
+    # Par défaut (sans -Profiler) : APP_DEBUG=0, profiler off -> rapide.
     [switch]$Profiler
 )
 
 $ErrorActionPreference = "Stop"
-$PlatformRoot = "H:\EZStudio_plateforme"
+
+# ezs tout court = aide
+if ($Env -eq "" -or $Env -in @("-h", "--help", "help", "/?")) {
+    $Env = "dev"  # valeur d'affichage par defaut dans l'aide
+    $Action = "help"
+}
+
+# Config par environnement : racine dédiée + port web dédié (le port est porté par le
+# Caddyfile de chaque racine : config/frankenphp/Caddyfile). Ne JAMAIS mélanger dev et prod
+# sur le même répertoire ni le même port.
+$EZS_CONFIGS = @{
+    dev  = @{ Root = "H:\EZStudio_plateforme_DEV";  WebPort = 8000 }
+    prod = @{ Root = "H:\EZStudio_plateforme_PROD"; WebPort = 8100 }
+}
+$Env = $Env.ToLower()
+if ($EZS_CONFIGS.Keys -notcontains $Env) {
+    Write-Host "Environnement inconnu : '$Env' (attendu : dev ou prod). Utilitaire : 'ezs' tout court pour l'aide." -ForegroundColor Red
+    exit 1
+}
+$PlatformRoot = $EZS_CONFIGS[$Env].Root
+$WebPort      = $EZS_CONFIGS[$Env].WebPort
 
 if ($h -or ($Action -in @("-h", "--help", "help", "/?"))) {
-    Write-Host "EZStudio Plateforme - Lanceur unifie (v5.1)" -ForegroundColor Cyan
+    Write-Host "EZStudio Plateforme - Lanceur unifie (v6.0)" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "Usage :" -ForegroundColor Yellow
-    Write-Host "  ezs <commande>"
+    Write-Host "  ezs <dev|prod> <commande> [-Profiler]"
+    Write-Host ""
+    Write-Host "Environnements :" -ForegroundColor Yellow
+    Write-Host ("  dev   racine $($EZS_CONFIGS['dev'].Root)   - FrankenPHP port $($EZS_CONFIGS['dev'].WebPort)")
+    Write-Host ("  prod  racine $($EZS_CONFIGS['prod'].Root)  - FrankenPHP port $($EZS_CONFIGS['prod'].WebPort)")
     Write-Host ""
     Write-Host "Commandes disponibles :" -ForegroundColor Yellow
-    Write-Host "  start     Demarre FrankenPHP (port 8000) et le consommateur Orchestrator (llama-server désactivé, EZS_LLAMA_AUTOSTART=1 pour réactiver)"
+    Write-Host "  start     Demarre FrankenPHP (port $WebPort) et le consommateur Orchestrator (llama-server désactivé, EZS_LLAMA_AUTOSTART=1 pour réactiver)"
     Write-Host "  start -Profiler   Idem avec APP_DEBUG=1 + profiler (lent, pour debuguer)"
     Write-Host "  stop      Arrete proprement FrankenPHP, Orchestrator et llama-server"
     Write-Host "  restart   Redemarre l ensemble de la plateforme"
@@ -30,9 +58,11 @@ $frankenBin = "H:\FRANKENPHP\bin\frankenphp.exe"
 $caddyConfig = "$PlatformRoot\config\frankenphp\Caddyfile"
 $phpBin = "H:\FRANKENPHP\bin\php.exe"
 
+# Filtre scoping sur la racine de l'env courant : ne JAMAIS toucher au serveur de l'autre env.
+$rootPattern = [regex]::Escape($PlatformRoot)
 function Get-FrankenProcess {
     Get-CimInstance Win32_Process -Filter "Name = 'frankenphp.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -match "EZStudio_plateforme" }
+        Where-Object { $_.CommandLine -match $rootPattern }
 }
 
 function Get-OrchestratorQueueProcess {
@@ -50,7 +80,7 @@ function Show-Status {
     $modeColor = if ($mode -eq 'debug=1') { 'Yellow' } else { 'Green' }
     Write-Host "=== Statut EZStudio Plateforme ===" -ForegroundColor Cyan
     Write-Host ("Mode : " + $modeLabel) -ForegroundColor $modeColor
-    Write-Host ("Serveur Web FrankenPHP (8000) : " + $(if ($fp) { "ACTIF (PID $($fp.ProcessId -join ', '))" } else { "ARRETE" })) -ForegroundColor $(if ($fp) { "Green" } else { "Red" })
+    Write-Host ("Serveur Web FrankenPHP ($WebPort) [$Env] : " + $(if ($fp) { "ACTIF (PID $($fp.ProcessId -join ', '))" } else { "ARRETE" })) -ForegroundColor $(if ($fp) { "Green" } else { "Red" })
     Write-Host ("Orchestrator Queue Consumer   : " + $(if ($oq) { "ACTIF (PID $($oq.ProcessId -join ', '))" } else { "ARRETE" })) -ForegroundColor $(if ($oq) { "Green" } else { "Yellow" })
     Write-Host ("llama-server (mistral, 18976) : " + $llama) -ForegroundColor Green
 }
@@ -137,7 +167,7 @@ switch ($Action.ToLower()) {
         Remove-Item Env:APP_ID -ErrorAction SilentlyContinue
         Get-FrankenProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         Get-OrchestratorQueueProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop }
-        Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "EZStudio_plateforme" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match $rootPattern } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         & "$PlatformRoot\bin\ezs_llama.ps1" stop
         Start-Sleep -Seconds 1
         if (Get-OrchestratorQueueProcess) { throw 'EZS_CONSUMER_STOP_FAILED' }
@@ -165,14 +195,14 @@ switch ($Action.ToLower()) {
         Write-Host "[EZS] Plateforme arretee." -ForegroundColor Green
     }
     "restart" {
-        & $PSCommandPath stop
-        & $PSCommandPath start
+        & $PSCommandPath $Env stop
+        & $PSCommandPath $Env start
     }
     "status" {
         Show-Status
     }
     default {
-        Write-Host "Commande inconnue : $Action (utilisez 'ezs -h' pour l aide)" -ForegroundColor Red
+        Write-Host "Commande inconnue : $Action (utilisez 'ezs $Env -h' pour l aide)" -ForegroundColor Red
         exit 1
     }
 }
