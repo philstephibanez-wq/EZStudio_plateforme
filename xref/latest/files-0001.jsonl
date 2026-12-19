@@ -314,6 +314,7 @@
 {"path": "apps/ezs_lab/templates/chords/stems_job.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/forensic/profile_trace.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_analysis_column.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
+{"path": "apps/ezs_lab/templates/profile/_analysis_results.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_actions.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_column.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
 {"path": "apps/ezs_lab/templates/profile/_expertise_prompt.html.twig", "language": ".twig", "status": "indexed", "scope": "production"}
