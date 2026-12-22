@@ -4,25 +4,27 @@ import os
 import sys
 from pathlib import Path
 
+_DEFAULT_LAB_ROOT = Path(__file__).resolve().parents[4]  # apps/ezs_lab
+
 
 def dependency_roots() -> list[Path]:
     return [
         Path(
             os.getenv(
                 "EZSTUDIO_PROFILE_R3B13_DEP_ROOT",
-                r"H:\EZStudio_plateforme\apps\ezs_lab\var\runtime\deps\profile-r3b13",
+                str(_DEFAULT_LAB_ROOT / "var" / "runtime" / "deps" / "profile-r3b13"),
             )
         ),
         Path(
             os.getenv(
                 "EZSTUDIO_PROFILE_DEP_ROOT",
-                r"H:\EZStudio_plateforme\apps\ezs_lab\var\runtime\deps\profile-r3b12",
+                str(_DEFAULT_LAB_ROOT / "var" / "runtime" / "deps" / "profile-r3b12"),
             )
         ),
         Path(
             os.getenv(
                 "EZSTUDIO_PROFILE_R3B10_DEP_ROOT",
-                r"H:\EZStudio_plateforme\apps\ezs_lab\var\runtime\deps\profile-r3b10",
+                str(_DEFAULT_LAB_ROOT / "var" / "runtime" / "deps" / "profile-r3b10"),
             )
         ),
     ]
@@ -32,7 +34,7 @@ def panns_labels_csv() -> Path:
     return Path(
         os.getenv(
             "PANNS_LABELS_CSV",
-            r"H:\EZStudio_plateforme\apps\ezs_lab\var\runtime\deps\panns-data\class_labels_indices.csv",
+            str(_DEFAULT_LAB_ROOT / "var" / "runtime" / "deps" / "panns-data" / "class_labels_indices.csv"),
         )
     )
 

@@ -1,8 +1,18 @@
 framework:
     secret: '%env(APP_SECRET)%'
+
+    http_client:
+        default_options:
+            verify_peer: false
+            verify_host: false
+
     router:
         utf8: true
-    session: true
+    session:
+        # Cookie host-only (pas de cookie_domain) : posé et renvoyé par le même hôte,
+        # zéro rejet navigateur. La synchro inter-hôtes passe par le handoff de session.
+        cookie_samesite: lax
+        save_path: '%kernel.project_dir%/var/sessions'
 
 when@test:
     framework:

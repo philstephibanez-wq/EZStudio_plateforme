@@ -21,7 +21,9 @@ final class ProfileOnceEnvironment
         $models = 'H:/AIModels';
         $storage = $root.'/var/storage';
         $runtime = $root.'/var/runtime';
-        $sharedRuntime = 'H:/EZStudio_plateforme/var/runtime';
+        // Jamais de chemin absolu en dur : le runtime partagé vit sous la racine courante
+        // (survit au renommage du dossier plateforme).
+        $sharedRuntime = $root.'/var/runtime';
         $defaults = [
             'AI_MODELS_ROOT'=>$models,
             'BS_ROFORMER_MODELS_PATH'=>$models.'/audio/separation/bs-roformer',

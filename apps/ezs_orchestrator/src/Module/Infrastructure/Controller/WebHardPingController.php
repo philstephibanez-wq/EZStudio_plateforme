@@ -7,16 +7,15 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Observable web ports and local kernel availability on unified FrankenPHP port 8000. */
+/** Observable web ports and local kernel availability. DEV/LAB sur 8000 (racine DEV), PROD sur 8100 (racine PROD). */
 final class WebHardPingController
 {
     use DevLocalAccess;
 
     private const SITES = [
-        'dev' => ['ports' => [8000], 'app' => 'ezstudio_dev', 'host' => 'dev.ezstudio.local', 'page' => 'http://127.0.0.1:8000/'],
-        'lab' => ['ports' => [8000], 'app' => 'ezs_lab', 'host' => 'lab.ezstudio.local', 'page' => 'http://127.0.0.1:8000/'],
-
-        'prod' => ['ports' => [8000], 'app' => 'ezstudio', 'host' => 'ezstudio.local', 'page' => 'http://127.0.0.1:8000/'],
+        'dev' => ['ports' => [8000], 'root' => 'H:\EZStudio_plateforme_DEV', 'host' => 'dev.ezstudio.local', 'page' => 'http://127.0.0.1:8000/', 'flag' => 'var/maintenance.dev.on'],
+        'lab' => ['ports' => [8000], 'root' => 'H:\EZStudio_plateforme_DEV', 'host' => 'lab.ezstudio.local', 'page' => 'http://127.0.0.1:8000/', 'flag' => 'var/maintenance.dev.on'],
+        'prod' => ['ports' => [8100], 'root' => 'H:\EZStudio_plateforme_PROD', 'host' => 'ezscore.logandplay.com', 'page' => 'http://127.0.0.1:8100/', 'flag' => 'var/maintenance.prod.on'],
     ];
 
     public static function definitions(): array { return self::SITES; }
@@ -29,31 +28,38 @@ final class WebHardPingController
         return true;
     }
 
-    private static function probeKernel(string $appId, bool $portOpen): array
+    private static function http(string $page, string $host, int $port): array
+    {
+        $ctx = stream_context_create(['http' => ['method' => 'GET', 'timeout' => 1.0, 'ignore_errors' => true, 'header' => 'Host: ' . $host . ':' . $port . "\r\n"]]);
+        $body = @file_get_contents($page, false, $ctx);
+        $status = 0;
+        foreach ($http_response_header ?? [] as $h) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) { $status = (int) $m[1]; }
+        }
+        return ['status' => $status, 'reachable' => $status > 0, 'bytes' => $body === false ? null : strlen($body)];
+    }
+
+    private static function probeKernel(array $definition, bool $portOpen): array
     {
         if (!$portOpen) {
             return ['status' => null, 'reachable' => false, 'bytes' => null, 'maintenance_marker' => false];
         }
-        $root = dirname(__DIR__, 6);
-        $appDir = $root . '/apps/' . $appId;
-        $exists = is_file($appDir . '/config/bundles.php');
-        if (!$exists) {
-            return ['status' => 404, 'reachable' => true, 'bytes' => 0, 'maintenance_marker' => false];
+        $maintFile = is_file($definition['root'] . '/' . $definition['flag']);
+        $http = self::http($definition['page'], $definition['host'], $definition['ports'][0]);
+        if ($maintFile) {
+            $http['maintenance_marker'] = true;
+            if ($http['status'] !== 503) { $http['status'] = 503; }
+        } else {
+            $http['maintenance_marker'] = false;
         }
-        $maintFile = is_file($appDir . '/var/maintenance.flag') || is_file($root . '/var/ezstudio_state/' . $appId . '/maintenance.flag');
-        return [
-            'status' => $maintFile ? 503 : 200,
-            'reachable' => true,
-            'bytes' => 1,
-            'maintenance_marker' => $maintFile,
-        ];
+        return $http;
     }
 
     public static function classify(array $ports, array $http, bool $maintenance): string
     {
-        if (!in_array(true, array_map(static fn($v): bool => $v === false, $ports), true)
-            && isset($http['status']) && $http['status'] >= 200 && $http['status'] < 400) return 'OK';
-        if ($maintenance && (($ports['8000'] ?? false) === true) && ($http['status'] ?? null) === 503) return 'MAINTENANCE';
+        $portOk = !in_array(false, $ports, true);
+        if ($portOk && isset($http['status']) && $http['status'] >= 200 && $http['status'] < 400) return 'OK';
+        if ($maintenance && $portOk && ($http['status'] ?? null) === 503) return 'MAINTENANCE';
         return 'ECHEC';
     }
 
@@ -66,10 +72,9 @@ final class WebHardPingController
         foreach (self::SITES as $site => $definition) {
             $ports = [];
             foreach ($definition['ports'] as $p) $ports[(string)$p] = self::tcp($p);
-            $http = self::probeKernel($definition['app'], $ports[(string)$definition['ports'][0]] ?? false);
-            $maint = ($site === 'prod' && $http['status'] === 503)
-                || ($site === 'dev' && $http['status'] === 503 && $http['maintenance_marker'] === true);
-            $results[$site] = ['ports' => $ports, 'http' => $http, 'state' => self::classify($ports, $http, $maint)];
+            $http = self::probeKernel($definition, $ports[(string)$definition['ports'][0]] ?? false);
+            $maint = ($http['maintenance_marker'] ?? false) === true;
+            $results[$site] = ['ports' => $ports, 'http' => $http, 'state' => self::classify($ports, $http, $maint), 'host' => $definition['host'], 'page' => $definition['page']];
         }
         return new JsonResponse(['schema' => 'ezs.web_hard_ping.v1', 'captured_utc' => gmdate('c'), 'sites' => $results], 200, ['Cache-Control' => 'no-store']);
     }

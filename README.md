@@ -9,7 +9,7 @@ Plateforme unifiée multi-noyaux **Symfony 8.2** regroupant l'ensemble de l'éco
 ## Architecture du Monorepo
 
 ```text
-H:\EZStudio_plateforme\
+H:\EZStudio_plateforme_DEV\
 ├── apps/
 │   ├── ezs_orchestrator/  # Orchestrator : FIFO scientifique, supervision, cycle de vie (VERSION gouvernée O)
 │   ├── ezs_lab/           # LAB : laboratoire audio, PROFILE, extraction stems/paroles/accords (VERSION gouvernée L)

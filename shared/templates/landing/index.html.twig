@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EZStudio — Vos chansons prennent vie</title>
+    <link rel="icon" type="image/svg+xml" href="/shared/favicon/favicon-ezscore.svg">
+    <link rel="stylesheet" href="/shared/css/ezs-tokens.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #e8eaed;
+            background: radial-gradient(1100px 650px at 50% 18%, #14304a 0%, #0d1420 55%, #080d14 100%);
+        }
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 22px; background: #161a1f; border-bottom: 1px solid #2b3138;
+        }
+        .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #f1f5f9; }
+        .brand img { width: 30px; height: 30px; border-radius: 7px; }
+        .brand strong { font-size: 19px; font-weight: 800; }
+        .brand small { font-size: 10px; opacity: .65; }
+        .topbar-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-login {
+            padding: 9px 18px; border-radius: 8px; border: 1px solid var(--ezs-item-profile, #0ea5e9);
+            background: var(--ezs-item-profile, #0ea5e9); color: #06121c; font-weight: 800; text-decoration: none;
+        }
+        .hero { max-width: 1060px; margin: 0 auto; padding: 56px 22px; display: grid; grid-template-columns: 1.2fr .9fr; gap: 36px; align-items: center; }
+        .notice {
+            padding: 12px 16px; border-radius: 10px; margin-bottom: 22px; font-size: 14px;
+            background: rgba(14, 165, 233, .12); border: 1px solid rgba(14, 165, 233, .4); color: #9bd8f5;
+        }
+        h1 { font-size: 44px; line-height: 1.08; margin: 0 0 14px; color: #f1f5f9; }
+        .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: #8b949e; margin-bottom: 10px; }
+        .lead { font-size: 17px; line-height: 1.55; color: #c3ccd6; margin: 0 0 26px; }
+        .cta { display: flex; gap: 12px; }
+        .btn-primary {
+            padding: 12px 22px; border-radius: 9px; border: 0; cursor: pointer; font-weight: 800; font-size: 15px;
+            background: var(--ezs-item-profile, #0ea5e9); color: #06121c; text-decoration: none;
+        }
+        .btn-ghost {
+            padding: 12px 22px; border-radius: 9px; border: 1px solid #3a4653; color: #e8eaed;
+            font-weight: 700; text-decoration: none; background: transparent;
+        }
+        .cards { display: grid; gap: 12px; }
+        .card {
+            display: flex; gap: 13px; padding: 15px 16px; border-radius: 12px;
+            background: rgba(22, 26, 31, .85); border: 1px solid #2b3138;
+        }
+        .card .ico { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; flex: none;
+            background: rgba(14, 165, 233, .15); color: #38bdf8; font-size: 18px; }
+        .card strong { display: block; color: #f1f5f9; font-size: 15px; }
+        .card span { color: #8b949e; font-size: 13px; }
+        .section { max-width: 1060px; margin: 0 auto; padding: 10px 22px 60px; }
+        .section h2 { font-size: 26px; color: #f1f5f9; margin: 0 0 6px; }
+        .section p { color: #8b949e; margin: 0 0 18px; }
+        @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">
+        <img src="/shared/favicon/favicon-ezscore.svg" alt="">
+        <strong>EZStudio</strong><small>{{ platform_version }}</small>
+    </a>
+    <div class="topbar-actions">
+        {% if is_authenticated %}
+            <a class="btn-login" href="{{ path('app_home') }}">Ouvrir l'application</a>
+        {% else %}
+            <a class="btn-login" href="{{ path('app_login') }}">Se connecter</a>
+        {% endif %}
+    </div>
+</header>
+<main class="hero">
+    <div>
+        <div class="notice">Site en développement — EZStudio est en cours de finalisation. Les comptes existants peuvent se connecter ; les nouvelles inscriptions ouvriront prochainement.</div>
+        <div class="eyebrow">Jouez · Chantez · Partagez</div>
+        <h1>Vos chansons<br>prennent vie.</h1>
+        <p class="lead">Explorez les morceaux publiés et découvrez EZStudio. Créez gratuitement votre compte pour profiter du karaoké complet, écouter les morceaux et organiser votre musique avec vos playlists et vos groupes.</p>
+        <div class="cta">
+            {% if is_authenticated %}
+                <a class="btn-primary" href="{{ path('app_home') }}">Ouvrir l'application</a>
+            {% else %}
+                <a class="btn-primary" href="{{ path('app_login') }}">Se connecter</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="cards">
+        <div class="card"><div class="ico">♪</div><div><strong>Karaoké complet et illimité</strong><span>Paroles, accords et synchronisation sur toute la chanson.</span></div></div>
+        <div class="card"><div class="ico">▶</div><div><strong>Écoute MP3 complète</strong><span>Retrouvez et écoutez les morceaux publiés depuis votre compte.</span></div></div>
+        <div class="card"><div class="ico">☰</div><div><strong>Playlists et groupes</strong><span>Organisez vos chansons, créez vos playlists et rejoignez vos groupes.</span></div></div>
+    </div>
+</main>
+<section class="section">
+    <h2>Musique</h2>
+    <p>Parcourez les chansons publiées. La démo karaoké publique est limitée à 20 secondes.</p>
+</section>
+</body>
+</html>

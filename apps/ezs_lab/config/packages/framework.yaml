@@ -2,11 +2,22 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+
+    # Plateforme 100% locale en HTTPS (CA interne Caddy) : ne pas verifier le peer.
+    http_client:
+        default_options:
+            verify_peer: false
+            verify_host: false
+
     # Note that the session will be started ONLY if you read or write from it.
     session:
         # Stockage dans var/ du projet : le temp Windows (AppData/Local/Temp) n'est pas
         # accessible en O_RDWR au worker FrankenPHP (Permission denied -> 500).
-        save_path: '%kernel.project_dir%/var/sessions/ezs_lab'
+        # Cookie host-only (pas de cookie_domain) : zéro rejet navigateur.
+        cookie_samesite: lax
+        # Même save_path que l'orchestrator : la session (fichier) est ainsi partagée
+        # entre tous les hôtes *.ezstudio.local via le cookie domain=.ezstudio.local.
+        save_path: '%kernel.project_dir%/var/sessions'
 
     #esi: true
     #fragments: true

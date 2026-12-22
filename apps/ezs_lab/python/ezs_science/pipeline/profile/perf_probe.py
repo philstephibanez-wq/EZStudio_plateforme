@@ -47,7 +47,7 @@ class ModulePerformanceProbe:
 
         base = Path(os.getenv(
             "EZSTUDIO_OBSERVABILITY_ROOT",
-            r"H:\EZStudio_plateforme\apps\ezs_lab\var\logs\observability",
+            str(Path(__file__).resolve().parents[3] / "var" / "logs" / "observability"),
         ))
         session = os.getenv("EZSTUDIO_PROFILE_OBSERVABILITY_SESSION", "profile")
         self.dir = base / "profile" / audio_sha256 / session

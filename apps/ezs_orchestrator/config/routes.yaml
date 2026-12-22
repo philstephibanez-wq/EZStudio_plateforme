@@ -1,3 +1,8 @@
+# Landing publique en '/' (prioritaire sur le HomeController interne)
+shared_landing:
+    resource: '../../../shared/src/Controller/LandingController.php'
+    type: attribute
+
 controllers:
     resource:
         path: ../src/Module/
@@ -11,3 +16,13 @@ shared_profiler_export:
 shared_gpu_telemetry:
     resource: '../../../src/Controller/SharedGpuController.php'
     type: attribute
+
+shared_auth:
+    resource: '../../../shared/src/Controller/AuthController.php'
+    type: attribute
+
+# Accueil front dev : landing publique ('/'). L'admin est redirigé vers /jobs par le
+# RoleBasedAuthSuccessHandler (EZS_ADMIN_HOME_URL).
+app_home:
+    path: /jobs
+    controller: Ezs\Web\Module\Coordination\Controller\JobsPageController::index

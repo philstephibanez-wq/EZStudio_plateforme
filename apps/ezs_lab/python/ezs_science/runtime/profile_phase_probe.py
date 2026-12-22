@@ -9,7 +9,7 @@ from pathlib import Path
 def mark(module: str, phase: str) -> None:
     """Best-effort external timing trace; never interrupt an analysis."""
     try:
-        root = Path(os.getenv("EZSTUDIO_OBSERVABILITY_ROOT", r"H:\EZStudio_plateforme\apps\ezs_lab\var\logs\observability"))
+        root = Path(os.getenv("EZSTUDIO_OBSERVABILITY_ROOT", str(Path(__file__).resolve().parents[3] / "var" / "logs" / "observability")))
         session = os.getenv("EZSTUDIO_PROFILE_OBSERVABILITY_SESSION", "profile")
         path = root / "profile" / "phase-events" / session / "phases.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)

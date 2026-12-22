@@ -148,13 +148,15 @@ class QueueManager
         $conn->beginTransaction();
         try {
             // Garde attempts>0 (jobs KO en attente de relance manuelle) — sauf marqueur de
-            // reprise après pause volontaire (job suspendu, jamais en erreur).
-            if ($blockedId === null && (int) $conn->fetchOne("SELECT COUNT(*) FROM job_queue WHERE status='waiting' AND attempts>0 AND (error_message IS NULL OR error_message<>'voluntary_pause_resume')") > 0) { $conn->commit(); return null; }
+            // reprise (pause volontaire OU relance manuelle/auto autorisée : le marqueur
+            // PROUVE que la reprise a été autorisée, la barrière peut avoir été nettoyée
+            // entre-temps par isPausedOnError(), sinon le job resterait bloqué à jamais).
+            if ($blockedId === null && (int) $conn->fetchOne("SELECT COUNT(*) FROM job_queue WHERE status='waiting' AND attempts>0 AND (error_message IS NULL OR error_message NOT IN ('voluntary_pause_resume','manual_retry_authorized_v1','auto_profile_retry_authorized_v1'))") > 0) { $conn->commit(); return null; }
             $activeCount = (int) $conn->fetchOne("SELECT COUNT(*) FROM job_queue WHERE status IN ('progressing', 'cancelling')");
             if ($activeCount > 0 || $this->pendingWaitingCancellations() !== []) { $conn->commit(); return null; }
             $id = $blockedId !== null
                 ? $conn->fetchOne("SELECT id FROM job_queue WHERE id = :id AND status = 'waiting' AND error_message IN ('manual_retry_authorized_v1', 'auto_profile_retry_authorized_v1') LIMIT 1", ['id' => $blockedId])
-                : $conn->fetchOne("SELECT id FROM job_queue WHERE status = 'waiting' AND (attempts = 0 OR error_message = 'voluntary_pause_resume') ORDER BY created_at ASC, id ASC LIMIT 1");
+                : $conn->fetchOne("SELECT id FROM job_queue WHERE status = 'waiting' AND (attempts = 0 OR error_message IN ('voluntary_pause_resume','manual_retry_authorized_v1','auto_profile_retry_authorized_v1')) ORDER BY created_at ASC, id ASC LIMIT 1");
             if ($id === false || $id === null) { $conn->commit(); return null; }
             $this->entityManager->clear();
             $job = $this->entityManager->find(JobQueue::class, (int) $id);

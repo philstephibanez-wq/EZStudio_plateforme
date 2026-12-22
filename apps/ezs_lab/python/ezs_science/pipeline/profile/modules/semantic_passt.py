@@ -73,7 +73,7 @@ def run(context: ModuleContext) -> dict:
     passt_python = Path(
         os.getenv(
             "EZSTUDIO_PASST_PYTHON",
-            r"H:\EZStudio_plateforme\var\runtime\venvs\passt-r3b12\Scripts\python.exe",
+            str(Path(__file__).resolve().parents[5] / "var" / "runtime" / "venvs" / "passt-r3b12" / "Scripts" / "python.exe"),
         )
     )
     if not passt_python.is_file():
@@ -92,7 +92,7 @@ def run(context: ModuleContext) -> dict:
     torch_home = Path(
         os.getenv(
             "EZSTUDIO_PASST_TORCH_HOME",
-            r"H:\EZStudio_plateforme\apps\ezs_lab\var\runtime\cache\passt-torch-home",
+            str(Path(__file__).resolve().parents[4] / "var" / "runtime" / "cache" / "passt-torch-home"),
         )
     )
     torch_home.mkdir(parents=True, exist_ok=True)
@@ -109,7 +109,7 @@ def run(context: ModuleContext) -> dict:
     tmp_root = Path(
         os.getenv(
             "EZSTUDIO_TMP_ROOT",
-            r"H:\EZStudio_plateforme\apps\ezs_lab\var\tmp",
+            str(Path(__file__).resolve().parents[4] / "var" / "tmp"),
         )
     )
     scratch = tmp_root / "profile" / "passt"

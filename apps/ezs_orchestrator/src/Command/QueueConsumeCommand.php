@@ -197,7 +197,7 @@ error>[Job #%d] ended (KO): %s
         $php = \Shared\Runtime\PhpCli::resolve();
         $python = is_file('H:/Python/pythoncore-3.14-64/python.exe') ? 'H:/Python/pythoncore-3.14-64/python.exe' : 'python';
         $internalToken = (string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: '');
-        $baseUrl = (string) ($_ENV['ORCHESTRATOR_BASE_URL'] ?? $_SERVER['ORCHESTRATOR_BASE_URL'] ?? 'http://orchestrator.ezstudio.local:8000');
+        $baseUrl = (string) ($_ENV['ORCHESTRATOR_BASE_URL'] ?? $_SERVER['ORCHESTRATOR_BASE_URL'] ?? 'https://orchestrator.ezstudio.local:8000');
 
         // Former expertise jobs must fail closed; never launch a legacy worker.
         if ($source === 'assistant' && in_array($type, ['profile.review', 'profile.direct_research'], true)) {

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, no-store">
+    <title>EZStudio — Maintenance</title>
+    <link rel="icon" type="image/svg+xml" href="/shared/favicon/favicon-ezscore.svg">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #e8eaed;
+            background: radial-gradient(1200px 700px at 50% 30%, #123055 0%, #0b1526 55%, #070d18 100%);
+        }
+        .maintenance-card {
+            width: min(480px, 100%);
+            text-align: center;
+            padding: 40px 32px;
+            background: rgba(13, 21, 38, 0.82);
+            border: 1px solid rgba(94, 234, 212, 0.25);
+            border-radius: 18px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+        }
+        .brand-mark img { width: 94px; height: 94px; border-radius: 20px; }
+        h1 { margin: 18px 0 14px; font-size: 34px; font-weight: 700; color: #f1f5f9; }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 auto 18px;
+            padding: 7px 16px;
+            border-radius: 999px;
+            background: rgba(217, 119, 6, 0.18);
+            border: 1px solid rgba(217, 119, 6, 0.55);
+            color: #fcd34d;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status-dot {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+        }
+        .lead { margin: 0 0 8px; font-size: 17px; color: #cbd5e1; }
+        .support-text { margin: 0 0 18px; font-size: 14px; color: #8b949e; }
+        .small { font-size: 12px; margin-bottom: 0 !important; }
+    </style>
+</head>
+<body>
+<main>
+    <section class="maintenance-card" aria-labelledby="page-title">
+        <div class="brand-mark"><img src="/shared/favicon/favicon-ezscore.svg" alt=""></div>
+        <h1 id="page-title">EZStudio</h1>
+        <p class="status-pill" role="status"><span class="status-dot" aria-hidden="true"></span> Maintenance en cours</p>
+        <p class="lead">Notre service est temporairement indisponible.</p>
+        <p class="support-text">Une intervention technique est en cours. Merci de réessayer ultérieurement.</p>
+        <p class="small support-text">Vos données sont conservées. Cette page ne demande aucune connexion.</p>
+    </section>
+</main>
+</body>
+</html>

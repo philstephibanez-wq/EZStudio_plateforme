@@ -1,13 +1,25 @@
 security:
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_EDITOR, ROLE_READER, ROLE_USER]
+        ROLE_EDITOR: [ROLE_READER, ROLE_USER]
+        ROLE_READER: [ROLE_USER]
+
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+        Shared\Domain\User\User: 'auto'
+
     providers:
+        app_user_provider:
+            entity:
+                class: Shared\Domain\User\User
+                property: email
         users_in_memory:
             memory:
                 users:
                     operator:
                         password: '%env(default::ORCHESTRATOR_OPERATOR_PASSWORD_HASH)%'
                         roles: ['ROLE_ORCHESTRATOR_OPERATOR']
+
     firewalls:
         dev:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
@@ -15,20 +27,33 @@ security:
         hardware_agent:
             pattern: ^/internal/hardware/inventory$
             stateless: true
+            provider: users_in_memory
             custom_authenticators:
                 - Ezs\Web\Module\Hardware\Security\HardwareAgentAuthenticator
         main:
             lazy: true
-            provider: users_in_memory
-            http_basic:
-                realm: 'EZStudio Orchestrator'
+            provider: app_user_provider
+            user_checker: Shared\Security\ActiveUserChecker
+            custom_authenticators:
+                - Shared\Security\GoogleAuthenticator
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                failure_path: app_login
+                enable_csrf: true
+                success_handler: Shared\Security\RoleBasedAuthSuccessHandler
+                default_target_path: ezs_v2_jobs_page
+            remember_me: false
+            logout:
+                path: app_logout
+
     access_control:
         - { path: ^/internal/hardware/inventory$, roles: ROLE_HARDWARE_READ }
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/(login|logout|connect/google), roles: PUBLIC_ACCESS }
+        - { path: ^/shared/, roles: PUBLIC_ACCESS }
         - { path: ^/api/queue, ips: [127.0.0.1, '::1'], roles: PUBLIC_ACCESS }
-        - { path: ^/jobs, ips: [127.0.0.1, '::1'], roles: PUBLIC_ACCESS }
-        - { path: ^/jobs, roles: ROLE_ORCHESTRATOR_OPERATOR }
-        - { path: ^/, ips: [127.0.0.1, '::1'], roles: PUBLIC_ACCESS }
-        - { path: ^/, roles: ROLE_ORCHESTRATOR_OPERATOR }
+        - { path: ^/, roles: ROLE_ADMIN }
 
 when@test:
     security:

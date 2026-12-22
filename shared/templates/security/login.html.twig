@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion — EZStudio</title>
+    <link rel="icon" type="image/svg+xml" href="/shared/favicon/favicon-ezscore.svg">
+    <link rel="stylesheet" href="/shared/css/ezs-tokens.css">
+    <link rel="stylesheet" href="/shared/css/ezstudio-shared.css">
+    <link rel="stylesheet" href="/shared/css/ezs-auth.css">
+</head>
+<body>
+<header class="ezs-auth-topbar">
+    <a class="ezs-auth-brand" href="{{ path('app_home') }}">
+        <img src="/shared/favicon/favicon-ezscore.svg" alt="" aria-hidden="true">
+        <strong>EZStudio</strong><small>v5.0a1</small>
+    </a>
+</header>
+<main class="ezs-auth-shell">
+    <section class="ezs-auth-card">
+        <div class="ezs-auth-eyebrow">EZStudio</div>
+        <h1>Connexion</h1>
+        {% if error %}<div class="ezs-auth-error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>{% endif %}
+        <form method="post" action="{{ path('app_login') }}" class="ezs-auth-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <label>E-mail
+                <input type="email" name="_username" value="{{ last_username }}" required autofocus autocomplete="username">
+            </label>
+            <label>Mot de passe
+                <span style="position:relative;display:block">
+                    <input type="password" name="_password" id="login_password" required autocomplete="current-password" style="width:100%;padding-right:40px">
+                    <button type="button" id="toggle_password" aria-label="Afficher le mot de passe" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:#8b949e;font-size:16px;padding:4px">👁</button>
+                </span>
+            </label>
+            <button type="submit" class="ezs-auth-submit">Se connecter</button>
+        </form>
+        <div class="ezs-auth-sep"><span>ou</span></div>
+        <a class="ezs-auth-google" href="{{ google_start_url ?: path('connect_google_start') }}">Continuer avec Google</a>
+        <div class="ezs-auth-note">Inscriptions prochainement</div>
+    </section>
+</main>
+<script>
+(function () {
+    var btn = document.getElementById('toggle_password');
+    var input = document.getElementById('login_password');
+    if (btn && input) {
+        btn.addEventListener('click', function () {
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁';
+            btn.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        });
+    }
+})();
+</script>
+</body>
+</html>

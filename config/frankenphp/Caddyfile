@@ -6,13 +6,16 @@
     }
 }
 
-http://ezstudio.local:8000,
-http://dev.ezstudio.local:8000,
-http://lab.ezstudio.local:8000,
-
-http://orchestrator.ezstudio.local:8000,
-http://127.0.0.1:8000,
-http://localhost:8000 {
+# PROD : HTTP uniquement (port 8100). Cloudflare Tunnel termine le TLS en frontal :
+# ezscore.logandplay.com (public) et hôtes admin locaux passent tous en HTTP ici.
+# Le SSO Google public utilise https://ezscore.logandplay.com/connect/google/check
+# (Cloudflare ajoute le https), le loopback local reste http://127.0.0.1:8000 (dev).
+http://ezscore.logandplay.com:8100,
+http://dev.ezstudio.local:8100,
+http://lab.ezstudio.local:8100,
+http://orchestrator.ezstudio.local:8100,
+http://127.0.0.1:8100,
+http://localhost:8100 {
     root * public
     encode zstd gzip
     php_server

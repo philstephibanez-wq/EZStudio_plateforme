@@ -17,7 +17,7 @@ from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 # EZS_PROFILE_FORENSIC_IMPORT_ISOLATION_R1: optional publisher imports belong only in their actual call paths.
 
-ROOT = Path(os.getenv('EZS_LAB_ROOT', r'H:\EZStudio_plateforme\apps\ezs_lab'))
+ROOT = Path(os.getenv('EZS_LAB_ROOT', str(Path(__file__).resolve().parents[1])))
 SEGMENT_BYTES = 128 * 1024
 SECRET_KEY = re.compile(r'(?i)(authorization|cookie|set-cookie|access[_-]?token|refresh[_-]?token|api[_-]?key|secret|password|passwd|credential|private[_-]?key|session[_-]?id|csrf|bearer)')
 SECRET_TEXT = [

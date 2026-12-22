@@ -16,7 +16,7 @@ def _dependency_root() -> Path:
     return Path(
         os.getenv(
             "EZSTUDIO_PROFILE_DEP_ROOT",
-            r"H:\EZStudio_plateforme\apps\ezs_lab\var\runtime\deps\profile-r3b10",
+            str(Path(__file__).resolve().parents[3] / "var" / "runtime" / "deps" / "profile-r3b10"),
         )
     )
 

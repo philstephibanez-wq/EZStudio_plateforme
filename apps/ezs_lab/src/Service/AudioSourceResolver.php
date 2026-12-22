@@ -10,7 +10,15 @@ final class AudioSourceResolver
     public function root(): string
     {
         $configured = trim((string) ($_ENV['EZSTUDIO_IMPORTS_ROOT'] ?? $_SERVER['EZSTUDIO_IMPORTS_ROOT'] ?? getenv('EZSTUDIO_IMPORTS_ROOT') ?: ''));
-        $root = $configured !== '' ? $configured : dirname(__DIR__, 4).DIRECTORY_SEPARATOR.'data'.DIRECTORY_SEPARATOR.'imports';
+        $platformRoot = dirname(__DIR__, 4);
+        if ($configured === '') {
+            $root = $platformRoot.DIRECTORY_SEPARATOR.'data'.DIRECTORY_SEPARATOR.'imports';
+        } elseif (preg_match('/^[A-Za-z]:[\\\\\/]/', $configured) || str_starts_with($configured, '\\\\')) {
+            $root = $configured; // chemin absolu explicite, conservé tel quel
+        } else {
+            // Chemin relatif : résolu depuis la racine plateforme (survit au renommage du dossier).
+            $root = $platformRoot.DIRECTORY_SEPARATOR.str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $configured);
+        }
         if (!is_dir($root)) {
             throw new \RuntimeException('audio_import_root_missing');
         }

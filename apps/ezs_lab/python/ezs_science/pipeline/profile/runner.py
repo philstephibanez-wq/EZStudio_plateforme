@@ -450,7 +450,7 @@ def main() -> int:
             "profile_phase_preset_sha256": loaded_phase_preset.sha256,
             "profile_dependency_root": os.getenv(
                 "EZSTUDIO_PROFILE_DEP_ROOT",
-                r"H:\EZStudio_plateforme\apps\ezs_lab\var\runtime\deps\profile-r3b12",
+                str(Path(__file__).resolve().parents[3] / "var" / "runtime" / "deps" / "profile-r3b12"),
             ),
         },
         "automatic_next_stage": False,

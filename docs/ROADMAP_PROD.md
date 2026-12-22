@@ -1,0 +1,31 @@
+# Roadmap PROD — architecture cible de la plateforme
+
+## 1. Trois instances FrankenPHP dédiées (legacy intouchable)
+
+| # | Rôle | Port | Proto | Notes |
+|---|------|------|-------|-------|
+| 1 | **EZScore legacy** | 8501 (127.0.0.1) | HTTP | Cloudflare Tunnel `ezscore.legacy.logandplay.com` → origine `http://127.0.0.1:8501`. **Ne jamais modifier.** |
+| 2 | **Plateforme DEV** | 8000 | **HTTPS** | hôtes `ezstudio.local`, `dev|lab|orchestrator.ezstudio.local`, `localhost` — Caddyfile `config/frankenphp/Caddyfile.dev`, cert `H:\FRANKENPHP\certs/cert.pem` (CA « EZS Local CA » dans le magasin racine Windows ; SAN : ezstudio.local + sous-domaines + localhost + 127.0.0.1). SSO Google via loopback HTTP dédié `http://127.0.0.1:8502/connect/google` (Google n'accepte que http://127.0.0.1 en loopback) + handoff de session one-shot vers `*.ezstudio.local:8000`. |
+| 3 | **Plateforme PROD** | 8100 | HTTP (TLS par Cloudflare) | racine `H:\EZStudio_plateforme_PROD`, Caddyfile dédié : `http://ezscore.logandplay.com:8100` (front public, noyau `ezscore` figé) + hôtes admin locaux en HTTP. |
+
+- DEV est en **HTTPS** (cookies `secure` des navigateurs stricts — Brave/Edge — exigent un contexte sûr) ; PROD reste en HTTP derrière Cloudflare qui termine le TLS.
+- Lanceur `ezs <dev|prod> <commande>` ; `ezs` tout court = aide. Filtre process par nom de dossier racine.
+- `ezstudio.local` (apex) est mappé vers le noyau `orchestrator` dans `public/index.php` et servi par `Caddyfile.dev` ; entrée dans le fichier hosts Windows (`127.0.0.1 ezstudio.local`).
+
+## 2. Stratégie de déploiement PROD à chaque avancée
+
+1. Développer/tester en DEV (instance 2).
+2. Déploiement PROD (instance 3) : **maintenance 503 ON** → synchro du répertoire `_PROD` (robocopy) → warmup cache → restart `ezs prod` → tests de fumée → **maintenance OFF**.
+3. En cas de régression : rollback (réinstaller la version précédente du `_PROD`) ou maintenance ON.
+
+## 3. Auth / ACL (préreq. avant exposition PROD)
+
+- **Login + SSO dans `shared/`** : page unique `shared/templates/security/login.html.twig` (toggle œil mdp, bloc erreur), `shared/src/Security/` (GoogleAuthenticator, RoleBasedAuthSuccessHandler, handoff loopback).
+- **Cookie de session host-only** (pas de `cookie_domain`) : zéro rejet navigateur sur l'apex `ezstudio.local` ; la cible post-login est relativisée (même hôte) pour ne pas perdre la session. Fix de la boucle infinie de login sur Brave/Edge (v5.0a2).
+- Rôles `ROLE_USER` / `ROLE_ADMIN` ; **orchestrator + lab = `ROLE_ADMIN` uniquement** (access_control `^/` → ROLE_ADMIN, `^/$`, `^/(login|logout|connect/google)`, `^/shared/` publics).
+- Comptes de test (dev) : `admin@ezstudio.local` / `Admin1234!` (ROLE_ADMIN), `editor@…` / `Editor1234!`, `reader@…` / `Reader1234!`, `display@…` / `Display1234!`, `user@…` / `User1234!`.
+- Frontend ezscore : jamais d'accès direct BDD plateforme, REST authentifié uniquement.
+
+## 4. Clôture du legacy (quand la PROD sera stable)
+
+Arrêt du tunnel Cloudflare 8501 (`ezscore.legacy.logandplay.com`) et du process legacy, la plateforme PROD devient le frontal user sur `ezscore.logandplay.com`.

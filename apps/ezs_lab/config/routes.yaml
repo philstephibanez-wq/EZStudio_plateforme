@@ -8,3 +8,11 @@ shared_profiler_export:
     resource: '../../../shared/src/Controller/ProfilerExportController.php'
     type: attribute
 
+shared_auth:
+    resource: '../../../shared/src/Controller/AuthController.php'
+    type: attribute
+
+app_home:
+    path: /
+    controller: EZSLab\Controller\LabController::index
+

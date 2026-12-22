@@ -1,8 +1,31 @@
+parameters:
+    # Accueil admin après login (ROLE_ADMIN) : orchestrator. Prod : surcharger au déploiement.
+    ezs.admin_home_url: '%env(EZS_ADMIN_HOME_URL)%'
+    # URL de départ OAuth Google : loopback HTTP en dev (seule forme acceptée par Google en local),
+    # domaine public en prod. Prod : surcharger au déploiement.
+    ezs.google_start_url: '%env(EZS_GOOGLE_START_URL)%'
+
 services:
     _defaults:
         autowire: true
         autoconfigure: true
+    Shared\Security\RoleBasedAuthSuccessHandler:
+        arguments:
+            $adminHomeUrl: '%ezs.admin_home_url%'
     Shared\Controller\ProfilerExportController:
         tags: ['controller.service_arguments']
+    Shared\Controller\AuthController:
+        arguments:
+            $googleStartUrl: '%ezs.google_start_url%'
+        tags: ['controller.service_arguments']
+    Shared\Controller\LandingController:
+        tags: ['controller.service_arguments']
+    Shared\Security\GoogleAuthenticator:
+        arguments:
+            $clients: '@knpu.oauth2.registry'
+    Shared\EventSubscriber\SessionHandoffSubscriber: ~
+    Shared\Security\ActiveUserChecker: ~
+    Shared\EventSubscriber\MaintenanceSubscriber: ~
+    Shared\Domain\User\UserRepository: ~
     Shared\EventSubscriber\ProfilerExportLinkSubscriber:
         tags: ['kernel.event_subscriber']

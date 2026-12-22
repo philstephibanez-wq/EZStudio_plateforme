@@ -173,7 +173,7 @@ ezs_science/
 ```
 
 Règles :
-- `scripts/` = outils opérateur manuels uniquement ; le moteur n'y entre jamais ;
+- `bin/` = outils opérateur manuels uniquement ; le moteur n'y entre jamais ;
 - les schémas de contrats (`ezstudio.profile.v1`, …) sont des identifiants de
   données versionnés : ils ne suivent pas les renommages de code ;
 - `architecture_contracts/validate.py` épingle le worker PROFILE reviewé par

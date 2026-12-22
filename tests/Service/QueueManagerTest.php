@@ -117,4 +117,54 @@ class QueueManagerTest extends KernelTestCase
             $conn->executeStatement("UPDATE job_queue SET status = REPLACE(status, '__test_parked_', '') WHERE status LIKE '__test_parked_%'");
         }
     }
+
+    /**
+     * Régression deadlock « relance sans barrière » : un job KO relancé manuellement
+     * (waiting + manual_retry_authorized_v1) doit pouvoir être réclamé même si le
+     * fichier barrière a été nettoyé entre-temps par isPausedOnError().
+     */
+    public function testClaimWaitingJobWithRetryMarkerWithoutBarrier(): void
+    {
+        self::bootKernel();
+        $container = static::getContainer();
+        $em = $container->get(EntityManagerInterface::class);
+        $conn = $em->getConnection();
+        $this->purgeTestRows($em);
+        $conn->executeStatement("UPDATE job_queue SET status = '__test_parked_' || status WHERE status IN ('waiting', 'progressing')");
+
+        $root = dirname(__DIR__, 2);
+        $testPause = \App\Service\QueueBarrierPaths::pause($root);
+        try {
+            /** @var QueueManager $queueManager */
+            $queueManager = $container->get(QueueManager::class);
+
+            $job = $queueManager->dispatch('test_unit_retry_marker', ['step' => 1]);
+            $claimed = $queueManager->claimNextWaiting();
+            $this->assertNotNull($claimed);
+            $failed = $queueManager->markEnded((int) $claimed->getId(), true, 'subprocess_exit_1');
+            $this->assertNotNull($failed);
+            $this->assertTrue($failed->hasError());
+
+            // Barrière KO posée par markEnded, puis relance manuelle -> waiting + marqueur.
+            $this->assertFileExists($testPause);
+            $retried = $queueManager->retry((int) $job->getId(), true);
+            $this->assertNotNull($retried);
+            $this->assertEquals('waiting', $retried->getStatus());
+            $this->assertEquals('manual_retry_authorized_v1', $retried->getErrorMessage());
+
+            // La barrière est nettoyée (ex. isPausedOnError() pendant que le job est waiting).
+            if (is_file($testPause)) { unlink($testPause); }
+            clearstatcache(true, $testPause);
+
+            // Le claim doit reprendre le job malgré l'absence de barrière.
+            $reclaimed = $queueManager->claimNextWaiting();
+            $this->assertNotNull($reclaimed, 'deadlock: job waiting avec marqueur de relance non réclamé sans barrière');
+            $this->assertEquals($job->getId(), $reclaimed->getId());
+            $this->assertEquals('progressing', $reclaimed->getStatus());
+        } finally {
+            if (is_file($testPause)) { unlink($testPause); }
+            $this->purgeTestRows($em);
+            $conn->executeStatement("UPDATE job_queue SET status = REPLACE(status, '__test_parked_', '') WHERE status LIKE '__test_parked_%'");
+        }
+    }
 }

@@ -138,7 +138,13 @@ def _source_in_authorized_roots(source: Path, project_root: Path) -> bool:
     """
     platform_root = project_root.resolve(strict=True).parents[1]
     imports_path = os.getenv("EZSTUDIO_IMPORTS_ROOT", "").strip()
-    imports_root = Path(imports_path) if imports_path else platform_root / "data" / "imports"
+    if imports_path:
+        imports_root = Path(imports_path)
+        # Un chemin relatif est résolu depuis la racine plateforme, pas depuis le CWD.
+        if not imports_root.is_absolute():
+            imports_root = platform_root / imports_root
+    else:
+        imports_root = platform_root / "data" / "imports"
     try:
         resolved_source = source.resolve(strict=True)
         if not resolved_source.is_file():
