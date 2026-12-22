@@ -9,8 +9,9 @@ framework:
     router:
         utf8: true
     session:
-        # Cookie host-only (pas de cookie_domain) : posé et renvoyé par le même hôte,
-        # zéro rejet navigateur. La synchro inter-hôtes passe par le handoff de session.
+        # Domaine partagé .ezstudio.local : couvre l'apex ezstudio.local ET tous les
+        # sous-domaines (dev/lab/orchestrator) — le cookie suit sans ré-identification.
+        cookie_domain: '.ezstudio.local'
         cookie_samesite: lax
         save_path: '%kernel.project_dir%/var/sessions'
 

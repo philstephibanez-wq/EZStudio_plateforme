@@ -15,9 +15,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Domain=.ezstudio.local depuis 127.0.0.1). On passe donc par un token one-shot en query
  * (?ezs_handoff=...) qui adopte l'ID de session existant — les sessions sont des fichiers
  * partagés (var/sessions), donc la session est réellement partagée entre les hôtes.
- * Priorité 1023 : après maintenance (1024), avant la sécurité.
+ * Priorité 64 : APRÈS le session_listener (128, qui attache la session à la requête),
+ * AVANT le firewall (8). Si on tournait avant 128, hasSession() serait faux et le
+ * setId serait perdu.
  */
-#[AsEventListener(event: KernelEvents::REQUEST, priority: 1023)]
+#[AsEventListener(event: KernelEvents::REQUEST, priority: 64)]
 final class SessionHandoffSubscriber
 {
     public function __construct(
@@ -41,7 +43,18 @@ final class SessionHandoffSubscriber
         $sid = trim((string) file_get_contents($file));
         @unlink($file);
         if ($sid !== '' && preg_match('/^[a-zA-Z0-9,-]{1,128}$/', $sid) === 1) {
-            $event->getRequest()->getSession()->setId($sid);
+            $request = $event->getRequest();
+            // Nécessite lazy:false sur le firewall cible : la session est attachée à la
+            // requête dès le départ. On adopte l'ID puis on démarre la session pour que
+            // le cookie PHPSESSID soit émis dans la réponse (sinon la redirection partirait
+            // sans cookie et le noyau cible ne reconnaîtrait pas la session).
+            if ($request->hasSession()) {
+                $session = $request->getSession();
+                $session->setId($sid);
+                if (!$session->isStarted()) {
+                    $session->start();
+                }
+            }
         }
     }
 }

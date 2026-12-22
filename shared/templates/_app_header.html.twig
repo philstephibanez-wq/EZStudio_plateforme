@@ -62,6 +62,9 @@
           title="{% if qalert_vp %}{{ 'queue.voluntary_pause_banner_title'|trans({}, 'ezs_queue', qalert_locale) }}{% elseif qalert_ko %}{{ 'queue.pause_on_ko_banner_title'|trans({}, 'ezs_queue', qalert_locale) }}{% endif %}">
       ⚠ <span data-ezs-queue-alert-label>{% if qalert_vp %}{{ 'queue.alert_badge_voluntary'|trans({}, 'ezs_queue', qalert_locale) }}{% elseif qalert_ko %}{{ 'queue.alert_badge_ko'|trans({}, 'ezs_queue', qalert_locale) }}{% endif %}</span>
     </span>
+    {% if app.user %}
+    <a class="ezs-app-logout" href="{{ path('app_logout') }}" style="color:#f8fbff;text-decoration:none;font-size:13px;padding:7px 10px;border:1px solid #415164;border-radius:5px;background:#141e28" title="Se déconnecter">Déconnexion</a>
+    {% endif %}
     <div class="ezs-app-locale">
       <span id="ezs-locale-label-{{ header_id }}">Langue</span>
       <details class="ezs-locale-picker" aria-labelledby="ezs-locale-label-{{ header_id }}" title="Seule la version française est disponible">

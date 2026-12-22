@@ -19,7 +19,9 @@ security:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
         main:
-            lazy: true
+            # lazy:false : la session doit être attachée à la requête dès le départ pour
+            # que le SessionHandoffSubscriber puisse adopter l'ID (handoff inter-hôtes).
+            lazy: false
             provider: app_user_provider
             user_checker: Shared\Security\ActiveUserChecker
             custom_authenticators:

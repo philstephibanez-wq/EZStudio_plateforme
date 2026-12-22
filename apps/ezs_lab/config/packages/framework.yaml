@@ -13,7 +13,8 @@ framework:
     session:
         # Stockage dans var/ du projet : le temp Windows (AppData/Local/Temp) n'est pas
         # accessible en O_RDWR au worker FrankenPHP (Permission denied -> 500).
-        # Cookie host-only (pas de cookie_domain) : zéro rejet navigateur.
+        # Domaine partagé .ezstudio.local : couvre l'apex et tous les sous-domaines.
+        cookie_domain: '.ezstudio.local'
         cookie_samesite: lax
         # Même save_path que l'orchestrator : la session (fichier) est ainsi partagée
         # entre tous les hôtes *.ezstudio.local via le cookie domain=.ezstudio.local.
