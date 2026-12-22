@@ -19,7 +19,7 @@
     {# EZSTUDIO_HEADERS_R1 #}
     {% set ezs_header_nav %}
     <nav class="ezs-app-tabs" aria-label="Navigation principale">
-        <a href="/" {% if active_page == 'infrastructure' %}aria-current="page"{% endif %}>Infrastructure</a>
+        <a href="/infrastructure" {% if active_page == 'infrastructure' %}aria-current="page"{% endif %}>Infrastructure</a>
         <a href="/hardware" {% if active_page == 'hardware' %}aria-current="page"{% endif %}>{{ 'hardware.nav'|trans({}, 'ezs_hardware', hw_locale|default('fr')) }}</a>
         <a href="/jobs" {% if active_page == 'jobs' %}aria-current="page"{% endif %}>Ordonnanceur</a>
         <span>Déploiements · en migration</span>

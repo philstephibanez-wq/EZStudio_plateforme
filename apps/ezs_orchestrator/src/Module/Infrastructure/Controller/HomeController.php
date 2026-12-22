@@ -13,6 +13,7 @@ use Twig\Environment;
 final class HomeController
 {
     #[Route('/', name: 'ezs_v2_home', methods: ['GET'])]
+    #[Route('/infrastructure', name: 'ezs_v2_infrastructure_page', methods: ['GET'])]
     public function index(Environment $twig, EnvironmentCatalog $catalog): Response
     {
         $versionFile = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'VERSION';
