@@ -27,6 +27,13 @@
 - Comptes de test (dev) : `admin@ezstudio.local` / `Admin1234!` (ROLE_ADMIN), `editor@…` / `Editor1234!`, `reader@…` / `Reader1234!`, `display@…` / `Display1234!`, `user@…` / `User1234!`.
 - Frontend ezscore : jamais d'accès direct BDD plateforme, REST authentifié uniquement.
 
+## 3b. Front ezscore plateforme (v5.0a6-a8)
+
+- `/` = accueil public (anonyme) ; catalogue présenté en lecture seule. `/catalogue` : connecté non-admin uniquement (anonyme → 302 `/`).
+- Volet gauche repliable via ☰ dans le header partagé (masque aussi la sonde GPU sur lab/orchestrator) ; responsive PC/tablette/smartphone.
+- Poschettes servies depuis `public/uploads/covers/` ; assets `public/shared/**` versionnés depuis v5.0a7.
+- Admin → `/infrastructure` ; backoffice `/jobs`, `/hardware`, lab = ROLE_ADMIN (403 sinon).
+
 ## 4. Clôture du legacy (quand la PROD sera stable)
 
 Arrêt du tunnel Cloudflare 8501 (`ezscore.legacy.logandplay.com`) et du process legacy, la plateforme PROD devient le frontal user sur `ezscore.logandplay.com`.

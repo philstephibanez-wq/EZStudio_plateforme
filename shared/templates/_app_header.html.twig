@@ -38,6 +38,7 @@
 </style>
 <header class="ezs-app-header" data-ezs-shared-header="r1a">
   <div class="ezs-app-header-inner">
+    <button type="button" id="ezs-menu-toggle" aria-label="Masquer/afficher le volet et la sonde GPU" title="Masquer/afficher volet + sonde GPU" style="background:#141e28;border:1px solid #415164;border-radius:6px;color:#e5edf5;font-size:15px;line-height:1;padding:8px 10px;cursor:pointer;flex-shrink:0">☰</button>
     <a class="ezs-app-brand" href="{{ header_home }}" aria-label="{{ header_name }} — accueil">
       <img src="/shared/favicon/favicon-ezscore.svg" alt="" width="29" height="29">
       <span class="ezs-app-name">{{ header_name }}</span>
@@ -81,6 +82,18 @@
   </div>
 </header>
 <script>
+// Bouton ☰ du header : masque/affiche le volet latéral (#sidebar) s'il existe,
+// et la sonde GPU (widget _gpu_monitor) sur lab/orchestrator.
+document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('ezs-menu-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+        var sb = document.getElementById('sidebar');
+        if (sb) sb.classList.toggle('hidden');
+        var gpu = document.getElementById('ezs-performance-panel');
+        if (gpu) gpu.style.display = (gpu.style.display === 'none') ? '' : 'none';
+    });
+});
 // Badge d'alerte « file de traitement » : polling jQuery de l'état serveur (GET /api/queue/alert-state,
 // servi par chaque noyau). Priorité : pause volontaire (jaune) puis KO (rouge). Aucune donnée calculée
 // en JS : on ne fait que montrer/cacher et changer la classe/texte du badge rendu côté serveur.

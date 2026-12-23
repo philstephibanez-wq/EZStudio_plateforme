@@ -24,6 +24,10 @@ final class CatalogController extends AbstractController
     #[Route('/catalogue', name: 'app_catalog', methods: ['GET'])]
     public function index(): Response
     {
+        // Anonyme → accueil (le catalogue y est présenté en lecture seule).
+        if ($this->getUser() === null) {
+            return new \Symfony\Component\HttpFoundation\RedirectResponse($this->generateUrl('app_landing'));
+        }
         $dbFile = $this->projectDir . '/data/databases/ezstudio_dev.sqlite';
         if (!is_file($dbFile)) {
             $dbFile = $this->projectDir . '/data/databases/ezstudio.sqlite';

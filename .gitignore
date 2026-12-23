@@ -49,3 +49,8 @@ config/schema.json
 
 # BDD runtime orchestrator (ne pas tracker)
 apps/ezs_orchestrator/data/queue/*.sqlite*
+
+# uploads runtime (poschettes, audio)
+/public/uploads/
+/.curl*
+/nul

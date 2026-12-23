@@ -3,20 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Catalogue — EZStudio</title>
+    <title>Catalogue — EZScore</title>
     <link rel="icon" type="image/svg+xml" href="/shared/favicon/favicon-ezscore.svg">
     <link rel="stylesheet" href="/shared/css/ezs-tokens.css">
     <link rel="stylesheet" href="/shared/css/ezstudio-shared.css">
     <style>
         body{margin:0;background:#0d141b;color:#eff4fa;font-family:Arial,Segoe UI,sans-serif}
-        .cat-wrap{max-width:960px;margin:0 auto;padding:24px 20px 60px}
+        .layout{display:flex;min-height:calc(100vh - 56px)}
+        .sidebar{width:230px;flex-shrink:0;background:#0a1017;border-right:1px solid #1d2b38;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+        .sidebar.hidden{display:none}
+        .side-link{white-space:nowrap}
+        @media (max-width:900px){ .sidebar{position:fixed;left:0;top:56px;bottom:0;z-index:900;box-shadow:8px 0 24px #000a} .main{padding:16px} }
+        @media (max-width:600px){ .cat-title{font-size:18px} .song{padding:10px} .cover{width:42px;height:42px} }
+        .side-link{display:block;padding:10px 12px;border-radius:8px;color:#c6d4e2;text-decoration:none;font-size:14px}
+        .side-link:hover{background:#141e28}
+        .side-link.on{background:#17384b;color:#6ac9ff;font-weight:700}
+        .side-title{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b7186;padding:14px 12px 6px}
+        .profile{margin-top:auto;background:#111a23;border:1px solid #293745;border-radius:10px;padding:12px}
+        .profile .mail{font-size:13px;color:#c6d4e2;word-break:break-all}
+        .profile .role{font-size:10px;font-weight:700;color:#9fc3e0;text-transform:uppercase;letter-spacing:.05em}
+        .btn-logout{display:block;text-align:center;margin-top:10px;padding:9px;border-radius:8px;border:1px solid #415164;background:#141e28;color:#eff4fa;text-decoration:none;font-size:13px}
+        .btn-logout:hover{background:#263545}
+        .main{flex:1;padding:24px 28px 60px;max-width:980px}
         .cat-title{font-size:22px;font-weight:700;margin:8px 0 20px}
         .cat-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:18px}
         .cat-filters .lbl{font-size:13px;color:#a5b7c8;margin-right:6px}
         .chip{padding:6px 12px;border-radius:999px;border:1px solid #415164;background:#141e28;color:#e5edf5;font-size:13px;cursor:pointer}
         .chip.on{background:#17384b;color:#6ac9ff;border-color:#228bc6;font-weight:700}
         .song{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #293745;border-radius:10px;background:#111a23;margin-bottom:10px}
-        .song.active{border-color:#228bc6;background:#12283a}
         .cover{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#1d2b38;flex-shrink:0}
         .meta{flex:1;min-width:0}
         .t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -31,36 +45,55 @@
 {% include '@shared/_app_header.html.twig' with {
   header_id: 'ezscore', header_name: 'EZScore', header_version: platform_version|default(''), header_home: '/', header_nav: ''
 } only %}
-<div class="cat-wrap">
-    <div class="cat-title">Votre bibliothèque EZScore vous attend. Explorez vos droits d'accès.</div>
-    <div class="cat-filters" id="filters">
-        <span class="lbl">Trier par :</span>
-        <button class="chip on" data-sort="title">Titre</button>
-        <button class="chip" data-sort="artist">Interprète</button>
-        <span class="lbl" style="margin-left:18px"></span>
-        <button class="chip on" data-letter="all">Tous</button>
-        {% for L in ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'] %}
-        <button class="chip" data-letter="{{ L }}">{{ L }}</button>
-        {% endfor %}
-    </div>
-    <div id="list">
-    {% for s in songs %}
-        <div class="song" data-title="{{ s.title|e('html_attr') }}" data-artist="{{ s.artist|e('html_attr') }}">
-            {% if s.cover_path %}<img class="cover" src="{{ s.cover_path }}" alt="">{% else %}<div class="cover"></div>{% endif %}
-            <div class="meta">
-                <div class="t">{{ s.title }} <span class="badge">{{ s.status }}</span></div>
-                <div class="artist">{{ s.artist }}{% if s.author %} · {{ s.author }}{% endif %}</div>
-                <div class="sub">{% if s.composer %}Propriétaire : {{ s.composer }} · {% endif %}
-                    <span class="stars">{% for i in 1..5 %}{{ i <= (s.avg_rating|round) ? '★' : '☆' }}{% endfor %}</span>
-                    {% if s.ratings_count > 0 %}{{ s.avg_rating|round(1) }} ({{ s.ratings_count }} note(s)){% else %}Pas encore de note{% endif %}
-                </div>
-            </div>
-            <span class="arrow">›</span>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="side-title">Répertoire</div>
+        <a class="side-link on" href="{{ path('app_catalog') }}"><span>Tous les morceaux</span></a>
+        <a class="side-link" href="#"><span>Playlists</span></a>
+        <a class="side-link" href="#"><span>Groupes</span></a>
+        <a class="side-link" href="#"><span>Sessions</span></a>
+        <div class="profile">
+            {% if app.user %}
+                <div class="mail">{{ app.user.userIdentifier }}</div>
+                <div class="role">Profil</div>
+                <a class="btn-logout" href="{{ path('app_logout') }}">Déconnexion</a>
+            {% else %}
+                <div class="mail">Non connecté</div>
+                <a class="btn-logout" href="{{ path('app_login') }}">Se connecter</a>
+            {% endif %}
         </div>
-    {% else %}
-        <p>Aucune chanson dans le catalogue pour le moment.</p>
-    {% endfor %}
-    </div>
+    </aside>
+    <main class="main">
+        <div class="cat-title">Votre bibliothèque EZScore vous attend. Explorez vos droits d'accès.</div>
+        <div class="cat-filters" id="filters">
+            <span class="lbl">Trier par :</span>
+            <button class="chip on" data-sort="title">Titre</button>
+            <button class="chip" data-sort="artist">Interprète</button>
+            <span class="lbl" style="margin-left:18px"></span>
+            <button class="chip on" data-letter="all">Tous</button>
+            {% for L in ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'] %}
+            <button class="chip" data-letter="{{ L }}">{{ L }}</button>
+            {% endfor %}
+        </div>
+        <div id="list">
+        {% for s in songs %}
+            <div class="song" data-title="{{ s.title|e('html_attr') }}" data-artist="{{ s.artist|e('html_attr') }}">
+                {% if s.cover_path %}<img class="cover" src="{{ s.cover_path }}" alt="" loading="lazy">{% else %}<div class="cover"></div>{% endif %}
+                <div class="meta">
+                    <div class="t">{{ s.title }} <span class="badge">{{ s.status }}</span></div>
+                    <div class="artist">{{ s.artist }}{% if s.author %} · {{ s.author }}{% endif %}</div>
+                    <div class="sub">{% if s.composer %}Propriétaire : {{ s.composer }} · {% endif %}
+                        <span class="stars">{% for i in 1..5 %}{{ i <= (s.avg_rating|round) ? '★' : '☆' }}{% endfor %}</span>
+                        {% if s.ratings_count > 0 %}{{ s.avg_rating|round(1) }} ({{ s.ratings_count }} note(s)){% else %}Pas encore de note{% endif %}
+                    </div>
+                </div>
+                <span class="arrow">›</span>
+            </div>
+        {% else %}
+            <p>Aucune chanson dans le catalogue pour le moment.</p>
+        {% endfor %}
+        </div>
+    </main>
 </div>
 <script>
 (function(){
