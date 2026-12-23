@@ -34,6 +34,8 @@
 - Poschettes servies depuis `public/uploads/covers/` ; assets `public/shared/**` versionnés depuis v5.0a7.
 - Admin → `/infrastructure` ; backoffice `/jobs`, `/hardware`, lab = ROLE_ADMIN (403 sinon).
 
+- **Volet gauche fixe partagé** (`@shared/_app_sidebar.html.twig`, v5.0a9) : squelette commun (style `position:fixed`, carte profil, **Déconnexion**) + nav spécifique passée par chaque page (`sidebar_nav`) : catalogue (Répertoire/Playlists/Groupes/Sessions) vs orchestrator (Infrastructure/Hardware/Ordonnanceur). Masqué via ☰ header (classe `.hidden`, marge contenu ajustée).
+
 ## 4. Clôture du legacy (quand la PROD sera stable)
 
 Arrêt du tunnel Cloudflare 8501 (`ezscore.legacy.logandplay.com`) et du process legacy, la plateforme PROD devient le frontal user sur `ezscore.logandplay.com`.
