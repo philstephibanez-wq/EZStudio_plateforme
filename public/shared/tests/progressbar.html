@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Test — barre de progression (FSM)</title>
+<style>
+:root{--bg:#14161a;--card:#1c1f24;--line:#2c3138;--txt:#e8e8e8;--muted:#9aa3ad;
+--ezs-state-waiting:#64748b;--ezs-state-progressing:#2563eb;--ezs-state-cancelling:#d97706;--ezs-state-cancelled:#475569;--ezs-state-ok:#16a34a;--ezs-state-ko:#dc2626}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;max-width:760px}
+h1{font-size:16px} .meta{color:var(--muted);font-size:11px}
+.row{display:flex}
+/* --- composant partagé (mêmes classes que la macro _run_progress) --- */
+.prof-run-row{display:flex;align-items:center;gap:8px}
+.prof-run-row[hidden]{display:none!important}
+.prof-run-row progress{display:block;flex:1;height:8px;appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:#263444}
+.prof-run-row progress::-webkit-progress-bar{background:#263444}
+.prof-run-row progress::-webkit-progress-value{background:#6387af}
+.prof-run-row progress::-moz-progress-bar{background:#6387af}
+.prof-run-row[data-st="queued"] progress::-webkit-progress-value,.prof-run-row[data-st="queued"] progress::-moz-progress-bar{background:var(--ezs-state-waiting)}
+.prof-run-row[data-st="running"] progress::-webkit-progress-value,.prof-run-row[data-st="running"] progress::-moz-progress-bar{background:var(--ezs-state-progressing)}
+.prof-run-row[data-st="done"] progress::-webkit-progress-value{background:var(--ezs-state-ok)}
+.prof-run-row[data-st="failed"] progress::-webkit-progress-value{background:var(--ezs-state-ko)}
+.prof-run-row[data-st="cancelled"] progress::-webkit-progress-value{background:var(--ezs-state-cancelled)}
+.st{font-size:11px}
+.st[data-st="done"]{color:var(--ezs-state-ok)} .st[data-st="running"]{color:var(--ezs-state-progressing)}
+.st[data-st="queued"]{color:var(--ezs-state-waiting)} .st[data-st="failed"]{color:var(--ezs-state-ko)}
+.st[data-st="cancelled"]{color:var(--ezs-state-cancelled)}
+button{padding:6px 12px;border-radius:5px;border:1px solid var(--line);background:#263444;color:var(--txt);cursor:pointer;margin-right:6px}
+button:hover{background:#30363d}
+.steps{margin-top:10px;font-size:11px;color:var(--muted)}
+#log{margin-top:12px;font-size:11px;color:var(--muted);white-space:pre-wrap}
+</style></head><body>
+<h1>Test — barre de progression (FSM)</h1>
+<div class="card">
+  <div id="pb"></div>
+  <div style="margin-top:12px">
+    <button data-sim="queue">1 · File</button>
+    <button data-sim="run">2 · Running +25%</button>
+    <button data-sim="done-ok">3 · Terminé OK</button>
+    <button data-sim="done-ko">3 · Échec</button>
+    <button data-sim="ack" class="pb-ack-in" hidden>OK (refresh résultats)</button>
+    <button data-sim="reset">Reset</button>
+  </div>
+  <div id="log"></div>
+  <div class="card" style="margin-top:12px;max-width:none"><strong>Résultats</strong> <span class="meta" id="res-meta">—</span><pre id="res" style="font-size:11px;margin:8px 0 0;max-height:120px;overflow:auto"></pre></div>
+</div>
+<script src="/vendor/jquery/jquery-4.0.0.min.js"></script>
+<script src="progressbar.js"></script>
+<script>
+$(function(){
+  $('#pb').ezsProgress({
+    onTransition: function(st, pct, step){ $('#log').append(new Date().toLocaleTimeString() + '  -> ' + st + ' ' + pct + '%' + (step ? ' | ' + step : '') + String.fromCharCode(10)); },
+    onAck: function(){ $('#res-meta').text('actualise a ' + new Date().toLocaleTimeString()); $('#res').text(JSON.stringify({item_id:'1a',valeur:'...',sources:[],commentaire:'recharge le ' + new Date().toISOString()})); }
+  });
+  $('#log').append(new Date().toLocaleTimeString() + '  FSM prete' + String.fromCharCode(10));
+});
+</script>
+</body></html>

@@ -1,0 +1,150 @@
+/* EZStudio Plateforme — page de connexion partagée (charte plateforme, thème sombre) */
+:root {
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #101318;
+    color: #e8eaed;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+a { color: inherit; }
+
+.ezs-auth-topbar {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    padding: 10px 18px;
+    background: #161a1f;
+    border-bottom: 1px solid #2b3138;
+}
+.ezs-auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: #f1f5f9;
+}
+.ezs-auth-brand img { width: 30px; height: 30px; border-radius: 7px; }
+.ezs-auth-brand strong { font-size: 19px; font-weight: 800; letter-spacing: 0.02em; }
+.ezs-auth-brand small { font-size: 10px; opacity: 0.65; }
+
+.ezs-auth-shell {
+    min-height: calc(100vh - 60px);
+    display: grid;
+    place-items: center;
+    padding: 30px 16px;
+}
+.ezs-auth-card {
+    width: min(420px, 100%);
+    padding: 26px;
+    background: #161a1f;
+    border: 1px solid #2b3138;
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.ezs-auth-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    font-size: 11px;
+    color: #8b949e;
+}
+.ezs-auth-card h1 {
+    margin: 6px 0 18px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #f1f5f9;
+}
+.ezs-auth-form { display: grid; gap: 13px; }
+.ezs-auth-form label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #c6cdd4;
+}
+.ezs-auth-form input[type="email"],
+.ezs-auth-form input[type="password"] {
+    min-height: 40px;
+    padding: 8px 11px;
+    background: #0f1318;
+    border: 1px solid #343b44;
+    border-radius: 8px;
+    color: #e8eaed;
+}
+.ezs-auth-form input:focus {
+    outline: 2px solid var(--ezs-item-profile, #0ea5e9);
+    outline-offset: 1px;
+}
+.ezs-auth-remember {
+    display: flex !important;
+    grid-template-columns: none !important;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #c7d2db;
+    cursor: pointer;
+}
+.ezs-auth-remember input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--ezs-item-profile, #0ea5e9);
+    cursor: pointer;
+}
+.ezs-auth-submit {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid var(--ezs-item-profile, #0ea5e9);
+    border-radius: 8px;
+    background: var(--ezs-item-profile, #0ea5e9);
+    color: #06121c;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+}
+.ezs-auth-submit:hover { filter: brightness(1.1); }
+.ezs-auth-sep {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 14px;
+    color: #8b949e;
+    font-size: 11px;
+}
+.ezs-auth-sep::before, .ezs-auth-sep::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: #2b3138;
+}
+.ezs-auth-google {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid #3a4653;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1d2329;
+    font-weight: 800;
+}
+.ezs-auth-google:hover { background: #eef1f4; }
+.ezs-auth-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #8b949e;
+}
+.ezs-auth-error {
+    padding: 10px 12px;
+    margin: 0 0 14px;
+    border-radius: 8px;
+    background: rgba(220, 38, 38, 0.18);
+    border: 1px solid rgba(220, 38, 38, 0.55);
+    color: #fca5a5;
+    font-size: 13px;
+}
