@@ -21,7 +21,8 @@
 ## 3. Auth / ACL (préreq. avant exposition PROD)
 
 - **Login + SSO dans `shared/`** : page unique `shared/templates/security/login.html.twig` (toggle œil mdp, bloc erreur), `shared/src/Security/` (GoogleAuthenticator, RoleBasedAuthSuccessHandler, handoff loopback).
-- **Cookie de session host-only** (pas de `cookie_domain`) : zéro rejet navigateur sur l'apex `ezstudio.local` ; la cible post-login est relativisée (même hôte) pour ne pas perdre la session. Fix de la boucle infinie de login sur Brave/Edge (v5.0a2).
+- **Cookie de session `domain=.ezstudio.local`** : couvre l'apex `ezstudio.local` ET tous les sous-domaines — la session admin suit sur dev/lab/orchestrator sans ré-identification. Cible post-login relativisée (même hôte). Fix de la boucle infinie de login sur Brave/Edge (v5.0a2).
+- **Déconnexion** : lien « Déconnexion » dans le header partagé ; `ApexLogoutSuccessHandler` (listener `LogoutEvent`) redirige vers `https://ezstudio.local:8000/` depuis n'importe quel hôte (v5.0a5).
 - Rôles `ROLE_USER` / `ROLE_ADMIN` ; **orchestrator + lab = `ROLE_ADMIN` uniquement** (access_control `^/` → ROLE_ADMIN, `^/$`, `^/(login|logout|connect/google)`, `^/shared/` publics).
 - Comptes de test (dev) : `admin@ezstudio.local` / `Admin1234!` (ROLE_ADMIN), `editor@…` / `Editor1234!`, `reader@…` / `Reader1234!`, `display@…` / `Display1234!`, `user@…` / `User1234!`.
 - Frontend ezscore : jamais d'accès direct BDD plateforme, REST authentifié uniquement.

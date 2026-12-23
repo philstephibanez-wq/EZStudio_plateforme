@@ -24,6 +24,7 @@ services:
         arguments:
             $clients: '@knpu.oauth2.registry'
     Shared\EventSubscriber\SessionHandoffSubscriber: ~
+    Shared\Security\ApexLogoutSuccessHandler: ~
     Shared\Security\ActiveUserChecker: ~
     Shared\EventSubscriber\MaintenanceSubscriber: ~
     Shared\Domain\User\UserRepository: ~
