@@ -20,6 +20,8 @@ services:
         tags: ['controller.service_arguments']
     Shared\Controller\LandingController:
         tags: ['controller.service_arguments']
+    Shared\Controller\CatalogController:
+        tags: ['controller.service_arguments']
     Shared\Security\GoogleAuthenticator:
         arguments:
             $clients: '@knpu.oauth2.registry'

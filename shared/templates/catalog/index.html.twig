@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalogue — EZStudio</title>
+    <link rel="icon" type="image/svg+xml" href="/shared/favicon/favicon-ezscore.svg">
+    <link rel="stylesheet" href="/shared/css/ezs-tokens.css">
+    <link rel="stylesheet" href="/shared/css/ezstudio-shared.css">
+    <style>
+        body{margin:0;background:#0d141b;color:#eff4fa;font-family:Arial,Segoe UI,sans-serif}
+        .cat-wrap{max-width:960px;margin:0 auto;padding:24px 20px 60px}
+        .cat-title{font-size:22px;font-weight:700;margin:8px 0 20px}
+        .cat-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:18px}
+        .cat-filters .lbl{font-size:13px;color:#a5b7c8;margin-right:6px}
+        .chip{padding:6px 12px;border-radius:999px;border:1px solid #415164;background:#141e28;color:#e5edf5;font-size:13px;cursor:pointer}
+        .chip.on{background:#17384b;color:#6ac9ff;border-color:#228bc6;font-weight:700}
+        .song{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #293745;border-radius:10px;background:#111a23;margin-bottom:10px}
+        .song.active{border-color:#228bc6;background:#12283a}
+        .cover{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#1d2b38;flex-shrink:0}
+        .meta{flex:1;min-width:0}
+        .t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+        .badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#243447;color:#9fc3e0;text-transform:uppercase;letter-spacing:.04em}
+        .artist{font-size:13px;color:#c6d4e2}
+        .sub{font-size:12px;color:#8fa3b5}
+        .stars{color:#f5b942;font-size:12px}
+        .arrow{color:#5b7186;font-size:18px}
+    </style>
+</head>
+<body>
+{% include '@shared/_app_header.html.twig' with {
+  header_id: 'ezscore', header_name: 'EZScore', header_version: platform_version|default(''), header_home: '/', header_nav: ''
+} only %}
+<div class="cat-wrap">
+    <div class="cat-title">Votre bibliothèque EZScore vous attend. Explorez vos droits d'accès.</div>
+    <div class="cat-filters" id="filters">
+        <span class="lbl">Trier par :</span>
+        <button class="chip on" data-sort="title">Titre</button>
+        <button class="chip" data-sort="artist">Interprète</button>
+        <span class="lbl" style="margin-left:18px"></span>
+        <button class="chip on" data-letter="all">Tous</button>
+        {% for L in ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'] %}
+        <button class="chip" data-letter="{{ L }}">{{ L }}</button>
+        {% endfor %}
+    </div>
+    <div id="list">
+    {% for s in songs %}
+        <div class="song" data-title="{{ s.title|e('html_attr') }}" data-artist="{{ s.artist|e('html_attr') }}">
+            {% if s.cover_path %}<img class="cover" src="{{ s.cover_path }}" alt="">{% else %}<div class="cover"></div>{% endif %}
+            <div class="meta">
+                <div class="t">{{ s.title }} <span class="badge">{{ s.status }}</span></div>
+                <div class="artist">{{ s.artist }}{% if s.author %} · {{ s.author }}{% endif %}</div>
+                <div class="sub">{% if s.composer %}Propriétaire : {{ s.composer }} · {% endif %}
+                    <span class="stars">{% for i in 1..5 %}{{ i <= (s.avg_rating|round) ? '★' : '☆' }}{% endfor %}</span>
+                    {% if s.ratings_count > 0 %}{{ s.avg_rating|round(1) }} ({{ s.ratings_count }} note(s)){% else %}Pas encore de note{% endif %}
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+    {% else %}
+        <p>Aucune chanson dans le catalogue pour le moment.</p>
+    {% endfor %}
+    </div>
+</div>
+<script>
+(function(){
+    var chips = document.querySelectorAll('.chip');
+    var sortKey = 'title', letter = 'all';
+    function apply(){
+        var items = Array.prototype.slice.call(document.querySelectorAll('#list .song'));
+        items.sort(function(a,b){ return (a.dataset[sortKey]||'').localeCompare(b.dataset[sortKey]||'', 'fr', {sensitivity:'base'}); });
+        if (letter !== 'all') items = items.filter(function(el){ return (el.dataset.title||'').toUpperCase().charAt(0) === letter; });
+        items.forEach(function(el){ document.getElementById('list').appendChild(el); });
+    }
+    chips.forEach(function(c){
+        c.addEventListener('click', function(){
+            if (c.dataset.sort) { sortKey = c.dataset.sort; document.querySelectorAll('[data-sort]').forEach(function(x){x.classList.toggle('on', x===c);}); }
+            else { letter = c.dataset.letter; document.querySelectorAll('[data-letter]').forEach(function(x){x.classList.toggle('on', x===c);}); }
+            apply();
+        });
+    });
+})();
+</script>
+</body>
+</html>

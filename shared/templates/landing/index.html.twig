@@ -68,7 +68,7 @@
     </a>
     <div class="topbar-actions">
         {% if is_authenticated %}
-            <a class="btn-login" href="{{ path('app_home') }}">Ouvrir l'application</a>
+            <a class="btn-login" href="{{ is_granted('ROLE_ADMIN') ? path('ezs_v2_infrastructure_page') : path('app_catalog') }}">Ouvrir l'application</a>
         {% else %}
             <a class="btn-login" href="{{ path('app_login') }}">Se connecter</a>
         {% endif %}

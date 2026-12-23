@@ -3,6 +3,10 @@ shared_landing:
     resource: '../../../shared/src/Controller/LandingController.php'
     type: attribute
 
+shared_catalog:
+    resource: '../../../shared/src/Controller/CatalogController.php'
+    type: attribute
+
 controllers:
     resource:
         path: ../src/Module/

@@ -37,7 +37,7 @@ final class RoleBasedAuthSuccessHandler implements AuthenticationSuccessHandlerI
     {
         $target = in_array('ROLE_ADMIN', $token->getRoleNames(), true)
             ? $this->adminHomeUrl
-            : '/';
+            : '/catalogue';
 
         // Cookie de session host-only : une cible absolue vers un autre hôte
         // (*.ezstudio.local) perdrait la session -> boucle login. On relativise

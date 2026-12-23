@@ -26,7 +26,9 @@ final class AuthController extends AbstractController
     public function login(AuthenticationUtils $authUtils): Response
     {
         if ($this->getUser() !== null) {
-            return new RedirectResponse($this->generateUrl('app_home'));
+            // Même logique que RoleBasedAuthSuccessHandler : admin → backoffice, autres → catalogue.
+            $target = $this->isGranted('ROLE_ADMIN') ? 'ezs_v2_infrastructure_page' : 'app_catalog';
+            return new RedirectResponse($this->generateUrl($target));
         }
         return $this->render('@shared/security/login.html.twig', [
             'error' => $authUtils->getLastAuthenticationError(),
