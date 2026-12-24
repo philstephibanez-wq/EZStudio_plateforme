@@ -28,20 +28,33 @@ final class CatalogController extends AbstractController
         if ($this->getUser() === null) {
             return new \Symfony\Component\HttpFoundation\RedirectResponse($this->generateUrl('app_landing'));
         }
-        $dbFile = $this->projectDir . '/data/databases/ezstudio_dev.sqlite';
+        // Ezscore plateforme lit la BDD du lab (plateforme) : c'est elle qui a les chansons + pochettes.
+        $dbFile = $this->projectDir . '/data/databases/EZS_Lab.sqlite';
         if (!is_file($dbFile)) {
-            $dbFile = $this->projectDir . '/data/databases/ezstudio.sqlite';
+            $dbFile = $this->projectDir . '/data/databases/ezstudio_dev.sqlite';
         }
         $songs = [];
+        $coversDir = $this->projectDir . '/data/uploads/covers';
         if (is_file($dbFile)) {
             $db = new PDO('sqlite:' . $dbFile);
             $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $songs = $db->query(
-                "SELECT s.id, s.title, s.artist, s.author, s.composer, s.status, s.cover_path, s.published_at,
-                        COALESCE(AVG(r.rating), 0) AS avg_rating, COUNT(r.id) AS ratings_count
-                 FROM songs s LEFT JOIN song_ratings r ON r.song_id = s.id
-                 GROUP BY s.id ORDER BY s.title COLLATE NOCASE"
-            )->fetchAll(PDO::FETCH_ASSOC);
+            // Schéma lab : songs(id,title,artist,source_filename,audio_sha256,...).
+            // Pochette = /uploads/covers/<audio_sha256>.<ext> (même convention que le lab).
+            $rows = $db->query('SELECT id, title, artist, audio_sha256 FROM songs ORDER BY title COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as $r) {
+                $cover = null;
+                $hash = strtolower(trim((string) ($r['audio_sha256'] ?? '')));
+                if (preg_match('/\A[0-9a-f]{64}\z/', $hash)) {
+                    foreach (['jpg', 'png', 'webp', 'avif'] as $ext) {
+                        if (is_file($coversDir . '/' . $hash . '.' . $ext)) { $cover = '/uploads/covers/' . $hash . '.' . $ext; break; }
+                    }
+                }
+                $songs[] = [
+                    'id' => $r['id'], 'title' => $r['title'], 'artist' => $r['artist'],
+                    'author' => null, 'composer' => null, 'status' => 'imported',
+                    'cover_path' => $cover, 'avg_rating' => 0, 'ratings_count' => 0,
+                ];
+            }
         }
 
         $versionFile = $this->projectDir . '/VERSION';

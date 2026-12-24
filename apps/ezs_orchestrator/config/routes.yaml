@@ -7,6 +7,10 @@ shared_catalog:
     resource: '../../../shared/src/Controller/CatalogController.php'
     type: attribute
 
+shared_cover:
+    resource: '../../../shared/src/Controller/CoverController.php'
+    type: attribute
+
 controllers:
     resource:
         path: ../src/Module/

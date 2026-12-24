@@ -36,6 +36,8 @@
 
 - **Volet gauche fixe partagé** (`@shared/_app_sidebar.html.twig`, v5.0a9) : squelette commun (style `position:fixed`, carte profil, **Déconnexion**) + nav spécifique passée par chaque page (`sidebar_nav`) : catalogue (Répertoire/Playlists/Groupes/Sessions) vs orchestrator (Infrastructure/Hardware/Ordonnanceur). Masqué via ☰ header (classe `.hidden`, marge contenu ajustée).
 
+- **Catalogue ezscore = BDD lab plateforme** (`EZS_Lab.sqlite`, v5.0a10) : chansons + pochettes via `/uploads/covers/<hash>.<ext>`.
+
 ## 4. Clôture du legacy (quand la PROD sera stable)
 
 Arrêt du tunnel Cloudflare 8501 (`ezscore.legacy.logandplay.com`) et du process legacy, la plateforme PROD devient le frontal user sur `ezscore.logandplay.com`.

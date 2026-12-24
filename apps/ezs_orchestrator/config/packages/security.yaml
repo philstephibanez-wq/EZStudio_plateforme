@@ -51,6 +51,7 @@ security:
         - { path: ^/internal/hardware/inventory$, roles: ROLE_HARDWARE_READ }
         - { path: ^/$, roles: PUBLIC_ACCESS }
         - { path: ^/catalogue, roles: PUBLIC_ACCESS }
+        - { path: ^/uploads/covers/, roles: PUBLIC_ACCESS }
         - { path: ^/(login|logout|connect/google), roles: PUBLIC_ACCESS }
         - { path: ^/shared/, roles: PUBLIC_ACCESS }
         - { path: ^/api/queue, ips: [127.0.0.1, '::1'], roles: PUBLIC_ACCESS }
