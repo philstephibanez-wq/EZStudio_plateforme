@@ -1,0 +1,46 @@
+{# Volet gauche fixe partage : nav (sidebar_nav) + profil + deconnexion. Masque via ☰ (.hidden). #}
+<style>
+.ezs-sidebar{position:fixed;left:0;top:56px;bottom:0;width:230px;background:#0a1017;border-right:1px solid #1d2b38;padding:18px 14px;display:flex;flex-direction:column;gap:4px;z-index:800;overflow-y:auto}
+.ezs-sidebar.hidden{display:none}
+.ezs-sidebar .side-title{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b7186;padding:14px 12px 6px}
+.ezs-sidebar .side-link{display:block;padding:10px 12px;border-radius:8px;color:#c6d4e2;text-decoration:none;font-size:14px;white-space:nowrap}
+.ezs-sidebar .side-link:hover{background:#141e28}
+.ezs-sidebar .side-link.on{background:#17384b;color:#6ac9ff;font-weight:700}
+.ezs-sidebar .profile{margin-top:auto;background:#111a23;border:1px solid #293745;border-radius:10px;padding:12px}
+.ezs-sidebar .profile .mail{font-size:13px;color:#c6d4e2;word-break:break-all}
+.ezs-sidebar .profile .role{font-size:10px;font-weight:700;color:#9fc3e0;text-transform:uppercase;letter-spacing:.05em}
+.ezs-sidebar .btn-logout{display:block;text-align:center;margin-top:10px;padding:9px;border-radius:8px;border:1px solid #415164;background:#141e28;color:#eff4fa;text-decoration:none;font-size:13px}
+.ezs-sidebar .btn-logout:hover{background:#263545}
+.ezs-body{margin-left:230px}
+.ezs-body.no-sidebar{margin-left:0}
+@media (max-width:900px){ .ezs-body{margin-left:0} .ezs-sidebar{box-shadow:8px 0 24px #000a} }
+</style>
+<aside class="ezs-sidebar" id="sidebar">
+    {% if sidebar_nav is defined and sidebar_nav %}{{ sidebar_nav|raw }}{% endif %}
+    <div class="side-title">Compte</div>
+    <div class="profile">
+        {% if app.user %}
+            <div class="mail">{{ app.user.userIdentifier }}</div>
+            <div class="role">Profil</div>
+            <a class="btn-logout" href="{{ path('app_logout') }}">Déconnexion</a>
+        {% else %}
+            <div class="mail">Non connecté</div>
+            <a class="btn-logout" href="{{ path('app_login') }}">Se connecter</a>
+        {% endif %}
+    </div>
+</aside>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('ezs-menu-toggle');
+    var sb = document.getElementById('sidebar');
+    if (!btn || !sb) return;
+    btn.addEventListener('click', function () {
+        sb.classList.toggle('hidden');
+        document.querySelectorAll('.ezs-body').forEach(function (el) {
+            el.classList.toggle('no-sidebar', sb.classList.contains('hidden'));
+        });
+        var gpu = document.getElementById('ezs-performance-panel');
+        if (gpu) gpu.style.display = (gpu.style.display === 'none') ? '' : 'none';
+    });
+});
+</script>

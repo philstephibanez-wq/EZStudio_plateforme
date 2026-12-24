@@ -45,25 +45,16 @@
 {% include '@shared/_app_header.html.twig' with {
   header_id: 'ezscore', header_name: 'EZScore', header_version: platform_version|default(''), header_home: '/', header_nav: ''
 } only %}
+{% set sidebar_nav %}
+    <div class="side-title">Répertoire</div>
+    <a class="side-link on" href="{{ path('app_catalog') }}">Tous les morceaux</a>
+    <a class="side-link" href="#">Playlists</a>
+    <a class="side-link" href="#">Groupes</a>
+    <a class="side-link" href="#">Sessions</a>
+{% endset %}
+{% include '@shared/_app_sidebar.html.twig' with { sidebar_nav: sidebar_nav } %}
 <div class="layout">
-    <aside class="sidebar" id="sidebar">
-        <div class="side-title">Répertoire</div>
-        <a class="side-link on" href="{{ path('app_catalog') }}"><span>Tous les morceaux</span></a>
-        <a class="side-link" href="#"><span>Playlists</span></a>
-        <a class="side-link" href="#"><span>Groupes</span></a>
-        <a class="side-link" href="#"><span>Sessions</span></a>
-        <div class="profile">
-            {% if app.user %}
-                <div class="mail">{{ app.user.userIdentifier }}</div>
-                <div class="role">Profil</div>
-                <a class="btn-logout" href="{{ path('app_logout') }}">Déconnexion</a>
-            {% else %}
-                <div class="mail">Non connecté</div>
-                <a class="btn-logout" href="{{ path('app_login') }}">Se connecter</a>
-            {% endif %}
-        </div>
-    </aside>
-    <main class="main">
+    <main class="main ezs-body">
         <div class="cat-title">Votre bibliothèque EZScore vous attend. Explorez vos droits d'accès.</div>
         <div class="cat-filters" id="filters">
             <span class="lbl">Trier par :</span>

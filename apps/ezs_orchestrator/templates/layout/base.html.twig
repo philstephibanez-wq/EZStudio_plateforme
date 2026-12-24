@@ -30,7 +30,16 @@
       header_home: '/', header_nav: ezs_header_nav
     } only %}
     {% include '@shared/_gpu_monitor.html.twig' %}
+    {% set sidebar_nav %}
+    <div class="side-title">Orchestrator</div>
+    <a class="side-link{% if active_page == 'infrastructure' %} on{% endif %}" href="/infrastructure">Infrastructure</a>
+    <a class="side-link{% if active_page == 'hardware' %} on{% endif %}" href="/hardware">Matériel</a>
+    <a class="side-link{% if active_page == 'jobs' %} on{% endif %}" href="/jobs">Ordonnanceur</a>
+    {% endset %}
+    {% include '@shared/_app_sidebar.html.twig' with { sidebar_nav: sidebar_nav } %}
+    <div class="ezs-body">
     {% block content %}{% endblock %}
+    </div>
 {% if app.environment == 'dev' %}
 <footer class="container-fluid py-2 border-top border-secondary-subtle small text-end"><a href="/_profiler" target="_blank" rel="noopener noreferrer" class="link-secondary text-decoration-none">Symfony Profiler</a> <a href="/_profiler-export" style="margin-left:10px;color:#c9d1d9;text-decoration:none;border:1px solid #464c54;padding:2px 8px;border-radius:4px">Export Profiler</a></footer>
 {% endif %}
