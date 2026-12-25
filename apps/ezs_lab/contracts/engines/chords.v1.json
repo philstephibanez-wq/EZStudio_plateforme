@@ -1,0 +1,49 @@
+{
+    "schema": "ezstudio.chords.engine.v1",
+    "engine": "chords",
+    "label": "Analyse harmonique (chord timeline) — script chord_timeline_analysis.py",
+    "job_kind": "chords",
+    "output_contract": "ezstudio.chords.v1",
+    "runner": {
+        "script": "analysis/chord_timeline_analysis.py",
+        "python": [
+            ".venv-py313/Scripts/python.exe (Windows)",
+            ".venv-py313/bin/python (Unix)",
+            "python (fallback)"
+        ]
+    },
+    "cli": {
+        "audio": "--audio <path>",
+        "stems": "--stem <path> (répété: bass, guitar, piano, other)",
+        "drums": "--drums <path>",
+        "level": "--level <intermediate|expert> (défaut: intermediate)",
+        "time_signature": "--time-signature <ex: 4/4> (défaut: auto)",
+        "filter_noise": "--filter-noise (flag)",
+        "progress_file": "--progress-file <path>",
+        "output": "--output <path>"
+    },
+    "inputs": [
+        "audio source",
+        "stems bass/guitar/piano/other (optionnels)",
+        "drums (optionnel)",
+        "song.chord_analysis_level",
+        "song.time_signature",
+        "song.chord_noise_filter_enabled"
+    ],
+    "presets": {
+        "intermediate": {
+            "level": "intermediate",
+            "time_signature": "auto",
+            "filter_noise": false
+        },
+        "expert": {
+            "level": "expert",
+            "time_signature": "auto",
+            "filter_noise": true
+        }
+    },
+    "fingerprint": {
+        "algorithm": "sha256-canonical-json",
+        "sha256": "6ab929153d0683f9637c7a55a76dccc42e046b27635d9c4762750c37e4ae96db"
+    }
+}

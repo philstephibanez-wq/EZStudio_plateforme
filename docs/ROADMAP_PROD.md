@@ -38,6 +38,8 @@
 
 - **Catalogue ezscore = BDD lab plateforme** (`EZS_Lab.sqlite`, v5.0a10) : chansons + pochettes via `/uploads/covers/<hash>.<ext>`.
 
+- **Moteurs déclaratifs lab (v5.0a11)** : `contracts/engines/chords.v1.json` (chord-N = évolution du même moteur) et `lyrics.v1.json`, sha256 canonique, mêmes paramètres que legacy, timeline commune. **Profile inchangé.**
+
 ## 4. Clôture du legacy (quand la PROD sera stable)
 
 Arrêt du tunnel Cloudflare 8501 (`ezscore.legacy.logandplay.com`) et du process legacy, la plateforme PROD devient le frontal user sur `ezscore.logandplay.com`.

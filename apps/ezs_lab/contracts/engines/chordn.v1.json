@@ -1,0 +1,38 @@
+{
+    "schema": "ezstudio.chords.engine.v1",
+    "engine": "chordn",
+    "label": "Chord-N (n-grammes harmoniques) — variante du moteur chords",
+    "job_kind": "chordn",
+    "output_contract": "ezstudio.chords.v1",
+    "extends": "chords.v1.json",
+    "runner": {
+        "script": "analysis/chord_timeline_analysis.py",
+        "extra_args": [
+            "--ngram"
+        ]
+    },
+    "cli": {
+        "audio": "--audio <path>",
+        "stems": "--stem <path> (répété)",
+        "drums": "--drums <path>",
+        "level": "--level <intermediate|expert> (défaut: intermediate)",
+        "time_signature": "--time-signature (défaut: auto)",
+        "ngram": "--ngram (active le mode chord-N)"
+    },
+    "presets": {
+        "intermediate": {
+            "level": "intermediate",
+            "ngram": true,
+            "filter_noise": false
+        },
+        "expert": {
+            "level": "expert",
+            "ngram": true,
+            "filter_noise": true
+        }
+    },
+    "fingerprint": {
+        "algorithm": "sha256-canonical-json",
+        "sha256": "903ce4cc9f832dc988038e252714b0e4d21f129850f3cc65d79972935b48a702"
+    }
+}

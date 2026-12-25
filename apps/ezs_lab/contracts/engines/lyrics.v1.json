@@ -1,0 +1,43 @@
+{
+    "schema": "ezstudio.lyrics.engine.v1",
+    "engine": "lyrics",
+    "label": "Paroles — API Lyrics.ovh (suggest + fetch)",
+    "job_kind": "lyrics",
+    "output_contract": "ezstudio.lyrics.v1",
+    "api": {
+        "base_url": "https://api.lyrics.ovh",
+        "suggest_path": "/v1/suggest/{query}",
+        "lyrics_path": "/v1/{artist}/{title}",
+        "default_limit": 8,
+        "timeout_seconds": 8
+    },
+    "matching": {
+        "fields": [
+            "artist",
+            "title"
+        ],
+        "album_bonus": true,
+        "cover": true,
+        "available": true,
+        "score": true
+    },
+    "inputs": [
+        "song.artist",
+        "song.title",
+        "song.album (optionnel)"
+    ],
+    "presets": {
+        "default": {
+            "limit": 8,
+            "timeout_seconds": 8
+        },
+        "large": {
+            "limit": 20,
+            "timeout_seconds": 15
+        }
+    },
+    "fingerprint": {
+        "algorithm": "sha256-canonical-json",
+        "sha256": "fe18f6dae127cb77fdb3c0874feea4c00ede1c29c3017c87065ff4f38a4d2adf"
+    }
+}
