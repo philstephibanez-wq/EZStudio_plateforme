@@ -818,6 +818,52 @@ SQL;
 
         return $jobId;
     }
+    public function queueScientificLyricsJob(
+        int $benchmarkRunId,
+        int $scientificRunId,
+        string $artist,
+        string $title
+    ): int {
+        $run = $this->run($benchmarkRunId);
+        if ($run === null) {
+            throw new \RuntimeException("benchmark_run_not_found");
+        }
+        if ($scientificRunId <= 0) {
+            throw new \InvalidArgumentException("scientific_run_id_required");
+        }
+
+        $request = [
+            "run_id" => $benchmarkRunId,
+            "scientific_run_id" => $scientificRunId,
+            "artist" => $artist,
+            "title" => $title,
+            "audio_sha256" => (string)($run["audio_sha256"] ?? ""),
+            "execution_contract" => "ezstudio.lyrics.v1",
+        ];
+        $now = gmdate("c");
+
+        $stmt = $this->pdo()->prepare(
+            "INSERT INTO analysis_jobs(
+                run_id,scientific_run_id,song_id,
+                kind,status,progress,request_json,error,created_at,updated_at,dispatch_owner
+             ) VALUES(?,?,?,?,?,?,?,?,?,?,?)"
+        );
+        $stmt->execute([
+            $benchmarkRunId,
+            $scientificRunId,
+            (int)$run["song_id"],
+            "lyrics_scientific",
+            "queued",
+            0,
+            json_encode($request, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            null,
+            $now,
+            $now,
+            "orchestrator",
+        ]);
+        return (int)$this->pdo()->lastInsertId();
+    }
+
 
     private function isDistributedAnalysisJob(array $job): bool
     {

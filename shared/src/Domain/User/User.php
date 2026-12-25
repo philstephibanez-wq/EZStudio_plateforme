@@ -57,6 +57,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->createdAt = new \DateTimeImmutable();
     }
 
+    /**
+     * Hydrate un compte depuis une ligne SQL de la table users (provider non-ORM,
+     * ex. OrchestratorUserProvider qui lit la BDD orchestrator sans passer par Doctrine).
+     */
+    public static function fromDatabaseRow(array $row): self
+    {
+        $u = new self();
+        $id = $row['id'] ?? null;
+        if ($id !== null) {
+            $prop = new \ReflectionProperty(self::class, 'id');
+            $prop->setValue($u, (int) $id);
+        }
+        $u->setEmail((string) ($row['email'] ?? ''));
+        $u->setDisplayName((string) ($row['display_name'] ?? $row['displayName'] ?? ''));
+        $u->setPassword(isset($row['password']) ? (string) $row['password'] : null);
+        $roles = $row['roles'] ?? '[]';
+        $decoded = is_string($roles) ? json_decode($roles, true) : $roles;
+        $u->setRoles(is_array($decoded) ? $decoded : []);
+        $u->setActive((bool) ($row['active'] ?? true));
+        $u->setGoogleSub(isset($row['google_sub']) ? (string) $row['google_sub'] : null);
+        $u->setAvatarUrl(isset($row['avatar_url']) ? (string) $row['avatar_url'] : null);
+        $u->setLocale((string) ($row['locale'] ?? 'fr'));
+        if (!empty($row['created_at'])) {
+            try {
+                $prop = new \ReflectionProperty(self::class, 'createdAt');
+                $prop->setValue($u, new \DateTimeImmutable((string) $row['created_at']));
+            } catch (\Throwable) {
+                // createdAt garde la valeur par défaut
+            }
+        }
+        return $u;
+    }
+
     public function getId(): ?int { return $this->id; }
     public function getEmail(): string { return $this->email; }
     public function setEmail(string $email): self { $this->email = mb_strtolower(trim($email)); return $this; }

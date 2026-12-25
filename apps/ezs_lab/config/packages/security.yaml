@@ -9,10 +9,11 @@ security:
         Shared\Domain\User\User: 'auto'
 
     providers:
+        # Comptes lus dans la BDD orchestrator (source de vérité unique), pas dans
+        # EZS_Lab.sqlite : le refresh du token de session doit fonctionner sur lab.ezstudio.local
+        # après un login sur l'apex (session fichier partagée, provider cross-noyau).
         app_user_provider:
-            entity:
-                class: Shared\Domain\User\User
-                property: email
+            id: Shared\Security\OrchestratorUserProvider
 
     firewalls:
         dev:

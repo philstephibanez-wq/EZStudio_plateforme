@@ -40,6 +40,10 @@
 
 - **Moteurs déclaratifs lab (v5.0a11)** : `contracts/engines/chords.v1.json` (chord-N = évolution du même moteur) et `lyrics.v1.json`, sha256 canonique, mêmes paramètres que legacy, timeline commune. **Profile inchangé.**
 
+- **UI lab STEMS/CHORDS/LYRICS branchée sur la FIFO globale (v5.0a12)** : boutons ▶ du workbench (`templates/profile/home.html.twig`) → `lab_stems_analyze` / `lab_chords_experiment_create` / `lab_lyrics_analyze` (POST) → `analysis_jobs` (`dispatch_owner=orchestrator`) → `OrchestratorQueueClient->dispatch('lab', …)` → `job_queue` orchestrator (FIFO R1, `waiting`). Vérifié E2E en dev : login apex → `lab.ezstudio.local` 200, POST lyrics → job `waiting` #N dans `job_queue`. Deux fix inclus :
+  - **Auth cross-host lab** : `Shared\Security\OrchestratorUserProvider` lit les comptes en PDO dans `EZS_Orchestrator.sqlite` (source de vérité unique) — le provider entity de lab lisait `EZS_Lab.sqlite` et le refresh du token échouait (`Username could not be found {"id":9}`) → 302 `/login` sur `lab.ezstudio.local`. `User::fromDatabaseRow()` ajouté. `apps/ezs_lab/config/packages/security.yaml` utilise ce provider.
+  - **`ORCHESTRATOR_BASE_URL` en `https://`** (`.env`, `.env.local`) : le port 8000 dev ne sert qu'en HTTPS, `http://` faisait répondre Caddy en HTML → `JsonException` au dispatch.
+
 ## 4. Clôture du legacy (quand la PROD sera stable)
 
 Arrêt du tunnel Cloudflare 8501 (`ezscore.legacy.logandplay.com`) et du process legacy, la plateforme PROD devient le frontal user sur `ezscore.logandplay.com`.

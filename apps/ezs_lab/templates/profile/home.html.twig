@@ -165,15 +165,21 @@
   <td>
     <div class="catalog-actions">
       {% set actions = [
-        {key:'profile', label:'PROFILE', route:'workbench_profile', cascade:'PROFILE + STEMS + CHORDS/N + LYRICS'},
-        {key:'stems', label:'STEMS', route:'workbench_stems', cascade:'STEMS + CHORDS/N + LYRICS'},
-        {key:'chords', label:'CHORDS', route:'lab_chords_experiment', cascade:'CHORDS/N + LYRICS'},
-        {key:'lyrics', label:'LYRICS', route:'workbench_lyrics', cascade:'LYRICS'}
+        {key:'profile', label:'PROFILE', route:'workbench_profile', cascade:'PROFILE + STEMS + CHORDS/N + LYRICS', launch:null},
+        {key:'stems', label:'STEMS', route:'workbench_stems', cascade:'STEMS + CHORDS/N + LYRICS', launch:'lab_stems_analyze'},
+        {key:'chords', label:'CHORDS', route:'lab_chords_experiment', cascade:'CHORDS/N + LYRICS', launch:'lab_chords_experiment_create'},
+        {key:'lyrics', label:'LYRICS', route:'workbench_lyrics', cascade:'LYRICS', launch:'lab_lyrics_analyze'}
       ] %}
       {% for action in actions %}
         {% set state = attribute(song, action.key) %}
         <span class="catalog-phase-action">
           <a class="button secondary{{ state.state == 'done' ? ' catalog-phase-ready' : '' }}" href="{{ path(action.route,{song:song.id}) }}">{{ action.label }}</a>
+          {% if action.launch and state.state in ['none','error'] %}
+          <form method="post" action="{{ path(action.launch) }}" style="display:inline" title="Lancer {{ action.label }} dans la FIFO">
+            <input type="hidden" name="song" value="{{ song.id }}">
+            <button type="submit" class="secondary catalog-launch" title="Lancer {{ action.label }} (FIFO Orchestrator)">▶</button>
+          </form>
+          {% endif %}
           {% if state.state != 'none' %}
           <form method="post"
                 action="{{ path('catalog_phase_delete',{id:song.id,phase:action.key}) }}"

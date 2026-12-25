@@ -30,6 +30,9 @@ services:
     Shared\EventSubscriber\SessionHandoffSubscriber: ~
     Shared\Security\ApexLogoutSuccessHandler: ~
     Shared\Security\ActiveUserChecker: ~
+    Shared\Security\OrchestratorUserProvider:
+        arguments:
+            $dbPath: '%kernel.project_dir%/data/databases/EZS_Orchestrator.sqlite'
     Shared\EventSubscriber\MaintenanceSubscriber: ~
     Shared\Domain\User\UserRepository: ~
     Shared\EventSubscriber\ProfilerExportLinkSubscriber:
