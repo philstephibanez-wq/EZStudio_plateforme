@@ -48,8 +48,8 @@
 {% set sidebar_nav %}
     <div class="side-title">Répertoire</div>
     <a class="side-link on" href="{{ path('app_catalog') }}">Tous les morceaux</a>
-    <a class="side-link" href="#">Playlists</a>
-    <a class="side-link" href="#">Groupes</a>
+    <a class="side-link" href="{{ path('app_playlists') }}">Playlists</a>
+    <a class="side-link" href="{{ path('app_groups') }}">Groupes</a>
     <a class="side-link" href="#">Sessions</a>
 {% endset %}
 {% include '@shared/_app_sidebar.html.twig' with { sidebar_nav: sidebar_nav } %}

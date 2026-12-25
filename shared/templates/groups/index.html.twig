@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Groupes — EZScore</title>
+    <link rel="icon" type="image/svg+xml" href="/shared/favicon/favicon-ezscore.svg">
+    <link rel="stylesheet" href="/shared/css/ezs-tokens.css">
+    <link rel="stylesheet" href="/shared/css/ezstudio-shared.css">
+    <style>
+        body{margin:0;background:#0d141b;color:#eff4fa;font-family:Arial,Segoe UI,sans-serif}
+        .layout{display:flex;min-height:calc(100vh - 56px)}
+        .sidebar{width:230px;flex-shrink:0;background:#0a1017;border-right:1px solid #1d2b38;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+        .sidebar.hidden{display:none}
+        .side-link{display:block;padding:10px 12px;border-radius:8px;color:#c6d4e2;text-decoration:none;font-size:14px;white-space:nowrap}
+        .side-link:hover{background:#141e28}
+        .side-link.on{background:#17384b;color:#6ac9ff;font-weight:700}
+        .side-title{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b7186;padding:14px 12px 6px}
+        .profile{margin-top:auto;background:#111a23;border:1px solid #293745;border-radius:10px;padding:12px}
+        .profile .mail{font-size:13px;color:#c6d4e2;word-break:break-all}
+        .profile .role{font-size:10px;font-weight:700;color:#9fc3e0;text-transform:uppercase;letter-spacing:.05em}
+        .btn-logout{display:block;text-align:center;margin-top:10px;padding:9px;border-radius:8px;border:1px solid #415164;background:#141e28;color:#eff4fa;text-decoration:none;font-size:13px}
+        .main{flex:1;padding:24px 28px 60px;max-width:980px}
+        .titre{font-size:22px;font-weight:700;margin:8px 0 20px}
+        .card{padding:14px 16px;border:1px solid #293745;border-radius:10px;background:#111a23;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+        .card .meta{flex:1}
+        .badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#243447;color:#9fc3e0;text-transform:uppercase}
+        input,textarea,select{background:#0d141b;border:1px solid #415164;border-radius:8px;color:#eff4fa;padding:8px 10px;font-size:14px}
+        button,.btn{padding:8px 14px;border-radius:8px;border:1px solid #415164;background:#17384b;color:#6ac9ff;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+        @media (max-width:900px){ .sidebar{position:fixed;left:0;top:56px;bottom:0;z-index:900} .main{padding:16px} }
+    </style>
+</head>
+<body>
+{% include '@shared/_app_header.html.twig' with { header_id: 'ezscore', header_name: 'EZScore', header_version: '', header_home: '/', header_nav: '' } only %}
+{% set sidebar_nav %}
+    <div class="side-title">Répertoire</div>
+    <a class="side-link" href="{{ path('app_catalog') }}">Tous les morceaux</a>
+    <a class="side-link" href="{{ path('app_playlists') }}">Playlists</a>
+    <a class="side-link on" href="{{ path('app_groups') }}">Groupes</a>
+    <a class="side-link" href="#">Sessions</a>
+{% endset %}
+{% include '@shared/_app_sidebar.html.twig' with { sidebar_nav: sidebar_nav } %}
+<div class="layout">
+    <main class="main ezs-body">
+        <div class="titre">Groupes</div>
+        {% for g in groups %}
+        <div class="card">
+            <div class="meta">
+                <a href="{{ path('app_group_show', {id: g.id}) }}" style="color:#eff4fa;font-weight:700;text-decoration:none">{{ g.name }}</a>
+                <span class="badge">{{ g.my_role }}</span>
+                <div style="font-size:12px;color:#8fa3b5">{{ g.description }}</div>
+            </div>
+        </div>
+        {% else %}
+        <p style="color:#8fa3b5">Vous n'êtes membre d'aucun groupe.</p>
+        {% endfor %}
+
+        {% if can_create %}
+        <h3 style="margin:24px 0 10px">Créer un groupe</h3>
+        <form method="post" action="{{ path('app_groups') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('group_create') }}">
+            <p><input name="name" placeholder="Nom du groupe" required style="width:280px"></p>
+            <p><textarea name="description" placeholder="Description" rows="2" style="width:280px"></textarea></p>
+            <p><button type="submit">Créer</button></p>
+        </form>
+        {% endif %}
+    </main>
+</div>
+</body>
+</html>

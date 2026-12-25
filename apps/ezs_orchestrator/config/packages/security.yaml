@@ -55,6 +55,13 @@ security:
         - { path: ^/(login|logout|connect/google), roles: PUBLIC_ACCESS }
         - { path: ^/shared/, roles: PUBLIC_ACCESS }
         - { path: ^/api/queue, ips: [127.0.0.1, '::1'], roles: PUBLIC_ACCESS }
+        # Front ezscore user (ACL legacy rapatriée, issue #69) : tout utilisateur
+        # authentifié (ROLE_USER) ; la vérif fine par privilège se fait par voter
+        # (Shared\Security\Acl\*Voter) dans les contrôleurs. AVANT la règle ^/ ROLE_ADMIN.
+        - { path: ^/playlists, roles: ROLE_USER }
+        - { path: ^/groups, roles: ROLE_USER }
+        - { path: ^/concert, roles: ROLE_USER }
+        - { path: ^/api/concert, roles: ROLE_USER }
         - { path: ^/, roles: ROLE_ADMIN }
 
 when@test:

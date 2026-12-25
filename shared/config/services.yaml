@@ -33,6 +33,20 @@ services:
     Shared\Security\OrchestratorUserProvider:
         arguments:
             $dbPath: '%kernel.project_dir%/data/databases/EZS_Orchestrator.sqlite'
+    # ACL fine rapatriée du legacy (issues #68/#69) : privilèges + voters sur
+    # playlists/groupes/événements/morceaux, données dans EZS_Lab.sqlite.
+    Shared\Security\Acl\LabAclDb:
+        arguments:
+            $dbPath: '%kernel.project_dir%/data/databases/EZS_Lab.sqlite'
+    Shared\Security\Acl\PlaylistVoter: ~
+    Shared\Security\Acl\GroupVoter: ~
+    Shared\Security\Acl\SongVoter: ~
+    Shared\Security\Acl\EventVoter: ~
+    Shared\Service\AclStore: ~
+    Shared\Controller\PlaylistController:
+        tags: ['controller.service_arguments']
+    Shared\Controller\GroupController:
+        tags: ['controller.service_arguments']
     Shared\EventSubscriber\MaintenanceSubscriber: ~
     Shared\Domain\User\UserRepository: ~
     Shared\EventSubscriber\ProfilerExportLinkSubscriber:

@@ -29,6 +29,15 @@ shared_auth:
     resource: '../../../shared/src/Controller/AuthController.php'
     type: attribute
 
+# Front ezscore user : playlists + groupes (ACL par voter, issues #68-#71)
+shared_playlists:
+    resource: '../../../shared/src/Controller/PlaylistController.php'
+    type: attribute
+
+shared_groups:
+    resource: '../../../shared/src/Controller/GroupController.php'
+    type: attribute
+
 # Accueil front dev : landing publique ('/'). L'admin est redirigé vers /jobs par le
 # RoleBasedAuthSuccessHandler (EZS_ADMIN_HOME_URL).
 app_home:

@@ -44,6 +44,13 @@
   - **Auth cross-host lab** : `Shared\Security\OrchestratorUserProvider` lit les comptes en PDO dans `EZS_Orchestrator.sqlite` (source de vérité unique) — le provider entity de lab lisait `EZS_Lab.sqlite` et le refresh du token échouait (`Username could not be found {"id":9}`) → 302 `/login` sur `lab.ezstudio.local`. `User::fromDatabaseRow()` ajouté. `apps/ezs_lab/config/packages/security.yaml` utilise ce provider.
   - **`ORCHESTRATOR_BASE_URL` en `https://`** (`.env`, `.env.local`) : le port 8000 dev ne sert qu'en HTTPS, `http://` faisait répondre Caddy en HTML → `JsonException` au dispatch.
 
+- **ACL fine rapatriée du legacy + playlists/groupes front ezscore (v5.0a13, issues #68–#71)** :
+  - `shared/src/Security/Acl/` : `AclPrivilege` (22 constantes identiques legacy) + `PlaylistVoter`, `GroupVoter`, `SongVoter`, `EventVoter` portés à l'identique (sujets = id ou ligne, données PDO dans `EZS_Lab.sqlite` via `LabAclDb`). Règle : ROLE_ADMIN = tout ; playlists : view = publique/owner/invitation acceptée/membre groupe lié, édition = owner ; groupes : `GROUP_CREATE` = ROLE_EDITOR, view = membre, edit/membres/playlists = owner|manager, delete/delegate = owner.
+  - `access_control` orchestrator : `^/playlists`, `^/groups`, `^/concert`, `^/api/concert` → ROLE_USER (avant `^/` ROLE_ADMIN).
+  - `Shared\Service\AclStore` + `PlaylistController`/`GroupController` (CRUD playlists/groupes, CSRF, rendu serveur) + templates + liens volet gauche. Tables dans `EZS_Lab.sqlite`.
+  - Migration données legacy (one-shot, **sans aucun fallback**) : users 5/5 déjà présents ; mapping morceaux UNIQUEMENT par `audio_sha256` — 5 items de playlists exclus (hash absent du catalogue lab, listés dans le rapport) ; 1 groupe « Blues Fiber » + 5 membres, 2 playlists publiques + items + liens portés.
+  - Vérifié HTTP : anon `/playlists` → 302 login ; ROLE_USER → 200, `POST /groups` → 403, édition playlist d'autrui → 403 ; non-membre `/groups/1` → 403 ; admin → 200 ; `/jobs` user → 403 (backoffice intact).
+
 ## 4. Clôture du legacy (quand la PROD sera stable)
 
 Arrêt du tunnel Cloudflare 8501 (`ezscore.legacy.logandplay.com`) et du process legacy, la plateforme PROD devient le frontal user sur `ezscore.logandplay.com`.
