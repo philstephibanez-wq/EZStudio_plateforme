@@ -7,11 +7,14 @@ parameters:
     # Domaine public de la plateforme (EZS_PUBLIC_DOMAIN) : toutes les URLs publiques
     # et la liste des hôtes internes en sont dérivées. Changer d'adresse = 1 env.
     ezs.public_domain: '%env(EZS_PUBLIC_DOMAIN)%'
-    ezs.url.dev: 'https://%env(EZS_PUBLIC_DOMAIN)%:8000'
-    ezs.url.lab: 'https://lab.%env(EZS_PUBLIC_DOMAIN)%:8000'
+    # Port public unique (défaut 8000 en dev HTTPS ; 443 en prod servie par le frontal).
+    env(EZS_PUBLIC_PORT): '8000'
+    ezs.public_port: '%env(EZS_PUBLIC_PORT)%'
+    ezs.url.dev: 'https://%env(EZS_PUBLIC_DOMAIN)%:%ezs.public_port%'
+    ezs.url.lab: 'https://lab.%env(EZS_PUBLIC_DOMAIN)%:%ezs.public_port%'
     # L'admin orchestrator est servi sur l'apex (routage interne par Host) :
     # pas de sous-domaine orchestrator.<domaine> requis dans le hosts.
-    ezs.url.orchestrator: 'https://%env(EZS_PUBLIC_DOMAIN)%:8000'
+    ezs.url.orchestrator: 'https://%env(EZS_PUBLIC_DOMAIN)%:%ezs.public_port%'
     ezs.url.prod: 'https://%env(default::EZS_PROD_PUBLIC_DOMAIN)%'
     ezs.internal_hosts: '127.0.0.1,localhost,orchestrator.%env(EZS_PUBLIC_DOMAIN)%'
 

@@ -17,7 +17,10 @@ final class InternalHosts
         $domain = strtolower((string) ($_ENV['EZS_PUBLIC_DOMAIN'] ?? $_SERVER['EZS_PUBLIC_DOMAIN'] ?? 'ezstudio.local'));
         $extra = (string) ($_ENV['EZS_INTERNAL_HOSTS_EXTRA'] ?? $_SERVER['EZS_INTERNAL_HOSTS_EXTRA'] ?? '');
 
-        $hosts = ['127.0.0.1', 'localhost', 'orchestrator.' . $domain];
+        // L'apex du domaine public est aussi un hôte interne : les appels
+        // serveur -> serveur (ex. lab -> orchestrator /api/v2/queue/snapshot)
+        // passent par l'apex avec Host: <domaine>.
+        $hosts = ['127.0.0.1', 'localhost', $domain, 'orchestrator.' . $domain];
         foreach (array_filter(array_map('trim', explode(',', $extra))) as $h) {
             $hosts[] = strtolower($h);
         }
