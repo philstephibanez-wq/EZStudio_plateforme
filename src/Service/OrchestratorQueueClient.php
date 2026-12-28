@@ -65,6 +65,27 @@ final class OrchestratorQueueClient
         return $data;
     }
 
+    /**
+     * Snapshot UNIQUE de la FIFO (endpoint orchestrator /api/v2/queue/snapshot),
+     * états déjà mappés via App\Queue\JobStateBadge. Source de vérité pour l'affichage lab.
+     *
+     * @return array{counts:array<string,int>, jobs:list<array<string,mixed>>}
+     */
+    public function snapshot(): array
+    {
+        $url = rtrim($this->orchestratorBaseUrl, '/') . '/api/v2/queue/snapshot';
+        $response = $this->httpClient->request('GET', $url, [
+            'headers' => $this->defaultHeaders(false),
+            'timeout' => 5.0,
+            'max_duration' => 8.0,
+        ]);
+        $data = $response->toArray(false);
+        if ($response->getStatusCode() !== 200 || !is_array($data['jobs'] ?? null) || !is_array($data['counts'] ?? null)) {
+            throw new \RuntimeException('orchestrator_queue_snapshot_unavailable_http_' . $response->getStatusCode());
+        }
+        return ['counts' => $data['counts'], 'jobs' => $data['jobs']];
+    }
+
     /** Authenticated and read-only execution fence; Orchestrator is authoritative. */
     public function executionProof(int $globalJobId): array
     {

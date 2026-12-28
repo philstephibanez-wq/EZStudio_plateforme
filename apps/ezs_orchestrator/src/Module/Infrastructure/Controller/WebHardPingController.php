@@ -7,18 +7,35 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Observable web ports and local kernel availability. DEV/LAB sur 8000 (racine DEV), PROD sur 8100 (racine PROD). */
+/** Observable web ports and local kernel availability. Aucun chemin d'installation ni port en dur. */
 final class WebHardPingController
 {
     use DevLocalAccess;
 
-    private const SITES = [
-        'dev' => ['ports' => [8000], 'root' => 'H:\EZStudio_plateforme_DEV', 'host' => 'dev.ezstudio.local', 'page' => 'http://127.0.0.1:8000/', 'flag' => 'var/maintenance.dev.on'],
-        'lab' => ['ports' => [8000], 'root' => 'H:\EZStudio_plateforme_DEV', 'host' => 'lab.ezstudio.local', 'page' => 'http://127.0.0.1:8000/', 'flag' => 'var/maintenance.dev.on'],
-        'prod' => ['ports' => [8100], 'root' => 'H:\EZStudio_plateforme_PROD', 'host' => 'ezscore.logandplay.com', 'page' => 'http://127.0.0.1:8100/', 'flag' => 'var/maintenance.prod.on'],
-    ];
+    /**
+     * Sites sondés, 100 % dérivés de l'environnement :
+     * - racine DEV = répertoire du projet courant (pas de H:\... en dur)
+     * - racine PROD = env EZS_PROD_ROOT
+     * - ports = env EZS_DEV_PORT / EZS_PROD_PORT (défaut 8000 / 8100)
+     * - hôtes = dérivés de EZS_PUBLIC_DOMAIN / EZS_PROD_PUBLIC_DOMAIN
+     */
+    private static function sites(): array
+    {
+        $devRoot = dirname(__DIR__, 6);
+        $devPort = (int) (getenv('EZS_DEV_PORT') ?: 8000);
+        $prodPort = (int) (getenv('EZS_PROD_PORT') ?: 8100);
+        $prodRoot = (string) (getenv('EZS_PROD_ROOT') ?: '');
+        $domain = strtolower((string) (getenv('EZS_PUBLIC_DOMAIN') ?: 'ezstudio.local'));
+        $prodDomain = strtolower((string) (getenv('EZS_PROD_PUBLIC_DOMAIN') ?: 'ezscore.logandplay.com'));
 
-    public static function definitions(): array { return self::SITES; }
+        return [
+            'dev' => ['ports' => [$devPort], 'root' => $devRoot, 'host' => 'dev.' . $domain, 'page' => 'http://127.0.0.1:' . $devPort . '/', 'flag' => 'var/maintenance.dev.on'],
+            'lab' => ['ports' => [$devPort], 'root' => $devRoot, 'host' => 'lab.' . $domain, 'page' => 'http://127.0.0.1:' . $devPort . '/', 'flag' => 'var/maintenance.dev.on'],
+            'prod' => ['ports' => [$prodPort], 'root' => $prodRoot, 'host' => $prodDomain, 'page' => 'http://127.0.0.1:' . $prodPort . '/', 'flag' => 'var/maintenance.prod.on'],
+        ];
+    }
+
+    public static function definitions(): array { return self::sites(); }
 
     private static function tcp(int $port): bool
     {
@@ -44,7 +61,7 @@ final class WebHardPingController
         if (!$portOpen) {
             return ['status' => null, 'reachable' => false, 'bytes' => null, 'maintenance_marker' => false];
         }
-        $maintFile = is_file($definition['root'] . '/' . $definition['flag']);
+        $maintFile = $definition['root'] !== '' && is_file($definition['root'] . '/' . $definition['flag']);
         $http = self::http($definition['page'], $definition['host'], $definition['ports'][0]);
         if ($maintFile) {
             $http['maintenance_marker'] = true;
@@ -69,7 +86,7 @@ final class WebHardPingController
         if (!self::allowedRequest($request))
             return new JsonResponse(['error' => 'forbidden'], 403);
         $results = [];
-        foreach (self::SITES as $site => $definition) {
+        foreach (self::sites() as $site => $definition) {
             $ports = [];
             foreach ($definition['ports'] as $p) $ports[(string)$p] = self::tcp($p);
             $http = self::probeKernel($definition, $ports[(string)$definition['ports'][0]] ?? false);

@@ -32,7 +32,7 @@
     </style>
 </head>
 <body>
-{% include '@shared/_app_header.html.twig' with { header_id: 'ezscore', header_name: 'EZScore', header_version: '', header_home: '/', header_nav: '' } only %}
+{% include '@shared/_app_header.html.twig' with { header_id: 'ezscore', header_name: 'EZScore', header_version: '', header_home: '/', header_nav: '', header_menu: true } only %}
 {% set sidebar_nav %}
     <div class="side-title">Répertoire</div>
     <a class="side-link" href="{{ path('app_catalog') }}">Tous les morceaux</a>

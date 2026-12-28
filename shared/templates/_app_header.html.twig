@@ -38,7 +38,11 @@
 </style>
 <header class="ezs-app-header" data-ezs-shared-header="r1a">
   <div class="ezs-app-header-inner">
+    {% if header_menu|default(false) %}
+    {# Bouton volet latéral : UNIQUEMENT quand la page a un volet nav (#sidebar) — front ezscore.
+       En backoffice (orchestrator/lab) il n'y a pas de volet : la sonde GPU seule à gauche. #}
     <button type="button" id="ezs-menu-toggle" aria-label="Masquer/afficher le volet et la sonde GPU" title="Masquer/afficher volet + sonde GPU" style="background:#141e28;border:1px solid #415164;border-radius:6px;color:#e5edf5;font-size:15px;line-height:1;padding:8px 10px;cursor:pointer;flex-shrink:0">☰</button>
+    {% endif %}
     <a class="ezs-app-brand" href="{{ header_home }}" aria-label="{{ header_name }} — accueil">
       <img src="/shared/favicon/favicon-ezscore.svg" alt="" width="29" height="29">
       <span class="ezs-app-name">{{ header_name }}</span>

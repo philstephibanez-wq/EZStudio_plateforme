@@ -8,10 +8,18 @@ return static function (array $context) {
     $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $context['HTTP_HOST'] ?? ''));
     $hostOnly = strtok($host, ':');
 
+    // Domaine public courant (EZS_PUBLIC_DOMAIN) : lab.<domaine> sert le noyau ezs_lab,
+    // l'apex et le reste servent l'orchestrator. Changer d'adresse = 1 env, pas de code.
+    $publicDomain = strtolower((string) ($_ENV['EZS_PUBLIC_DOMAIN'] ?? $_SERVER['EZS_PUBLIC_DOMAIN'] ?? getenv('EZS_PUBLIC_DOMAIN') ?: 'ezstudio.local'));
+
     $appId = match ($hostOnly) {
+        'lab.' . $publicDomain        => 'ezs_lab',
         'lab.ezstudio.local'          => 'ezs_lab',
-            'orchestrator.ezstudio.local' => 'orchestrator',
+        'orchestrator.' . $publicDomain => 'orchestrator',
+        'orchestrator.ezstudio.local' => 'orchestrator',
+        'dev.' . $publicDomain        => 'orchestrator',
         'dev.ezstudio.local'          => 'orchestrator',
+        $publicDomain                 => 'orchestrator',
         'ezstudio.local'              => 'orchestrator',
         // Front public en attendant : noyau orchestrator (le 503 maintenance est servi par
         // MaintenanceSubscriber). Remettre 'ezscore' quand le front ezscore de la plateforme existe.

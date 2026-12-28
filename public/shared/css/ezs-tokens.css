@@ -76,8 +76,17 @@ progress[data-ezs-job-state] { accent-color: var(--ezs-job-color, currentColor);
 progress[data-ezs-job-state]::-webkit-progress-value { background-color: var(--ezs-job-color, currentColor); }
 progress[data-ezs-job-state]::-moz-progress-bar { background-color: var(--ezs-job-color, currentColor); }
 .ezs-badge--state-neutral { background: transparent; color: inherit; border-color: currentColor; }
+/* États utilisés par le catalogue lab mais manquants : running (animé), queued, pending. */
+.ezs-badge--state-running { background: rgba(37, 99, 235, 0.24); color: #93c5fd; border-color: rgba(37, 99, 235, 0.55); animation: ezs-badge-pulse 1.2s ease-in-out infinite; }
+.ezs-badge--state-queued { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; border-color: rgba(100, 116, 139, 0.45); }
+.ezs-badge--state-pending { background: transparent; color: #94a3b8; border-color: rgba(148, 163, 184, 0.4); }
+@keyframes ezs-badge-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.ezs-spinner { animation: ezs-spin 0.9s linear infinite; transform-origin: 50% 50%; }
+@keyframes ezs-spin { to { transform: rotate(360deg); } }
 
 /* Provenance documentaire : valeur, distincte du verdict. */
 .ezs-value--documentary { color: #2563eb; }
 /* Le LAB applique color-scheme: dark sur body. Reuse du bleu clair SHARED. */
 .ezs-value--documentary { color: light-dark(#2563eb, var(--ezs-item-profile-fg)); }
+
+.ezs-badge--state-unknown{background:#374151;color:#cbd5df}

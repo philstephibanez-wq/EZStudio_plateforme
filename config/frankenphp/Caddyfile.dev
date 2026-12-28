@@ -13,6 +13,11 @@ https://ezstudio.local:8000,
 https://dev.ezstudio.local:8000,
 https://lab.ezstudio.local:8000,
 https://orchestrator.ezstudio.local:8000,
+https://ezscore.local:8000,
+https://dev.ezscore.local:8000,
+https://lab.ezscore.local:8000,
+https://orchestrator.ezscore.local:8000,
+https://assistant.ezscore.local:8000,
 https://localhost:8000 {
     tls /FRANKENPHP/certs/cert.pem /FRANKENPHP/certs/key.pem
     root * public

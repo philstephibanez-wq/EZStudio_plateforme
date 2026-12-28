@@ -25,7 +25,7 @@ final class QueueWaitingCancellation
                     if (preg_match('/^\s*EZSTUDIO_ANALYSIS_WORKER_TOKEN\s*=(.*)$/D',$line,$m)) { $token=trim(trim($m[1]),"\"'"); break; }
                 }
                 if ($token === '') return false;
-                $base = (string)($_ENV['EZSTUDIO_LAB_BASE_URL'] ?? $_SERVER['EZSTUDIO_LAB_BASE_URL'] ?? getenv('EZSTUDIO_LAB_BASE_URL') ?: 'http://lab.ezstudio.local:8000');
+                $base = (string)($_ENV['EZSTUDIO_LAB_BASE_URL'] ?? $_SERVER['EZSTUDIO_LAB_BASE_URL'] ?? getenv('EZSTUDIO_LAB_BASE_URL') ?: 'https://lab.ezstudio.local:8000');
                 $response = $this->http->request('POST',rtrim($base,'/').'/internal/analysis/desktop/jobs/recovery/cancel',[
                     'headers'=>['X-EZScore-Analysis-Token'=>$token], 'json'=>$identity+['global_job_id'=>$id,'attempt'=>0], 'timeout'=>8.0,'max_duration'=>12.0]);
                 if ($response->getStatusCode() !== 200 || !QueueCancellationRecovery::validAck($response->toArray(false),$id,0,$identity)) return false;

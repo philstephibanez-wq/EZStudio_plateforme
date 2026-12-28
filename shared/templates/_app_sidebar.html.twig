@@ -1,6 +1,7 @@
 {# Volet gauche fixe partage : nav (sidebar_nav) + profil + deconnexion. Masque via ☰ (.hidden). #}
 <style>
-.ezs-sidebar{position:fixed;left:0;top:56px;bottom:0;width:230px;background:#0a1017;border-right:1px solid #1d2b38;padding:18px 14px;display:flex;flex-direction:column;gap:4px;z-index:800;overflow-y:auto}
+.ezs-sidebar{position:fixed;left:0;top:56px;bottom:0;width:230px;background:#0a1017;border-right:1px solid #1d2b38;padding:18px 14px;display:flex;flex-direction:column;gap:4px;z-index:800;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+.ezs-sidebar::-webkit-scrollbar{display:none}
 .ezs-sidebar.hidden{display:none}
 .ezs-sidebar .side-title{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b7186;padding:14px 12px 6px}
 .ezs-sidebar .side-link{display:block;padding:10px 12px;border-radius:8px;color:#c6d4e2;text-decoration:none;font-size:14px;white-space:nowrap}
@@ -13,6 +14,11 @@
 .ezs-sidebar .btn-logout:hover{background:#263545}
 .ezs-body{margin-left:230px}
 .ezs-body.no-sidebar{margin-left:0}
+/* Pages backoffice avec sonde GPU (orchestrator/lab, classe ezs-has-perf sur <body>) :
+   colonne gauche = sonde seule (320px) ; le contenu colle à 338px, sans marge fantôme.
+   (Le volet nav .ezs-sidebar n'existe PAS en admin — front ezscore uniquement.) */
+body.ezs-has-perf .ezs-body{margin-left:338px}
+body.ezs-has-perf .ezs-body.no-sidebar{margin-left:0}
 @media (max-width:900px){ .ezs-body{margin-left:0} .ezs-sidebar{box-shadow:8px 0 24px #000a} }
 </style>
 <aside class="ezs-sidebar" id="sidebar">

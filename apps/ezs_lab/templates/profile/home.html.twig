@@ -104,6 +104,12 @@
     {# A completed PROFILE is the catalogue result; only an active attempt may supersede its badge. #}
     {% set active_attempt = attempt and attempt.state in ['queued','running','cancelling'] %}
     {% set s = key == 'profile' and attempt and attempt.state != 'legacy_fifo' and (active_attempt or available.state != 'done') ? attempt : available %}
+    {# État FIFO UNIQUE (snapshot orchestrator, mappé via JobStateBadge) : prioritaire sur l'état local. #}
+    {% if job_states is defined and job_states[song.id] is defined and job_states[song.id][key] is defined %}
+      {% set fs = job_states[song.id][key] %}
+      {% set fs_state = fs.key == 'waiting' ? 'queued' : (fs.key == 'running' ? 'running' : (fs.key == 'done' ? 'done' : (fs.key == 'ko' ? 'error' : 'cancelled'))) %}
+      {% set s = {state: fs_state, job_status: fs.key == 'cancelled' ? 'cancelled' : (s.job_status|default(null)), run_id: s.run_id|default(null), version: s.version|default(null)} %}
+    {% endif %}
     <td>
       {% if key == 'profile' and comparison_missing is defined and comparison_missing[song.id] is defined %}<span style="color:#ef4444;font-size:1.05em;margin-right:6px" title="Rapprochement non effectué : analyse terminée + expertise persistée, mais aucune comparaison enregistrée — lancer « TOUT RAPPROCHER » ou le bouton Rapprocher de la chanson">⚠</span>{% endif %}
       {% if key == 'profile' and comparison_faux is defined and comparison_faux[song.id] is defined %}<span style="color:#f59e0b;font-size:1.05em;margin-right:6px" title="⚠ {{ comparison_faux[song.id] }} dimension(s) en « faux » sur le dernier rapprochement analyse × expertise — voir l'onglet Profile de la chanson">⚠</span>{% endif %}

@@ -15,7 +15,7 @@
     {% block page_scripts %}{% endblock %}
 <link rel="stylesheet" href="{{ asset('shared/css/ezs-dialog.css') }}?v=3">
 </head>
-<body>
+<body class="ezs-has-perf">
     {# EZSTUDIO_HEADERS_R1 #}
     {% set ezs_header_nav %}
     <nav class="ezs-app-tabs" aria-label="Navigation principale">
@@ -30,13 +30,9 @@
       header_home: '/', header_nav: ezs_header_nav
     } only %}
     {% include '@shared/_gpu_monitor.html.twig' %}
-    {% set sidebar_nav %}
-    <div class="side-title">Orchestrator</div>
-    <a class="side-link{% if active_page == 'infrastructure' %} on{% endif %}" href="/infrastructure">Infrastructure</a>
-    <a class="side-link{% if active_page == 'hardware' %} on{% endif %}" href="/hardware">Matériel</a>
-    <a class="side-link{% if active_page == 'jobs' %} on{% endif %}" href="/jobs">Ordonnanceur</a>
-    {% endset %}
-    {% include '@shared/_app_sidebar.html.twig' with { sidebar_nav: sidebar_nav } %}
+    {# Backoffice admin : PAS de volet nav latéral (les onglets sont dans le header) —
+       seule la sonde GPU occupe la colonne gauche. Le volet nav _app_sidebar reste
+       réservé au front ezscore (catalogue/playlists/groupes). #}
     <div class="ezs-body">
     {% block content %}{% endblock %}
     </div>

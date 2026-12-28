@@ -53,9 +53,10 @@ final class QueueSongLabels
         }
         try {
             $url = 'http://127.0.0.1:8000/internal/analysis/desktop/song-labels?ids=' . implode(',', $ids);
+            $labHost = 'lab.' . strtolower((string) (getenv('EZS_PUBLIC_DOMAIN') ?: 'ezstudio.local'));
             $context = stream_context_create(['http' => [
                 'method' => 'GET',
-                'header' => "X-EZScore-Analysis-Token: $token\r\nAccept: application/json\r\nHost: lab.ezstudio.local",
+                'header' => "X-EZScore-Analysis-Token: $token\r\nAccept: application/json\r\nHost: $labHost",
                 'timeout' => 2,
                 'ignore_errors' => true,
             ]]);
@@ -109,7 +110,7 @@ final class QueueSongLabels
     private static function songLabelTrace(string $reason, int $requested, float $started, ?int $exitCode=null, ?int $resolved=null): void
     {
         if (PHP_OS_FAMILY !== 'Windows') return;
-        $dir = 'H:/temp/EZS_FIFO_UI_R1B';
+        $dir = rtrim(sys_get_temp_dir(), '/\\') . '/EZS_FIFO_UI_R1B';
         if (!is_dir($dir) && !@mkdir($dir, 0770, true) && !is_dir($dir)) return;
         $record = ['time'=>gmdate('c'),'reason'=>$reason,'requested'=>$requested,'resolved'=>$resolved,'exit_code'=>$exitCode,'elapsed_ms'=>(int)round((microtime(true)-$started)*1000)];
         $json = json_encode($record);

@@ -17,6 +17,7 @@ class QueueManager
         private readonly EntityManagerInterface $entityManager,
         #[Target('job_lifecycle.state_machine')]
         private readonly WorkflowInterface $jobLifecycleStateMachine,
+        private readonly ?KoMailNotifier $koMailNotifier = null,
     ) {}
 
     public function setProcessAliveChecker(?callable $checker): void
@@ -128,22 +129,9 @@ class QueueManager
         if (is_file(\App\Service\QueueBarrierPaths::stoppedCancellation(dirname(__DIR__, 2)))) return null;
         // Pause VOLONTAIRE : bloque toute nouvelle réclamation (bouton « Suspendre » ou arrêt ezs).
         if (\App\Service\QueueBarrierPaths::readVoluntaryPause() !== null) return null;
-        // EZS_QUEUE_STOP_ON_KO_R1: persistent pause is authoritative for GO.
-        // This is checked before each claim, including after an EZS restart.
-        // The global consumer lock prevents a concurrent pause/claim on MAIN.
-        $pausePath = \App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 2));
-        // EZS_FIFO_ACTIVE_RETRY_R1B: while blocked, ONLY the exact failed job
-        // may be re-executed after its explicit manual retry has set waiting.
+        // v5.0a14 : un job KO ne bloque PLUS la FIFO (elle passe au suivant, notif mail).
+        // La barrière pause_on_ko n'est plus écrite ; on ne la lit plus ici.
         $blockedId = null;
-        if (is_file($pausePath)) {
-            $rawPause = @file_get_contents($pausePath);
-            $pause = is_string($rawPause) ? json_decode($rawPause, true) : null;
-            if (!is_array($pause) || ($pause['schema'] ?? null) !== 'ezs.queue.pause_on_ko.v1'
-                || !is_int($pause['global_job_id'] ?? null) || $pause['global_job_id'] <= 0) {
-                return null; // unreadable barrier: fail closed
-            }
-            $blockedId = $pause['global_job_id'];
-        }
         $conn = $this->entityManager->getConnection();
         $conn->beginTransaction();
         try {
@@ -250,8 +238,12 @@ class QueueManager
     {
         if (!$manual && $automaticAttempt === null) return null;
         if ($manual && $automaticAttempt !== null) return null;
+        // v5.0a14 : plus de barrière KO bloquante. On ne refuse la relance que si une
+        // barrière nomme un AUTRE job (cas théorique) ; sans barrière, la relance d'un
+        // job terminé en erreur est autorisée.
         $pause = json_decode((string) @file_get_contents(QueueBarrierPaths::pause(dirname(__DIR__, 2))), true);
-        if (!is_array($pause) || ($pause['schema'] ?? null) !== 'ezs.queue.pause_on_ko.v1' || ($pause['global_job_id'] ?? null) !== $id) return null;
+        if (is_array($pause) && ($pause['schema'] ?? null) === 'ezs.queue.pause_on_ko.v1'
+            && is_int($pause['global_job_id'] ?? null) && $pause['global_job_id'] !== $id) return null;
         $marker = 'manual_retry_authorized_v1';
         $fence = '';
         $parameters = ['id'=>$id];
@@ -418,23 +410,19 @@ class QueueManager
         }
     }
 
-    /** Fail closed before releasing the active slot. Never overwrite another blocker. */
+    /**
+     * Job KO : AUCUN blocage de la FIFO (elle passe au job suivant depuis v5.0a14).
+     * Une notification par mail est envoyée à la place (KoMailNotifier) ; le fichier
+     * barrière pause_on_ko n'est plus écrit.
+     */
     private function persistKoBarrier(int $id, string $reason): void
     {
-        $path = QueueBarrierPaths::pause(dirname(__DIR__, 2));
-        if (is_file($path)) {
-            $record = json_decode((string) file_get_contents($path), true);
-            if (!is_array($record) || ($record['schema'] ?? null) !== 'ezs.queue.pause_on_ko.v1' || ($record['global_job_id'] ?? null) !== $id) {
-                throw new \RuntimeException('queue_existing_barrier_conflict');
-            }
-            return;
-        }
-        $f = fopen($path, 'x');
-        if ($f === false) throw new \RuntimeException('queue_barrier_create_failed');
+        EzsFifoTrace::log('EZS_KO_NOTIFY', ['global_job_id' => $id, 'reason' => $reason]);
         try {
-            $data = json_encode(['schema'=>'ezs.queue.pause_on_ko.v1','global_job_id'=>$id,'reason'=>$reason,'at_utc'=>gmdate('c')], JSON_THROW_ON_ERROR)."\n";
-            if (fwrite($f, $data) !== strlen($data) || !fflush($f) || (function_exists('fsync') && !fsync($f))) throw new \RuntimeException('queue_barrier_write_failed');
-        } finally { fclose($f); }
+            $this->koMailNotifier?->notifyKo($id, $reason);
+        } catch (\Throwable $e) {
+            EzsFifoTrace::log('EZS_KO_MAIL_FAILED', ['global_job_id' => $id, 'exception' => get_class($e)]);
+        }
     }
 
     public function recoverInterruptedJobs(int $staleTimeoutSeconds = 0): int

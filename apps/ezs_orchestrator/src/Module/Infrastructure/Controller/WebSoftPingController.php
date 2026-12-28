@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ezs\Web\Module\Infrastructure\Controller;
 
+use Shared\Security\InternalHosts;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,7 +24,7 @@ final class WebSoftPingController
     public static function allowed(string $env, string $host, string $ip, int $port): bool
     {
         return $env === 'dev' && in_array($port, [8790, 8000], true)
-            && in_array($host, ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
+            && InternalHosts::isInternal($host)
             && in_array($ip, ['127.0.0.1','::1'], true);
     }
 

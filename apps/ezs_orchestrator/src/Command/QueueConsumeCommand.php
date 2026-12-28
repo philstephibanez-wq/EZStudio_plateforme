@@ -140,20 +140,10 @@ info>[Job #%d]
                 } catch (\Throwable $e) {
                     $code = preg_match('/^[A-Za-z0-9_.:-]{1,95}$/D',$e->getMessage()) ? $e->getMessage() : 'exception_message_redacted';
                     EzsFifoTrace::log('E2E_GLOBAL_FAILED',['global_job_id'=>$id,'source'=>$source,'reason'=>$code,'exception'=>get_class($e)]);
-                    // EZS_QUEUE_STOP_ON_KO_R1: persist a fail-closed barrier BEFORE
-                    // freeing the global active slot. Never terminate the active
-                    // worker; runSubprocess() has already waited for its exit.
-                    $pausePath = \App\Service\QueueBarrierPaths::pause($platformRoot);
-                    $pauseRecord = json_encode(['schema'=>'ezs.queue.pause_on_ko.v1',
-                        'global_job_id'=>$id, 'reason'=>$code,
-                        'at_utc'=>gmdate('c')], JSON_THROW_ON_ERROR);
-                    if (!is_file($pausePath)) {
-                        $tempPause = $pausePath . '.' . getmypid() . '.tmp';
-                        if (file_put_contents($tempPause, $pauseRecord . "\n", LOCK_EX) === false
-                            || !rename($tempPause, $pausePath)) {
-                            throw new \RuntimeException('queue_ko_pause_persist_failed', 0, $e);
-                        }
-                    }
+                    // v5.0a14 : un KO ne bloque PLUS la file (elle passe au job suivant).
+                    // Plus de barrière pause_on_ko écrite ici ; la notification mail part
+                    // via queueManager->markEnded() -> persistKoBarrier() -> KoMailNotifier.
+                    EzsFifoTrace::log('EZS_KO_NO_BARRIER', ['global_job_id' => $id, 'reason' => $code]);
                     $terminal = $this->queueManager->markEnded($id, true, $code);
                     if (!$terminal instanceof JobQueue || !$terminal->isTerminal()) {
                         // Fail closed: never claim another job while this one might
@@ -195,7 +185,7 @@ error>[Job #%d] ended (KO): %s
         }
 
         $php = \Shared\Runtime\PhpCli::resolve();
-        $python = is_file('H:/Python/pythoncore-3.14-64/python.exe') ? 'H:/Python/pythoncore-3.14-64/python.exe' : 'python';
+        $python = (string) (getenv('EZS_PYTHON_BIN') ?: '') ?: 'python';
         $internalToken = (string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: '');
         $baseUrl = (string) ($_ENV['ORCHESTRATOR_BASE_URL'] ?? $_SERVER['ORCHESTRATOR_BASE_URL'] ?? 'https://orchestrator.ezstudio.local:8000');
 
@@ -251,6 +241,12 @@ error>[Job #%d] ended (KO): %s
                 $cmd = [$php, $platformRoot . '/bin/console', 'lab:profile:once', '--apply', '--orchestrator-job-id=' . $id];
                 if ($analysisJobId > 0) { $cmd[] = '--job-id=' . $analysisJobId; } if ($this->getApplication()?->getKernel()?->getEnvironment() === 'test') { $cmd[] = '--env=test'; }
                 $this->runSubprocess($id, $cmd, $platformRoot, ['APP_ID' => 'ezs_lab', 'ORCHESTRATOR_JOB_ID' => (string) $id, 'ORCHESTRATOR_BASE_URL' => $baseUrl, 'EZS_QUEUE_INTERNAL_TOKEN' => (string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: ''), 'EZS_QUEUE_INTERNAL_TOKEN' => (string) ($_ENV['EZS_QUEUE_INTERNAL_TOKEN'] ?? $_SERVER['EZS_QUEUE_INTERNAL_TOKEN'] ?? getenv('EZS_QUEUE_INTERNAL_TOKEN') ?: '')], 1800, $output);
+                return;
+            }
+            if ($type === 'lyrics') {
+                // Moteur lyrics = API lyrics.ovh (contrat lyrics.v1.json), PAS le worker audio :
+                // le runner dédié est suivi en issue dédiée. KO explicite + notif mail, la FIFO avance.
+                $this->queueManager->markEnded($id, true, 'lyrics_engine_runner_pending');
                 return;
             }
             if (in_array($type, ['stems', 'chords'], true)) {

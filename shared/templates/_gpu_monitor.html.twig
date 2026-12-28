@@ -32,8 +32,10 @@
   </div>
 </aside>
 <style>
+/* Colonne gauche du backoffice = la sonde seule (le volet nav n'existe pas en admin). */
 .perf-panel{position:fixed;left:0;top:56px;bottom:0;width:var(--ezs-perf-width,320px);z-index:900;font-family:Arial,sans-serif}
-.perf-drawer{box-sizing:border-box;width:100%;height:100%;overflow:auto;background:#f7f8fa;border-right:1px solid #cfd4da;padding:14px 12px}
+.perf-drawer{box-sizing:border-box;width:100%;height:100%;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;background:#0a1017;border-right:1px solid #1d2b38;padding:14px 12px}
+.perf-drawer::-webkit-scrollbar{display:none}
 .perf-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}.perf-kicker{font-size:10px;letter-spacing:.12em;color:#6b737c}.perf-head h2{font-size:26px;margin:2px 0}.perf-device{font-size:12px;color:#68707c}
 .perf-primary,.perf-mini{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px}.perf-primary{margin-bottom:9px}.perf-chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}.perf-chart-head span{font-size:11px;color:#59616a}.perf-chart-head strong{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .perf-chart{display:block;width:100%;height:62px;border:1px solid #dce2e8;background:#fbfcfd}.perf-chart--large{height:120px}.perf-grid line{stroke:#e7ebef;stroke-width:1;vector-effect:non-scaling-stroke}.perf-line{fill:none;stroke:#4b78a8;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}.perf-area{fill:#dce9f5;opacity:.6}

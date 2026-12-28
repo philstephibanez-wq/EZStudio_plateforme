@@ -5,6 +5,7 @@ namespace Ezs\Web\Module\Infrastructure\Controller;
 
 use Ezs\Web\Module\Infrastructure\LocalPortStatus;
 use Ezs\Web\Module\Coordination\LegacyJobHistoryReader;
+use Shared\Security\InternalHosts;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -51,7 +52,7 @@ final class LegacyReadOnlyController
 
     private function loopback(Request $request): bool
     {
-        return in_array($request->getHost(), ['127.0.0.1', 'localhost', 'orchestrator.ezstudio.local'], true)
+        return InternalHosts::isInternal($request->getHost())
             && in_array($request->getClientIp(), ['127.0.0.1', '::1'], true);
     }
 }

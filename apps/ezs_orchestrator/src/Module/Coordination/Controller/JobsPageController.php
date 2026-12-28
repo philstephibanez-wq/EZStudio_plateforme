@@ -152,7 +152,7 @@ final class JobsPageController
         }
         if (($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? '') !== 'test') {
             $platformRoot = str_replace('/', '\\', dirname(__DIR__, 6));
-            $php = is_file('H:\\PHP\\php-8.5-x64\\php.exe') ? 'H:\\PHP\\php-8.5-x64\\php.exe' : 'php';
+            $php = (string) (getenv('EZS_PHP_BIN') ?: '') ?: PHP_BINARY;
             $cmd = sprintf('cmd /c "cd /d %s && set APP_ID=orchestrator && start "" /B "%s" bin\\console orchestrator:queue:consume --drain"', $platformRoot, $php);
             $handle = @popen($cmd, 'r');
             if (is_resource($handle)) { @pclose($handle); }

@@ -63,6 +63,10 @@ final class StemsExecutionService
             $previousJobId,
         );
 
+        // Le worker Python exige un benchmark_runs.id (FK run_logs -> benchmark_runs) :
+        // on crée le run benchmark et on pose l'alias, comme le fait LyricsController.
+        $benchmarkRunId = $this->db->createRun((int)$run['song_id'], 'stems', $source);
+        $this->runRegistry->setAlias($scientificRunId, 'benchmark_run', (string)$benchmarkRunId);
         $this->runRegistry->setAlias($scientificRunId, 'analysis_job', (string)$jobId);
         $this->runRegistry->setAlias($scientificRunId, 'lab_job', (string)$jobId);
         $this->runRegistry->setLabel($scientificRunId, 'audio_sha256', $audioHash);

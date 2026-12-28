@@ -117,7 +117,29 @@ final class WorkbenchController extends AbstractController
         } catch (\Throwable) {
             $rapprochementStates = [];
         }
+        // Snapshot FIFO UNIQUE (orchestrator /api/v2/queue/snapshot) : état de chaque job
+        // mappé via App\Queue\JobStateBadge (waiting/running/done/ko/cancelled).
+        // job_states[song_id][phase] = ['key'=>..,'label'=>..,'class'=>..,'title'=>..]
+        $jobStates = [];
+        try {
+            $snap = $queueClient->snapshot();
+            foreach ($snap['jobs'] as $job) {
+                $songId = $job['song_id'] ?? null;
+                $phase = self::phaseOfType((string) ($job['type'] ?? ''));
+                if ($songId === null || $phase === null) { continue; }
+                $state = is_array($job['state'] ?? null) ? $job['state'] : \App\Queue\JobStateBadge::mapRow(['status' => $job['status'] ?? '', 'has_error' => !empty($job['has_error'])]);
+                $prev = $jobStates[(int) $songId][$phase] ?? null;
+                // Priorité d'affichage : en cours > en attente > KO > fait > annulé
+                $rank = ['running' => 4, 'waiting' => 3, 'ko' => 2, 'done' => 1, 'cancelled' => 0, 'unknown' => 0];
+                if ($prev === null || ($rank[$state['key']] ?? 0) >= ($rank[$prev['key']] ?? 0)) {
+                    $jobStates[(int) $songId][$phase] = $state;
+                }
+            }
+        } catch (\Throwable) {
+            $jobStates = [];
+        }
         return $this->render('profile/home.html.twig', [
+            'job_states' => $jobStates,
             'songs' => $songs,
             'queue_active' => $queue['active'],
             'comparison_faux' => $comparisonFaux,
@@ -131,6 +153,18 @@ final class WorkbenchController extends AbstractController
             'letter' => $letter,
             'letters' => range('A', 'Z'),
         ]);
+    }
+
+    /** Colonne du catalogue pour un type de job FIFO (profile* -> profile, etc.). */
+    private static function phaseOfType(string $type): ?string
+    {
+        return match (strtolower($type)) {
+            'profile', 'profile_gemini', 'profile_mistral', 'profile_chatgpt' => 'profile',
+            'stems' => 'stems',
+            'chords' => 'chords',
+            'lyrics' => 'lyrics',
+            default => null,
+        };
     }
 
     /** Première lettre A-Z du champ (accents ramenés à la lettre de base). */

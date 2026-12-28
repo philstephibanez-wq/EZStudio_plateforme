@@ -34,8 +34,10 @@ final class JobRetryCoordinator
             $pauseFile = \App\Service\QueueBarrierPaths::pause(dirname(__DIR__, 2));
             $pauseRaw = is_file($pauseFile) ? @file_get_contents($pauseFile) : false;
             $pause = is_string($pauseRaw) ? json_decode($pauseRaw, true) : null;
-            if (!is_array($pause) || ($pause['schema'] ?? null) !== 'ezs.queue.pause_on_ko.v1'
-                || ($pause['global_job_id'] ?? null) !== $queueJobId) {
+            // v5.0a14 : plus de blocage KO. On ne refuse que si une barrière nomme un
+            // AUTRE job ; sans barrière, la relance manuelle d'un job en erreur est OK.
+            if (is_array($pause) && ($pause['schema'] ?? null) === 'ezs.queue.pause_on_ko.v1'
+                && ($pause['global_job_id'] ?? null) !== $queueJobId) {
                 return ['ok'=>false,'reason'=>'job_non_bloquant_de_la_fifo','job'=>$job];
             }
             if ($automaticAttempt !== null && ($job->getAttempts() !== $automaticAttempt

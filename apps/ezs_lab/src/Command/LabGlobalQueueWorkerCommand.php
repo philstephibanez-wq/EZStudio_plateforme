@@ -37,16 +37,29 @@ final class LabGlobalQueueWorkerCommand extends Command
             return Command::FAILURE;
         }
         $job = $this->database->analysisJob((int) $jobId);
-        if (!$job || (string) ($job['dispatch_owner'] ?? '') !== 'lab') {
+        // dispatch_owner 'lab' (stems/chords) OU 'orchestrator' (jobs FIFO dispatchés par
+        // l'orchestrator : lyrics_scientific, etc.) : les deux sont des jobs de la FIFO globale.
+        if (!$job || !in_array((string) ($job['dispatch_owner'] ?? ''), ['lab', 'orchestrator'], true)) {
             $output->writeln('<error>lab_global_worker_job_not_found_or_foreign</error>');
             return Command::FAILURE;
         }
         $kind = (string) ($job['kind'] ?? '');
-        if (!in_array($kind, ['stems', 'chords_scientific'], true)) {
+        if (!in_array($kind, ['stems', 'chords_scientific', 'lyrics_scientific'], true)) {
             $output->writeln('<error>lab_global_worker_kind_invalid</error>');
             return Command::FAILURE;
         }
-        $run = $kind === 'stems' ? (int) $job['scientific_run_id'] : (int) $job['run_id'];
+        // worker.py attend un benchmark_runs.id (FK run_logs -> benchmark_runs).
+        // run_id d'abord ; sinon alias 'benchmark_run' posé sur le scientific_run par les
+        // contrôleurs (Stems/Lyrics) à la création du job.
+        $run = (int) ($job['run_id'] ?? 0);
+        if ($run < 1 && (int) ($job['scientific_run_id'] ?? 0) > 0) {
+            $alias = $this->database->pdo()->prepare(
+                "SELECT source_id FROM scientific_run_aliases WHERE run_id = ? AND source_type = 'benchmark_run'"
+            );
+            $alias->execute([(int) $job['scientific_run_id']]);
+            $v = $alias->fetchColumn();
+            if ($v !== false && (int) $v > 0) { $run = (int) $v; }
+        }
         if ($run < 1) {
             $output->writeln('<error>lab_global_worker_run_identity_missing</error>');
             return Command::FAILURE;

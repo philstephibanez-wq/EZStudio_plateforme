@@ -4,6 +4,16 @@ parameters:
     # URL de départ OAuth Google : loopback HTTP en dev (seule forme acceptée par Google en local),
     # domaine public en prod. Prod : surcharger au déploiement.
     ezs.google_start_url: '%env(EZS_GOOGLE_START_URL)%'
+    # Domaine public de la plateforme (EZS_PUBLIC_DOMAIN) : toutes les URLs publiques
+    # et la liste des hôtes internes en sont dérivées. Changer d'adresse = 1 env.
+    ezs.public_domain: '%env(EZS_PUBLIC_DOMAIN)%'
+    ezs.url.dev: 'https://%env(EZS_PUBLIC_DOMAIN)%:8000'
+    ezs.url.lab: 'https://lab.%env(EZS_PUBLIC_DOMAIN)%:8000'
+    # L'admin orchestrator est servi sur l'apex (routage interne par Host) :
+    # pas de sous-domaine orchestrator.<domaine> requis dans le hosts.
+    ezs.url.orchestrator: 'https://%env(EZS_PUBLIC_DOMAIN)%:8000'
+    ezs.url.prod: 'https://%env(default::EZS_PROD_PUBLIC_DOMAIN)%'
+    ezs.internal_hosts: '127.0.0.1,localhost,orchestrator.%env(EZS_PUBLIC_DOMAIN)%'
 
 services:
     _defaults:

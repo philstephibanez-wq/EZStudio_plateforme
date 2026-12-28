@@ -40,9 +40,10 @@ final class LabQueueProbe
                 return $body;
             };
 
+            $labHost = 'lab.' . strtolower((string) (getenv('EZS_PUBLIC_DOMAIN') ?: 'ezstudio.local'));
             $body = $fetch('http://127.0.0.1:8000/internal/analysis/desktop/jobs/queue', [
                 'X-EZScore-Analysis-Token: ' . $token,
-                'Accept: application/json', 'Host: lab.ezstudio.local',
+                'Accept: application/json', 'Host: ' . $labHost,
             ]);
             if (strlen($body) > 2097152) {
                 throw new \RuntimeException('lab_response_too_large');

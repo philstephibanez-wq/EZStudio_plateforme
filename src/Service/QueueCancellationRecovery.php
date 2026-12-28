@@ -108,7 +108,7 @@ final class QueueCancellationRecovery
             }
             $token = self::labToken($platformRoot);
             if ($token === '') return $this->blocked('lab_token_unavailable', $id);
-            $base = trim((string) ($_ENV['EZSTUDIO_LAB_BASE_URL'] ?? $_SERVER['EZSTUDIO_LAB_BASE_URL'] ?? getenv('EZSTUDIO_LAB_BASE_URL') ?: 'http://lab.ezstudio.local:8000'));
+            $base = trim((string) ($_ENV['EZSTUDIO_LAB_BASE_URL'] ?? $_SERVER['EZSTUDIO_LAB_BASE_URL'] ?? getenv('EZSTUDIO_LAB_BASE_URL') ?: 'https://lab.ezstudio.local:8000'));
             $response = $this->httpClient->request('POST', rtrim($base,'/').'/internal/analysis/desktop/jobs/recovery/cancel', [
                 'headers'=>['X-EZScore-Analysis-Token'=>$token, 'Accept'=>'application/json'],
                 'json'=>$identity + ['global_job_id'=>$id,'attempt'=>$job->getAttempts()],

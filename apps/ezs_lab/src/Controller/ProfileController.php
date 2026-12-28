@@ -42,7 +42,7 @@ final class ProfileController extends AbstractController
                 return $cached['jsonl'];
             }
         }
-        $python = (string) (getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: 'H:/Python/pythoncore-3.14-64/python.exe');
+        $python = (string) (getenv('EZSTUDIO_PROFILE_PYTHON') ?: ($_SERVER['EZSTUDIO_PROFILE_PYTHON'] ?? '') ?: (getenv('EZS_PYTHON_BIN') ?: '') ?: 'python');
         $process = new Process(
             [$python, '-B', $root . '/scripts/export-profile-analysis-jsonl.py', '--database', dirname(__DIR__, 4) . '/data/databases/EZS_Lab.sqlite', '--run-id', (string) (int) $run['id']],
             $root,

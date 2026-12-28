@@ -3,3 +3,8 @@ twig:
     paths:
         '%kernel.project_dir%/shared/templates': shared
     file_name_pattern: '*.twig'
+    globals:
+        ezs_url_dev: '%ezs.url.dev%'
+        ezs_url_lab: '%ezs.url.lab%'
+        ezs_url_orchestrator: '%ezs.url.orchestrator%'
+        ezs_url_prod: '%ezs.url.prod%'

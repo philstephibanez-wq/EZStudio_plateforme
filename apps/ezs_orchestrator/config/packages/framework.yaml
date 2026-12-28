@@ -11,7 +11,8 @@ framework:
     session:
         # Domaine partagé .ezstudio.local : couvre l'apex ezstudio.local ET tous les
         # sous-domaines (dev/lab/orchestrator) — le cookie suit sans ré-identification.
-        cookie_domain: '.ezstudio.local'
+        # Configurable : changer d'adresse de la plateforme = changer cette env (voir .env).
+        cookie_domain: '%env(default::EZS_SESSION_COOKIE_DOMAIN)%'
         cookie_samesite: lax
         save_path: '%kernel.project_dir%/var/sessions'
 
