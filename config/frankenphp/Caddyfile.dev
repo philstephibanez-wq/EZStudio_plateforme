@@ -1,4 +1,4 @@
-{
+﻿{
     auto_https off
     admin off
     frankenphp {
@@ -6,31 +6,36 @@
     }
 }
 
-# Instance PLATEFORME DEV, port 8000 : HTTPS pour les hôtes nommés (cert CA locale
-# H:\FRANKENPHP\certs, installée dans le magasin racine) — les navigateurs modernes
-# (Brave/Chrome stricts) posent mal les cookies Domain= en HTTP non sécurisé.
-https://ezstudio.local:8000,
-https://dev.ezstudio.local:8000,
-https://lab.ezstudio.local:8000,
-https://orchestrator.ezstudio.local:8000,
-https://ezscore.local:8000,
-https://dev.ezscore.local:8000,
-https://lab.ezscore.local:8000,
-https://orchestrator.ezscore.local:8000,
-https://assistant.ezscore.local:8000,
-https://localhost:8000 {
-    tls /FRANKENPHP/certs/cert.pem /FRANKENPHP/certs/key.pem
+# Instance PLATEFORME DEV, port 80 : HTTPS pour les hÃ´tes nommÃ©s (cert CA locale
+# H:\FRANKENPHP\certs, installÃ©e dans le magasin racine) â€” les navigateurs modernes
+# (Brave/Chrome stricts) posent mal les cookies Domain= en HTTP non sÃ©curisÃ©.
+https://ezstudio.local:443,
+https://ezscore.local:443,
+https://lab.ezstudio.local:443,
+https://orchestrator.ezstudio.local:443,
+https://localhost:443 {
+    tls H:/FRANKENPHP/certs/cert.pem H:/FRANKENPHP/certs/key.pem
     root * public
     encode zstd gzip
     php_server
 }
 
-# Loopback HTTP sur port dédié 8502 : seul point d'entrée pour le SSO Google en dev
-# (Google n'accepte que http://127.0.0.1:<port> en loopback, port libre).
-# Le retour OAuth passe par le handoff de session (SessionHandoffSubscriber) vers
-# https://*.ezstudio.local:8000.
-http://127.0.0.1:8502 {
+# Port 80 standard (demande explicite) : HTTP pour les hÃ´tes nommÃ©s du domaine public.
+# Le routage par sous-domaine se fait via le header Host, le port est unique (80).
+http://ezscore.local,
+http://lab.ezscore.local,
+http://orchestrator.ezscore.local {
     root * public
     encode zstd gzip
     php_server
 }
+
+# Loopback HTTP sur port dÃ©diÃ© 8502 : seul point d'entrÃ©e pour le SSO Google en dev
+# (Google n'accepte que http://127.0.0.1:<port> en loopback, port libre).
+# Le retour OAuth passe par le handoff de session (SessionHandoffSubscriber) vers
+# https://*.ezstudio.local:80.
+#http://127.0.0.1:8502 {
+#    root * public
+#    encode zstd gzip
+#    php_server
+#}
