@@ -14,6 +14,9 @@ framework:
         # Configurable : changer d'adresse de la plateforme = changer cette env (voir .env).
         cookie_domain: '%env(default::EZS_SESSION_COOKIE_DOMAIN)%'
         cookie_samesite: lax
+        # auto : Secure en HTTPS (8000), non-Secure en HTTP (port 80) — sinon le navigateur
+        # rejette le cookie de session en clair et le login boucle.
+        cookie_secure: auto
         save_path: '%kernel.project_dir%/var/sessions'
 
 when@test:

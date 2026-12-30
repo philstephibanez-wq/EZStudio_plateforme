@@ -17,6 +17,8 @@ framework:
         # Configurable : changer d'adresse de la plateforme = changer cette env (voir .env).
         cookie_domain: '%env(default::EZS_SESSION_COOKIE_DOMAIN)%'
         cookie_samesite: lax
+        # auto : Secure en HTTPS (8000), non-Secure en HTTP (port 80).
+        cookie_secure: auto
         # Même save_path que l'orchestrator : la session (fichier) est ainsi partagée
         # entre tous les hôtes *.ezstudio.local via le cookie domain=.ezstudio.local.
         save_path: '%kernel.project_dir%/var/sessions'
